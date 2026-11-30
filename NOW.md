@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-11-27
-head: 19c81d25
+as_of: 2026-11-30
+head: 672b36ef
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -48,7 +48,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-11-27)
+## Where it is right now (as of 2026-11-30)
 
 <!-- north-star-state {"week_of":"2026-11-02","week_target":"private","current":"private","current_as_of":"2026-11-02","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":4,"urgency_reason":"at 28% of this week's target"} --> **North Star number: U4, far behind.** Cash collected by Mindmake, trailing 4 weeks: at 28% of this week's target (figures private). A bold swing every day; work that does not move the number waits.
 
@@ -87,10 +87,13 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 ## What changed recently
 
-- 2026-11-28 (branch `claude/relaxed-goodall-qzhcbj`, awaiting Krish's yes to
-  merge): the ways cards and the client words on the homepage, `/case-studies`
-  and `/ai-gtm` retired, one door, the trimmed menu, and `/ai-brain` rebuilt
-  with its film playing and the 3D brain. Detail in
+- 2026-11-28 (PRs #351 and #352, merged to main): the ways cards and the
+  client words on the homepage, `/case-studies` and `/ai-gtm` retired, one
+  door, the trimmed menu, and `/ai-brain` rebuilt with its film playing and the
+  3D brain. Krish: "Page loading is important": the entrance curtain, hidden
+  since 11 November, is switched off so no page holds its first second; the
+  `/ai-brain` hydration fault on slow lines is fixed. mindmake is on the Codex
+  home-computer lane (content-engine PR 1030). Detail in
   [history/LOG.md](project-documentation/history/LOG.md).
 - 2026-11-25 to 26: the creative repositioning (PRs #337 to #343, merge
   `19c81d25` on 26 November) is live. New headline, audience, door names and
@@ -99,54 +102,6 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
   (Krish's 24 October ruling). Browser verification on main passed in Chromium,
   Firefox and WebKit (run 45755491040 on `19c81d25`). Detail:
   [06_CURRENT_STATE.md](project-documentation/06_CURRENT_STATE.md).
-- 2026-11-14: the SendLinks recipient page is served at `/l/<link>` (PR #300),
-  from `public/l/index.html`, with `/l/config.js` coming from
-  `api/sendlinks-config.js`, which reads `SENDLINKS_OPEN_BASE` so the SendLinks
-  address is never committed to this public repository. `/l/` is noindex,
-  no-referrer and no-store. The page's source is `krishanraja/sendlinks`
-  `web/recipient/`; the route lock was regenerated for the intended edit.
-- 2026-11-13: Microsoft Clarity is in the head of every page, behind the same
-  Allow as Google Analytics (Krish: "Copy and paste the Clarity code into the
-  <head> element of site"). Allow now covers two tools, so the page notice
-  asks "Analytics cookies?" and the brief "Can we use analytics cookies on your
-  visit?"; `/privacy` sections 4 and 5 name Clarity; the brief's panel is
-  masked from recordings. Aimed at the North Star: recordings and heatmaps of
-  where consenting readers stop between the hero and "Check your email."
-- 2026-11-11, Krish's phone review: a tap on the way in before the page has
-  started is kept ("Start building your AI business button no longer works":
-  on a slow phone it showed at 0.75s and answered at 5.1s; aimed at the North
-  Star, `src/lib/earlyStart.ts`). "Prefer to …?" rides the seam above "Where
-  would you start?" on its own raised surface, ending in "See how we compare
-  →"; homepage sections are sheets laid over one another on alternating
-  grounds, nothing pinned (the opening's old divider, which drew a line across
-  the first sheet, is off); the chooser says "Your AI business"; /ai-gtm's
-  stories lost their nested box. Ledger rows `S9-START-001`, `S9-NUDGE-001`,
-  `S9-SHEETS-001`, `S9-CHOOSER-001`, `S9-GTM-GROUND-001`.
-- 2026-11-11: "Private to you" left `/ai-brain` and the homepage's "An AI
-  chief of staff knows how you think." took its place. The homepage close lost
-  its button: a floating Brain orb asks "Where do you want to start?" (with
-  yourself, to /ai-brain; with your business, to /ai-gtm) and the band is
-  only about exploring what leaders built. No section is taller than a desktop
-  screen on `/`, `/ai-brain` or `/ai-gtm`, enforced by `qa:section-heights`.
-- 2026-11-11: "Prefer to …?" on `/ai-brain` and `/ai-gtm`, at "Where would
-  you start?", led by a floating piece of the living Brain (`liquidOrb.ts`) (it replaced the same day's inline "Instead of…", which Krish
-  found too much page). A bubble's caption turns through the routes a visitor
-  is weighing; tapping opens the comparison set to that route, full screen on
-  a phone, closing back to the same pixel. Aimed at the North Star (cash
-  collected, U4). Measure `compare_nudge_open`, `compare_pick` and
-  `compare_board_open` against starts.
-- 2026-11-10: S9 "a more alive site" shipped in the morning (a liquid Brain, a
-  floating way in, sections stacked over one another) and broke the reading by
-  evening. Krish's phone recording: "an audit mapped 96 issues, three of them
-  P0" (ledger `S9-AUDIT-001`). Repair in five stages the same day (PRs #283 to
-  #287): stacking and pinning removed entirely, replaced by a gentle 3% settle;
-  the story deck became a swipe deck on every screen, including the homepage's
-  results and `/case-studies` (Krish: "Same style and movement on desktop");
-  the Brain became one connected Brain of twenty ideas in seven clusters,
-  approved after three rounds of mocks; and every link to `/ai-gtm` now reads
-  "Build your AI business". Krish: "Why don't you just fix all the small
-  issues?" `qa:reading-flow` is new and scrolls the pages both ways to catch
-  these defects returning.
 
 ## What is next and what is waiting on Krish
 
@@ -163,7 +118,7 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
   a real card purchase, a clean-machine install, or the Substack welcome emails
   (Cowork). Held claims for brand-new members need a manual `kits-members`
   recheck until a scheduled one is built. The module code lives in the private
-  mindmake-kits repository. Detail: `now-notes/2026-11-20-brain-modules-live.md`.
+  mindmake-kits repository. Detail: the 2026-11-30 entry in [history/LOG.md](project-documentation/history/LOG.md).
 
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The
   owner's exception covered the 24 September 2026 release only; every release
@@ -175,10 +130,16 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
   (`04_PROOF.md`) still needs its section 6 evidence trail compiled before the
   figure is used anywhere beyond the approved line above the brand grid on
   `/case-studies`.
+- After the 28 November release: Krish's readback of `/`, `/ai-brain` and the
+  `/case-studies` and `/ai-gtm` redirects (deploy runbook); the first week's
+  conversion read. Unreviewed drafts folded from earlier notes: the
+  `/who-decided` judgement audit, the parts research bench
+  (`project-documentation/parts-research-next-steps.md`), the open decisions in
+  `krishs-mission/11-open-decisions.md`.
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Next: Change 3, the brief names one thing AI could carry in the reader's
+- Next: queue the next asset card in `codex/queue/` for the Codex lane; then Change 3, the brief names one thing AI could carry in the reader's
   own week, shown rendered before it is built
   ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 - Waiting on Krish: a rendered mock of the corroborated company read and one

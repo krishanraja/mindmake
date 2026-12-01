@@ -67,6 +67,7 @@ const TOLERANCE = 1;
  * first one that is on the page and visible.
  */
 const LOGOS = [
+  ".mm-ms-mast .mm-ms-brand",
   ".mm-header .mm-brand",
   ".mm-homepage-release .r3-opening .site-masthead .brand",
   ".nal-page .masthead .brand",
@@ -93,6 +94,9 @@ const SHARED = [
 ];
 const ANCHORS = {
   "/": [
+    ".mm-ms-home .mm-ms-intro > h2",
+    ".mm-ms-home .mm-ms-choices",
+    ".mm-ms-home .mm-ms-journal",
     ".r3-opening .hero-copy > h1",
     ".r3-opening .hero-copy > p",
     ".r3-opening .hero-copy > .route-doors",

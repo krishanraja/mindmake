@@ -129,7 +129,8 @@
     align-items: center;
     justify-content: space-between;
     height: var(--mm-ms-top);
-    padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right), calc((100% - 660px) / 2)) 0
+      max(18px, env(safe-area-inset-left), calc((100% - 660px) / 2));
     border-bottom: 1px solid #ffffff18;
     background: #24271f;
     color: #eeeedc;

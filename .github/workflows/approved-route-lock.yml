@@ -172,6 +172,9 @@ jobs:
             npx playwright install-deps chromium firefox webkit
           fi
           npx playwright install chromium firefox webkit
+      - name: Verify room anchors during a slow history return
+        if: matrix.engine == 'chromium'
+        run: node scripts/qa/room-anchor-history-check.mjs
       - name: Verify actual homepage scroll builds and lead entry
         # All twelve ordered-state cases run on BOTH platforms. The contract is
         # never narrowed to fit an engine filter or a missing observation.

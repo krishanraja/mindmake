@@ -1,19 +1,19 @@
 (() => {
   'use strict';
   const stage = document.querySelector('.studio');
-  const source = stage.querySelector('.old-mark');
-  const result = stage.querySelector('.new-mark');
+  const source = stage.querySelector('canvas.old-mark');
+  const result = stage.querySelector('canvas.new-mark');
   const sourceInk = source.getContext('2d');
   const finalInk = result.getContext('2d');
   const replay = stage.querySelector('.replay');
   const status = document.getElementById('connection-status');
-  if (!sourceInk || !finalInk) return;
+  if (!sourceInk || !finalInk || typeof Path2D !== 'function') return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = window.matchMedia('(max-aspect-ratio: 6/5)');
   // Two halves of the same tapered hand gesture. Every impression retains the break.
-  const first = new Path2D('M3 32 C17 30 33 5 48 5 C55 5 58 9 56 13 C54 17 49 21 45 22 C51 15 53 11 49 10 C38 9 23 36 5 35 Q1 35 3 32Z');
-  const second = new Path2D('M64 17 C70 11 73 10 75 11 C78 13 73 20 74 23 C77 27 88 20 98 13 C92 23 79 32 72 28 C67 25 71 18 71 16 Q69 15 64 19Z');
+  const first = new Path2D(document.getElementById('gesture-lead').getAttribute('d'));
+  const second = new Path2D(document.getElementById('gesture-tail').getAttribute('d'));
   const beats = [{x:6,w:84,start:230,end:660}, {x:107,w:84,start:805,end:1235},
     {x:252,w:167,start:1760,end:2600}];
   let frame = 0;
@@ -66,6 +66,7 @@
   });
   reduced.addEventListener('change',showConnection);
   stacked.addEventListener('change',showConnection);
-  replay.hidden=false;
   showConnection();
+  source.closest('.connection').setAttribute('data-ink-ready','');
+  replay.hidden=false;
 })();

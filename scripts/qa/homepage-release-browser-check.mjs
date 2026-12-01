@@ -130,9 +130,14 @@ try {
             // page. Exercise the inherited mobile contract through that entry.
             await page.goto(new URL('/#ways', origin).href);
             await page.locator('#ways').waitFor();
-            // Wait for the router's fragment scroll and focus. Otherwise it
-            // can still move the page during the next section's scroll check.
-            await page.waitForFunction(() => document.activeElement === document.getElementById('ways'));
+            // Focus moves immediately, even when the fragment scroll is
+            // still animating. Start the next measurement at its real landing.
+            await page.waitForFunction(() => {
+              const target = document.getElementById('ways');
+              if (!target || document.activeElement !== target) return false;
+              const inset = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+              return Math.abs(target.getBoundingClientRect().top - inset) < 2;
+            });
             await settle(page);
           }
 

@@ -53,7 +53,13 @@ export const CookieConsent = () => {
     if (consentStored()) return;
 
     const show = () => {
-      if (window.scrollY < window.innerHeight * 0.6) return;
+      const sheet = document.querySelector<HTMLElement>(".mm-ms-home");
+      const phoneHome = sheet && sheet.getClientRects().length > 0;
+      // The compact sheet can end before the normal first-screen threshold.
+      // The notice lives in the document footer and never overlays the artwork.
+      const threshold = phoneHome ? Math.min(window.innerHeight * 0.6,
+        Math.max(1, document.documentElement.scrollHeight - window.innerHeight - 2)) : window.innerHeight * 0.6;
+      if (window.scrollY < threshold) return;
       setDue(true);
       window.removeEventListener("scroll", show);
     };

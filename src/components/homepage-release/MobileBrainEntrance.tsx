@@ -43,7 +43,14 @@ export default function MobileBrainEntrance({ onStart, onMenu, menuOpen }: Mobil
         <a className="mm-ms-brand" href="/" aria-label="mind/make home">
           <img src={roomAssets + "/wordmark.svg"} width="112" height="19" alt="mind/make" />
         </a>
-        <a className="mm-ms-menu" data-mm-mobile-menu="" href="/#footer" aria-expanded={menuOpen}
+        <a className="mm-ms-menu" data-mm-mobile-menu="" href="/#footer" role="button"
+          aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={menuOpen}
+          onKeyDown={event => {
+            if (event.key === " ") {
+              event.preventDefault();
+              onMenu(event.currentTarget);
+            }
+          }}
           onClick={event => activate(event, onMenu)}>Menu <span aria-hidden="true">&#8801;</span></a>
       </header>
       <div className="mm-ms-spacer" id="mindmake-artwork" aria-hidden="true" />
@@ -84,10 +91,16 @@ export default function MobileBrainEntrance({ onStart, onMenu, menuOpen }: Mobil
               <span className="mm-ms-row-arrow" aria-hidden="true">&#8599;</span>
             </a>
           </nav>
-          <a className="mm-ms-journal" data-subscribe-source="homepage_mobile_sheet" href="https://www.makeyourmindup.ai/#subscribe">
-            <span><small>From Make Your Mind Up</small><strong>Brain Food: Weekly Digest</strong></span><span className="mm-ms-row-arrow" aria-hidden="true">&#8599;</span>
-          </a>
-          <a className="mm-ms-proof" href="/#words">In their words</a>
+          <footer>
+            <a className="mm-ms-journal" data-subscribe-source="homepage_mobile_sheet" href="https://www.makeyourmindup.ai/#subscribe">
+              <span><small>From Make Your Mind Up</small><strong>Brain Food: Weekly Digest</strong></span><span className="mm-ms-row-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+            <div className="mm-ms-footer-links">
+              <a className="mm-ms-proof" href="/#words">In their words</a>
+              <a className="mm-ms-proof" href="/privacy">Privacy</a>
+              <a className="mm-ms-proof" href="/terms">Terms</a>
+            </div>
+          </footer>
         </div>
       </main>
       <nav className="mm-ms-dock" aria-label="Private practice actions">

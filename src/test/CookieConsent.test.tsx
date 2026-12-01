@@ -37,6 +37,24 @@ describe("CookieConsent", () => {
     expect(document.documentElement).not.toHaveClass("mm-cookie-visible");
   });
 
+  it("offers the choice at the reachable end of a short phone sheet", () => {
+    const { container } = render(<><div className="mm-ms-home" /><CookieConsent /></>);
+    vi.spyOn(container.firstElementChild!, "getClientRects").mockReturnValue(
+      [new DOMRect(0, 0, 390, 1000)] as unknown as DOMRectList
+    );
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(window.innerHeight + 270);
+    act(() => {
+      window.scrollY = 100;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.queryByRole("button", { name: "Decline" })).not.toBeInTheDocument();
+    act(() => {
+      window.scrollY = 270;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
+  });
+
   it("shows banner once the visitor scrolls, when no consent stored", () => {
     render(<CookieConsent />);
     leaveFirstScreen();

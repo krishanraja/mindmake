@@ -130,6 +130,10 @@ try {
             // page. Exercise the inherited mobile contract through that entry.
             await page.goto(new URL('/#ways', origin).href);
             await page.locator('#ways').waitFor();
+            // Wait for the router's fragment scroll and focus. Otherwise it
+            // can still move the page during the next section's scroll check.
+            await page.waitForFunction(() => document.activeElement === document.getElementById('ways'));
+            await settle(page);
           }
 
           assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);

@@ -1,0 +1,33 @@
+name: Verify the homepage exit fix in Linux WebKit
+on:
+  push:
+    branches: [qa/homepage-exit-linux-webkit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  homepage:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.60.0-noble
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46746043142
+          name: approved-built-candidate
+          path: dist
+      - name: Run the original WebKit homepage gate on the exact PR build
+        env:
+          QA_ENGINE: webkit
+        run: node scripts/qa/homepage-release-browser-check.mjs --built
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-webkit-results
+          path: artifacts/homepage-release/browser-report.json

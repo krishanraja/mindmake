@@ -10,20 +10,41 @@ permissions:
 jobs:
   native-apple:
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Enable Safari automation in the disposable runner
+      - name: Run native desktop Safari before any simulator operation
+        timeout-minutes: 4
+        continue-on-error: true
         run: |
-          export APPLE_EVIDENCE="$RUNNER_TEMP/room-apple" APPLE_OCR="$RUNNER_TEMP/room-ocr"
-          echo "APPLE_EVIDENCE=$APPLE_EVIDENCE" >> "$GITHUB_ENV"
-          echo "APPLE_OCR=$APPLE_OCR" >> "$GITHUB_ENV"
+          export APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/Mac"
           mkdir -p "$APPLE_EVIDENCE"
           /usr/bin/safaridriver --version
           sudo /usr/bin/safaridriver --enable > "$APPLE_EVIDENCE/enable.log" 2>&1 || cat "$APPLE_EVIDENCE/enable.log"
           defaults write com.apple.Safari AllowRemoteAutomation -bool true
+          python3 -u scripts/qa/unlisted-room-apple.py Mac
+      - name: Retain desktop evidence independently
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-safari-desktop
+          path: ${{ runner.temp }}/room-apple/Mac
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Discover available iOS devices with a bounded cold start
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          export APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/discovery"
+          mkdir -p "$APPLE_EVIDENCE"
+          python3 -u scripts/qa/unlisted-room-apple.py discovery
+      - name: Build optional Apple screen-text reader
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          echo "APPLE_OCR=$RUNNER_TEMP/room-ocr" >> "$GITHUB_ENV"
           cat > "$RUNNER_TEMP/room-ocr.swift" <<'SWIFT'
           import AppKit
           import Vision
@@ -32,12 +53,29 @@ jobs:
           let request = VNRecognizeTextRequest()
           request.recognitionLevel = .accurate
           try handler.perform([request])
-          for line in request.results ?? [] {print(line.topCandidates(1).first?.string ?? "")}
+          for line in request.results ?? [] { print(line.topCandidates(1).first?.string ?? "") }
           SWIFT
-          swiftc "$RUNNER_TEMP/room-ocr.swift" -o "$APPLE_OCR"
-      - name: Exercise both published rooms
-        run: python3 scripts/qa/unlisted-room-apple.py
-      - name: Retain native screenshots, browser evidence and honest device outcomes
+          swiftc "$RUNNER_TEMP/room-ocr.swift" -o "$RUNNER_TEMP/room-ocr"
+      - name: Test Safari on iPhone Simulator
+        continue-on-error: true
+        timeout-minutes: 5
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/iPhone" python3 -u scripts/qa/unlisted-room-apple.py iPhone
+      - name: Retain the iPhone evidence independently
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-safari-iphone
+          path: ${{ runner.temp }}/room-apple/iPhone
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Test Safari on iPad Simulator
+        continue-on-error: true
+        timeout-minutes: 5
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/iPad" python3 -u scripts/qa/unlisted-room-apple.py iPad
+      - name: Evaluate every independent platform outcome
+        if: always()
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple" python3 -u scripts/qa/unlisted-room-apple.py summary
+      - name: Retain native Apple run evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

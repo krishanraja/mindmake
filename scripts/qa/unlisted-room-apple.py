@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import sys
 import re
 import socket
 import subprocess
@@ -36,7 +37,7 @@ class Driver:
         self.base = f"http://127.0.0.1:{port}"
         self.session = ""
 
-    def request(self, method, path, data=None, timeout=42):
+    def request(self, method, path, data=None, timeout=25):
         address = self.base + ("/session/" + self.session if self.session else "") + path
         body = None if data is None else json.dumps(data).encode()
         req = Request(address, data=body, method=method, headers={"Content-Type":"application/json"})
@@ -59,7 +60,7 @@ class Driver:
         else:
             self.request("POST", f"/element/{element}/click", {})
 
-    def wait(self, expression, timeout=13):
+    def wait(self, expression, timeout=10):
         end = time.monotonic()+timeout
         while time.monotonic()<end:
             if self.js("return Boolean("+expression+");"):
@@ -125,12 +126,13 @@ def safari(device, caps):
                     driver.request("GET","/status",timeout=2)
                     break
                 except Exception: time.sleep(.4)
-            session=driver.request("POST","/session",{"capabilities":{"alwaysMatch":caps}},timeout=70)
+            session=driver.request("POST","/session",{"capabilities":{"alwaysMatch":caps}},timeout=65)
             driver.session = session["sessionId"]
             evidence["capabilities"] = session["capabilities"]
-            driver.request("POST","/timeouts",{"pageLoad":35000,"script":12000,"implicit":2000})
+            driver.request("POST","/timeouts",{"pageLoad":22000,"script":12000,"implicit":2000})
             for route in ROUTES:
                 evidence["routes"].append(interaction(driver,device,route))
+                (OUT / "webdriver.json").write_text(json.dumps(evidence,indent=2))
         except Exception as err:
             evidence["error"]=str(err)[:1300]
         finally:
@@ -151,7 +153,8 @@ def onscreen(device, udid, route):
         time.sleep(4)
         shot=OUT/(device+"-"+route+"-sim-"+title+".png")
         command("xcrun","simctl","io",udid,"screenshot",str(shot))
-        text=command(os.environ["APPLE_OCR"],str(shot),timeout=22)
+        try: text=command(os.environ["APPLE_OCR"],str(shot),timeout=16)
+        except Exception as err: text="OCR unavailable: "+str(err)[:180]
         (OUT/(shot.stem+".txt")).write_text(text)
         match = bool(re.search(r"meet krish|weekly digest|email krish|brain food",text,re.I)) if end else bool(re.search(r"give your taste|a memory|an ai brain|vision\s*brain|creative brain|what matters",text,re.I))
         pieces.append({"requested":address,"screenshot":shot.name,"pageTextRecognised":match,"text":text[:700]})
@@ -159,7 +162,9 @@ def onscreen(device, udid, route):
 
 
 def apple_devices():
-    data=json.loads(command("xcrun","simctl","list","devices","available","-j"))["devices"]
+    raw=command("xcrun","simctl","list","devices","available","-j",timeout=155)
+    (OUT/"devices.json").write_text(raw)
+    data=json.loads(raw)["devices"]
     for group, devices in sorted(data.items(), key=lambda row:tuple(map(int,re.findall(r"\d+",row[0]))),reverse=True):
         if ".iOS-" not in group:continue
         phones=[d for d in devices if d.get("isAvailable") and d["name"].startswith("iPhone")]
@@ -168,44 +173,95 @@ def apple_devices():
     return {}, "No installed iOS simulator runtime with both an iPhone and iPad"
 
 
-def main():
-    results["xcode"]=command("xcodebuild","-version")
-    results["safari"]=command("/usr/bin/safaridriver","--version",check=False)
-    (OUT/"simulator-inventory.json").write_text(command("xcrun","simctl","list","-j",timeout=40))
-    for route in ROUTES:
-        resp=command("curl","--max-time","18","-fsSLI",BASE+"/"+route)
-        (OUT/("http-"+route+".txt")).write_text(resp)
-    results["runs"]["Mac"]=safari("Mac",{"browserName":"Safari","platformName":"mac"})
-    save()
-    selection,runtime=apple_devices()
-    results["simulatorRuntime"]=runtime
-    for device in ("iPhone","iPad"):
-        current=results["runs"][device]={"routes":[]}
-        if device not in selection:
-            current["error"]=runtime
-            continue
-        model=selection[device]
-        udid=model["udid"]
-        current["model"]=model["name"]
-        try:
-            if model["state"]!="Booted":command("xcrun","simctl","boot",udid)
-            command("xcrun","simctl","bootstatus",udid,"-b",timeout=155)
-            # Only alters the disposable simulator on this Actions runner.
-            for key in ("WebKitRemoteInspectorEnabled","WebKitRemoteAutomationEnabled","AllowRemoteAutomation"):
-                command("xcrun","simctl","spawn",udid,"defaults","write","com.apple.mobilesafari",key,"-bool","YES",check=False)
-            current.update(safari(device,{"browserName":"Safari","platformName":"ios","safari:useSimulator":True,"safari:deviceUDID":udid}))
-            if len(current["routes"])<2 or not all(r["passed"] for r in current["routes"]):
-                current["simulatorScreens"]={route:onscreen(device,udid,route) for route in ROUTES}
-        except Exception as err:
-            current["error"]=str(err)[:1500]
-        finally:
-            save()
-            command("xcrun","simctl","shutdown",udid,timeout=25,check=False)
-    save()
-    print(json.dumps({name:{"routes":[(r["route"],r["passed"]) for r in row["routes"]],"error":row.get("error"),"visualOnly":bool(row.get("simulatorScreens"))} for name,row in results["runs"].items()},indent=2))
-    # A fully green workflow represents all six interactive journeys. Visual-only is reported separately.
-    if not all(len(s["routes"])==2 and all(r["passed"] for r in s["routes"]) for s in results["runs"].values()):
-        raise SystemExit(1)
+def write_json(filename,data):
+    filename.write_text(json.dumps(data,indent=2))
+
+
+def desktop():
+    desktop_log={"mode":"native desktop Safari","routes":[]}
+    try:
+        desktop_log["safariDriver"]=command("/usr/bin/safaridriver","--version",timeout=8,check=False)
+        desktop_log["macOS"]=platform.mac_ver()[0]
+        write_json(OUT/"result.json",desktop_log)
+        for route in ROUTES:
+            try:
+                headers=command("curl","--max-time","9","-fsSLI",BASE+"/"+route,timeout=12)
+                (OUT/("http-"+route+".txt")).write_text(headers)
+            except Exception as err:
+                (OUT/("http-"+route+".txt")).write_text(str(err))
+        # No Xcode or simulator dependency before this native desktop session.
+        desktop_log.update(safari("Mac",{"browserName":"Safari","pageLoadStrategy":"eager"}))
+    except Exception as err:
+        desktop_log["error"]=str(err)[:1500]
+    finally:
+        write_json(OUT/"result.json",desktop_log)
+        print("Desktop evidence saved:",[(r["route"],r["passed"]) for r in desktop_log["routes"]],desktop_log.get("error"),flush=True)
+
+
+def discovery():
+    inventory={"selection":{}}
+    try:
+        inventory["xcode"]=command("xcodebuild","-version",timeout=15,check=False)
+        write_json(OUT/"result.json",inventory)
+        # Ask only for available devices. A full cold simctl inventory can stall.
+        inventory["selection"],inventory["runtime"]=apple_devices()
+    except Exception as err:
+        inventory["error"]=str(err)[:1500]
+    finally:
+        write_json(OUT/"result.json",inventory)
+        print("Discovery:",list(inventory["selection"]),inventory.get("error"),flush=True)
+
+
+def simulator(device):
+    row={"device":device,"routes":[],"simulatorScreens":{}}
+    udid=None
+    try:
+        inventory=json.loads((OUT.parent/"discovery"/"result.json").read_text())
+        model=inventory.get("selection",{}).get(device)
+        if not model:
+            row["error"]=inventory.get("error") or inventory.get("runtime") or "Device unavailable"
+            return
+        row["model"]=model["name"];row["runtime"]=inventory.get("runtime");udid=model["udid"]
+        write_json(OUT/"result.json",row)
+        if model["state"]!="Booted":
+            command("xcrun","simctl","boot",udid,timeout=45)
+        command("xcrun","simctl","bootstatus",udid,"-b",timeout=145)
+        row["booted"]=True
+        write_json(OUT/"result.json",row)
+        for key in ("WebKitRemoteInspectorEnabled","WebKitRemoteAutomationEnabled","AllowRemoteAutomation"):
+            command("xcrun","simctl","spawn",udid,"defaults","write","com.apple.mobilesafari",key,"-bool","YES",timeout=7,check=False)
+        # Keep actual simulator screenshots early even if a later automation handshake times out.
+        for route in ROUTES:
+            try:
+                row["simulatorScreens"][route]=onscreen(device,udid,route)
+            except Exception as err:
+                row["simulatorScreens"][route]={"error":str(err)[:1000]}
+            write_json(OUT/"result.json",row)
+        row.update(safari(device,{"browserName":"Safari","platformName":"ios","safari:useSimulator":True,"safari:deviceUDID":udid,"pageLoadStrategy":"eager"}))
+    except Exception as err:
+        row["error"]=str(err)[:1500]
+    finally:
+        write_json(OUT/"result.json",row)
+        print(device,"results saved",[(r["route"],r["passed"]) for r in row["routes"]],row.get("error"),flush=True)
+        if udid:
+            try: command("xcrun","simctl","shutdown",udid,timeout=15,check=False)
+            except Exception: pass
+
+
+def summary():
+    rows={}
+    for name in ("Mac","iPhone","iPad"):
+        file=OUT/name/"result.json"
+        rows[name]=json.loads(file.read_text()) if file.exists() else {"routes":[],"error":"Native stage did not save results."}
+    write_json(OUT/"results.json",rows)
+    print(json.dumps({k:{"routes":[(r["route"],r["passed"]) for r in v["routes"]],"visual":[k for k,t in v.get("simulatorScreens",{}).items() if isinstance(t,list) and any(s["pageTextRecognised"] for s in t)],"error":v.get("error")} for k,v in rows.items()},indent=2))
+    return all(len(v["routes"])==2 and all(r["passed"] for r in v["routes"]) for v in rows.values())
+
 
 if __name__=="__main__":
-    main()
+    action=sys.argv[1]
+    if action=="Mac":desktop()
+    elif action=="discovery":discovery()
+    elif action in ("iPhone","iPad"):simulator(action)
+    elif action=="summary":sys.exit(0 if summary() else 1)
+    else:raise SystemExit("Unknown QA stage")

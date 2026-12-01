@@ -17,10 +17,17 @@
   for (let i=1; i<route.length; i++) {
     length.push(length[i-1]+Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]));
   }
-  const end = length.at(-1);
-  const caught = new Set(), itinerary = [];
+  // The mark parks beside the brain so both silhouettes remain visible.
+  const dock = length.at(-1) - 37;
+  const caught = new Set(), eaten = new Set(), itinerary = [];
+  const biteDuration = 160;
+  // Make Your Mind Up's d-face-off.svg, in its original 112-unit frame.
+  const creamHalf = new Path2D("M50 17a38 38 0 0 0 0 76z");
+  const mintHalf = new Path2D("M62 27a38 38 0 0 1 0 76z");
+  const tile = new Path2D();
+  tile.roundRect(-26, -26, 52, 52, 9);
   let mode = "idle", distance = 0, frame = 0, last = 0, lastDirection = 1;
-  let dpr = 1, flight = 0, arrivedAt = 0;
+  let dpr = 1, biteUntil = 0, arrivedAt = 0;
 
   function pointAt(at) {
     const i = length.findIndex((n,index) => index>0 && n>=at);
@@ -47,26 +54,36 @@
     ink.fillStyle=gradient;ink.fillRect(x-r,y-r,r*2,r*2);
   }
   function spark(x,y,index) {
-    if(caught.has(index)){dot(x,y,4,"#83b99e");dot(x,y,1.3,"#deffdd");return;}
+    if(eaten.has(index)){dot(x,y,4,"#83b99e");dot(x,y,1.3,"#deffdd");return;}
     glow(x,y,18,"rgba(244,177,84,.38)");
     ink.save();ink.translate(x,y);
     shape("M0 -9 Q1.5 -2 7 0 Q1 2 0 9 Q-1.5 2 -7 0 Q-2 -2 0 -9Z","#f9c270","#fff1cc",.7);
     ink.restore();
   }
-  function creature(x,y,flap) {
-    ink.save();ink.translate(x,y);ink.scale(lastDirection,1);
-    // A folded-paper seed moth, built from two pairs of pleated wings.
-    ink.fillStyle="#141b17";ink.beginPath();ink.ellipse(-2,8,20,3,0,0,Math.PI*2);ink.fill();
-    ink.save();ink.scale(1,1+flap*.15);
-    shape("M1 0 Q-7 -22 -21 -24 L-17 -9 L-7 1Z","#92cbb7","#dcf4da",1);
-    shape("M0 1 Q-9 16 -22 19 L-15 6 L-7 -2Z","#548d7c","#a9ccb7",.85);
-    shape("M-2 0 L-15 -20 L-12 -5Z","#466c5e",null);
-    shape("M0 1 L-17 15 L-10 5Z","#305e52",null);
-    shape("M1 -1 L6 -16 L11 -19 L9 -5 L4 2Z","#c6e1b6","#e4e8b9",.85);
+  function drawMark(x, y, bite) {
+    ink.save();
+    ink.translate(x, y);
+    ink.scale(52 / 112, 52 / 112);
+    ink.translate(-56, -56);
+    if (bite > 0) {
+      // Cut a mouth into the leading half. The other half keeps its position
+      // and colour, even when the player doubles back for a spark.
+      const direction = lastDirection;
+      const lip = direction > 0 ? 62 : 50;
+      const tip = lip + direction * 52;
+      ink.beginPath();
+      ink.rect(0, 0, 112, 112);
+      ink.moveTo(lip, 56);
+      ink.lineTo(tip, 56 - 38 * bite);
+      ink.lineTo(tip, 56 + 38 * bite);
+      ink.closePath();
+      ink.clip("evenodd");
+    }
+    ink.fillStyle = "#F4EFE4";
+    ink.fill(creamHalf);
+    ink.fillStyle = "#7EF0C0";
+    ink.fill(mintHalf);
     ink.restore();
-    shape("M-13 3 Q-5 -1 5 -3 Q11 -5 14 0 Q12 4 4 4Z","#e9c984","#fff0be",.8);
-    shape("M9 -3 Q14 -13 19 -12 M12 -2 Q20 -6 22 -4",null,"#e1d3a0",1.1);
-    dot(10,.3,1.1,"#20291f");ink.restore();
   }
   function brain(fed,flash) {
     ink.save();ink.translate(457,66);
@@ -80,7 +97,7 @@
       "M9 -27 Q8 -21 15 -18 Q20 -16 17 -10 Q13 -6 16 -3",
       "M25 -16 Q22 -10 27 -7 Q33 -2 26 4 Q22 5 20 10",
       "M5 -4 Q8 -13 12 -8 M4 5 Q11 -1 15 5 Q18 11 12 16 Q8 17 7 20"];
-    folds.forEach((p,i)=>shape(p,null,fed||i<caught.size*2?"#a6d9a3":"#8b9271",1.45));
+    folds.forEach((p,i)=>shape(p,null,fed||i<eaten.size*2?"#a6d9a3":"#8b9271",1.45));
     if(flash>0){ink.globalAlpha=flash;for(let i=0;i<8;i++){const a=i*Math.PI/4;
       line([[Math.cos(a)*37,Math.sin(a)*33],[Math.cos(a)*43,Math.sin(a)*40]],"#ddedb6",1.3);}}
     ink.restore();
@@ -96,10 +113,28 @@
     for (const off of [-3.2,3.2]) line(route.map(([x,y])=>[x,y+off]),"#70765a",.8);
     line(route,"#323f31",3);
     if(distance>0)line([...route.filter((_,i)=>length[i]<distance),pointAt(distance)],"#91c9a0",1.5);
-    for(const [i,stop] of stops.entries())spark(...route[stop],i);
     const flash=arrivedAt && !reduced.matches ? Math.max(0,1-(now-arrivedAt)/650) : 0;
     brain(mode==="fed",flash);
-    const [x,y]=pointAt(distance);creature(x,y,itinerary.length&&!reduced.matches?Math.sin(flight*.023):0);
+    for (const i of eaten) spark(...route[stops[i]], i);
+    const [x, y] = pointAt(distance);
+    ink.save();
+    ink.translate(x, y);
+    ink.fillStyle = "#0C1512";
+    ink.fill(tile);
+    ink.restore();
+    // Put the spark between the tile and the mark so it enters the mouth.
+    for (const [i, stop] of stops.entries()) {
+      if (!eaten.has(i)) spark(...route[stop], i);
+    }
+    const target = itinerary[0];
+    let bite = 0;
+    if (!reduced.matches) {
+      if (now < biteUntil) bite = (biteUntil - now) / biteDuration;
+      else if (target && target.spark !== undefined) {
+        bite = Math.max(0, 1 - Math.abs(target.distance - distance) / 52);
+      }
+    }
+    drawMark(x, y, bite);
   }
   function resize(){
     const size=canvas.getBoundingClientRect();if(!size.width)return;
@@ -112,18 +147,30 @@
   }
   function animate(now){
     frame=0;const dt=Math.min(50,last?now-last:16);last=now;
-    if(itinerary.length){
-      const next=itinerary[0],gap=next-distance;
-      lastDirection=Math.sign(gap)||lastDirection;
-      if(reduced.matches||Math.abs(gap)<=dt*.52){distance=next;itinerary.shift();}
-      else {distance+=lastDirection*dt*.52;flight+=dt;}
-      if(caught.size===3&&!itinerary.length)finish();
+    if (itinerary.length && (reduced.matches || now >= biteUntil)) {
+      const next = itinerary[0];
+      const gap = next.distance - distance;
+      lastDirection = Math.sign(gap) || lastDirection;
+      if (reduced.matches || Math.abs(gap) <= dt * .52) {
+        distance = next.distance;
+        itinerary.shift();
+        if (next.spark !== undefined) {
+          eaten.add(next.spark);
+          biteUntil = reduced.matches ? 0 : now + biteDuration;
+        } else {
+          finish();
+        }
+      } else {
+        distance += lastDirection * dt * .52;
+      }
     }
     draw(now);
-    if(itinerary.length||(mode==="fed"&&!reduced.matches&&now-arrivedAt<650))frame=requestAnimationFrame(animate);
+    if (itinerary.length || (!reduced.matches && (now <= biteUntil || (mode === "fed" && now-arrivedAt < 650)))) {
+      frame = requestAnimationFrame(animate);
+    }
   }
   function start(){
-    mode="playing";caught.clear();itinerary.length=0;distance=0;lastDirection=1;arrivedAt=0;last=0;
+    mode="playing";caught.clear();eaten.clear();itinerary.length=0;distance=0;lastDirection=1;biteUntil=0;arrivedAt=0;last=0;
     buttons.forEach(button=>{button.hidden=false;});
     label.textContent="Catch a spark";status.textContent="Tap the three sparks.";
     game.dataset.round="playing";draw();
@@ -132,8 +179,8 @@
     if(mode!=="playing"||caught.has(index))return;
     const wasFocused=document.activeElement===buttons[index];
     caught.add(index);buttons[index].hidden=true;
-    itinerary.push(length[stops[index]]);
-    if(caught.size===3){itinerary.push(end);label.textContent="Feeding…";status.textContent="Three sparks caught.";}
+    itinerary.push({ distance: length[stops[index]], spark: index });
+    if(caught.size===3){itinerary.push({ distance: dock });label.textContent="Feeding…";status.textContent="Three sparks caught.";}
     else {status.textContent=caught.size+" of 3 caught";}
     if(wasFocused)(buttons.find(button=>!button.hidden)||play).focus({preventScroll:true});
     if(!frame){last=0;frame=requestAnimationFrame(animate);}

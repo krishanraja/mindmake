@@ -24,8 +24,7 @@
   // Make Your Mind Up's d-face-off.svg, in its original 112-unit frame.
   const creamHalf = new Path2D("M50 17a38 38 0 0 0 0 76z");
   const mintHalf = new Path2D("M62 27a38 38 0 0 1 0 76z");
-  const tile = new Path2D();
-  tile.roundRect(-26, -26, 52, 52, 9);
+  const tile = new Path2D("M-17 -26h34a9 9 0 0 1 9 9v34a9 9 0 0 1-9 9h-34a9 9 0 0 1-9-9v-34a9 9 0 0 1 9-9z");
   let mode = "idle", distance = 0, frame = 0, last = 0, lastDirection = 1;
   let dpr = 1, biteUntil = 0, arrivedAt = 0;
 

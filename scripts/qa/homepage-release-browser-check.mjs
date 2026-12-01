@@ -72,7 +72,8 @@ try {
           const label = `${engine}-${viewport.width}x${viewport.height}${reducedMotion === 'reduce' ? '-reduced' : ''}`;
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
-          await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
+          const checkUnansweredFooter = viewport.width === 390 && reducedMotion === 'reduce';
+          if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
           await page.waitForSelector(viewport.width < 768 ? '.mm-ms-home' : '.hs-section', { timeout: 60000 });
@@ -98,11 +99,26 @@ try {
             const after = await Promise.all([menu.boundingBox(), paper.boundingBox(), dock.boundingBox()]);
             assert(before.every(Boolean) && after.every(Boolean) && Math.abs(before[0].y-after[0].y) < 2 &&
               before[1].y-after[1].y > 100 && Math.abs(before[2].y-after[2].y) < 2, label + ': toolbar and actions stay put as the paper moves');
+            if (checkUnansweredFooter) {
+              // Opening/closing the menu and the brief must still work when
+              // an unanswered analytics choice is on screen above the dock.
+              const reachEnd = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+              await reachEnd();
+              await page.getByRole('region', { name: 'Privacy notice' }).waitFor();
+              await reachEnd();
+              await settle(page);
+            }
             await menu.click();
             await page.locator('.r3-navigation.is-open').waitFor();
             await page.keyboard.press('Escape');
             await page.waitForFunction(() => document.activeElement?.hasAttribute('data-mm-mobile-menu'));
             await openAndClose(page, label + '/mobile brief', sheet.locator('[data-mm-mobile-start]'));
+            if (checkUnansweredFooter) {
+              const notice = page.getByRole('region', { name: 'Privacy notice' });
+              assert(await notice.evaluate(node => getComputedStyle(node).position === 'static'), label + ': choice follows the footer');
+              await notice.getByRole('button', { name: 'Decline' }).click();
+              assert(await page.evaluate(() => localStorage.getItem('mindmake_consent')) === 'essential', label + ': privacy choice persisted');
+            }
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ': mobile sheet fits');
             if (reducedMotion === 'reduce') {
               const shot = path.join(evidence, 'sheet-' + label + '.png');

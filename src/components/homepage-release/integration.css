@@ -727,9 +727,9 @@ body.mm-homepage-active { margin: 0; }
 @media (max-width: 767px) {
   .mm-ms-footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
   body:has(.mm-mobile-entrance):not(:has(#site :target)) .mm-cookie-notice {
-    position: relative;
+    position: static;
     inset: auto;
-    z-index: 1;
+    z-index: auto;
     width: 100%;
     max-width: none;
     box-sizing: border-box;

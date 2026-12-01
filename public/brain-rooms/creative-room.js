@@ -10,7 +10,7 @@
   if (!sourceInk || !finalInk || typeof Path2D !== 'function') return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const stacked = window.matchMedia('(max-aspect-ratio: 6/5)');
+  const stacked = window.matchMedia('(min-width: 768px) and (max-aspect-ratio: 6/5)');
   // Two halves of the same tapered hand gesture. Every impression retains the break.
   const first = new Path2D(document.getElementById('gesture-lead').getAttribute('d'));
   const second = new Path2D(document.getElementById('gesture-tail').getAttribute('d'));

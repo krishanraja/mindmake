@@ -16,15 +16,20 @@
   <script defer src="/brain-rooms/scope-reaction.js"></script>
   <script defer src="/brain-rooms/creative-room.js"></script>
   <link rel="stylesheet" href="/brain-rooms/closing.css">
+  <link rel="stylesheet" href="/brain-rooms/mobile-sheet.css">
+  <link rel="stylesheet" href="/brain-rooms/room-sheets.css">
+  <script defer src="/brain-rooms/room-sheets.js"></script>
+  <script defer src="/brain-rooms/mobile-sheet.js"></script>
 </head>
 <body class="room-creative">
   <header data-house="creative">
     <a class="house-brand" href="/" aria-label="mind/make home"><img src="/brain-rooms/wordmark.svg" alt="mind/make"></a>
     <nav class="house-actions" aria-label="Explore mind/make"><a class="house-switch" href="/visionary">Vision</a><a class="house-book" href="#next">Tell me more</a></nav>
   </header>
-  <main><section class="studio" aria-labelledby="studio-title">
-    <div class="studio-portrait" aria-hidden="true"><div class="mm-scope" data-mm-scope><img src="/brain-rooms/scope-head.webp" width="1000" height="1100" alt="" fetchpriority="high"><span class="mm-scope-pupils" aria-hidden="true"></span></div></div>
-    <div class="stage-line">
+  <main data-mm-mobile-sheet data-mm-sheet-init="peek"><section class="studio" aria-labelledby="studio-title">
+    <div class="studio-portrait mm-ms-stage" aria-hidden="true"><div class="mm-scope" data-mm-scope><img src="/brain-rooms/scope-head.webp" width="1000" height="1100" alt="" fetchpriority="high"><span class="mm-scope-pupils" aria-hidden="true"></span></div></div>
+    <div id="creative-artwork" class="mm-ms-spacer" aria-hidden="true"></div>
+    <div id="creative-story" class="stage-line mm-ms-paper room-sheet-paper"><div class="mm-ms-grip" aria-hidden="true"></div>
 
       <div class="studio-copy">
         <p class="channel"><i aria-hidden="true"></i>Creative Brain</p>
@@ -85,6 +90,10 @@
     </div>
   </div>
 </section>
+  <nav class="mm-ms-dock room-sheet-dock" aria-label="Creative Brain shortcuts">
+    <a href="#creative-artwork" data-mm-sheet-toggle data-mm-sheet-read-label="Read the story"><span data-mm-sheet-arrow aria-hidden="true">↓</span><span data-mm-sheet-label>Reveal artwork</span></a>
+    <a class="mm-ms-primary" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session">Private session <span aria-hidden="true">↗</span></a>
+  </nav>
   </main>
 </body>
 </html>

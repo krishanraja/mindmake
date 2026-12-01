@@ -5,7 +5,7 @@ import asset2 from "../../assets/films/sep2026/archive-engine-hero-poster-r07-w1
 import asset3 from "../../assets/films/sep2026/archive-engine-hero-loop-r07-16s-1080p-review-sealed.mp4";
 import asset4 from "../../assets/films/sep2026/archive-engine-hero-loop-r07-16s-720p-phone.mp4";
 import { playWhenFilmsMayLoad } from "@/lib/filmGate";
-export function mountHomepageRuntime(root, { onStart }) {
+export function mountHomepageRuntime(root, { onStart, onNavigationChange }) {
   const abort = new AbortController();
   const observers = new Set();
   const timeouts = new Set();
@@ -45,6 +45,7 @@ export function mountHomepageRuntime(root, { onStart }) {
   };
   const setNavigation = (open, opener = null) => {
     const focusVersion = ++navigationFocusVersion;
+    onNavigationChange?.(open);
     if (open) navigationReturnFocus = opener instanceof HTMLElement ? opener : document.activeElement;
     navigation.classList.toggle("is-open", open);
     navigation.setAttribute("aria-hidden", String(!open));
@@ -96,6 +97,7 @@ export function mountHomepageRuntime(root, { onStart }) {
   root.querySelectorAll('[data-start-route]').forEach(button => listen(button, 'click', () => onStart(button.dataset.startRoute)));
   root.querySelectorAll('a[href="/start"]').forEach(link => listen(link, 'click', event => { event.preventDefault(); setNavigation(false); onStart('home'); }));
   return {
+    openNavigation(opener) { setNavigation(true, opener); },
     destroy() {
       abort.abort();
       observers.forEach(observer => observer.disconnect());

@@ -10,11 +10,15 @@
   <link rel="stylesheet" href="/brain-rooms/house.css"><link rel="stylesheet" href="/brain-rooms/vision-room.css">
   <script defer src="/brain-rooms/closing.js"></script><script defer src="/brain-rooms/vision-art.js"></script><script defer src="/brain-rooms/vision-room.js"></script>
   <link rel="stylesheet" href="/brain-rooms/closing.css">
+  <link rel="stylesheet" href="/brain-rooms/mobile-sheet.css">
+  <link rel="stylesheet" href="/brain-rooms/room-sheets.css">
+  <script defer src="/brain-rooms/room-sheets.js"></script>
+  <script defer src="/brain-rooms/mobile-sheet.js"></script>
 </head>
 <body class="room-vision">
 <header data-house="vision"><a class="house-brand" href="/" aria-label="mind/make home"><img src="/brain-rooms/wordmark.svg" alt="mind/make"></a><nav class="house-actions" aria-label="Explore mind/make"><a class="house-switch" href="/creative">Creative</a><a class="house-book" href="#next">Tell me more</a></nav></header>
-<main>
-  <section class="v-hero" aria-labelledby="v-title">
+<main data-mm-mobile-sheet data-mm-sheet-init="peek">
+  <section class="v-hero mm-ms-stage" aria-labelledby="v-title">
     <div class="v-frame">
       <h1 id="v-title"><span>Vision</span> <span>Brain</span></h1>
       <p class="v-lede">An AI Brain that remembers what matters to you <strong>and notices what could change your next move.</strong></p>
@@ -23,6 +27,9 @@
     </div>
   </section>
 
+  <div id="vision-artwork" class="mm-ms-spacer" aria-hidden="true"></div>
+  <div id="vision-story" class="mm-ms-paper room-sheet-paper"><div class="mm-ms-grip" aria-hidden="true"></div>
+  <div class="v-sheet-opening"></div>
   <section class="v-story" id="possibility" aria-labelledby="v-story-title">
     <div class="v-intro">
       <h2 id="v-story-title">What you see.<br><em>What’s changing.</em></h2>
@@ -93,5 +100,10 @@
     </div>
   </div>
 </section>
+  </div>
+  <nav class="mm-ms-dock room-sheet-dock" aria-label="Vision Brain shortcuts">
+    <a href="#vision-artwork" data-mm-sheet-toggle data-mm-sheet-read-label="Read the story"><span data-mm-sheet-arrow aria-hidden="true">↓</span><span data-mm-sheet-label>Reveal artwork</span></a>
+    <a class="mm-ms-primary" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session">Private session <span aria-hidden="true">↗</span></a>
+  </nav>
 </main>
 </body></html>

@@ -1,0 +1,264 @@
+/* The desktop routes keep their own composition. Static-room helper controls
+   appear only at phone widths; the reader can always use document scrolling. */
+.mm-ms-home,
+.mm-ms-spacer,
+.mm-ms-dock {
+  display: none;
+}
+
+@font-face {
+  font-family: "Mindmake Sheet Inscription";
+  src: url("/brain-rooms/inscription-bold.woff2") format("woff2");
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mindmake Sheet Park";
+  src: url("/brain-rooms/national-park.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@media (max-width: 767px) {
+  [data-mm-mobile-sheet] {
+    --mm-ms-top: calc(53px + env(safe-area-inset-top, 0px));
+    --mm-ms-shelf: clamp(295px, 45svh, 470px);
+    --mm-ms-paper-bg: #f6f3e9;
+    --mm-ms-dock-height: calc(69px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mm-ms-spacer {
+    display: block;
+    height: var(--mm-ms-shelf);
+    pointer-events: none;
+  }
+
+  .mm-ms-stage {
+    position: fixed;
+    z-index: 0;
+    inset: var(--mm-ms-top) 0 auto;
+    height: calc(var(--mm-ms-shelf) - var(--mm-ms-top));
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .mm-ms-paper {
+    position: relative;
+    z-index: 2;
+    background: var(--mm-ms-paper-bg);
+    border-radius: 30px 30px 0 0;
+    scroll-margin-top: var(--mm-ms-top);
+  }
+
+  .mm-ms-grip {
+    display: flex;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mm-ms-grip::before {
+    content: "";
+    width: 32px;
+    height: 4px;
+    border-radius: 4px;
+    background: #c4c3b6;
+  }
+
+  .mm-ms-dock {
+    position: fixed;
+    z-index: 24;
+    inset: auto 0 var(--mm-cookie-reserve, 0px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: var(--mm-ms-dock-height);
+    padding: 7px max(16px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border-top: 1px solid #d1d3c5;
+    background: var(--mm-ms-paper-bg);
+    color: #2c3028;
+    font: 550 15px/1.2 "Mindmake Sheet Park", Arial, sans-serif;
+  }
+
+  .mm-ms-dock > a {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 45px;
+    max-width: 300px;
+    padding: 7px;
+    color: inherit;
+    border: 1px solid #bdc2ac;
+    border-radius: 9px;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .mm-ms-dock .mm-ms-primary {
+    color: #fcf9e9;
+    background: #30382b;
+    border-color: #30382b;
+  }
+
+  .mm-ms-home {
+    display: block;
+    background: #24271f;
+    color: #2c3028;
+    font: 400 16px/1.3 "Mindmake Sheet Park", Arial, sans-serif;
+  }
+
+  .mm-ms-home *, .mm-ms-dock, .mm-ms-dock * { box-sizing: border-box; }
+  .mm-ms-home a { color: inherit; text-decoration: none; }
+  .mm-ms-home .mm-ms-primary { color: #fcf9e9; }
+  .mm-ms-home :focus-visible, .mm-ms-dock :focus-visible { outline: 3px solid #a556cd; outline-offset: 3px; }
+  .mm-ms-home .mm-ms-stage {
+    color: #f2f1db;
+    background: radial-gradient(ellipse at 20% 75%,#48564b75,transparent 50%),
+                radial-gradient(ellipse at 80% 75%,#6d563945,transparent 48%), #24271f;
+  }
+
+  .mm-ms-mast {
+    position: fixed;
+    z-index: 26;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--mm-ms-top);
+    padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    border-bottom: 1px solid #ffffff18;
+    background: #24271f;
+    color: #eeeedc;
+  }
+
+  .mm-ms-brand, .mm-ms-menu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .mm-ms-brand img { display: block; width: 112px; height: auto; }
+  .mm-ms-menu { gap: 8px; font-weight: 550; }
+  .mm-ms-menu span { font: 22px/1 Arial, sans-serif; }
+  .mm-ms-gallery { position: relative; height: 100%; width: 100%; }
+  .mm-ms-art-title {
+    position: absolute;
+    inset: 11px 0 auto;
+    margin: 0;
+    color: #f0f0d9;
+    text-align: center;
+    font: 650 clamp(36px, 8.8vw, 65px)/1.08 "Mindmake Sheet Inscription", Georgia, serif;
+    letter-spacing: -.03em;
+  }
+  .mm-ms-duet {
+    position: absolute;
+    inset: clamp(55px, 9.3svh, 100px) 1% 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(9px,6.2vw,72px);
+    transform: translateY(calc((1 - var(--mm-sheet-open,1)) * -76px));
+  }
+  .mm-ms-brain, .mm-ms-character {
+    position: relative;
+    flex: 0 1 auto;
+    height: auto;
+    max-height: 100%;
+    min-width: 0;
+  }
+  .mm-ms-brain {
+    width: min(45%, calc((var(--mm-ms-shelf) - var(--mm-ms-top) - clamp(55px,9.3svh,100px) - 12px) * 1.27));
+    aspect-ratio: 1235/945;
+    transform: translateY(calc((1 - var(--mm-sheet-open,1)) * -8px)) rotate(calc((1 - var(--mm-sheet-open,1)) * -2deg));
+  }
+  .mm-ms-character {
+    width: min(44%, calc((var(--mm-ms-shelf) - var(--mm-ms-top) - clamp(55px,9.3svh,100px) - 12px) * .909));
+    aspect-ratio: 10/11;
+    transform-origin: 51% 87%;
+    transform: translateY(calc((1 - var(--mm-sheet-open,1)) * 12px)) rotate(calc((1 - var(--mm-sheet-open,1)) * 3deg));
+  }
+  .mm-ms-brain img, .mm-ms-character img { display: block; width: 100%; height: 100%; }
+  .mm-ms-brain .mm-ms-gleam {
+    position: absolute;
+    inset: 0;
+    filter: brightness(1.8) saturate(1.15);
+    mask-image: linear-gradient(110deg,transparent 28%,#000 48%,transparent 65%);
+    mask-size: 265% 100%;
+    mask-position: var(--mm-sheet-glint,52%) 0;
+    opacity: .72;
+  }
+  .mm-ms-character img { mask-image: linear-gradient(#000 0 84%,transparent 100%); }
+  .mm-ms-nod { position: absolute; inset: 0; transform-origin: 47% 80%; animation: mm-ms-greet 1.15s ease-out .3s both; }
+  @keyframes mm-ms-greet { 0%,100% {transform:rotate(0)} 44% {transform:rotate(-2deg)} 73% {transform:rotate(.6deg)} }
+  .mm-ms-pupils { display:none; position:absolute; inset:0; pointer-events:none; }
+  [data-mm-home-gaze][data-tracking] .mm-ms-pupils { display:block; }
+  .mm-ms-pupils::before, .mm-ms-pupils::after {
+    content:""; position:absolute; top:39.394%; width:4.25%; height:4.1%; border-radius:50%;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(ellipse 16% 18% at var(--gaze-x,50%) var(--gaze-y,50%), #ffe4ab 0 51%,#ffd282 63%,#f8bf6f 78%,transparent 100%),
+                radial-gradient(ellipse at center,#2c3024 0 34%,#2b3025e8 45%,#2b302400 61%);
+  }
+  .mm-ms-pupils::before {left:32.593%}
+  .mm-ms-pupils::after {left:43.951%}
+
+  .mm-ms-home .mm-ms-paper {
+    min-height: calc(100svh - var(--mm-ms-top));
+    padding: 0 max(18px,env(safe-area-inset-right)) calc(var(--mm-ms-dock-height) + var(--mm-cookie-reserve, 0px) + 25px) max(18px,env(safe-area-inset-left));
+    box-shadow: 0 -1px 0 #ffffff66;
+  }
+  .mm-ms-content { max-width: 660px; margin: 0 auto; }
+  .mm-ms-intro { padding: 6px 0 18px; }
+  .mm-ms-intro h2 {
+    margin: 0 0 9px;
+    font: 650 clamp(28px,6.5vw,48px)/1.09 "Mindmake Sheet Inscription", Georgia, serif;
+    letter-spacing: -.036em;
+  }
+  .mm-ms-intro p { max-width: 38ch; margin: 0; color: #53594e; font-size: clamp(15px,2.3vw,17px); }
+  .mm-ms-home .mm-ms-meet, .mm-ms-home .mm-ms-proof { display:inline-flex; align-items:center; min-height:34px; text-decoration:underline; text-underline-offset:.2em; font-size:15px; }
+  .mm-ms-home .mm-ms-proof { margin-top:6px; }
+  .mm-ms-choices { border-top: 1px solid #c7c8b9; }
+  .mm-ms-row {
+    display: grid;
+    grid-template-columns: 50px minmax(0,1fr) 34px;
+    align-items: center;
+    gap: 13px;
+    min-height: 88px;
+    padding: 10px 0;
+    border-bottom: 1px solid #c7c8b9;
+  }
+  .mm-ms-thumb { display:grid; place-items:center; width:50px; height:55px; border-radius:5px; overflow:hidden; }
+  .mm-ms-thumb-vision { background:#dedfe8; }
+  .mm-ms-thumb-creative { background:#e7ddc9; }
+  .mm-ms-thumb img { display:block; height:auto; width:92%; }
+  .mm-ms-thumb-creative img { width:76%; align-self:end; }
+  .mm-ms-row strong {
+    display: block;
+    font: 650 clamp(22px,4.3vw,31px)/1.05 "Mindmake Sheet Inscription", Georgia, serif;
+    letter-spacing: -.022em;
+  }
+  .mm-ms-row small { display:block; margin-top:5px; color:#53594e; font-size:14px; line-height:1.23; }
+  .mm-ms-row-arrow { display:grid; width:32px; height:32px; place-items:center; border:1px solid #c7c8b9; border-radius:50%; font-size:20px; }
+  .mm-ms-row:hover .mm-ms-row-arrow, .mm-ms-row:focus-visible .mm-ms-row-arrow { background:#dfe6ce; }
+  .mm-ms-journal { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; margin-top:clamp(27px,4svh,42px); padding:14px 0; border-block:1px solid #c7c8b9; }
+  .mm-ms-journal small { display:block; color:#53594e; font-size:13px; }
+  .mm-ms-journal strong { font-weight:600; font-size:18px; }
+  .mm-ms-journal .mm-ms-row-arrow { border:0; }
+}
+
+@media (max-width: 767px) and (max-height: 540px) {
+  .mm-ms-home { --mm-ms-shelf:clamp(218px,57svh,290px); --mm-ms-top:calc(44px + env(safe-area-inset-top)); }
+  .mm-ms-art-title { font-size:32px; }
+  .mm-ms-duet { inset:43px 1% 5px; }
+  .mm-ms-brain { max-width:125px; }
+  .mm-ms-character { max-width:90px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-ms-nod { animation:none; }
+  .mm-ms-brain, .mm-ms-character, .mm-ms-duet { transform:none; }
+  .mm-ms-brain .mm-ms-gleam { mask-position:52% 0; }
+  .mm-ms-pupils { display:none!important; }
+}

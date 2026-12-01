@@ -1,0 +1,13 @@
+/* Registration is in the portrait's intrinsic 1000:1100 frame. */
+.mm-scope { position:relative; display:block; aspect-ratio:10/11; isolation:isolate; }
+.mm-scope > img { display:block; width:100%; height:100%; object-fit:fill; }
+.mm-scope-pupils { display:none; position:absolute; inset:0; pointer-events:none; }
+.mm-scope[data-tracking] .mm-scope-pupils {display:block;}
+.mm-scope-pupils::before,.mm-scope-pupils::after {
+  content:"";position:absolute;top:39.394%;width:4.25%;height:4.1%;border-radius:50%;transform:translate(-50%,-50%);
+  background:
+    radial-gradient(ellipse 16% 18% at var(--scope-x,50%) var(--scope-y,50%),#ffe4ab 0 51%,#ffd282 63%,#f8bf6f 78%,transparent 100%),
+    radial-gradient(ellipse at center,#2c3024 0 34%,#2b3025e8 45%,#2b302400 61%);
+}
+.mm-scope-pupils::before { left:32.593%; }
+.mm-scope-pupils::after { left:43.951%; }

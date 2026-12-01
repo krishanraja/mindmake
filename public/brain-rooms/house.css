@@ -1,0 +1,49 @@
+@font-face {
+  font-family: "mindmake Inscription";
+  src: url(inscription-light.woff2) format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "mindmake Inscription";
+  src: url(inscription-bold.woff2) format("woff2");
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+@font-face {
+  font-family: "National Park";
+  src: url(national-park.ttf) format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --atelier-display: "mindmake Inscription", "Arial Narrow", sans-serif;
+  --atelier-body: "National Park", "Trebuchet MS", sans-serif;
+  --atelier-label: "National Park", "Trebuchet MS", sans-serif;
+}
+:root{--house-edge:clamp(16px,3.1vw,54px);--house-header:70px}
+header[data-house]{box-sizing:border-box;position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--house-header);padding:0 var(--house-edge);font:570 14px/1.1 var(--atelier-body);pointer-events:none;color:#f9f6ff}
+header[data-house]>*{pointer-events:auto}
+.house-brand{min-height:44px;display:inline-flex;align-items:center}
+.house-brand img{width:clamp(91px,8.6vw,132px);height:auto;display:block;filter:brightness(0) invert(1)}
+.house-actions{display:flex;align-items:center;gap:clamp(12px,2.2vw,36px)}
+.house-switch,.house-book{box-sizing:border-box;text-decoration:none;cursor:pointer;font:inherit;min-height:44px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;color:inherit}
+.house-switch{border:0;background:transparent;padding:0 3px}
+.house-switch span{font-size:11px}
+.house-book{border:1px solid #e7e5f9b0;background:#171021c9;padding:0 18px;border-radius:1px;color:#faf7ff;transition:background .18s}
+.house-book:hover{background:#392942}
+header[data-house=creative],header[data-house=home]{color:#201d1b}
+header[data-house=creative] .house-brand img,header[data-house=home] .house-brand img{filter:brightness(0)}
+header:is([data-house=creative],[data-house=home]) .house-book{border-color:transparent;background:#211e1d;color:#fffaf1}
+header:is([data-house=creative],[data-house=home]) .house-book:hover{background:#423330}
+header[data-house=vision].scrolled{background:#161021ed}
+header[data-house=home]{position:relative;background:#e7e3ed;border-bottom:1px solid #2822303d}
+header[data-house] :focus-visible,.house-sheet :focus-visible{outline:3px solid #ec7050;outline-offset:3px}
+@media(max-width:680px) { :root{--house-header:57px} .house-actions {gap:10px} .house-book {padding:0 12px} .house-book,.house-switch {font-size:13px} }
+@media(max-width:350px) { .house-brand img {width:75px} .house-actions {gap:6px} }
+header .house-book:focus-visible { outline-offset:-3px; }
+html {scroll-padding-top:var(--house-header)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}

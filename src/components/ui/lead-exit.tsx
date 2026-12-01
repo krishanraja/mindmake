@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, X } from "lucide-react";
 import "@/styles/lead-exit.css";
@@ -44,15 +44,50 @@ const SEEN = "mindmake-exit-seen";
 const seen = () => { try { return sessionStorage.getItem(SEEN) === "1"; } catch { return false; } };
 const remember = () => { try { sessionStorage.setItem(SEEN, "1"); } catch { /* private mode: the page still works */ } };
 
-/** Fires once per visit, across the whole site: when the pointer leaves the top of the window on a
-    desktop, or the reader turns back sharply after reading half a page on a phone. */
-export function useExitIntent(enabled = true) {
+/** A return to the top of the homepage is normal navigation. Only a mouse crossing
+    the top edge and staying outside can trigger its exit offer. */
+function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
+  let pending: number | undefined;
+  const cancel = () => window.clearTimeout(pending);
+  const canShow = () => isReady() && document.visibilityState === "visible" &&
+    !document.querySelector('[role="dialog"][aria-modal="true"]:not([aria-hidden="true"]):not([inert]):not([hidden]), dialog[open]');
+
+  const leave = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || event.buttons || event.relatedTarget ||
+        event.clientY > 0 || event.clientX < 0 || event.clientX > window.innerWidth || !canShow()) return;
+    cancel();
+    pending = window.setTimeout(() => { if (canShow()) show(); }, 400);
+  };
+
+  document.addEventListener("pointerout", leave);
+  document.addEventListener("pointerover", cancel);
+  document.addEventListener("pointerdown", cancel);
+  document.addEventListener("keydown", cancel);
+  document.addEventListener("visibilitychange", cancel);
+  window.addEventListener("blur", cancel);
+  return () => {
+    cancel();
+    document.removeEventListener("pointerout", leave);
+    document.removeEventListener("pointerover", cancel);
+    document.removeEventListener("pointerdown", cancel);
+    document.removeEventListener("keydown", cancel);
+    document.removeEventListener("visibilitychange", cancel);
+    window.removeEventListener("blur", cancel);
+  };
+}
+
+/** Offers share one impression per visit. The homepage has its own navigation-safe trigger. */
+export function useExitIntent(enabled = true, homepage = false) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!enabled || seen() || new URLSearchParams(window.location.search).has("checkout")) return;
-    let armed = false, depth = 0, lastY = window.scrollY, lastT = performance.now();
-    const arm = window.setTimeout(() => { armed = true; }, 8000);
-    const show = () => { if (!armed || seen()) return; remember(); setOpen(true); };
+    const readyAt = performance.now() + 8000;
+    let offered = false;
+    const isReady = () => !offered && performance.now() >= readyAt && !seen();
+    const show = () => { if (!isReady()) return; offered = true; remember(); setOpen(true); };
+    if (homepage) return watchHomepageDeparture(isReady, show);
+
+    let depth = 0, lastY = window.scrollY, lastT = performance.now();
     const leave = (event: MouseEvent) => { if (!event.relatedTarget && event.clientY <= 0) show(); };
     const scroll = () => {
       const now = performance.now(), y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
@@ -62,16 +97,27 @@ export function useExitIntent(enabled = true) {
     };
     document.addEventListener("mouseout", leave);
     window.addEventListener("scroll", scroll, { passive: true });
-    return () => { window.clearTimeout(arm); document.removeEventListener("mouseout", leave); window.removeEventListener("scroll", scroll); };
-  }, [enabled]);
+    return () => { document.removeEventListener("mouseout", leave); window.removeEventListener("scroll", scroll); };
+  }, [enabled, homepage]);
   return [open, setOpen] as const;
 }
 
 /** "Before you go": a centred dialog on a desktop, a sheet from the bottom on a phone. */
-export function LeadExit({ offers, enabled = true }: { offers: Offer[]; enabled?: boolean }) {
-  const [open, setOpen] = useExitIntent(enabled);
+export function LeadExit({ offers, enabled = true, homepage = false }: { offers: Offer[]; enabled?: boolean; homepage?: boolean }) {
+  const [open, setOpen] = useExitIntent(enabled, homepage);
+  const previousFocus = useRef<HTMLElement | null>(null);
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <Dialog.Portal><Dialog.Overlay className="lx-overlay" /><Dialog.Content className="lx-sheet" aria-describedby={undefined} onOpenAutoFocus={event => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); }}>
+    <Dialog.Portal><Dialog.Overlay className="lx-overlay" /><Dialog.Content className="lx-sheet" aria-describedby={undefined} onOpenAutoFocus={event => {
+      if (homepage) previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      event.preventDefault();
+      (event.currentTarget as HTMLElement).focus();
+    }} onCloseAutoFocus={event => {
+      if (homepage && previousFocus.current?.isConnected) {
+        event.preventDefault();
+        previousFocus.current.focus({ preventScroll: true });
+        previousFocus.current = null;
+      }
+    }}>
       <span className="lx-handle" aria-hidden="true" />
       <Dialog.Title className="lx-heading">Before you go</Dialog.Title>
       <Dialog.Close className="lx-close" aria-label="Close"><X aria-hidden="true" /></Dialog.Close>
@@ -86,5 +132,5 @@ export function LeadExit({ offers, enabled = true }: { offers: Offer[]; enabled?
    pages carry no offer. */
 const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|l)(?:\/|$)/;
 export function SiteExit({ pathname }: { pathname: string }) {
-  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} />;
+  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} />;
 }

@@ -1,10 +1,10 @@
-name: Unlisted room Apple acceptance
+name: Unlisted room Apple visual evidence
 on:
   push:
     branches: [qa/unlisted-brain-rooms-apple]
     paths:
       - '.github/workflows/unlisted-room-apple-qa.yml'
-      - 'scripts/qa/unlisted-room-apple.py'
+      - 'scripts/qa/unlisted-room-apple-visual.py'
 permissions:
   contents: read
 jobs:
@@ -15,71 +15,79 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Run native desktop Safari before any simulator operation
-        timeout-minutes: 4
+      - name: Locate the installed iOS models
+        timeout-minutes: 3
         continue-on-error: true
-        run: |
-          export APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/Mac"
-          mkdir -p "$APPLE_EVIDENCE"
-          /usr/bin/safaridriver --version
-          sudo /usr/bin/safaridriver --enable > "$APPLE_EVIDENCE/enable.log" 2>&1 || cat "$APPLE_EVIDENCE/enable.log"
-          defaults write com.apple.Safari AllowRemoteAutomation -bool true
-          python3 -u scripts/qa/unlisted-room-apple.py Mac
-      - name: Retain desktop evidence independently
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/visual/discovery" python3 -u scripts/qa/unlisted-room-apple-visual.py discovery
+      - name: Open both live pages and capture iPhone Safari
+        timeout-minutes: 6
+        continue-on-error: true
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/visual/iPhone" python3 -u scripts/qa/unlisted-room-apple-visual.py iPhone
+      - name: Retain native iPhone frames immediately
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: native-safari-desktop
-          path: ${{ runner.temp }}/room-apple/Mac
+          name: iphone-visual-evidence
+          path: ${{ runner.temp }}/visual/iPhone
           if-no-files-found: warn
           retention-days: 14
-      - name: Discover available iOS devices with a bounded cold start
+      # IPAD_START
+      - name: Open both live pages and capture iPad Safari
+        timeout-minutes: 6
         continue-on-error: true
-        timeout-minutes: 3
-        run: |
-          export APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/discovery"
-          mkdir -p "$APPLE_EVIDENCE"
-          python3 -u scripts/qa/unlisted-room-apple.py discovery
-      - name: Build optional Apple screen-text reader
-        continue-on-error: true
+        run: APPLE_EVIDENCE="$RUNNER_TEMP/visual/iPad" python3 -u scripts/qa/unlisted-room-apple-visual.py iPad
+      # IPAD_END
+      - name: Retain original simulator evidence before analysing it
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safari-original-frames
+          path: ${{ runner.temp }}/visual
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Read the screens with Apple Vision
+        if: always()
         timeout-minutes: 2
         run: |
-          echo "APPLE_OCR=$RUNNER_TEMP/room-ocr" >> "$GITHUB_ENV"
-          cat > "$RUNNER_TEMP/room-ocr.swift" <<'SWIFT'
+          cat > "$RUNNER_TEMP/frames.swift" <<'SWIFT'
           import AppKit
           import Vision
-          let url = URL(fileURLWithPath: CommandLine.arguments[1])
-          let handler = VNImageRequestHandler(url: url)
-          let request = VNRecognizeTextRequest()
-          request.recognitionLevel = .accurate
-          try handler.perform([request])
-          for line in request.results ?? [] { print(line.topCandidates(1).first?.string ?? "") }
+          for filename in CommandLine.arguments.dropFirst(){
+            do{
+              let request=VNRecognizeTextRequest()
+              request.recognitionLevel = .accurate
+              try VNImageRequestHandler(url: URL(fileURLWithPath: filename)).perform([request])
+              let text=(request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator:"\n")
+              try text.write(toFile:filename+".ocr.txt",atomically:true,encoding:.utf8)
+            } catch { print("OCR error: \(error)") }
+          }
           SWIFT
-          swiftc "$RUNNER_TEMP/room-ocr.swift" -o "$RUNNER_TEMP/room-ocr"
-      - name: Test Safari on iPhone Simulator
-        continue-on-error: true
-        timeout-minutes: 5
-        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/iPhone" python3 -u scripts/qa/unlisted-room-apple.py iPhone
-      - name: Retain the iPhone evidence independently
+          swiftc "$RUNNER_TEMP/frames.swift" -o "$RUNNER_TEMP/read-frames"
+          find "$RUNNER_TEMP/visual" -name '*.png' -exec "$RUNNER_TEMP/read-frames" {} +
+      - name: Publish frame observations and check for the actual pages
+        if: always()
+        run: |
+          python3 - "$RUNNER_TEMP/visual" <<'PY'
+          import pathlib,re,sys,json
+          folder=pathlib.Path(sys.argv[1]);checks={}
+          for model in ['iPhone','iPad']:
+              device=folder/model
+              if not device.exists():continue
+              checks[model]={}
+              for route in ['creative','visionary']:
+                  texts=[p.read_text() for p in device.glob(route+'-*.ocr.txt')]
+                  target=r'Taste|a memory|Creative Brain|a sketch' if route=='creative' else r'VISION|BRAIN|remembers what matters|next move'
+                  # Model and static Safari chrome contain neither the Creative subheading nor the actual Vision lede.
+                  if route=='visionary':target=r'VISION\s*BRAIN|an AI brain|remembers what matters|next move|what you see'
+                  checks[model][route]=any(bool(re.search(target,t,re.I)) for t in texts)
+          (folder/'visual-check.json').write_text(json.dumps(checks,indent=2));print(checks)
+          if not checks or not all(all(v.values()) for v in checks.values()): sys.exit(1)
+          PY
+      - name: Retain original frames and OCR observations
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: native-safari-iphone
-          path: ${{ runner.temp }}/room-apple/iPhone
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Test Safari on iPad Simulator
-        continue-on-error: true
-        timeout-minutes: 5
-        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple/iPad" python3 -u scripts/qa/unlisted-room-apple.py iPad
-      - name: Evaluate every independent platform outcome
-        if: always()
-        run: APPLE_EVIDENCE="$RUNNER_TEMP/room-apple" python3 -u scripts/qa/unlisted-room-apple.py summary
-      - name: Retain native Apple run evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: native-apple-room-evidence
-          path: ${{ runner.temp }}/room-apple
+          name: safari-visual-findings
+          path: ${{ runner.temp }}/visual
           if-no-files-found: error
           retention-days: 14

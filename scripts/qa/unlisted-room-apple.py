@@ -228,8 +228,6 @@ def simulator(device):
         command("xcrun","simctl","bootstatus",udid,"-b",timeout=145)
         row["booted"]=True
         write_json(OUT/"result.json",row)
-        for key in ("WebKitRemoteInspectorEnabled","WebKitRemoteAutomationEnabled","AllowRemoteAutomation"):
-            command("xcrun","simctl","spawn",udid,"defaults","write","com.apple.mobilesafari",key,"-bool","YES",timeout=7,check=False)
         # Keep actual simulator screenshots early even if a later automation handshake times out.
         for route in ROUTES:
             try:

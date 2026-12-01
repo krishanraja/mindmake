@@ -30,10 +30,19 @@ const template = readFileSync(resolve(distDir, "index.html"), "utf8").replace(
    preloads nothing is the failure mode this exists to remove. `crossorigin` is
    load-bearing, because a font fetch is anonymous CORS and a preload without
    it is a second download of the same file. */
-const stylesheetHref = (template.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"/) ?? [])[1];
-if (!stylesheetHref) {
-  throw new Error("dist/index.html carries no stylesheet link, so the font files cannot be found.");
+const viteManifestPath = resolve(distDir, ".vite/manifest.json");
+if (!existsSync(viteManifestPath)) {
+  throw new Error("dist/.vite/manifest.json is missing. `build.manifest` must stay on in vite.config.ts.");
 }
+const viteManifest = JSON.parse(readFileSync(viteManifestPath, "utf8"));
+const entryStylesheets = new Set(viteManifest["index.html"]?.css ?? []);
+// A route may also link a small, media-specific public stylesheet. Use the
+// Vite entry from the manifest for both the font lookup and insertion order.
+const entryStylesheetTag = [...template.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)]
+  .map(([tag]) => tag)
+  .find(tag => [...entryStylesheets].some(file => tag.includes('href="/' + file + '"')));
+if (!entryStylesheetTag) throw new Error("The Vite entry stylesheet is missing from dist/index.html.");
+const stylesheetHref = entryStylesheetTag.match(/href="([^"]+)"/)[1];
 const stylesheet = readFileSync(resolve(distDir, `.${stylesheetHref}`), "utf8");
 const LATIN_FACE = /url\((["']?)([^)"']*(?:(?:archivo|newsreader|source-serif-4)-latin-wght-normal|ibm-plex-mono-latin-400-normal)[^)"']*\.woff2)\1\)/g;
 const fontFiles = [...new Set([...stylesheet.matchAll(LATIN_FACE)].map((match) => match[2]))];
@@ -62,13 +71,6 @@ const shell = template.replace("</style>", `</style>\n    ${fontPreloads}`);
    after the entry's, which is the order the runtime would have produced, so a
    rule that wins a tie today still wins it. Anything already in the entry
    sheet is skipped rather than linked twice. */
-const viteManifestPath = resolve(distDir, ".vite/manifest.json");
-if (!existsSync(viteManifestPath)) {
-  throw new Error("dist/.vite/manifest.json is missing. `build.manifest` must stay on in vite.config.ts.");
-}
-const viteManifest = JSON.parse(readFileSync(viteManifestPath, "utf8"));
-const entryStylesheets = new Set(viteManifest["index.html"]?.css ?? []);
-const entryStylesheetTag = template.match(/<link rel="stylesheet"[^>]*>/)[0];
 
 /* The lazy module behind each indexed route, from the route table in
    src/App.tsx. A route added there and indexed but not named here would lose

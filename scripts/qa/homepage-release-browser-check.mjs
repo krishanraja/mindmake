@@ -72,13 +72,65 @@ try {
           const label = `${engine}-${viewport.width}x${viewport.height}${reducedMotion === 'reduce' ? '-reduced' : ''}`;
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
-          await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
+          const checkUnansweredFooter = viewport.width === 390 && reducedMotion === 'reduce';
+          if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
-          await page.waitForSelector('.hs-section', { timeout: 60000 });
+          await page.waitForSelector(viewport.width < 768 ? '.mm-ms-home' : '.hs-section', { timeout: 60000 });
           await settle(page);
           console.log(`Testing ${label}`);
           const observed = { label, viewport };
+
+          if (viewport.width < 768) {
+            const sheet = page.locator('.mm-ms-home');
+            const menu = sheet.locator('[data-mm-mobile-menu]');
+            const paper = sheet.locator('.mm-ms-paper');
+            const dock = sheet.locator('.mm-ms-dock');
+            assert(await sheet.isVisible(), label + ': mobile entrance is on screen');
+            for (const route of ['/visionary', '/creative']) {
+              assert(await sheet.locator('a[href="' + route + '"]').isVisible(), label + ': door ' + route);
+            }
+            assert(await sheet.getByRole('link', { name: /Brain Food: Weekly Digest/i }).getAttribute('href') === 'https://www.makeyourmindup.ai/#subscribe', label + ': the digest goes directly to signup');
+            await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+            await settle(page);
+            const before = await Promise.all([menu.boundingBox(), paper.boundingBox(), dock.boundingBox()]);
+            await page.evaluate(() => scrollBy({top: 180, behavior: 'instant'}));
+            await settle(page);
+            const after = await Promise.all([menu.boundingBox(), paper.boundingBox(), dock.boundingBox()]);
+            assert(before.every(Boolean) && after.every(Boolean) && Math.abs(before[0].y-after[0].y) < 2 &&
+              before[1].y-after[1].y > 100 && Math.abs(before[2].y-after[2].y) < 2, label + ': toolbar and actions stay put as the paper moves');
+            if (checkUnansweredFooter) {
+              // Opening/closing the menu and the brief must still work when
+              // an unanswered analytics choice is on screen above the dock.
+              const reachEnd = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+              await reachEnd();
+              await page.getByRole('region', { name: 'Privacy notice' }).waitFor();
+              await reachEnd();
+              await settle(page);
+            }
+            await menu.click();
+            await page.locator('.r3-navigation.is-open').waitFor();
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => document.activeElement?.hasAttribute('data-mm-mobile-menu'));
+            await openAndClose(page, label + '/mobile brief', sheet.locator('[data-mm-mobile-start]'));
+            if (checkUnansweredFooter) {
+              const notice = page.getByRole('region', { name: 'Privacy notice' });
+              assert(await notice.evaluate(node => getComputedStyle(node).position === 'static'), label + ': choice follows the footer');
+              await notice.getByRole('button', { name: 'Decline' }).click();
+              assert(await page.evaluate(() => localStorage.getItem('mindmake_consent')) === 'essential', label + ': privacy choice persisted');
+            }
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ': mobile sheet fits');
+            if (reducedMotion === 'reduce') {
+              const shot = path.join(evidence, 'sheet-' + label + '.png');
+              await page.screenshot({ path: shot });
+              screenshots.push(path.relative(root, shot).split(path.sep).join('/'));
+            }
+            observed.mobileSheet = true;
+            // Direct links to the existing evidence still expose the full original
+            // page. Exercise the inherited mobile contract through that entry.
+            await page.goto(new URL('/#ways', origin).href);
+            await page.locator('#ways').waitFor();
+          }
 
           assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
           const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#ways-title', '#words-title', '#hs-get-title', '#footer'].map(selector => {
@@ -182,7 +234,7 @@ try {
 } catch (error) { failures.push(error.stack); }
 finally { server?.kill(); }
 
-const sourceFiles = ['src/pages/Index.tsx', 'src/components/homepage-release/markup.ts', 'src/components/homepage-release/runtime.js', 'src/components/homepage-release/component-styles.css', 'src/components/homepage-release/page.css', 'src/components/homepage-release/integration.css', 'src/components/homepage-release/homepageSections.ts', 'src/components/homepage-release/homepageSections.css', 'src/components/leadership-chapters/leadershipChapters.ts', 'src/styles/new-age-leadership-r5.css'];
+const sourceFiles = ['src/pages/Index.tsx', 'src/components/homepage-release/MobileBrainEntrance.tsx', 'public/brain-rooms/mobile-sheet.js', 'public/brain-rooms/mobile-sheet.css', 'src/components/homepage-release/markup.ts', 'src/components/homepage-release/runtime.js', 'src/components/homepage-release/component-styles.css', 'src/components/homepage-release/page.css', 'src/components/homepage-release/integration.css', 'src/components/homepage-release/homepageSections.ts', 'src/components/homepage-release/homepageSections.css', 'src/components/leadership-chapters/leadershipChapters.ts', 'src/styles/new-age-leadership-r5.css'];
 const hashes = {};
 for (const file of sourceFiles) hashes[file] = createHash('sha256').update(await readFile(path.join(root, file))).digest('hex');
 const candidateDigest = createHash('sha256').update(JSON.stringify(hashes)).digest('hex');

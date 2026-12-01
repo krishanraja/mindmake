@@ -1,0 +1,101 @@
+/* Each room reuses its original art. The shared sheet owns scrolling and the dock. */
+@media (min-width: 768px) {
+  .room-sheet-dock, .mm-ms-spacer, .mm-ms-grip, .v-sheet-opening { display: none; }
+}
+@media (max-width: 767px) {
+  .room-vision [data-mm-mobile-sheet],
+  .room-creative [data-mm-mobile-sheet] {
+    --mm-ms-top: var(--house-header);
+    --mm-ms-shelf: clamp(280px, 48svh, 450px);
+  }
+  .room-vision [data-mm-mobile-sheet] { --mm-ms-paper-bg: #e8e4f3; }
+  .room-creative [data-mm-mobile-sheet] { --mm-ms-paper-bg: #f4eee1; }
+  .room-sheet-paper { color: #261f30; }
+  .room-sheet-dock a:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+  .room-vision main { overflow: visible; background: #0b0911; }
+  .room-vision .v-hero.mm-ms-stage {
+    inset-inline: 0; top: var(--mm-ms-top); bottom: auto; height: calc(var(--mm-ms-shelf) - var(--mm-ms-top));
+    min-height: 0; background: #100d1a;
+  }
+  .room-vision .v-frame {
+    display: flex; flex-direction: column; align-items: center;
+    background: radial-gradient(ellipse at 50% 54%,#251b34,#100d1a 65%); clip-path: none;
+  }
+  .room-vision .v-frame h1 { display: block; flex: none; padding: 11px var(--gutter) 0; width:100%; }
+  .room-vision .v-frame h1 span, .v-sheet-opening h1 span {
+    position: static; font: inherit; text-transform: none; letter-spacing: inherit;
+  }
+  .room-vision .v-frame h1, .v-sheet-opening h1 {
+    font: 620 clamp(38px,10.8vw,66px)/1 var(--atelier-display);
+    letter-spacing: -.038em;
+  }
+  .room-vision .v-lede { position: static; pointer-events: auto; max-width: 36ch; font: 430 clamp(16px,4.5vw,22px)/1.35 var(--atelier-body); }
+  .room-vision .v-frame .v-lede { flex: none; width: 100%; max-width: none; padding: 6px var(--gutter); font-size: 14px; }
+  .room-vision .v-organism {
+    position: relative; inset: auto; width: min(96%,590px); min-height: 0; flex: 1;
+    transform: scale(var(--mm-sheet-open,1)); transform-origin: 50% 0%;
+  }
+  .room-vision .v-enter { display: none; }
+  .v-sheet-opening:not(:empty) { padding: 3px var(--gutter) 0; }
+  .v-sheet-opening h1 { color: #201a30; margin: 0 0 11px; }
+  .v-sheet-opening .v-lede { color: #5c5269; }
+  .v-sheet-opening .v-lede strong { color: #241d33; font-weight: 550; }
+  .room-vision .v-story, .room-vision .v-gates { padding-top: clamp(32px,8vw,55px); }
+  .room-vision .v-intro, .room-vision .v-gate-intro { display:block; margin-bottom:18px; }
+  .room-vision .v-intro h2,.room-vision .v-gate-intro h2 {
+    font: 600 clamp(29px,7.8vw,48px)/1.05 var(--atelier-display); letter-spacing:-.035em;
+  }
+  .room-vision .v-intro h2 br,.room-vision .v-gate-intro h2 br { display:none; }
+  .room-vision .v-intro h2 em::before,.room-vision .v-gate-intro h2 em::before { content:" "; }
+  .room-vision .v-intro > p,.room-vision .v-gate-intro > p { margin-top:9px; max-width:43ch; font:430 16px/1.35 var(--atelier-body); }
+  .room-vision .v-shard { clip-path:none; min-height:0; padding-block:24px; gap:18px; }
+  .room-vision .v-shard figcaption { font:550 clamp(22px,5.8vw,36px)/1.12 var(--atelier-display); max-width:26ch; }
+  .room-vision .v-light-table { width:min(100%,460px); }
+  .room-vision .v-evidence summary { min-height:44px; display:list-item; align-content:center; }
+  .room-vision .v-focus { margin-bottom:0; }
+  .room-creative main { background:#d6ceba; }
+  .room-creative .studio { display:contents; }
+  .room-creative .studio::after { display:none; }
+  .room-creative .studio-portrait.mm-ms-stage {
+    position:fixed; top:var(--mm-ms-top); bottom:auto; inset-inline:0;
+    display:flex; justify-content:center; align-items:flex-start;
+    width:100%; height:calc(var(--mm-ms-shelf) - var(--mm-ms-top)); min-height:0;
+    background:radial-gradient(ellipse at 47% 49%,#ece4d2,#c9bfa8 72%); z-index:0;
+  }
+  .room-creative .studio-portrait .mm-scope {
+    display:block; flex:none; width:auto; height:100%; max-height:none; max-width:100%; aspect-ratio:10/11;
+    transform:scale(var(--mm-sheet-open,1)); transform-origin:50% 0%;
+  }
+  .room-creative .stage-line { display:block; }
+  .room-creative .studio-copy {
+    width:100%; max-width:48rem; margin:auto; padding:3px max(var(--house-edge),5.5vw) 31px;
+    color:#2c261f; --ink:#2c261f; --soft:#635647; --accent:#954c2c; --rule:#b4a796;
+  }
+  .room-creative .channel { font:600 .84rem/1.12 var(--atelier-label); }
+  .room-creative h1 { margin:10px 0 12px; font:620 clamp(39px,10.7vw,65px)/1 var(--atelier-display); letter-spacing:-.038em; }
+  .room-creative h1 br { display:none; }
+  .room-creative .offer { font:430 clamp(16px,4.5vw,22px)/1.35 var(--atelier-body); max-width:39ch; }
+  .room-creative .connection { margin-top:24px; }
+  .room-creative .fragments { align-items:flex-end; gap:clamp(20px,7vw,45px); }
+  .room-creative .fragments span,.room-creative .caption { font-size:.84rem; }
+  .room-creative .signature { margin-top:13px; padding-top:11px; }
+  .room-creative .connection figcaption { min-height:44px; font-size:.88rem; }
+  .room-creative .old-mark.still-mark { fill:#39312a; }
+  .room-creative .new-mark.still-mark { fill:#82391f; }
+  .room-creative main > .room-closing { z-index:2; }
+  .room-creative .room-closing { --close-paper:#ece4d4; }
+  .room-closing { padding-bottom:calc(82px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  /* Fit the sculpture inside the initial reveal. Only the paper moves afterwards. */
+  [data-mm-mobile-sheet] {
+    --room-quiet-art: clamp(40px, calc(27svh - var(--mm-ms-top)), calc(var(--mm-ms-shelf) - var(--mm-ms-top)));
+  }
+  .room-creative .studio-portrait .mm-scope,
+  .room-vision .v-organism {
+    height: var(--room-quiet-art);
+    flex: none;
+    transform: none;
+  }
+}

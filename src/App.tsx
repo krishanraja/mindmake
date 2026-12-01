@@ -156,7 +156,12 @@ export function ScrollToLocation() {
         };
         restore();
       } else {
-        window.scrollTo(0, 0);
+        // The phone entrance sets its first position from the measured paper.
+        // A later parent effect must not reset that initial artwork reveal.
+        const nativeEntry = window.performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+        const freshPhoneHome = pathname === "/" && !changedRoute && !window.location.search &&
+          (!nativeEntry || nativeEntry.type === "navigate") && window.matchMedia?.("(max-width: 767px)").matches;
+        if (!freshPhoneHome) window.scrollTo(0, 0);
       }
       if (!changedRoute) return () => window.cancelAnimationFrame(restoreFrame);
 

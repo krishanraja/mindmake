@@ -127,8 +127,8 @@ export const testimonials: Testimonial[] = [
   {
     id: "thrave",
     family: "client",
-    name: "Louisa Thrave",
-    role: "CEO, Media",
+    name: "Louisa Garrett",
+    role: "CRO, Media",
     consent: "recorded",
     excerpt: "weighing up between a life coach, business coach, or an AI coach, choose mindmake. You'll get all three.",
     full: "If you're deciding what next step to take to drive stronger business outcomes, and weighing up between a life coach, business coach, or an AI coach, choose mindmake. You'll get all three.",

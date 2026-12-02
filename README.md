@@ -42,7 +42,7 @@ immutable source and use its deterministic production adapter.
 
 | Route | Purpose |
 |---|---|
-| / | The R3 opening (film, six-line headline, both doors, the way in), then "Every new technology asks us to change how we think." (four eras carousel), "We build yours with you in 30 days." (with "A rule worth keeping" and the six-wish chooser "What would you do more of?") and "What the work made possible." (three results, client voices, the way to explore and start); nothing pins |
+| / | The R3 opening (film, six-line headline, both doors, the way in), then "Every new technology asks us to change how we think." (four eras carousel), "Ways an AI brain can level you up." (six tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Start your brief"); nothing pins |
 | /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the liquid Brain (North Star and five parts) under "Your AI brain knows how you think.", then the 30-day Sprint and the stories by wish |
 | /ai-gtm | Build your AI business: "Make it, share it, and get paid for it.", production, distribution and monetisation, then one decision from brief to return in the 30-day Sprint |
 | /new-age-leadership | The people and AI companion narrative, with its own pinned history, reach and practice chapters and the stories |

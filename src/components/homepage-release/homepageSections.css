@@ -873,9 +873,11 @@
   .mm-homepage-release .hs-ways .vs-tilt-card { --vs-tilt-card-w: min(72vw, 280px); }
 }
 
-/* 3. In their words (moved from /case-studies on 2026-11-28): one quote in
-   front, every quote in one cell so the box never changes size, then the
-   count and the attendees' businesses drifting past. */
+/* 3. The close (2026-12-02): the 30 days headline and its line, then one
+   quote in front, every quote in one cell so the box never changes size, then
+   the count and the attendees' businesses drifting past, then the way in.
+   The section also carries .hs-build (src/styles/journey.css), whose ground
+   and stacking it takes. */
 .mm-homepage-release .hs-words { --hs-ground: #0b1812; --hs-rail-ground: var(--hs-ground); z-index: 3; background: var(--hs-ground); }
 .mm-homepage-release .hs-words .hs-inner { padding-bottom: var(--hs-sheet-lap); }
 .mm-homepage-release .hs-words-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -938,10 +940,3 @@
   .mm-homepage-release .hs-words-nav button { width: 44px; height: 44px; }
   .mm-homepage-release .hs-words blockquote p { font-size: 17px; }
 }
-
-/* 4. The close: one client voice on a hairline, then the way in. */
-.mm-homepage-release .hs-closing-voice {
-  margin: 0; padding-top: 14px; border-top: 1px solid var(--hs-line);
-  color: var(--hs-cream-2); font: 400 clamp(17px, 1.35vw, 20px) / 1.4 var(--r3-serif); text-wrap: balance;
-}
-.mm-homepage-release .hs-closing-voice q { color: var(--hs-cream); quotes: "\201C" "\201D"; }

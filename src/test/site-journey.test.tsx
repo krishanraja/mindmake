@@ -8,11 +8,11 @@ import Blog from "@/pages/Blog";
 import corpus from "@/content/answers.json";
 import { ideas } from "@/lib/ideas";
 
-/* The homepage carries four sheets since 2026-11-28 (Krish: the ways cards
-   and the client words join it ahead of the 30 days); every other page keeps
-   three. Each closes its last section with the brief and one onward link. */
+/* The homepage carries three sheets since 2026-12-02 (Krish: the client
+   words fold into the 30 days), like every other page. Each closes its last
+   section with the brief and one onward link. */
 const routes = [
-  ["/", ".hs-section", 4],
+  ["/", ".hs-section", 3],
   ["/ai-brain", ".product-section"],
   ["/new-age-leadership", 'section[aria-label="The problem"], section[aria-label="How it works"], section[aria-label="What you keep"]'],
   ["/2-minute-ai-upgrade-toolkit", ".journey-room"],

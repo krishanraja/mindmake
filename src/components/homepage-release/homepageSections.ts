@@ -363,9 +363,10 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
       const box = card.getBoundingClientRect();
       return box.width > 0 && box.left >= -2 && box.right <= innerWidth + 2 && box.top < innerHeight && box.bottom > 0;
     });
-    fresh.forEach(({ card, set }, index) => {
+    fresh.forEach(({ card, set }) => {
       shown.add(card);
-      const wait = Math.max(0, queue - performance.now()) + index * 160;
+      /* One card after another, 160ms apart, however many arrive at once. */
+      const wait = Math.max(0, queue - performance.now());
       queue = performance.now() + wait + 160;
       setTimeout(() => fill(card, () => setTimeout(() => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }, 200)), wait);
     });

@@ -28,7 +28,7 @@ Every use case and result reads its quote and role from `src/data/testimonials.t
 by id. Do not maintain a separately edited quote anywhere else.
 
 **Named clients, consent-gated.** Steph Darmanin, Dipti Divekar, James Gates
-and Louisa Thrave are named clients with recorded consent, which crosses the
+and Louisa Garrett are named clients with recorded consent, which crosses the
 "client outcomes stay anonymous" rule above. The exception is narrow and mechanical: a client in the
 `client` family renders only where `consent` reads `recorded`, and
 `publishableTestimonials` drops any that does not. A named client without

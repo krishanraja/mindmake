@@ -5,8 +5,8 @@ import { WAYS } from "@/data/ways";
 
 /* "Ways an AI brain can level you up." (Krish, 2026-11-28): one card per
    wish, each front a promise of fewer than ten words, each back its story in
-   the record's own words; "In their words." follows it on the homepage, and
-   nothing links to the retired /case-studies. */
+   the record's own words; the 30 days, with the client quotes, follows it on
+   the homepage (2026-12-02), and nothing links to the retired /case-studies. */
 describe("homepage ways and words", () => {
   it("gives every wish one card whose front is under ten words", () => {
     const wishes = new Set<string>(SITUATIONS.map((wish) => wish.id));
@@ -31,12 +31,13 @@ describe("homepage ways and words", () => {
     }
   });
 
-  it("orders the sections ways, words, then the 30 days and the close", () => {
+  it("orders the sections ways, then the 30 days with the client words and the close", () => {
     const html = homepageSectionsMarkup();
     const at = (needle: string) => html.indexOf(needle);
     expect(at('id="ways"')).toBeGreaterThan(at('id="history"'));
     expect(at('id="words"')).toBeGreaterThan(at('id="ways"'));
     expect(at("We build yours with you in")).toBeGreaterThan(at('id="words"'));
+    expect(at('class="hs-words-stack"')).toBeGreaterThan(at("We build yours with you in"));
     expect(html).toContain('Ways an AI brain can level <span class="hs-ul">you</span> up.');
     expect(html.match(/class="vs-tilt-card"/g)?.length).toBe(WAYS.length);
     expect(html).not.toContain("/case-studies");

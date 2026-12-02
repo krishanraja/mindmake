@@ -26,6 +26,12 @@ const HEADING_RULINGS: Partial<Record<UseCaseId, { status: "pending" | "approved
   "C-10": { status: "approved", text: "Someone new to AI now talks their own dashboard into existence, anchored to their north star values." },
 };
 
+/* Attribution corrections Krish made after the export, keyed by quote id. */
+const ATTRIBUTION_RULINGS: Record<string, string> = {
+  // Krish, 2026-12-02: "Louisa Thrave should be changed to Louisa Garrett, and her title is CRO".
+  "Q-thrave": "Louisa Garrett, CRO, Media",
+};
+
 const EVIDENCE: Record<UseCase["evidence"], RegExp> = {
   result: /^Result on the record: `R-[a-z-]+`\.$/,
   "practice-account": /^Krish’s own account\.$/,
@@ -63,7 +69,7 @@ function quoteProblems(voice: Testimonial | undefined, source: FixtureQuote): st
   if (voice.full !== source.full) problems.push(`${source.id} full`);
   if (voice.excerpt !== source.excerpt) problems.push(`${source.id} excerpt`);
   if (voice.family !== source.relationship) problems.push(`${source.id} relationship`);
-  if (attribution(voice) !== source.attribution) problems.push(`${source.id} attribution`);
+  if (attribution(voice) !== (ATTRIBUTION_RULINGS[source.id] ?? source.attribution)) problems.push(`${source.id} attribution`);
   if ((voice.featured?.excerpt ?? null) !== source.featuredExcerpt) problems.push(`${source.id} featured excerpt`);
   if (JSON.stringify(voice.useCaseExcerpts ?? {}) !== JSON.stringify(source.useCaseExcerpts)) problems.push(`${source.id} use-case excerpts`);
   for (const part of [voice.excerpt, voice.featured?.excerpt, ...Object.values(voice.useCaseExcerpts ?? {})]) {
@@ -133,6 +139,9 @@ describe("use cases and quotes match the content source", () => {
     expect(quoteProblems({ ...gates, full: gates.full.replace("halt", "stop") }, sGates)).toContain("Q-gately full");
     expect(quoteProblems({ ...gates, excerpt: "not in the quote" }, sGates)).toContain("Q-gately part not in full");
     expect(quoteProblems(undefined, sGates)).toEqual(["Q-gately missing"]);
+    const louisa = testimonials.find((voice) => voice.id === "thrave")!;
+    const sLouisa = fixture.quotes.find((quote) => quote.id === "Q-thrave")!;
+    expect(quoteProblems({ ...louisa, name: "Louisa Thrave", role: "CEO, Media" }, sLouisa)).toEqual(["Q-thrave attribution"]);
   });
 });
 

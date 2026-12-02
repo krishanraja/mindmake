@@ -48,13 +48,12 @@ section supersedes them.
   and **Build your AI business** ("Make, share and earn from your work with
   AI."), converted by `scripts/qa/build-homepage-release.mjs`. The footer
   statement reads "Keep the final say on your best work."
-- Homepage sections (`homepageSections.ts`): "Every new technology asks us to
-  change how we think." (the four eras); "We build yours with you in 30 days."
-  ("A rule worth keeping" and the chooser "What would you do more of?", six
-  wishes linking to `/case-studies?wish=<id>`); "What the work made possible."
-  (C-15, C-18 and C-16, two client voices, "Explore what leaders built",
-  "Start your brief", "Inside an AI brain →"). The floating Brain orb asking
-  "Where do you want to start?" is gone from the homepage.
+- Homepage sections (`homepageSections.ts`, 2 December 2026): "Every new
+  technology asks us to change how we think." (the four eras); "Ways an AI
+  brain can level you up." (six tilt cards); "We build yours with you in 30
+  days." (its line, the client quotes one at a time, the 4000+ count and the
+  logo rail, "Start your brief", "Inside an AI brain →"). The floating Brain
+  orb asking "Where do you want to start?" is gone from the homepage.
 - `/ai-brain` is `src/pages/AiBrainLocked.tsx`: "Teach your AI what experience
   taught you.", "The questions only you can answer.", "Your AI brain knows how
   you think." with the liquid Brain (North Star and five parts), then the

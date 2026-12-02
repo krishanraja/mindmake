@@ -5,6 +5,13 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-02: the client words fold into the 30 days; Louisa Garrett
+
+- Krish, 2 December 2026: "the 30 days headline - subheading, logo carousel, and one quote board are all that is really needed". "In their words." and "We build yours with you in 30 days." become one section: the 30 days headline and its line, the quote board, the 4000+ count and the logo rail, then the close every page shares ("Start your brief", "Inside an AI brain →", kept because `site-journey` requires each page to end on it). "A rule worth keeping" and the second closing quote (the publisher's C-17 excerpt) went. The homepage has three sheets again. `#words` still lands on the quotes.
+- Replaced in `03_DESIGN_CONTRACT.md`: the third ("In their words.") and fourth (the 30 days with "A rule worth keeping" and one client voice) sheets.
+- Krish, 2 December 2026: "Louisa Thrave should be changed to Louisa Garrett, and her title is CRO". Her quote now reads "Louisa Garrett, CRO, Media"; the stories export fixture keeps the name it was supplied with, and `use-case-parity` carries the correction as an attribution ruling. Her record keeps the id `thrave`.
+- Found, not caused here: `qa:line-breaks` reports the eras, ways and quotes absent at 390x844 and 360x780, because the mobile sheet (#358) replaces those sections on a phone. Desktop and laptop click every quote.
+
 ## 2026-11-28: the curtain switched off; mindmake on the Codex lane; Higgsfield share
 
 - Krish, 28 November 2026 ("Page loading is important"): `CURTAIN=false` in `index.html`'s entrance script. Its strips have been `display: none` since 11 November, so every page but `/` asked for a curtain it never showed and held `mm-covered` on `<html>` for 1.1s; `first-second-check` flagged it on `/ai-brain` and `/about`. The type arrival is unchanged.

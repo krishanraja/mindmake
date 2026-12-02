@@ -75,7 +75,6 @@
   .journey-questions details > p { position: absolute; inset: 0 0 auto 52%; padding: 16px 0; border-top: 1px solid var(--mm-seam); font: 400 clamp(22px,2vw,30px)/1.32 var(--mm-serif); }
 }
 .mm-homepage-release .hs-build .hs-inner { padding-bottom: var(--hs-sheet-lap); }
-.mm-homepage-release .hs-build .journey-detail { margin-block: 10px 20px; }
 .mm-site :is(.mm-idea-entry, .lx-card, .uc-card-link):focus-visible, .wish-paths a:focus-visible, .mm-about-references:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 700px) {
   .wish-paths > div, .mm-site .mm-ideas-list, .journey-questions { grid-template-columns: 1fr; }

@@ -142,17 +142,17 @@ try {
           }
 
           assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
-          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#ways-title', '#words-title', '#hs-get-title', '#footer'].map(selector => {
+          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#ways-title', '#hs-get-title', '#footer'].map(selector => {
             const node = document.querySelector(selector);
             return node ? node.getBoundingClientRect().top + scrollY : null;
           }));
           observed.order = order;
-          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, four sheets and footer in order (${order.join(', ')})`);
+          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, three sheets and footer in order (${order.join(', ')})`);
 
           /* Nothing pins: each section moves exactly as far as the page does. */
           const sticky = await page.evaluate(() => [...document.querySelectorAll('.mm-homepage-release main *')].filter(node => getComputedStyle(node).position === 'sticky').map(node => node.className || node.tagName));
           assert(!sticky.length, `${label}: nothing on the page is sticky (${sticky.slice(0, 3).join(', ')})`);
-          for (const selector of ['.hs-problem', '.hs-ways', '.hs-words', '.hs-build']) {
+          for (const selector of ['.hs-problem', '.hs-ways', '.hs-build']) {
             const section = page.locator(selector);
             await section.scrollIntoViewIfNeeded();
             await page.evaluate(() => scrollBy({ top: -120, behavior: 'instant' }));

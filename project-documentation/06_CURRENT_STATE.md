@@ -84,14 +84,13 @@ detail and `01_CANON.md` the exact copy.
   your AI brain out of it, for the people who shape creative work, culture and
   sport.", one door (the AI brain's; 28 November 2026), **Start building your AI brain** with "Free and
   private. It starts with a read of your business." beneath, and a publication
-  line), then four sheets (28 November 2026): "Every new technology asks us
+  line), then three sheets (2 December 2026): "Every new technology asks us
   to change how we think." with the four eras as a carousel on their
   pictures; "Ways an AI brain can level you up.", six tilt cards, one per wish,
   each a bright picture and a promise under ten words that turns over to its
-  anchor story (`src/data/ways.ts`); "In their words.", the client quotes one
-  at a time, the 4000+ count and the logo rail; and "We build yours with you
-  in 30 days." with "A rule worth keeping", one client voice, "Start your
-  brief" and "Inside an AI brain →"; then the footer. Nothing on it pins.
+  anchor story (`src/data/ways.ts`); and "We build yours with you in 30 days."
+  with its line, the client quotes one at a time, the 4000+ count and the logo
+  rail, "Start your brief" and "Inside an AI brain →"; then the footer. Nothing on it pins.
 - `/ai-brain` (`src/pages/AiBrainLocked.tsx`, title "Build your AI brain";
   rebuilt 28 November 2026): the hero film playing again, "Teach your AI
   what experience taught you." and one sentence; the homepage's sheets; "The

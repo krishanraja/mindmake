@@ -4,7 +4,7 @@ import { heroStartMarkup, homepageSectionsMarkup, mastheadSubscribeMarkup, mount
 import { leadershipChaptersMarkup, mountLeadershipChapters, organisationGridMarkup, practiceRest, practiceSweep } from "@/components/leadership-chapters/leadershipChapters";
 import { readFileSync } from "node:fs";
 
-describe("the homepage in four sheets", () => {
+describe("the homepage in three sheets", () => {
   afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ""; });
 
   /* Ruling (2026-10-24): "drastically simplify everything here to be probably
@@ -12,8 +12,10 @@ describe("the homepage in four sheets", () => {
      the reader gets, then the R3 footer. */
   /* Krish, 2026-11-28: the ways cards and the client words join the
      homepage, ahead of the 30 days, in place of the wish chooser, the three
-     results and /case-studies. */
-  it("runs the opening, the four sheets and the footer, in that order", () => {
+     results and /case-studies. Krish, 2026-12-02: the client words fold into
+     the 30 days, which keeps its headline, its line, one quote board and the
+     attendees' businesses. */
+  it("runs the opening, the three sheets and the footer, in that order", () => {
     const at = (needle: string) => homepageMarkup.indexOf(needle);
     expect(at('id="opening"')).toBeGreaterThan(-1);
     expect(at('id="hs-problem-title"')).toBeGreaterThan(at('id="opening"'));
@@ -22,9 +24,10 @@ describe("the homepage in four sheets", () => {
        the order is read from the words, without the marks' own tags. */
     const sections = homepageSectionsMarkup();
     const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1");
-    const order = ["Every new technology asks us to change how we think.", "Ways an AI brain can level you up.", "In their words.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
+    const order = ["Every new technology asks us to change how we think.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
     expect(order.every((index, i) => index > -1 && (i === 0 || index > order[i - 1]))).toBe(true);
-    expect(sections.match(/<section\b/g)).toHaveLength(4);
+    expect(sections.match(/<section\b/g)).toHaveLength(3);
+    for (const cut of ["In their words.", "A rule worth keeping", "hs-closing-voice"]) expect(sections, cut).not.toContain(cut);
     /* Krish, 2026-11-11: the chief of staff section moved to /ai-brain. */
     expect(words).not.toContain("Your AI brain knows how you think.");
     expect(sections).toContain('id="history"');
@@ -73,11 +76,15 @@ describe("the homepage in four sheets", () => {
     expect(tiles[0].getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("closes on one client voice and the shared way forward", () => {
+  it("closes on the 30 days, one quote board, the attendees' businesses and the shared way forward", () => {
     const root = document.createElement("div");
     root.innerHTML = homepageSectionsMarkup();
-    expect(root.querySelector(".hs-closing-voice q")?.textContent)
-      .toBe("We started with immersive AI sessions, which led to a broader project where our team took ownership and accountability.");
+    const close = root.querySelector(".hs-build")!;
+    expect(close.querySelector("h2")?.id).toBe("hs-get-title");
+    expect(close.querySelectorAll(".hs-words-stack")).toHaveLength(1);
+    expect(root.querySelectorAll(".hs-words-stack")).toHaveLength(1);
+    expect(close.querySelector(".hs-logos")).not.toBeNull();
+    expect([...close.children[0].children].map((node) => node.className)).toEqual(["hs-words-head", "hs-lede", "hs-words-stack", "hs-count", "hs-logos", "journey-end"]);
     expect(root.querySelector(".hs-build .journey-end button")?.textContent).toBe("Start your brief");
     expect(root.querySelector(".hs-build .journey-end a")?.getAttribute("href")).toBe("/ai-brain");
     expect(root.querySelector(".wish-paths")).toBeNull();

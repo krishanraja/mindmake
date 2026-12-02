@@ -4,7 +4,7 @@ import calculatorImage from "../../../prototypes/website-redesign-recovery/new-a
 import satnavImage from "../../../prototypes/website-redesign-recovery/new-age-leadership/media/history-satnav-s2.webp";
 import latestIssue from "@/data/latestIssue.json";
 import { attendeeBrands } from "@/data/rebuildProof";
-import { canShowStoryQuote, featuredQuotes, publicClientQuotes, testimonials } from "@/data/testimonials";
+import { canShowStoryQuote, featuredQuotes, publicClientQuotes } from "@/data/testimonials";
 import { partSlug, WAYS, type BrainPart, type WayCard } from "@/data/ways";
 import { PUBLICATION_URL, START_LABEL, SUBSCRIBE_LABEL } from "@/lib/publicLinks";
 import { placeholderFor, srcsetFor } from "@/lib/responsiveImages";
@@ -15,21 +15,21 @@ import { mountTiltCards } from "@/lib/tiltCard";
 import { revealOnArrival } from "@/hooks/useReveal";
 
 /**
- * The homepage after its opening, in two sections since 2026-11-11 (three
- * from Ruling, Krish, 2026-10-24: "drastically simplify everything here to be
- * probably three sections"; every page answers what problem it solves, how it solves it, and
- * what the reader gets and how they know it works).
+ * The homepage after its opening, in three sections since 2026-12-02 (Ruling,
+ * Krish, 2026-10-24: "drastically simplify everything here to be probably
+ * three sections"; every page answers what problem it solves, how it solves
+ * it, and what the reader gets and how they know it works).
  *
- * 1. The problem: right now your AI is an intern, and we have been here
- *    before. The four eras of the old history chapter, each on its own picture
- *    from that chapter, in a carousel swiped through time from left to right;
- *    a tile turns on a tap; nothing pins ("keeping a user here for so long
- *    through the scroll... is not worth it").
- * 2. What you get: three true results, each on its story's own picture, then
- *    a floating piece of the living Brain asking where to start (yourself or
- *    your business), and a band that is only about exploring what leaders
- *    built (Krish, 2026-11-11: the section's button went, "the call to action
- *    is now taken care of by the floating blob orb").
+ * 1. The problem: we have been here before. The four eras of the old history
+ *    chapter, each on its own picture from that chapter, in a carousel swiped
+ *    through time from left to right; a tile turns on a tap; nothing pins
+ *    ("keeping a user here for so long through the scroll... is not worth
+ *    it").
+ * 2. How it helps: "Ways an AI brain can level you up.", one card per way.
+ * 3. What you get and how you know: "We build yours with you in 30 days.",
+ *    the client quote board, the attendees' businesses and the way in
+ *    (Krish, 2026-12-02: "the 30 days headline - subheading, logo carousel,
+ *    and one quote board are all that is really needed").
  *
  * "Your AI brain knows how you think." moved to /ai-brain on
  * 2026-11-11 (src/components/mindmake/chiefOfStaff.ts).
@@ -57,18 +57,14 @@ const ERAS = [
 ] as const;
 
 
-/** The close's one voice: the publisher, in its approved story excerpt. */
-const CLOSING_VOICE = (() => {
-  const voice = testimonials.find(record => record.id === "publisher-ops")!;
-  const quote = voice.useCaseExcerpts!["C-17"]!;
-  return canShowStoryQuote(quote) ? { quote, who: voice.role } : undefined;
-})();
-
 /**
- * "In their words." (moved from /case-studies on 2026-11-28): every client
- * quote that may be shown whole, featured voices first, one in front at a
- * time. All of them share one cell, so the box is always the height of the
- * longest and a turn moves nothing.
+ * The client quotes (moved from /case-studies on 2026-11-28): every one that
+ * may be shown whole, featured voices first, one in front at a time. All of
+ * them share one cell, so the box is always the height of the longest and a
+ * turn moves nothing. Since 2026-12-02 (Krish) they sit in the 30 days
+ * section, under its headline, with the attendees' businesses; the separate
+ * "In their words." heading, "A rule worth keeping" and the second closing
+ * quote went.
  */
 const QUOTES = [...featuredQuotes, ...publicClientQuotes.filter((voice) => !voice.featured)].filter((voice) => canShowStoryQuote(voice.full));
 
@@ -157,13 +153,17 @@ const quoteMarkup = (voice: (typeof QUOTES)[number], index: number) =>
 
 const logoCells = (copy: boolean) => attendeeBrands.map((brand) => `<li class="hs-logo-cell"><img src="${esc(brand.logo)}" alt="${copy ? "" : esc(brand.name)}" loading="eager" decoding="async"${brand.scale ? ` style="height:calc(var(--hs-logo-h) * ${brand.scale})"` : ""} /></li>`).join("");
 
-const wordsMarkup = () => `<section id="words" class="hs-section hs-words" aria-labelledby="words-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="words-title" class="hs-title">In their words.</h2><div class="hs-words-nav"><button type="button" data-hs-words-step="-1" aria-label="Previous quote" disabled>←</button><p aria-live="polite" aria-atomic="true"><span data-hs-words-at>1</span> of ${QUOTES.length}</p><button type="button" data-hs-words-step="1" aria-label="Next quote">→</button></div></div><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div></div></section>`;
+const quoteNav = () => `<div class="hs-words-nav"><button type="button" data-hs-words-step="-1" aria-label="Previous quote" disabled>←</button><p aria-live="polite" aria-atomic="true"><span data-hs-words-at>1</span> of ${QUOTES.length}</p><button type="button" data-hs-words-step="1" aria-label="Next quote">→</button></div>`;
+
+/* The close (Krish, 2026-12-02): one section, the 30 days headline and its
+   line, the quote board, the attendees' businesses, then the way in. */
+const closeMarkup = () => `<section id="words" class="hs-section hs-words hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="hs-get-title" class="hs-title">We build yours with you in <span class="hs-ul">30 days</span>.</h2>${quoteNav()}</div><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div><div class="journey-end"><button type="button" class="mm-button" data-mm-primary data-start-route="brain">Start your brief</button><a href="/ai-brain">Inside an AI brain <span aria-hidden="true">→</span></a></div></div></section>`;
 
 const waysMarkup = () => `<section id="ways" class="hs-section hs-ways" aria-labelledby="ways-title"><div class="hs-inner"><h2 id="ways-title" class="hs-title">Ways an AI brain can level <span class="hs-ul">you</span> up.</h2><div class="hs-rail" data-hs-rail><ul class="hs-ways-track" data-hs-rail-track aria-label="Ways an AI brain helps, one card each; turn a card for its story">${WAYS.map(wayMarkup).join("")}</ul>${railNav("card", WAYS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
 
 export function homepageSectionsMarkup() {
   return `<section id="history" class="hs-section hs-problem" aria-labelledby="hs-problem-title"><div class="hs-inner">${compareSlot("sheet")}<h2 id="hs-problem-title" class="hs-title">Every new technology asks us to change <span class="hs-ul">how we think</span>.</h2><p class="hs-lede">Each time, the real question was who kept the judgement. With AI, it is the same question.</p><div class="hs-rail" data-hs-rail><ul class="hs-eras" data-hs-rail-track aria-label="Four times we have been here before, oldest first">${ERAS.map(eraMarkup).join("")}</ul>${railNav("era", ERAS.map((era) => era.stop))}</div></div></section>
-      ${waysMarkup()}${wordsMarkup()}<section class="hs-section hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><h2 id="hs-get-title" class="hs-title">We build yours with you in <span class="hs-ul">30 days</span>.</h2><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><details class="journey-detail"><summary>A rule worth keeping</summary><p>If you always keep the final edit, your AI brain can bring that rule back when a sponsor asks for approval.</p></details>${CLOSING_VOICE ? `<p class="hs-closing-voice"><q>${esc(CLOSING_VOICE.quote)}</q> <span class="hs-voices-who">${esc(CLOSING_VOICE.who)}</span></p>` : ""}<div class="journey-end"><button type="button" class="mm-button" data-mm-primary data-start-route="brain">Start your brief</button><a href="/ai-brain">Inside an AI brain <span aria-hidden="true">→</span></a></div></div></section>
+      ${waysMarkup()}${closeMarkup()}
       `;
 }
 
@@ -213,7 +213,7 @@ function mountRail(rail: HTMLElement, signal: AbortSignal, reduced: boolean) {
 }
 
 /**
- * "In their words.": one quote in front, moved only by the arrows or a
+ * The quote board: one quote in front, moved only by the arrows or a
  * sideways swipe, never by a timer. Every quote shares one cell, so the box is
  * always the height of the longest and a turn moves nothing. An address that
  * names a quote (#q-<id>) brings it to the front.
@@ -342,7 +342,7 @@ export function mountHomepageSections(root: HTMLElement) {
     title: ".hs-title",
     lede: ".hs-lede",
     splitLede: true,
-    items: ".hs-build .journey-detail, .hs-closing-voice, .journey-end, .hs-eras > li, .hs-ways-track > li, .hs-words-stack, .hs-logos, .hs-rail-nav",
+    items: ".journey-end, .hs-eras > li, .hs-ways-track > li, .hs-words-stack, .hs-logos, .hs-rail-nav",
   });
   return () => { abort.abort(); unTilt(); unbuild(); };
 }

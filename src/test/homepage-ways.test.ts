@@ -36,9 +36,9 @@ describe("homepage ways and words", () => {
     const at = (needle: string) => html.indexOf(needle);
     expect(at('id="ways"')).toBeGreaterThan(at('id="history"'));
     expect(at('id="words"')).toBeGreaterThan(at('id="ways"'));
-    expect(at("We build yours with you in")).toBeGreaterThan(at('id="words"'));
-    expect(at('class="hs-words-stack"')).toBeGreaterThan(at("We build yours with you in"));
-    expect(html).toContain('Ways an AI brain can level <span class="hs-ul">you</span> up.');
+    expect(at("We build yours with you")).toBeGreaterThan(at('id="words"'));
+    expect(at('class="hs-words-stack"')).toBeGreaterThan(at("We build yours with you"));
+    expect(html).toContain('<span class="hs-row">Ways an AI brain</span><span class="hs-row">can level <span class="hs-ul">you</span> up.</span>');
     expect(html.match(/class="vs-tilt-card"/g)?.length).toBe(WAYS.length);
     expect(html).not.toContain("/case-studies");
     expect(html).not.toContain("What would you do more of?");

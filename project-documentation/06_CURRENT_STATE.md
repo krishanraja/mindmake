@@ -148,7 +148,14 @@ detail and `01_CANON.md` the exact copy.
   Subscription / Lead Capture"): every way forward on the homepage leads to
   `/ai-brain`; `/ai-brain` closes on "Start your brief" and "Subscribe to Make
   Your Mind Up, free". The exit offer (the audit and the brain modules) is
-  unchanged. The phone homepage sheet (#358) is not yet on the one journey.
+  unchanged. A phone reads the same homepage (2 December 2026): the
+  entrance sheet from #358 left it, and the Vision and Creative Brain rooms
+  (`/visionary`, `/creative`) stay live at their links with no link to them.
+- Every homepage heading and every curtained card's claim sits in two fixed
+  rows on every screen; the heading size scales down on narrow phones so the
+  longest row fits (Krish, 2 December 2026).
+- `/brain-modules` shows the faceted brain of `/ai-brain` with a module
+  sliding into it (`public/media/parts/brain-module-r2-*.webp`).
 - www.mindmake.co, themindmaker.ai and www.themindmaker.ai redirect to
   mindmake.co preserving path and query. Canonical non-root routes omit
   trailing slashes.

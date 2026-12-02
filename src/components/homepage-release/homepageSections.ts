@@ -49,6 +49,12 @@ import trapThink from "@/assets/traps/traps-think-r01-800.webp";
  * the doors.
  */
 
+/* Every heading in fixed rows, the same on every screen (Krish, 2026-12-02:
+   "Visually headings should all occupy the same number of lines on all
+   devices"): each row is one unbroken line, and the size scales so the
+   longest row fits the narrowest phone (homepageSections.css). */
+const rows = (...lines: string[]) => lines.map((line) => `<span class="hs-row">${line}</span>`).join("");
+
 const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 /**
@@ -64,11 +70,11 @@ const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&
  * ways cards and brighter than the eras, the picture the lift reveals.
  */
 const TRAPS = [
-  { stop: "Focus", image: trapFocus, claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
-  { stop: "Time", image: trapTime, claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
-  { stop: "IP", image: trapIp, claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
-  { stop: "Truth", image: trapTruth, claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
-  { stop: "Think", image: trapThink, claim: "AI thinks for you", cost: "And is not designed to help you think." },
+  { stop: "Focus", image: trapFocus, claim: ["AI amplifies", "your indecision"], cost: "Keeping you engaged, but no more focused." },
+  { stop: "Time", image: trapTime, claim: ["AI eats your", "time proactively"], cost: "Bringing you tasks, but not clarity." },
+  { stop: "IP", image: trapIp, claim: ["AI takes", "your IP"], cost: "Learning from you without improving your thoughts." },
+  { stop: "Truth", image: trapTruth, claim: ["AI guesses", "with confidence"], cost: "And brings you back the average of fact and opinion." },
+  { stop: "Think", image: trapThink, claim: ["AI thinks", "for you"], cost: "And is not designed to help you think." },
 ] as const;
 
 /** The four eras, in the history chapter's own approved words and pictures. */
@@ -162,14 +168,7 @@ const quoteNav = () => `<div class="hs-words-nav"><button type="button" data-hs-
 
 /* The close (Krish, 2026-12-02): one section, the 30 days headline and its
    line, the quote board, the attendees' businesses, then the way in. */
-const closeMarkup = () => `<section id="words" class="hs-section hs-words hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="hs-get-title" class="hs-title">We build yours with you in <span class="hs-ul">30 days</span>.</h2>${quoteNav()}</div><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div><div class="journey-end">${brainLink("mm-button", "homepage_close")}</div></div></section>`;
-
-/* A claim of three words or fewer never breaks, since any break would leave
-   one word alone; a longer one keeps its first two and last two together. */
-const holdClaim = (claim: string) => {
-  const words = claim.split(" ");
-  return words.length <= 3 ? words.join("\u00a0") : tieLast(`${words[0]}\u00a0${words.slice(1).join(" ")}`);
-};
+const closeMarkup = () => `<section id="words" class="hs-section hs-words hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="hs-get-title" class="hs-title">${rows("We build yours with you", 'in <span class="hs-ul">30 days</span>.')}</h2>${quoteNav()}</div><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div><div class="journey-end">${brainLink("mm-button", "homepage_close")}</div></div></section>`;
 
 /* The card and its curtain share one grid, row for row, so the claim stands
    in exactly the same place on both and on every card: the lift changes
@@ -180,17 +179,18 @@ const trapImage = (src: string) => {
   return `<img class="hs-trap-img" src="${esc(src)}"${srcset ? ` srcset="${esc(srcset)}" sizes="(max-width: 760px) 80vw, 256px"` : ""} alt="" width="800" height="1062" loading="lazy" decoding="async" draggable="false"${placeholder ? ` style="background:#1a140e url(${placeholder}) center / cover"` : ""} />`;
 };
 
-const trapMarkup = ({ claim: said, cost, image }: (typeof TRAPS)[number]) => {
-  const claim = holdClaim(said);
-  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${esc(claim)}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${esc(claim)}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
+const trapMarkup = ({ claim: lines, cost, image }: (typeof TRAPS)[number]) => {
+  /* Every claim in the same two rows (Krish, 2026-12-02), never a word alone. */
+  const claim = rows(...lines.map(esc));
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${claim}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${claim}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
 };
 
-const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">What AI is doing to <span class="hs-ul">your judgement</span>.</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;
+const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">${rows("What AI is doing", 'to <span class="hs-ul">your judgement</span>.')}</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;
 
-const waysMarkup = () => `<section id="ways" class="hs-section hs-ways" aria-labelledby="ways-title"><div class="hs-inner"><h2 id="ways-title" class="hs-title">Ways an AI brain can level <span class="hs-ul">you</span> up.</h2><div class="hs-rail" data-hs-rail><ul class="hs-ways-track" data-hs-rail-track aria-label="Ways an AI brain helps, one card each; turn a card for its story">${WAYS.map(wayMarkup).join("")}</ul>${railNav("card", WAYS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
+const waysMarkup = () => `<section id="ways" class="hs-section hs-ways" aria-labelledby="ways-title"><div class="hs-inner"><h2 id="ways-title" class="hs-title">${rows("Ways an AI brain", 'can level <span class="hs-ul">you</span> up.')}</h2><div class="hs-rail" data-hs-rail><ul class="hs-ways-track" data-hs-rail-track aria-label="Ways an AI brain helps, one card each; turn a card for its story">${WAYS.map(wayMarkup).join("")}</ul>${railNav("card", WAYS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
 
 export function homepageSectionsMarkup() {
-  return `<section id="history" class="hs-section hs-problem" aria-labelledby="hs-problem-title"><div class="hs-inner"><h2 id="hs-problem-title" class="hs-title">Every new technology asks us to change <span class="hs-ul">how we think</span>.</h2><p class="hs-lede">Each time, the real question was who kept the judgement. With AI, it is the same question.</p><div class="hs-rail" data-hs-rail><ul class="hs-eras" data-hs-rail-track aria-label="Four times we have been here before, oldest first">${ERAS.map(eraMarkup).join("")}</ul>${railNav("era", ERAS.map((era) => era.stop))}</div></div></section>
+  return `<section id="history" class="hs-section hs-problem" aria-labelledby="hs-problem-title"><div class="hs-inner"><h2 id="hs-problem-title" class="hs-title">${rows("Every new technology asks us", 'to change <span class="hs-ul">how we think</span>.')}</h2><p class="hs-lede">Each time, the real question was who kept the judgement. With AI, it is the same question.</p><div class="hs-rail" data-hs-rail><ul class="hs-eras" data-hs-rail-track aria-label="Four times we have been here before, oldest first">${ERAS.map(eraMarkup).join("")}</ul>${railNav("era", ERAS.map((era) => era.stop))}</div></div></section>
       ${trapsMarkup()}${waysMarkup()}${closeMarkup()}
       `;
 }
@@ -293,10 +293,9 @@ function mountWords(section: HTMLElement, signal: AbortSignal) {
 
 /**
  * The curtains over the five cards (the vividsites Counter Curtain, adapted).
- * As a card arrives its claim fills with ink from the foot; a tap lifts the
- * curtain on a spring whose leading edge bows with its speed, and a second
- * tap lets it fall again. The first card lifts itself once, after its claim
- * has filled, to show that the others will. Under reduced motion the claim
+ * As a card comes into view its claim fills with ink from the foot, then its
+ * curtain lifts on a spring whose leading edge bows with its speed; a tap
+ * lets it fall, and another lifts it again. Under reduced motion the claim
  * is already full and the curtain fades. The curtain only ever moves over
  * the card, so the card never changes size.
  */
@@ -348,15 +347,38 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
     frame = requestAnimationFrame(step);
     signal.addEventListener("abort", () => cancelAnimationFrame(frame));
   };
-  /* The site's one arrival primitive (src/hooks/useReveal.ts) says when a
-     card is reached; one already on screen fills at once. */
-  springs.forEach(({ card, set }, index) => {
-    const unreveal = revealOnArrival(card, index, () => {
-      if (signal.aborted) return;
-      setTimeout(() => fill(card, index === 0 ? () => setTimeout(() => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }, 260) : undefined), index * 140);
+  /* Every card is revealed by its own curtain as it comes into view (Krish,
+     2026-12-02: "Why doesnt every card have an image?"): its claim fills,
+     then the curtain lifts off its picture. A card counts as in view once it
+     sits on screen both ways, so the ones further along the row lift as the
+     row is swiped to them. The section's arrival comes from the site's one
+     arrival primitive (src/hooks/useReveal.ts); the row's own scroll moves
+     the rest. A tap lets a curtain fall and lifts it again. */
+  const shown = new Set<HTMLElement>();
+  let queue = 0;
+  const look = () => {
+    if (signal.aborted) return;
+    const fresh = springs.filter(({ card }) => {
+      if (shown.has(card)) return false;
+      const box = card.getBoundingClientRect();
+      return box.width > 0 && box.left >= -2 && box.right <= innerWidth + 2 && box.top < innerHeight && box.bottom > 0;
     });
-    signal.addEventListener("abort", unreveal);
-  });
+    fresh.forEach(({ card, set }, index) => {
+      shown.add(card);
+      const wait = Math.max(0, queue - performance.now()) + index * 160;
+      queue = performance.now() + wait + 160;
+      setTimeout(() => fill(card, () => setTimeout(() => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }, 200)), wait);
+    });
+  };
+  const section = root.querySelector<HTMLElement>(".hs-traps");
+  const track = root.querySelector<HTMLElement>(".hs-traps-track");
+  if (section) signal.addEventListener("abort", revealOnArrival(section, 0, look));
+  let frame = 0;
+  const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(look); };
+  track?.addEventListener("scroll", later, { passive: true, signal });
+  addEventListener("scroll", later, { passive: true, signal });
+  addEventListener("resize", later, { passive: true, signal });
+  signal.addEventListener("abort", () => cancelAnimationFrame(frame));
   root.querySelector(".hs-traps")?.classList.add("is-live");
 }
 

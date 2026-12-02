@@ -24,7 +24,8 @@ describe("the homepage in four sheets", () => {
     /* The headings' key words carry a hand-drawn mark (Krish, 2026-11-04), so
        the order is read from the words, without the marks' own tags. */
     const sections = homepageSectionsMarkup();
-    const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1");
+    /* Since 2026-12-02 each heading sits in fixed rows (hs-row), read as one line. */
+    const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1").replace(/<\/span><span class="hs-row">/g, " ").replace(/<\/?span(?: class="hs-row")?>/g, "");
     const order = ["Every new technology asks us to change how we think.", "What AI is doing to your judgement.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
     expect(order.every((index, i) => index > -1 && (i === 0 || index > order[i - 1]))).toBe(true);
     expect(sections.match(/<section\b/g)).toHaveLength(4);
@@ -153,7 +154,8 @@ describe("the homepage in four sheets", () => {
     root.innerHTML = homepageSectionsMarkup();
     document.body.append(root);
     const cards = [...root.querySelectorAll<HTMLButtonElement>("[data-hs-trap]")];
-    expect(cards.map((card) => card.querySelector(".hs-trap-claim")?.textContent?.replaceAll("\u00a0", " "))).toEqual(["AI amplifies indecision", "AI eats your time proactively", "AI takes your IP", "AI guesses confidently", "AI thinks for you"]);
+    /* Two fixed rows per claim (2026-12-02); two claims gained a word so no row holds one word alone. */
+    expect(cards.map((card) => [...card.querySelectorAll(":scope > .hs-trap-claim .hs-row")].map((row) => row.textContent))).toEqual([["AI amplifies", "your indecision"], ["AI eats your", "time proactively"], ["AI takes", "your IP"], ["AI guesses", "with confidence"], ["AI thinks", "for you"]]);
     expect(cards.map((card) => card.querySelector(".hs-trap-cost")?.textContent?.replaceAll("\u00a0", " "))).toEqual(["Keeping you engaged, but no more focused.", "Bringing you tasks, but not clarity.", "Learning from you without improving your thoughts.", "And brings you back the average of fact and opinion.", "And is not designed to help you think."]);
     for (const card of cards) expect(card.querySelector(".hs-trap-curtain")?.getAttribute("aria-hidden")).toBe("true");
     vi.stubGlobal("requestAnimationFrame", () => 0);

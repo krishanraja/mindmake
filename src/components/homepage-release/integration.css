@@ -714,15 +714,10 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"] { padding-left: clamp(12px, 1.1vw, 20px); color: var(--mint, #9df0c8); }
 .mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"]::before { content: ""; position: absolute; left: 0; width: 1px; height: 55%; background: var(--mint, #9df0c8); }
 
-/* Keep incoming links to client stories, examples and legal navigation usable
-   on a phone. The menu dialog lives outside #site and serves both entrances. */
-.mm-mobile-entrance { display: none; }
-@media (max-width: 767px) {
-  .mm-mobile-entrance { display: block; isolation: isolate; }
-  .mm-homepage-release #site, .mm-homepage-release > .skip-link { display: none; }
-  body:has(.mm-homepage-release #site :target) .mm-mobile-entrance { display: none; }
-  .mm-homepage-release #site:has(:target) { display: block; }
-}
+/* Since 2026-12-02 a phone reads the same homepage as a desktop (Krish:
+   "Mobile needs to be a mobile first consideration always"); the phone's
+   entrance sheet left the homepage, and its Vision and Creative rooms keep
+   their own links. */
 
 @media (max-width: 767px) {
   .mm-ms-footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }

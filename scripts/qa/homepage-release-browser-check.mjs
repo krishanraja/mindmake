@@ -14,7 +14,9 @@ import { chromium, firefox, webkit } from 'playwright';
 //  - nothing pins: each section moves exactly as far as the page scrolls;
 //  - one journey (Krish, 2026-12-02): the hero's way in and the closing one
 //    lead to /ai-brain, and the homepage carries no subscribe of its own;
-//  - each of the five curtains lifts on a tap without resizing the row;
+//  - each of the five curtains lifts as its card comes into view, a tap
+//    lets it fall and lifts it again, and the row never changes size;
+//  - a phone reads the same homepage, with no entrance sheet;
 //  - each era tile turns in place without changing the size of the four, and
 //    the eras' carousel pages through time to the last era;
 //  - the opening holds its last line inside its own foot, at every size,
@@ -41,23 +43,6 @@ const settle = page => page.evaluate(() => new Promise(resolve => requestAnimati
 const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 360, height: 780 }, { width: 412, height: 741 }];
 const launchOptions = name => name === 'chromium' && process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {};
 
-const openAndClose = async (page, label, locator) => {
-  await locator.scrollIntoViewIfNeeded();
-  await locator.click();
-  await page.waitForFunction(() => new URL(location.href).searchParams.get('start') === 'brain', null, { timeout: 10000 }).catch(() => {});
-  assert(new URL(page.url()).searchParams.get('start') === 'brain', `${label}: opens the brief at the AI brain's door`);
-  /* The brief loads on demand, so it is waited for before it is judged. */
-  const dialog = page.locator('[role="dialog"]:visible').first();
-  await dialog.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-  assert(await dialog.isVisible().catch(() => false), `${label}: the brief is on screen`);
-  await settle(page);
-  await page.keyboard.press('Escape');
-  await page.locator('[role="dialog"]:visible').first().waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
-  await page.waitForFunction(() => !new URL(location.href).searchParams.get('start'), null, { timeout: 10000 }).catch(() => {});
-  await settle(page); await settle(page);
-  assert(!new URL(page.url()).searchParams.get('start'), `${label}: Escape closes the brief`);
-  assert(await locator.evaluate(node => document.activeElement === node), `${label}: focus returns to the button that opened it`);
-};
 
 try {
   for (let i = 0; i < 100; i++) { try { if ((await fetch(origin)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
@@ -76,83 +61,47 @@ try {
           if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
-          await page.waitForSelector(viewport.width < 768 ? '.mm-ms-home' : '.hs-section', { timeout: 60000 });
+          await page.waitForSelector('.hs-section', { timeout: 60000 });
           await settle(page);
           console.log(`Testing ${label}`);
           const observed = { label, viewport };
 
           if (viewport.width < 768) {
-            const sheet = page.locator('.mm-ms-home');
-            const menu = sheet.locator('[data-mm-mobile-menu]');
-            const paper = sheet.locator('.mm-ms-paper');
-            const dock = sheet.locator('.mm-ms-dock');
-            assert(await sheet.isVisible(), label + ': mobile entrance is on screen');
+            /* One page on every screen (2026-12-02): a phone reads the same
+               opening and sections as a desktop; the entrance sheet and its
+               Vision and Creative doors left the homepage, and both rooms
+               keep their own links. */
+            assert(await page.locator('.mm-ms-home').count() === 0, label + ': no entrance sheet on the homepage');
+            assert(await page.locator('#site').isVisible(), label + ': the homepage itself is on screen');
+            assert(await page.locator('a[href="/visionary"], a[href="/creative"]').count() === 0, label + ': the rooms are not linked from the homepage');
             for (const route of ['/visionary', '/creative']) {
-              assert(await sheet.locator('a[href="' + route + '"]').isVisible(), label + ': door ' + route);
+              const response = await page.request.get(new URL(route, origin).href);
+              assert(response.ok(), label + ': ' + route + ' still answers at its link');
             }
-            assert(await sheet.getByRole('link', { name: /Brain Food: Weekly Digest/i }).getAttribute('href') === 'https://www.makeyourmindup.ai/#subscribe', label + ': the digest goes directly to signup');
-            await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
-            await settle(page);
-            const before = await Promise.all([menu.boundingBox(), paper.boundingBox(), dock.boundingBox()]);
-            await page.evaluate(() => scrollBy({top: 180, behavior: 'instant'}));
-            await settle(page);
-            const after = await Promise.all([menu.boundingBox(), paper.boundingBox(), dock.boundingBox()]);
-            assert(before.every(Boolean) && after.every(Boolean) && Math.abs(before[0].y-after[0].y) < 2 &&
-              before[1].y-after[1].y > 100 && Math.abs(before[2].y-after[2].y) < 2, label + ': toolbar and actions stay put as the paper moves');
             if (checkUnansweredFooter) {
-              // Opening/closing the menu and the brief must still work when
-              // an unanswered analytics choice is on screen above the dock.
-              const reachEnd = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-              await reachEnd();
-              await page.getByRole('region', { name: 'Privacy notice' }).waitFor();
-              await reachEnd();
-              await settle(page);
-            }
-            await menu.click();
-            await page.locator('.r3-navigation.is-open').waitFor();
-            await page.keyboard.press('Escape');
-            await page.waitForFunction(() => document.activeElement?.hasAttribute('data-mm-mobile-menu'));
-            await openAndClose(page, label + '/mobile brief', sheet.locator('[data-mm-mobile-start]'));
-            if (checkUnansweredFooter) {
+              await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
               const notice = page.getByRole('region', { name: 'Privacy notice' });
-              assert(await notice.evaluate(node => getComputedStyle(node).position === 'static'), label + ': choice follows the footer');
+              await notice.waitFor();
               await notice.getByRole('button', { name: 'Decline' }).click();
               assert(await page.evaluate(() => localStorage.getItem('mindmake_consent')) === 'essential', label + ': privacy choice persisted');
+              await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+              await settle(page);
             }
-            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ': mobile sheet fits');
-            if (reducedMotion === 'reduce') {
-              const shot = path.join(evidence, 'sheet-' + label + '.png');
-              await page.screenshot({ path: shot });
-              screenshots.push(path.relative(root, shot).split(path.sep).join('/'));
-            }
-            observed.mobileSheet = true;
-            // Direct links to the existing evidence still expose the full original
-            // page. Exercise the inherited mobile contract through that entry.
-            await page.goto(new URL('/#ways', origin).href);
-            await page.locator('#ways').waitFor();
-            // Focus moves immediately, even when the fragment scroll is
-            // still animating. Start the next measurement at its real landing.
-            await page.waitForFunction(() => {
-              const target = document.getElementById('ways');
-              if (!target || document.activeElement !== target) return false;
-              const inset = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-              return Math.abs(target.getBoundingClientRect().top - inset) < 2;
-            });
-            await settle(page);
+            observed.phoneHomepage = true;
           }
 
           assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
-          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#ways-title', '#hs-get-title', '#footer'].map(selector => {
+          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#traps-title', '#ways-title', '#hs-get-title', '#footer'].map(selector => {
             const node = document.querySelector(selector);
             return node ? node.getBoundingClientRect().top + scrollY : null;
           }));
           observed.order = order;
-          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, three sheets and footer in order (${order.join(', ')})`);
+          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, four sheets and footer in order (${order.join(', ')})`);
 
           /* Nothing pins: each section moves exactly as far as the page does. */
           const sticky = await page.evaluate(() => [...document.querySelectorAll('.mm-homepage-release main *')].filter(node => getComputedStyle(node).position === 'sticky').map(node => node.className || node.tagName));
           assert(!sticky.length, `${label}: nothing on the page is sticky (${sticky.slice(0, 3).join(', ')})`);
-          for (const selector of ['.hs-problem', '.hs-ways', '.hs-build']) {
+          for (const selector of ['.hs-problem', '.hs-traps', '.hs-ways', '.hs-build']) {
             const section = page.locator(selector);
             await section.scrollIntoViewIfNeeded();
             await page.evaluate(() => scrollBy({ top: -120, behavior: 'instant' }));
@@ -181,23 +130,30 @@ try {
           const ways = await page.locator('#site [data-mm-primary]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
           assert(ways.length >= 2 && ways.every(href => href === '/ai-brain'), `${label}: every way forward leads to /ai-brain (${ways.join(', ')})`);
 
-          /* The curtains (Krish, 2026-12-02): each lifts on a tap, and the five never change size. */
+          /* The curtains (Krish, 2026-12-02): every card lifts its own curtain as
+             it comes into view, swiped to or scrolled to, showing its picture;
+             a tap lets it fall and lifts it again; the five never change size. */
           const curtains = page.locator('[data-hs-trap]');
           assert(await curtains.count() === 5, `${label}: five curtained cards`);
           const traps = page.locator('.hs-traps-track');
           await traps.scrollIntoViewIfNeeded();
           const trapsHeight = await traps.evaluate(node => node.offsetHeight);
-          for (let i = 1; i < 5; i++) {
-            if (!(await curtains.nth(i).isVisible())) continue;
-            await curtains.nth(i).scrollIntoViewIfNeeded();
-            await curtains.nth(i).click();
-            await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
-            assert(await curtains.nth(i).getAttribute('aria-pressed') === 'true', `${label}: curtain ${i + 1} lifts`);
-            const panel = await curtains.nth(i).evaluate(node => { const card = node.getBoundingClientRect(); const curtain = node.querySelector('.hs-trap-panel').getBoundingClientRect(); return { opacity: getComputedStyle(node.querySelector('.hs-trap-panel')).opacity, clear: curtain.bottom <= card.top + 1 }; });
-            assert(panel.clear || Number(panel.opacity) < .05, `${label}: curtain ${i + 1} clears its card`);
-            const now = await traps.evaluate(node => node.offsetHeight);
-            assert(Math.abs(now - trapsHeight) <= 1, `${label}: curtain ${i + 1} lifts without resizing the row (${trapsHeight} to ${now})`);
+          const cleared = (i) => curtains.nth(i).evaluate(node => { const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); const box = panel.getBoundingClientRect(); return node.getAttribute('aria-pressed') === 'true' && (box.bottom <= card.top + 1 || Number(getComputedStyle(panel).opacity) < .05); });
+          for (let i = 0; i < 5; i++) {
+            await curtains.nth(i).evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= card.top + 1 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
+            assert(await cleared(i), `${label}: curtain ${i + 1} lifts off its picture as the card comes into view`);
+            assert(await curtains.nth(i).evaluate(node => node.querySelector('.hs-trap-img')?.complete !== false), `${label}: card ${i + 1} has its picture`);
           }
+          const last = curtains.nth(4);
+          await last.click();
+          await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
+          assert(await last.getAttribute('aria-pressed') === 'false', `${label}: a tap lets the curtain fall`);
+          await last.click();
+          await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
+          assert(await cleared(4), `${label}: a second tap lifts it again`);
+          const now = await traps.evaluate(node => node.offsetHeight);
+          assert(Math.abs(now - trapsHeight) <= 1, `${label}: the curtains never resize the row (${trapsHeight} to ${now})`);
 
           /* The eras turn in place, and the four never change size. */
           const tiles = page.locator('[data-hs-era]');

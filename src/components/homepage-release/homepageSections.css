@@ -1083,3 +1083,17 @@
   .mm-homepage-release .hs-words-nav button { width: 44px; height: 44px; }
   .mm-homepage-release .hs-words blockquote p { font-size: 17px; }
 }
+
+/* Every heading in fixed rows, the same on every screen (Krish, 2026-12-02:
+   "Visually headings should all occupy the same number of lines on all
+   devices"). A row never breaks; the size is the shared heading size until
+   the screen is too narrow for the longest row ("Every new technology asks
+   us", 11.4em of the house serif at this weight and spacing), then it scales
+   with the width so that row still fits. The card claims hold two rows the
+   same way, inside their card. */
+.mm-homepage-release .hs-row { display: block; white-space: nowrap; }
+.mm-homepage-release .hs-section h2.hs-title {
+  max-width: none;
+  font-size: min(var(--journey-heading), calc((100vw - 2 * var(--hs-edge)) / 11.6));
+  text-wrap: nowrap;
+}

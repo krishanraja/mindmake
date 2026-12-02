@@ -70,7 +70,7 @@ export function ModuleCatalogue({ catalogue, memberSearch }: { catalogue: readon
         </div>
         <div className="mc-instrument">
           <div className="mc-object" aria-hidden="true">
-            <img src="/media/parts/brain-module-1100.webp" srcSet="/media/parts/brain-module-640.webp 640w, /media/parts/brain-module-1100.webp 1100w" sizes="(max-width: 730px) 100vw, 48vw" alt="" width={1100} height={733} decoding="async" />
+            <img src="/media/parts/brain-module-r2-1100.webp" srcSet="/media/parts/brain-module-r2-640.webp 640w, /media/parts/brain-module-r2-1100.webp 1100w" sizes="(max-width: 730px) 100vw, 48vw" alt="" width={1100} height={733} decoding="async" />
           </div>
           <BoardExample />
         </div>

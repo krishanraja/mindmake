@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { homepageMarkup } from "@/components/homepage-release/markup";
-import { heroStartMarkup, homepageSectionsMarkup, mastheadSubscribeMarkup, mountHomepageSections } from "@/components/homepage-release/homepageSections";
+import { heroStartMarkup, homepageSectionsMarkup, mountHomepageSections } from "@/components/homepage-release/homepageSections";
 import { leadershipChaptersMarkup, mountLeadershipChapters, organisationGridMarkup, practiceRest, practiceSweep } from "@/components/leadership-chapters/leadershipChapters";
 import { readFileSync } from "node:fs";
 
-describe("the homepage in three sheets", () => {
+describe("the homepage in four sheets", () => {
   afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ""; });
 
   /* Ruling (2026-10-24): "drastically simplify everything here to be probably
@@ -14,8 +14,9 @@ describe("the homepage in three sheets", () => {
      homepage, ahead of the 30 days, in place of the wish chooser, the three
      results and /case-studies. Krish, 2026-12-02: the client words fold into
      the 30 days, which keeps its headline, its line, one quote board and the
-     attendees' businesses. */
-  it("runs the opening, the three sheets and the footer, in that order", () => {
+     attendees' businesses. Krish, 2026-12-02: what AI is doing to your
+     judgement, five curtained cards, follows the eras. */
+  it("runs the opening, the four sheets and the footer, in that order", () => {
     const at = (needle: string) => homepageMarkup.indexOf(needle);
     expect(at('id="opening"')).toBeGreaterThan(-1);
     expect(at('id="hs-problem-title"')).toBeGreaterThan(at('id="opening"'));
@@ -23,10 +24,11 @@ describe("the homepage in three sheets", () => {
     /* The headings' key words carry a hand-drawn mark (Krish, 2026-11-04), so
        the order is read from the words, without the marks' own tags. */
     const sections = homepageSectionsMarkup();
-    const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1");
-    const order = ["Every new technology asks us to change how we think.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
+    /* Since 2026-12-02 each heading sits in fixed rows (hs-row), read as one line. */
+    const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1").replace(/<\/span><span class="hs-row">/g, " ").replace(/<\/?span(?: class="hs-row")?>/g, "");
+    const order = ["Every new technology asks us to change how we think.", "What AI is doing to your judgement.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
     expect(order.every((index, i) => index > -1 && (i === 0 || index > order[i - 1]))).toBe(true);
-    expect(sections.match(/<section\b/g)).toHaveLength(3);
+    expect(sections.match(/<section\b/g)).toHaveLength(4);
     for (const cut of ["In their words.", "A rule worth keeping", "hs-closing-voice"]) expect(sections, cut).not.toContain(cut);
     /* Krish, 2026-11-11: the chief of staff section moved to /ai-brain. */
     expect(words).not.toContain("Your AI brain knows how you think.");
@@ -41,16 +43,17 @@ describe("the homepage in three sheets", () => {
     expect(homepageSectionsMarkup()).not.toContain("work-scroll");
   });
 
-  it("puts the way in and the publication in the opening, after the doors, on desktop and phone", () => {
+  it("puts the way to /ai-brain in the opening, after the door, on desktop and phone", () => {
     /* markup.ts interpolates the hero's way in when it loads: once on desktop, once on the phone. */
     expect(homepageMarkup.split(heroStartMarkup()).length - 1).toBe(2);
     const hero = heroStartMarkup();
-    expect(hero).toContain('data-start-route="brain"');
-    expect(hero).toContain("Start building your AI brain");
-    expect(hero).toContain("From our media channel");
-    expect(hero).not.toContain("Free and private.");
-    expect(hero).toContain('href="https://makeyourmindup.ai"');
-    expect(hero).not.toMatch(/latest/i);
+    /* One journey (Krish, 2026-12-02): the hero leads to /ai-brain, and the
+       publication waits at its end. */
+    expect(hero).toContain('href="/ai-brain"');
+    expect(hero).toContain("Explore your AI brain");
+    expect(hero).not.toContain("data-start-route");
+    expect(hero).not.toContain("makeyourmindup");
+    expect(hero).not.toContain("hs-compare");
     expect(homepageMarkup).toContain("So we build your AI brain out of it, for the people who shape creative work, culture and sport.");
   });
 
@@ -85,8 +88,9 @@ describe("the homepage in three sheets", () => {
     expect(root.querySelectorAll(".hs-words-stack")).toHaveLength(1);
     expect(close.querySelector(".hs-logos")).not.toBeNull();
     expect([...close.children[0].children].map((node) => node.className)).toEqual(["hs-words-head", "hs-lede", "hs-words-stack", "hs-count", "hs-logos", "journey-end"]);
-    expect(root.querySelector(".hs-build .journey-end button")?.textContent).toBe("Start your brief");
-    expect(root.querySelector(".hs-build .journey-end a")?.getAttribute("href")).toBe("/ai-brain");
+    /* One journey (2026-12-02): the close leads to /ai-brain, not the brief. */
+    expect(close.querySelector(".journey-end button")).toBeNull();
+    expect([...close.querySelectorAll(".journey-end a")].map((link) => link.getAttribute("href"))).toEqual(["/ai-brain"]);
     expect(root.querySelector(".wish-paths")).toBeNull();
   });
 
@@ -143,13 +147,36 @@ describe("the homepage in three sheets", () => {
     } finally { unmount(); }
   });
 
+  /* Krish, 2026-12-02: five cards behind curtains (the vividsites Counter
+     Curtain), each lifted by a tap to show what the claim costs you. */
+  it("lifts each curtain on a tap and lets it fall on the next, keeping every card its size", () => {
+    const root = document.createElement("main");
+    root.innerHTML = homepageSectionsMarkup();
+    document.body.append(root);
+    const cards = [...root.querySelectorAll<HTMLButtonElement>("[data-hs-trap]")];
+    /* Two fixed rows per claim (2026-12-02); two claims gained a word so no row holds one word alone. */
+    expect(cards.map((card) => [...card.querySelectorAll(":scope > .hs-trap-claim .hs-row")].map((row) => row.textContent))).toEqual([["AI amplifies", "your indecision"], ["AI eats your", "time proactively"], ["AI takes", "your IP"], ["AI guesses", "with confidence"], ["AI thinks", "for you"]]);
+    expect(cards.map((card) => card.querySelector(".hs-trap-cost")?.textContent?.replaceAll("\u00a0", " "))).toEqual(["Keeping you engaged, but no more focused.", "Bringing you tasks, but not clarity.", "Learning from you without improving your thoughts.", "And brings you back the average of fact and opinion.", "And is not designed to help you think."]);
+    for (const card of cards) expect(card.querySelector(".hs-trap-curtain")?.getAttribute("aria-hidden")).toBe("true");
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    const unmount = mountHomepageSections(root);
+    cards[3].click();
+    expect(cards[3].getAttribute("aria-pressed")).toBe("true");
+    cards[3].click();
+    expect(cards[3].getAttribute("aria-pressed")).toBe("false");
+    unmount();
+    cards[3].click();
+    expect(cards[3].getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("runs the eras as a carousel with a timeline of their stops, oldest first", () => {
     const root = document.createElement("div");
     root.innerHTML = homepageSectionsMarkup();
     const rails = [...root.querySelectorAll<HTMLElement>("[data-hs-rail]")];
-    expect(rails).toHaveLength(2);
+    expect(rails).toHaveLength(3);
     expect([...rails[0].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["370 BC", "1675", "1970s", "2000s"]);
-    expect([...rails[1].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09"]);
+    expect([...rails[1].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["Focus", "Time", "IP", "Truth", "Think"]);
+    expect([...rails[2].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09"]);
     for (const rail of rails) {
       expect(rail.querySelector('[data-hs-rail-step="-1"]')?.getAttribute("aria-label")).toMatch(/^Previous /);
       expect(rail.querySelector('[data-hs-rail-step="1"]')?.getAttribute("aria-label")).toMatch(/^Next /);
@@ -157,10 +184,17 @@ describe("the homepage in three sheets", () => {
     }
   });
 
-  it("offers the publication beside the menu in the homepage masthead, at both sizes", () => {
-    expect(homepageMarkup.split(mastheadSubscribeMarkup()).length - 1).toBe(2);
-    expect(mastheadSubscribeMarkup()).toContain('href="https://makeyourmindup.ai"');
-    expect(mastheadSubscribeMarkup()).toContain('data-subscribe-source="masthead"');
+  /* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media
+     Subscription / Lead Capture"). */
+  it("leads every way forward on the homepage to /ai-brain, and nowhere else", () => {
+    const root = document.createElement("div");
+    root.innerHTML = homepageMarkup.replaceAll("${heroStartMarkup()}", heroStartMarkup()).replace("${homepageSectionsMarkup()}", homepageSectionsMarkup());
+    const site = root.querySelector("#site")!;
+    expect(site.querySelectorAll("[data-start-route], a[href='/start']")).toHaveLength(0);
+    expect(site.querySelectorAll("a[href*='makeyourmindup']")).toHaveLength(0);
+    const inside = [...site.querySelectorAll<HTMLAnchorElement>("a[href^='/']")].map((link) => link.getAttribute("href"));
+    expect(new Set(inside.filter((href) => !/^\/(?:#|$)|^\/(?:privacy|terms)$/.test(href!)))).toEqual(new Set(["/ai-brain"]));
+    expect([...site.querySelectorAll("[data-mm-primary]")].every((node) => node.getAttribute("href") === "/ai-brain")).toBe(true);
   });
 });
 

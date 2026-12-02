@@ -74,12 +74,7 @@ export const CONTACT_EMAIL = "krish@mindmake.co";
 export const PRIMARY_ROUTES: ReadonlyArray<{ label: string; href: string; external?: boolean; badge?: string; short?: string }> = [
   { label: "Home", href: "/" },
   { label: "Build your AI brain", href: "/ai-brain" },
-  /* The two free-to-try ways in (Krish, 2026-11-19). /blog stays for search
-     engines and AI crawlers, with no link from the menus. */
-  { label: "Your 2-minute AI upgrade toolkit", short: "2-minute AI toolkit", href: "/2-minute-ai-upgrade-toolkit" },
-  { label: "Questions we get asked", href: "/faq" },
-  { label: "About us", href: "/about" },
-  /* Media left the menus on 2026-11-28 (Krish: the visible menu is the
-     landing page, the AI brain, the toolkit, the questions and about us); the
-     publication keeps its line in the hero and the Subscribe in the masthead. */
+  /* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media
+     Subscription / Lead Capture"). The toolkit, the questions and about us
+     keep their pages for search engines, with no menu link, as /blog does. */
 ];

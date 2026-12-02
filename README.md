@@ -42,7 +42,7 @@ immutable source and use its deterministic production adapter.
 
 | Route | Purpose |
 |---|---|
-| / | The R3 opening (film, six-line headline, both doors, the way in), then "Every new technology asks us to change how we think." (four eras carousel), "Ways an AI brain can level you up." (six tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Start your brief"); nothing pins |
+| / | The R3 opening (film, six-line headline, both doors, the way in), then "Every new technology asks us to change how we think." (four eras carousel), "What AI is doing to your judgement." (five curtained cards), "Ways an AI brain can level you up." (tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Explore your AI brain"); every way forward leads to /ai-brain; nothing pins |
 | /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the liquid Brain (North Star and five parts) under "Your AI brain knows how you think.", then the 30-day Sprint and the stories by wish |
 | /ai-gtm | Build your AI business: "Make it, share it, and get paid for it.", production, distribution and monetisation, then one decision from brief to return in the 30-day Sprint |
 | /new-age-leadership | The people and AI companion narrative, with its own pinned history, reach and practice chapters and the stories |
@@ -58,9 +58,9 @@ immutable source and use its deterministic production adapter.
 | /alumni | Unlisted, noindex surface |
 | /feedback/dtd | Unlisted, noindex DoThinkDo staff feedback form; `submit-dtd-feedback` emails each response to the operator |
 
-The menu (`PRIMARY_ROUTES` in src/lib/publicLinks.ts) reads Home, Build your
-AI brain, Build your AI business, What you can do, Your 2-minute AI upgrade
-toolkit, Questions we get asked, About us and Media.
+The menu (`PRIMARY_ROUTES` in src/lib/publicLinks.ts) reads Home and Build
+your AI brain: one journey, homepage to `/ai-brain` to the brief or the
+publication (Krish, 2026-12-02).
 
 Retired routes keep the compatibility redirects declared in vercel.json and
 src/App.tsx. Do not use redirecting aliases as canonical or sitemap URLs.

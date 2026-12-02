@@ -88,7 +88,7 @@ try {
     await page.addStyleTag({ content: HIDE });
     await page.evaluate(async () => {
       document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
-      await Promise.all([...document.querySelectorAll(".hs-card-img, .vs-tilt-card-img")].map((img) => img.decode().catch(() => {})));
+      await Promise.all([...document.querySelectorAll(".hs-card-img, .vs-tilt-card-img, .hs-trap-img")].map((img) => img.decode().catch(() => {})));
       await document.fonts.ready;
     });
     const cards = [];
@@ -96,9 +96,13 @@ try {
     for (let i = 0; i < tiles; i++) for (const face of ["question", "answer"]) cards.push({ locator: page.locator("[data-hs-era]").nth(i), name: `era ${i + 1}, ${face}`, face });
     const ways = await page.locator(".hs-ways .vs-tilt-card-front").count();
     for (let i = 0; i < ways; i++) cards.push({ locator: page.locator(".hs-ways .vs-tilt-card-front").nth(i), name: `ways card ${i + 1}, front` });
-    if (tiles !== 4 || ways !== 9) failures.push(`${viewport.width}x${viewport.height}: expected four eras and nine ways cards, found ${tiles} and ${ways}`);
+    /* The curtained cards (Krish, 2026-12-02): measured with the curtain lifted, on their pictures. */
+    const traps = await page.locator("[data-hs-trap]").count();
+    for (let i = 0; i < traps; i++) cards.push({ locator: page.locator("[data-hs-trap]").nth(i), name: `curtained card ${i + 1}, lifted`, lift: true });
+    if (tiles !== 4 || ways !== 9 || traps !== 5) failures.push(`${viewport.width}x${viewport.height}: expected four eras, nine ways cards and five curtained cards, found ${tiles}, ${ways} and ${traps}`);
     for (const card of cards) {
       if (card.face) await card.locator.evaluate((node, face) => node.setAttribute("aria-pressed", String(face === "answer")), card.face);
+      if (card.lift) await card.locator.evaluate((node) => { node.setAttribute("aria-pressed", "true"); node.querySelector(".hs-trap-curtain").style.display = "none"; });
       await card.locator.scrollIntoViewIfNeeded();
       await page.waitForTimeout(150);
       for (const line of await measure(page, card.locator)) {

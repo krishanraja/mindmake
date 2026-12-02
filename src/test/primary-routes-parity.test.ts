@@ -24,11 +24,11 @@ describe("primary routes parity", () => {
     }
   });
 
-  /* Krish, 2026-11-28: the visible menu is the landing page, the AI brain,
-     the toolkit, the questions and about us; /ai-gtm retired and Media left
-     the menus (the publication keeps the hero line and the masthead). */
-  it("carries exactly the five approved routes on both menus", () => {
-    expect(PRIMARY_ROUTES.map(({ href }) => href)).toEqual(["/", "/ai-brain", "/2-minute-ai-upgrade-toolkit", "/faq", "/about"]);
+  /* Krish, 2026-12-02 ("There should be literally only one journey possible
+     for the user now"): the menus carry the landing page and the AI brain.
+     /ai-gtm retired and Media left the menus on 2026-11-28. */
+  it("carries exactly the two routes of the one journey on both menus", () => {
+    expect(PRIMARY_ROUTES.map(({ href }) => href)).toEqual(["/", "/ai-brain"]);
     const markup = read("src/components/homepage-release/markup.ts");
     expect(markup).not.toContain('href="/ai-gtm"');
     for (const [, nav] of markup.matchAll(/<nav class="primary-routes"[^>]*>(.*?)<\/nav>/gs)) expect(nav).not.toContain(">Media</a>");
@@ -51,24 +51,30 @@ describe("primary routes parity", () => {
     const byHref = Object.fromEntries(PRIMARY_ROUTES.map(({ href, label }) => [href, label]));
     /* /case-studies retired into the homepage (Krish, 2026-11-28). */
     expect(byHref["/case-studies"]).toBeUndefined();
-    expect(byHref["/2-minute-ai-upgrade-toolkit"]).toBe(selection.toolkit);
+    /* The toolkit, the questions and about us keep their pages with no menu
+       link (one journey, Krish, 2026-12-02), as the blog does. */
+    for (const href of ["/2-minute-ai-upgrade-toolkit", "/faq", "/about"]) expect(byHref[href]).toBeUndefined();
+    expect(selection.toolkit).toBeTruthy();
     /* The blog stays for search engines with no menu link (Krish, 2026-11-19). */
     expect(byHref["/blog"]).toBeUndefined();
     /* Quick AI tips merged into Ideas you can use (Krish, 2026-09-25): no
        menu carries /answers, and the handoff no longer names a label for it. */
     expect(byHref["/answers"]).toBeUndefined();
     expect(selection.answers).toBeUndefined();
-    expect(byHref["/faq"]).toBe(selection.faq);
-    /* Home leads and About us closes the list (Media left it on 2026-11-28). */
+    /* Home leads and the AI brain closes the list. */
     expect(PRIMARY_ROUTES[0]).toEqual({ label: "Home", href: "/" });
-    expect(PRIMARY_ROUTES.at(-1)).toEqual({ label: "About us", href: "/about" });
+    expect(PRIMARY_ROUTES.at(-1)).toEqual({ label: "Build your AI brain", href: "/ai-brain" });
     /* The way in was renamed on 24 October 2026 ("Start building your AI
        brain"), after the handoff froze "Get your free AI brief". The handoff is
        an immutable recovery record, so the homepage the generator writes is
        held to the shell's label instead: the same words in both menus and the
        footer. */
     expect(selection.start).toBe("Get your free AI brief");
-    expect(homepageMarkup.split(`href="/start">${START_LABEL}`).length - 1).toBe(3);
+    /* Since 2026-12-02 the homepage menus lead to /ai-brain, never to the
+       brief; the brief waits on /ai-brain, under START_LABEL. */
+    expect(homepageMarkup).not.toContain('href="/start"');
+    expect(homepageMarkup.split('href="/ai-brain">Explore your AI brain').length - 1).toBe(2);
+    expect(START_LABEL).toBe("Start building your AI brain");
   });
 });
 

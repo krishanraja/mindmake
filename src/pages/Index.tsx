@@ -1,16 +1,13 @@
 import { useMastheadHeight } from "@/hooks/useMastheadHeight";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 import { SEO } from "@/components/SEO";
 import { LeadBrief } from "@/components/mindmake/LeadBrief";
-import { CompareNudge } from "@/components/mindmake/CompareNudge";
 import { useLeadBriefHistory } from "@/hooks/useLeadBriefHistory";
 import { track } from "@/lib/analytics";
-import MobileBrainEntrance from "@/components/homepage-release/MobileBrainEntrance";
 import type { HomepageRuntime } from "@/components/homepage-release/runtime";
 import { homepageMarkup } from "@/components/homepage-release/markup";
 import { mountHomepageRuntime } from "@/components/homepage-release/runtime";
-import { HOME_COMPARE_IN_HERO, mountHomepageSections } from "@/components/homepage-release/homepageSections";
+import { mountHomepageSections } from "@/components/homepage-release/homepageSections";
 import { mountHeroRotation } from "@/components/homepage-release/heroRotation";
 import "@/styles/mindmake.css";
 import "@/styles/new-age-leadership-r5.css";
@@ -26,34 +23,23 @@ import "@/styles/journey.css";
  * from its immutable source, with the three sections of homepageSections.ts
  * between them (the owner's ruling of 2026-10-24). React owns the lead journey; the
  * bounded adapter owns the opening and menu. Nothing on the page pins.
+ *
+ * One page on every screen (the owner's ruling of 2026-12-02: "Mobile needs
+ * to be a mobile first consideration always"; "Vision and creative brain will
+ * remain hidden from the user but accessible via their links until further
+ * notice"): the
+ * phone's own entrance sheet left the homepage, so a phone reads the same
+ * opening and sections as a desktop. /visionary and /creative keep their pages.
  */
 export default function Index() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const mobileRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<HomepageRuntime | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   useMastheadHeight(rootRef, ".r3-opening .site-masthead");
   const { briefOpen, briefRoute, briefJourneyKey, openBrief, closeBrief } = useLeadBriefHistory();
   const startRef = useRef(openBrief);
   const briefOpener = useRef<HTMLElement | null>(null);
   const wasBriefOpen = useRef(false);
-  const [compareHost, setCompareHost] = useState<HTMLElement | null>(null);
   startRef.current = openBrief;
-
-  /* The "Prefer to ...?" nudge from /ai-brain, in the hero on a wide screen
-     and at the top of the first sheet otherwise (homepageSections.ts). One
-     nudge, moved when the screen crosses the line, never two. */
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const wide = window.matchMedia(HOME_COMPARE_IN_HERO);
-    const place = () => setCompareHost(wide.matches
-      ? root.querySelector<HTMLElement>('.preview-desktop [data-hs-compare="hero"]')
-      : root.querySelector<HTMLElement>('[data-hs-compare="sheet"]'));
-    place();
-    wide.addEventListener("change", place);
-    return () => wide.removeEventListener("change", place);
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -61,14 +47,10 @@ export default function Index() {
     document.documentElement.classList.add("mm-homepage-active");
     document.body.classList.add("mm-homepage-active");
     const runtime = mountHomepageRuntime(root, {
-      onNavigationChange: open => {
-        if (mobileRef.current) mobileRef.current.inert = open;
-        setMenuOpen(open);
-      },
       onStart: (route) => {
         const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         briefOpener.current = active?.closest(".r3-navigation")
-          ? [...document.querySelectorAll<HTMLElement>("[data-mm-mobile-menu], .r3-opening .menu-control")].find(button => button.offsetParent !== null) ?? null
+          ? [...document.querySelectorAll<HTMLElement>(".r3-opening .menu-control")].find(button => button.offsetParent !== null) ?? null
           : active;
         track("scoping_request", { source: "homepage_release", route });
         startRef.current(route);
@@ -83,16 +65,13 @@ export default function Index() {
     const measure = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const door = target?.closest<HTMLElement>("[data-route-choice]");
-      if (door) track("door_click", { source: door.closest(".mm-ms-home") ? "homepage_mobile_sheet" : "homepage_hero", route: door.dataset.routeChoice ?? "" });
+      if (door) track("door_click", { source: "homepage_hero", route: door.dataset.routeChoice ?? "" });
       const publication = target?.closest("a[href*='substack.com'], a[href*='makeyourmindup.ai']");
       if (publication) track("substack_click", { source: publication.closest(".r3-navigation") ? "menu" : (publication as HTMLElement).dataset.subscribeSource ?? "homepage_footer" });
     };
-    const mobile = mobileRef.current;
-    mobile?.addEventListener("click", measure);
     root.addEventListener("click", measure);
     return () => {
       root.removeEventListener("click", measure);
-      mobile?.removeEventListener("click", measure);
       unrotate();
       unmountSections();
       runtimeRef.current = null;
@@ -114,10 +93,6 @@ export default function Index() {
     return () => { cancelAnimationFrame(frame); root.inert = false; root.removeAttribute("aria-hidden"); };
   }, [briefOpen]);
 
-  useEffect(() => {
-    if (mobileRef.current) mobileRef.current.inert = briefOpen || menuOpen;
-  }, [briefOpen, menuOpen]);
-
   return (
     <>
       <SEO
@@ -125,19 +100,7 @@ export default function Index() {
         description="The AI brain company for the people who shape creative work, culture and sport."
         canonical="/"
       />
-      <div className="mm-mobile-entrance" ref={mobileRef}>
-        <MobileBrainEntrance
-          menuOpen={menuOpen}
-          onMenu={origin => runtimeRef.current?.openNavigation(origin)}
-          onStart={origin => {
-            briefOpener.current = origin;
-            track("scoping_request", { source: "homepage_mobile_sheet", route: "brain" });
-            openBrief("brain");
-          }}
-        />
-      </div>
       <div ref={rootRef} className="mm-homepage-release mm-home-approved" dangerouslySetInnerHTML={{ __html: homepageMarkup }} />
-      {compareHost ? createPortal(<CompareNudge key={compareHost.dataset.hsCompare} page="brain" source={`homepage_${compareHost.dataset.hsCompare}`} />, compareHost) : null}
       <div className="mm-site"><div>
         <LeadBrief
           key={briefRoute}

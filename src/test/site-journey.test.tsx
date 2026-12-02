@@ -8,12 +8,12 @@ import Blog from "@/pages/Blog";
 import corpus from "@/content/answers.json";
 import { ideas } from "@/lib/ideas";
 
-/* The homepage carries three sheets since 2026-12-02 (Krish: the client
-   words fold into the 30 days), like every other page. Each closes its last
-   section with the brief and one onward link. */
-const routes = [
-  ["/", ".hs-section", 3],
-  ["/ai-brain", ".product-section"],
+/* Every page but the two ends of the one journey (Krish, 2026-12-02:
+   "Homepage > Brain page > Media Subscription / Lead Capture") closes its
+   last section with the brief and one onward link. The homepage closes on
+   the way to /ai-brain alone; /ai-brain closes on the brief and the
+   publication. */
+const routes: [string, string][] = [
   ["/new-age-leadership", 'section[aria-label="The problem"], section[aria-label="How it works"], section[aria-label="What you keep"]'],
   ["/2-minute-ai-upgrade-toolkit", ".journey-room"],
   ["/faq", ".journey-room"],
@@ -24,15 +24,30 @@ const routes = [
 const documentFor = (route: string) => new DOMParser().parseFromString(render(route), "text/html");
 
 describe("the nine public journeys", () => {
-  it.each(routes)("%s closes its last chapter with the brief and one onward link", (route, selector, count = 3) => {
-    const doc = documentFor(route as string);
-    const sections = doc.querySelectorAll(selector as string);
-    expect(sections).toHaveLength(count as number);
-    const end = sections[(count as number) - 1].querySelector(".journey-end");
+  it.each(routes)("%s closes its last chapter with the brief and one onward link", (route, selector) => {
+    const doc = documentFor(route);
+    const sections = doc.querySelectorAll(selector);
+    expect(sections).toHaveLength(3);
+    const end = sections[2].querySelector(".journey-end");
     expect(end).not.toBeNull();
     expect(doc.querySelectorAll(".journey-end")).toHaveLength(1);
     expect(end!.querySelector("button")?.textContent).toBe("Start your brief");
     expect(end!.querySelectorAll("a[href^='/']")).toHaveLength(1);
+  });
+
+  it("closes the homepage on the way to /ai-brain alone, and /ai-brain on the brief or the publication", () => {
+    const home = documentFor("/");
+    const sheets = home.querySelectorAll(".hs-section");
+    expect(sheets).toHaveLength(4);
+    const homeEnd = sheets[3].querySelector(".journey-end")!;
+    expect(homeEnd.querySelector("button")).toBeNull();
+    expect([...homeEnd.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["/ai-brain"]);
+    const brain = documentFor("/ai-brain");
+    const rooms = brain.querySelectorAll(".product-section");
+    const brainEnd = rooms[rooms.length - 1].querySelector(".journey-end")!;
+    expect(brain.querySelectorAll(".journey-end")).toHaveLength(1);
+    expect(brainEnd.querySelector("button")?.textContent).toBe("Start your brief");
+    expect([...brainEnd.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://makeyourmindup.ai"]);
   });
 
   it("keeps every FAQ answer in an individual disclosure and opens one per chapter", () => {

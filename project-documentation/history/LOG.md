@@ -5,6 +5,62 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-02: NOW.md reconciled at 26ab430c; closeout notes folded
+
+- reconciled at `26ab430c`: the workflow's fold had not run (no `.steward/fold.log`), so the steward folded the 20 closeout notes in `now-notes/` into NOW.md by hand and removed them. Stamps on CLAUDE.md, 02, 04, 04 records, 06, 07 and `11-open-decisions.md` were not re-verified and were left for a person; `06_CURRENT_STATE.md` has not yet absorbed the 1 December PRs #356 to #361. The North Star check took the date the closing sessions wrote (2026-12-01, holds).
+- rolled from NOW.md (bullets, verbatim, with the notes' content):
+
+  - 2026-11-14: the SendLinks recipient page is served at `/l/<link>` (PR #300),
+    from `public/l/index.html`, with `/l/config.js` coming from
+    `api/sendlinks-config.js`, which reads `SENDLINKS_OPEN_BASE` so the SendLinks
+    address is never committed to this public repository. `/l/` is noindex,
+    no-referrer and no-store. The page's source is `krishanraja/sendlinks`
+    `web/recipient/`; the route lock was regenerated for the intended edit.
+  - 2026-11-13: Microsoft Clarity is in the head of every page, behind the same
+    Allow as Google Analytics (Krish: "Copy and paste the Clarity code into the
+    <head> element of site"). Allow now covers two tools, so the page notice
+    asks "Analytics cookies?" and the brief "Can we use analytics cookies on your
+    visit?"; `/privacy` sections 4 and 5 name Clarity; the brief's panel is
+    masked from recordings. Aimed at the North Star: recordings and heatmaps of
+    where consenting readers stop between the hero and "Check your email."
+  - 2026-11-11, Krish's phone review: a tap on the way in before the page has
+    started is kept ("Start building your AI business button no longer works":
+    on a slow phone it showed at 0.75s and answered at 5.1s; aimed at the North
+    Star, `src/lib/earlyStart.ts`). "Prefer to …?" rides the seam above "Where
+    would you start?" on its own raised surface, ending in "See how we compare
+    →"; homepage sections are sheets laid over one another on alternating
+    grounds, nothing pinned (the opening's old divider, which drew a line across
+    the first sheet, is off); the chooser says "Your AI business"; /ai-gtm's
+    stories lost their nested box. Ledger rows `S9-START-001`, `S9-NUDGE-001`,
+    `S9-SHEETS-001`, `S9-CHOOSER-001`, `S9-GTM-GROUND-001`.
+  - 2026-11-11: "Private to you" left `/ai-brain` and the homepage's "An AI
+    chief of staff knows how you think." took its place. The homepage close lost
+    its button: a floating Brain orb asks "Where do you want to start?" (with
+    yourself, to /ai-brain; with your business, to /ai-gtm) and the band is
+    only about exploring what leaders built. No section is taller than a desktop
+    screen on `/`, `/ai-brain` or `/ai-gtm`, enforced by `qa:section-heights`.
+  - 2026-11-11: "Prefer to …?" on `/ai-brain` and `/ai-gtm`, at "Where would
+    you start?", led by a floating piece of the living Brain (`liquidOrb.ts`) (it replaced the same day's inline "Instead of…", which Krish
+    found too much page). A bubble's caption turns through the routes a visitor
+    is weighing; tapping opens the comparison set to that route, full screen on
+    a phone, closing back to the same pixel. Aimed at the North Star (cash
+    collected, U4). Measure `compare_nudge_open`, `compare_pick` and
+    `compare_board_open` against starts.
+  - 2026-11-10: S9 "a more alive site" shipped in the morning (a liquid Brain, a
+    floating way in, sections stacked over one another) and broke the reading by
+    evening. Krish's phone recording: "an audit mapped 96 issues, three of them
+    P0" (ledger `S9-AUDIT-001`). Repair in five stages the same day (PRs #283 to
+    #287): stacking and pinning removed entirely, replaced by a gentle 3% settle;
+    the story deck became a swipe deck on every screen, including the homepage's
+    results and `/case-studies` (Krish: "Same style and movement on desktop");
+    the Brain became one connected Brain of twenty ideas in seven clusters,
+    approved after three rounds of mocks; and every link to `/ai-gtm` now reads
+    "Build your AI business". Krish: "Why don't you just fix all the small
+    issues?" `qa:reading-flow` is new and scrolls the pages both ways to catch
+    these defects returning.
+
+- Folded notes, 2026-11-15 to 2026-11-23: use cases, results and client quotes have one record each (PR #301, North Star check: moves the proof, not the number); `/parts` r5 candidate unpublished and unapproved (Ruling, Krish, 2026-11-17: "This needs to be a world class lead magnet site in terms of conversion rates, but not tacky looking"); "Who decided?" judgement audit built at `/who-decided`, unlisted and noindex, Krish chose it as the first lead magnet on 17 November; the canon's "Why this exists" carries the thesis "AI makes strong judgement stronger and weak judgement weaker. Mindmake builds the strong kind."; `krishs-mission/` pack of thirteen files added 18 November; parts research paused for a replayable test bench after r17 to r22 live runs showed unstable report quality; module checkout accepts promotion codes and the webhook reads the code's coupon from Stripe, because a live probe showed Stripe records a promotion code with its coupon empty and the first check would have refused every real member (19 November); the brain module catalogue's priced module opens the screen, 9,189px tall on production against 2,401px built; brain modules live 20 November (kits-checkout, kits-webhook, kits-download, kits-members, parts-ai-stack; kits unit 40 cases; not verified: a real card purchase, a clean-machine install, the Substack welcome emails); Firecrawl and Parallel keys exist in the Supabase edge function secrets, unused and unspent; mobile header shows "Media" up to 700px and "Our media channel" above; the homepage phone hero's publication line sits on a dark wash (Krish approved the locked-file change on 2026-11-23, route lock moved).
+
 ## 2026-11-28: the curtain switched off; mindmake on the Codex lane; Higgsfield share
 
 - Krish, 28 November 2026 ("Page loading is important"): `CURTAIN=false` in `index.html`'s entrance script. Its strips have been `display: none` since 11 November, so every page but `/` asked for a curtain it never showed and held `mm-covered` on `<html>` for 1.1s; `first-second-check` flagged it on `/ai-brain` and `/about`. The type arrival is unchanged.

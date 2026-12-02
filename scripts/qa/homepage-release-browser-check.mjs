@@ -12,9 +12,9 @@ import { chromium, firefox, webkit } from 'playwright';
 // What it holds now, on the built page and at every size:
 //  - the approved headline, and the opening, three sections and footer in order;
 //  - nothing pins: each section moves exactly as far as the page scrolls;
-//  - the hero's way in and the closing one open the brief at the AI brain's
-//    door, and Escape gives focus back to the button that opened it;
-//  - the publication line is in the opening;
+//  - one journey (Krish, 2026-12-02): the hero's way in and the closing one
+//    lead to /ai-brain, and the homepage carries no subscribe of its own;
+//  - each of the five curtains lifts on a tap without resizing the row;
 //  - each era tile turns in place without changing the size of the four, and
 //    the eras' carousel pages through time to the last era;
 //  - the opening holds its last line inside its own foot, at every size,
@@ -174,10 +174,30 @@ try {
           observed.openingRoomBelowLastLine = foot;
           assert(foot !== null && foot >= 0, `${label}: the opening's last line sits inside the opening (${foot}px to spare)`);
 
-          /* The publication, one line in the opening. */
-          const issue = page.locator('.r3-opening .hs-issue:visible');
-          assert(await issue.count() === 1, `${label}: the publication line is in the opening`);
-          assert(await issue.locator('a[href="https://makeyourmindup.ai"]').count() === 1, `${label}: the publication line subscribes at makeyourmindup.ai`);
+          /* One journey (Krish, 2026-12-02): the homepage offers no subscribe
+             and no brief of its own; its ways forward lead to /ai-brain. */
+          assert(await page.locator('#site a[href*="makeyourmindup"]:visible').count() === 0, `${label}: no subscribe on the homepage`);
+          assert(await page.locator('#site [data-start-route]').count() === 0, `${label}: nothing on the homepage opens the brief`);
+          const ways = await page.locator('#site [data-mm-primary]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+          assert(ways.length >= 2 && ways.every(href => href === '/ai-brain'), `${label}: every way forward leads to /ai-brain (${ways.join(', ')})`);
+
+          /* The curtains (Krish, 2026-12-02): each lifts on a tap, and the five never change size. */
+          const curtains = page.locator('[data-hs-trap]');
+          assert(await curtains.count() === 5, `${label}: five curtained cards`);
+          const traps = page.locator('.hs-traps-track');
+          await traps.scrollIntoViewIfNeeded();
+          const trapsHeight = await traps.evaluate(node => node.offsetHeight);
+          for (let i = 1; i < 5; i++) {
+            if (!(await curtains.nth(i).isVisible())) continue;
+            await curtains.nth(i).scrollIntoViewIfNeeded();
+            await curtains.nth(i).click();
+            await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
+            assert(await curtains.nth(i).getAttribute('aria-pressed') === 'true', `${label}: curtain ${i + 1} lifts`);
+            const panel = await curtains.nth(i).evaluate(node => { const card = node.getBoundingClientRect(); const curtain = node.querySelector('.hs-trap-panel').getBoundingClientRect(); return { opacity: getComputedStyle(node.querySelector('.hs-trap-panel')).opacity, clear: curtain.bottom <= card.top + 1 }; });
+            assert(panel.clear || Number(panel.opacity) < .05, `${label}: curtain ${i + 1} clears its card`);
+            const now = await traps.evaluate(node => node.offsetHeight);
+            assert(Math.abs(now - trapsHeight) <= 1, `${label}: curtain ${i + 1} lifts without resizing the row (${trapsHeight} to ${now})`);
+          }
 
           /* The eras turn in place, and the four never change size. */
           const tiles = page.locator('[data-hs-era]');
@@ -212,7 +232,7 @@ try {
 
           /* The way in at the top; where to start at the end. */
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-          await openAndClose(page, `${label}/hero`, page.locator('.r3-opening .hs-start-button:visible').first());
+          assert(await page.locator('.r3-opening .hs-start-button:visible').first().getAttribute('href') === '/ai-brain', `${label}/hero: the way in leads to /ai-brain`);
           /* The ways cards (Krish, 2026-11-28): six, each turning over in place
              without changing the rail's size. */
           const cards = page.locator('.hs-ways .vs-tilt-card-toggle');

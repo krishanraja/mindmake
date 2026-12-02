@@ -847,7 +847,7 @@
    cards that tilt and turn over (src/lib/tiltCard.ts, vs-tilt-card.css),
    following the eras' carousel: edge to edge, a card snapped to the start, the
    next one showing, arrows and the parts of the brain as its stops. */
-.mm-homepage-release .hs-ways { --hs-ground: #11291f; --hs-rail-ground: var(--hs-ground); z-index: 2; background: var(--hs-ground); }
+.mm-homepage-release .hs-ways { --hs-ground: #11291f; --hs-rail-ground: var(--hs-ground); z-index: 3; background: var(--hs-ground); }
 .mm-homepage-release .hs-ways .hs-inner { padding-bottom: var(--hs-sheet-lap); }
 .mm-homepage-release .hs-ways-track {
   display: grid;
@@ -871,6 +871,131 @@
 .mm-homepage-release .hs-ways .hs-rail { gap: 0; }
 @media (max-width: 760px) {
   .mm-homepage-release .hs-ways .vs-tilt-card { --vs-tilt-card-w: min(72vw, 280px); }
+}
+
+/* 1b. What AI is doing to your judgement (Krish, 2026-12-02): five cards on
+   paper, halfway between the dark eras above and the bright ways cards
+   below. Each sits behind an ink curtain carrying its number and its claim
+   (the vividsites Counter Curtain, adapted from a preloader to a card): the
+   number fills with mint from its foot as the card arrives, and a tap lifts
+   the curtain on a spring, its leading edge bowing with its speed, to show
+   what the claim costs you. The curtain moves over the card and never
+   changes its size. */
+.mm-homepage-release .hs-traps {
+  --hs-ground: var(--hs-paper);
+  --hs-rail-ground: var(--hs-ground);
+  z-index: 2;
+  background: var(--hs-ground);
+  color: var(--hs-paper-ink);
+}
+.mm-homepage-release .hs-traps .hs-inner { padding-bottom: var(--hs-sheet-lap); }
+/* The carousel's controls in paper ink, on the paper. */
+.mm-homepage-release .hs-traps .hs-rail-nav {
+  --hs-rail-ink: var(--hs-paper-ink);
+  --hs-rail-dim: rgba(19, 34, 26, .5);
+  --hs-rail-lit: var(--hs-mint-d);
+}
+.mm-homepage-release .hs-traps-track { grid-auto-columns: min(80%, 256px); gap: 12px; }
+.mm-homepage-release .hs-traps-track > li { display: grid; min-width: 0; }
+.mm-homepage-release .hs-trap {
+  --hs-fill: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  min-width: 0;
+  min-height: 340px;
+  padding: 18px;
+  border: 1px solid rgba(19, 34, 26, .18);
+  border-radius: 6px;
+  background: #f1ead9;
+  color: var(--hs-paper-ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mm-homepage-release .hs-trap:hover { border-color: var(--hs-mint-d); }
+}
+.mm-homepage-release .hs-trap:focus-visible { outline: 2px solid var(--hs-mint-d); outline-offset: 3px; }
+.mm-homepage-release .hs-trap-no {
+  color: var(--hs-mint-d);
+  font: 400 12px / 1.2 var(--r3-mono);
+  letter-spacing: .12em;
+}
+.mm-homepage-release .hs-trap-claim {
+  align-self: end;
+  font: 400 clamp(20px, 1.55vw, 23px) / 1.15 var(--r3-serif);
+  letter-spacing: -.015em;
+}
+.mm-homepage-release .hs-trap-cost {
+  padding-top: 12px;
+  border-top: 1px solid rgba(19, 34, 26, .18);
+  color: var(--hs-paper-ink-2);
+  font: 400 17px / 1.4 var(--r3-serif);
+}
+.mm-homepage-release .hs-trap-curtain { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.mm-homepage-release .hs-trap-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 12px;
+  padding: 18px;
+  background: var(--hs-ink-2);
+  color: var(--hs-cream);
+  will-change: transform;
+}
+/* The bowed edge: a band of curtain beyond its moving edge, sized by speed. */
+.mm-homepage-release .hs-trap-panel::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -10%;
+  right: -10%;
+  height: var(--hs-bulge, 0%);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: inherit;
+}
+.mm-homepage-release .hs-trap-num {
+  align-self: center;
+  overflow: hidden;
+  line-height: .9;
+  font: 380 clamp(110px, 9vw, 150px) / .9 var(--r3-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+}
+/* The number fills with ink from its foot as the card arrives. */
+.mm-homepage-release .hs-trap-fill {
+  display: inline-block;
+  padding: 0 .04em;
+  background: linear-gradient(to top, var(--hs-mint) calc(var(--hs-fill) * 100%), rgba(234, 223, 200, .14) calc(var(--hs-fill) * 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.mm-homepage-release .hs-trap-front { font: 400 clamp(20px, 1.55vw, 23px) / 1.15 var(--r3-serif); letter-spacing: -.015em; }
+.mm-homepage-release .hs-trap-hint {
+  justify-self: start;
+  color: var(--hs-cream-3);
+  font: 400 12px / 1.2 var(--r3-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+/* Without script the curtain cannot lift, so it is never drawn. */
+@media (scripting: none) {
+  .mm-homepage-release .hs-trap-curtain { display: none; }
+}
+@media (max-width: 760px) {
+  .mm-homepage-release .hs-trap { min-height: 320px; padding: 14px; }
+  .mm-homepage-release .hs-trap-panel { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap { transition: none; }
 }
 
 /* 3. The close (2026-12-02): the 30 days headline and its line, then one

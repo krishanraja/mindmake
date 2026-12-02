@@ -2,11 +2,9 @@ import writingImage from "../../../prototypes/website-redesign-recovery/new-age-
 import loomImage from "../../../prototypes/website-redesign-recovery/new-age-leadership/media/history-loom-s2.webp";
 import calculatorImage from "../../../prototypes/website-redesign-recovery/new-age-leadership/media/history-calculator-s2.webp";
 import satnavImage from "../../../prototypes/website-redesign-recovery/new-age-leadership/media/history-satnav-s2.webp";
-import latestIssue from "@/data/latestIssue.json";
 import { attendeeBrands } from "@/data/rebuildProof";
 import { canShowStoryQuote, featuredQuotes, publicClientQuotes } from "@/data/testimonials";
 import { partSlug, WAYS, type BrainPart, type WayCard } from "@/data/ways";
-import { PUBLICATION_URL, START_LABEL, SUBSCRIBE_LABEL } from "@/lib/publicLinks";
 import { placeholderFor, srcsetFor } from "@/lib/responsiveImages";
 import { buildOnScroll } from "@/lib/scrollBuild";
 import { track } from "@/lib/analytics";
@@ -48,6 +46,22 @@ import { revealOnArrival } from "@/hooks/useReveal";
 
 const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+/**
+ * What AI does to a leader's judgement today (Krish, 2026-12-02), under the
+ * eras: five cards, each behind a curtain that carries its number and its
+ * claim. The number fills with ink as the card arrives, and a tap lifts the
+ * curtain on a spring to show what the claim costs you (the vividsites
+ * Counter Curtain, adapted from a preloader to a card). Halfway between the
+ * eras above, which turn on a tap, and the ways cards below, which turn over.
+ */
+const TRAPS = [
+  { claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
+  { claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
+  { claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
+  { claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
+  { claim: "AI thinks for you", cost: "And is not designed to help you think." },
+] as const;
+
 /** The four eras, in the history chapter's own approved words and pictures. */
 const ERAS = [
   { when: "370 BC · Writing", stop: "370 BC", image: writingImage, question: "If knowledge lives outside us, will memory grow weaker?", answer: "Ideas could travel beyond one voice and survive their maker. We changed what memory was for." },
@@ -68,37 +82,19 @@ const ERAS = [
  */
 const QUOTES = [...featuredQuotes, ...publicClientQuotes.filter((voice) => !voice.featured)].filter((voice) => canShowStoryQuote(voice.full));
 
-const startButton = () => `<button type="button" class="hs-start-button" data-start-route="brain" data-mm-primary>${START_LABEL} <span aria-hidden="true">→</span></button>`;
+/* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media Subscription
+   / Lead Capture"): every way forward on the homepage leads to /ai-brain,
+   where the brief and the publication wait. */
+const BRAIN_LABEL = "Explore your AI brain";
+const brainLink = (className: string, source: string) => `<a class="${className}" href="/ai-brain" data-mm-primary data-journey-source="${source}">${BRAIN_LABEL} <span aria-hidden="true">→</span></a>`;
 
-/**
- * Where the "Prefer to ...?" nudge from /ai-brain lands on the homepage
- * (Krish, 2026-11-18: "duplicate this component on the hero section of the
- * homepage, thoughtfully for mobile and desktop"). Index.tsx renders the one
- * nudge, the same React component as /ai-brain's, into whichever place fits
- * the screen (HOME_COMPARE_IN_HERO below):
- *
- * - "hero", on a wide screen: floating over the film, right of the copy, so
- *   it is its own thing beside the way in and never in its path.
- * - "sheet", on a phone or a narrower screen, where the hero fills the screen
- *   and has no room left: the first thing on the sheet that slides up over
- *   the hero, so a reader meets it on their first scroll. Its height is
- *   reserved before the page starts (homepageSections.css), so nothing moves
- *   when it arrives.
- *
- * Both are empty in the prerendered page; the nudge opens a dialog, which
- * needs the page started anyway.
- */
+/* The "Prefer to ...?" nudge left the homepage with the one journey
+   (2026-12-02); it stays on /ai-brain. Index.tsx still looks for its hosts. */
 export const HOME_COMPARE_IN_HERO = "(min-width: 1180px)";
-const compareSlot = (place: "hero" | "sheet") => `<div class="hs-compare mm-site" data-hs-compare="${place}"></div>`;
 
-/** The hero's way in and the publication line, after the doors (desktop and phone). */
+/** The hero's way in, after the door (desktop and phone): to /ai-brain. */
 export function heroStartMarkup() {
-  return `<div class="hs-start">${startButton()}</div><p class="hs-issue"><span class="hs-issue-label">From our media channel</span> <a class="hs-issue-title" href="${esc(latestIssue.url)}" target="_blank" rel="noreferrer" data-subscribe-source="homepage_hero">${esc(latestIssue.title)}</a> <a class="hs-issue-subscribe" href="${PUBLICATION_URL}" target="_blank" rel="noreferrer" data-subscribe-source="homepage_hero">Get it free, three times a week <span aria-hidden="true">↗</span></a></p>${compareSlot("hero")}`;
-}
-
-/** The subscribe link beside the menu in the homepage masthead (Krish, 2026-10-24). */
-export function mastheadSubscribeMarkup() {
-  return `<a class="hs-subscribe" href="${PUBLICATION_URL}" target="_blank" rel="noreferrer" data-subscribe-source="masthead"><span class="mm-masthead-label-full">${esc(SUBSCRIBE_LABEL)}</span><span class="mm-masthead-label-short">Media</span></a>`;
+  return `<div class="hs-start">${brainLink("hs-start-button", "homepage_hero")}</div>`;
 }
 
 /**
@@ -157,13 +153,28 @@ const quoteNav = () => `<div class="hs-words-nav"><button type="button" data-hs-
 
 /* The close (Krish, 2026-12-02): one section, the 30 days headline and its
    line, the quote board, the attendees' businesses, then the way in. */
-const closeMarkup = () => `<section id="words" class="hs-section hs-words hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="hs-get-title" class="hs-title">We build yours with you in <span class="hs-ul">30 days</span>.</h2>${quoteNav()}</div><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div><div class="journey-end"><button type="button" class="mm-button" data-mm-primary data-start-route="brain">Start your brief</button><a href="/ai-brain">Inside an AI brain <span aria-hidden="true">→</span></a></div></div></section>`;
+const closeMarkup = () => `<section id="words" class="hs-section hs-words hs-build" aria-labelledby="hs-get-title"><div class="hs-inner"><div class="hs-words-head"><h2 id="hs-get-title" class="hs-title">We build yours with you in <span class="hs-ul">30 days</span>.</h2>${quoteNav()}</div><p class="hs-lede">Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin.</p><ul class="hs-words-stack" data-hs-words aria-label="What clients say">${QUOTES.map(quoteMarkup).join("")}</ul><p class="hs-count"><span class="hs-count-figure" data-hs-count aria-hidden="true">4000+</span><span class="hs-visually-hidden">4000+ </span> leaders who have adopted mind/make thinking, from businesses including</p><div class="hs-logos"><div class="hs-logos-track"><ul aria-label="Businesses our attendees come from">${logoCells(false)}</ul><ul class="hs-logos-copy" aria-hidden="true">${logoCells(true)}</ul></div></div><div class="journey-end">${brainLink("mm-button", "homepage_close")}</div></div></section>`;
+
+/* A claim of three words or fewer never breaks, since any break would leave
+   one word alone; a longer one keeps its first two and last two together. */
+const holdClaim = (claim: string) => {
+  const words = claim.split(" ");
+  return words.length <= 3 ? words.join("\u00a0") : tieLast(`${words[0]}\u00a0${words.slice(1).join(" ")}`);
+};
+
+const trapMarkup = ({ claim: said, cost }: (typeof TRAPS)[number], index: number) => {
+  const no = String(index + 1).padStart(2, "0");
+  const claim = holdClaim(said);
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap><span class="hs-trap-no" aria-hidden="true">${no}</span><span class="hs-trap-claim">${esc(claim)}</span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-num"><span class="hs-trap-fill">${no}</span></span><span class="hs-trap-front">${esc(claim)}</span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
+};
+
+const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">What AI is doing to <span class="hs-ul">your judgement</span>.</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
 
 const waysMarkup = () => `<section id="ways" class="hs-section hs-ways" aria-labelledby="ways-title"><div class="hs-inner"><h2 id="ways-title" class="hs-title">Ways an AI brain can level <span class="hs-ul">you</span> up.</h2><div class="hs-rail" data-hs-rail><ul class="hs-ways-track" data-hs-rail-track aria-label="Ways an AI brain helps, one card each; turn a card for its story">${WAYS.map(wayMarkup).join("")}</ul>${railNav("card", WAYS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
 
 export function homepageSectionsMarkup() {
-  return `<section id="history" class="hs-section hs-problem" aria-labelledby="hs-problem-title"><div class="hs-inner">${compareSlot("sheet")}<h2 id="hs-problem-title" class="hs-title">Every new technology asks us to change <span class="hs-ul">how we think</span>.</h2><p class="hs-lede">Each time, the real question was who kept the judgement. With AI, it is the same question.</p><div class="hs-rail" data-hs-rail><ul class="hs-eras" data-hs-rail-track aria-label="Four times we have been here before, oldest first">${ERAS.map(eraMarkup).join("")}</ul>${railNav("era", ERAS.map((era) => era.stop))}</div></div></section>
-      ${waysMarkup()}${closeMarkup()}
+  return `<section id="history" class="hs-section hs-problem" aria-labelledby="hs-problem-title"><div class="hs-inner"><h2 id="hs-problem-title" class="hs-title">Every new technology asks us to change <span class="hs-ul">how we think</span>.</h2><p class="hs-lede">Each time, the real question was who kept the judgement. With AI, it is the same question.</p><div class="hs-rail" data-hs-rail><ul class="hs-eras" data-hs-rail-track aria-label="Four times we have been here before, oldest first">${ERAS.map(eraMarkup).join("")}</ul>${railNav("era", ERAS.map((era) => era.stop))}</div></div></section>
+      ${trapsMarkup()}${waysMarkup()}${closeMarkup()}
       `;
 }
 
@@ -264,6 +275,75 @@ function mountWords(section: HTMLElement, signal: AbortSignal) {
 }
 
 /**
+ * The curtains over the five cards (the vividsites Counter Curtain, adapted).
+ * As a card arrives its number fills with ink from the foot; a tap lifts the
+ * curtain on a spring whose leading edge bows with its speed, and a second
+ * tap lets it fall again. The first card lifts itself once, after its number
+ * has filled, to show that the others will. Under reduced motion the number
+ * is already full and the curtain fades. The curtain only ever moves over
+ * the card, so the card never changes size.
+ */
+function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
+  const cards = [...root.querySelectorAll<HTMLButtonElement>("[data-hs-trap]")];
+  if (!cards.length) return;
+  const springs = cards.map((card) => {
+    const curtain = card.querySelector<HTMLElement>(".hs-trap-curtain")!;
+    const panel = card.querySelector<HTMLElement>(".hs-trap-panel")!;
+    let y = 0, v = 0, goal = 0, frame = 0, last = 0;
+    const paint = () => {
+      if (reduced) { panel.style.opacity = String(1 - y); return; }
+      panel.style.transform = `translate3d(0, ${(-y * 100).toFixed(3)}%, 0)`;
+      curtain.style.setProperty("--hs-bulge", `${Math.min(18, Math.abs(v) * 7).toFixed(2)}%`);
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(.05, (now - (last || now)) / 1000);
+      last = now;
+      for (let h = 0; h < dt; h += 1 / 120) {
+        const step = Math.min(1 / 120, dt - h);
+        v += (-90 * (y - goal) - 20 * v) * step;
+        y += v * step;
+      }
+      if (reduced) { y += (goal - y) * Math.min(1, dt * 8); v = 0; }
+      paint();
+      if (Math.abs(y - goal) < .002 && Math.abs(v) < .01) { y = goal; v = 0; paint(); frame = 0; last = 0; return; }
+      frame = requestAnimationFrame(tick);
+    };
+    const set = (up: boolean) => {
+      goal = up ? 1 : 0;
+      card.setAttribute("aria-pressed", String(up));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    signal.addEventListener("abort", () => cancelAnimationFrame(frame));
+    return { card, set };
+  });
+  springs.forEach(({ card, set }) => card.addEventListener("click", () => set(card.getAttribute("aria-pressed") !== "true"), { signal }));
+  /* The number fills as the card comes into view, each once. */
+  const fill = (card: HTMLElement, then?: () => void) => {
+    if (reduced) { card.style.setProperty("--hs-fill", "1"); then?.(); return; }
+    const start = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      card.style.setProperty("--hs-fill", (1 - Math.pow(1 - t, 3)).toFixed(4));
+      if (t < 1) frame = requestAnimationFrame(step);
+      else then?.();
+    };
+    frame = requestAnimationFrame(step);
+    signal.addEventListener("abort", () => cancelAnimationFrame(frame));
+  };
+  /* The site's one arrival primitive (src/hooks/useReveal.ts) says when a
+     card is reached; one already on screen fills at once. */
+  springs.forEach(({ card, set }, index) => {
+    const unreveal = revealOnArrival(card, index, () => {
+      if (signal.aborted) return;
+      setTimeout(() => fill(card, index === 0 ? () => setTimeout(() => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }, 260) : undefined), index * 140);
+    });
+    signal.addEventListener("abort", unreveal);
+  });
+  root.querySelector(".hs-traps")?.classList.add("is-live");
+}
+
+/**
  * The attendance count runs up to 4000+ the first time it comes into view.
  * The page always carries the settled figure, so a reader without script or
  * with reduced motion, and a crawler, read "4000+".
@@ -334,6 +414,7 @@ export function mountHomepageSections(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>("[data-hs-rail]").forEach((rail) => mountRail(rail, abort.signal, reduced));
   stillFilms(root, abort.signal);
   const unTilt = mountTiltCards(root);
+  mountTraps(root, abort.signal, reduced);
   root.querySelectorAll<HTMLElement>(".hs-words").forEach((section) => mountWords(section, abort.signal));
   root.querySelectorAll<HTMLElement>("[data-hs-count]").forEach((figure) => mountCount(figure, abort.signal, reduced));
   /* Each section builds as the reader reaches it (src/lib/scrollBuild.ts). */
@@ -342,7 +423,7 @@ export function mountHomepageSections(root: HTMLElement) {
     title: ".hs-title",
     lede: ".hs-lede",
     splitLede: true,
-    items: ".journey-end, .hs-eras > li, .hs-ways-track > li, .hs-words-stack, .hs-logos, .hs-rail-nav",
+    items: ".journey-end, .hs-eras > li, .hs-traps-track > li, .hs-ways-track > li, .hs-words-stack, .hs-logos, .hs-rail-nav",
   });
   return () => { abort.abort(); unTilt(); unbuild(); };
 }

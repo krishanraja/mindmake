@@ -5,11 +5,19 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-02: one journey; what AI is doing to your judgement
+
+- Krish, 2 December 2026: "There should be literally only one journey possible for the user now. Homepage > Brain page > Media Subscription / Lead Capture. And then keep the exit pop up for the quiz and brain modules." Every way forward on the homepage leads to `/ai-brain` ("Explore your AI brain" in the hero, the menu and the close); the homepage loses its masthead and footer subscribe, its publication line and the "Prefer to ...?" nudge (which stays on `/ai-brain`). The menus carry Home and Build your AI brain; the toolkit, the questions and about us keep their pages with no menu link. `/ai-brain` closes on "Start your brief" and "Subscribe to Make Your Mind Up, free". The exit offer is unchanged.
+- Replaced: "The visible menu becomes Home, Build your AI brain, the toolkit, Questions we get asked and About us" (28 November); the homepage's hero way in that opened the brief, with its publication line; the homepage close's "Start your brief".
+- Krish, 2 December 2026: a new section under the eras, "What AI is doing to your judgement.", five claims in his words behind the vividsites Counter Curtain (from the components folder in Drive), adapted from a full-screen preloader to a lift on each card. The section title is the agent's proposal.
+- Not changed: the phone homepage sheet (#358), with its Vision and Creative Brain rooms, "Meet Krish" and "Start your brief", is not yet on the one journey.
+
 ## 2026-12-02: the client words fold into the 30 days; Louisa Garrett
 
 - Krish, 2 December 2026: "the 30 days headline - subheading, logo carousel, and one quote board are all that is really needed". "In their words." and "We build yours with you in 30 days." become one section: the 30 days headline and its line, the quote board, the 4000+ count and the logo rail, then the close every page shares ("Start your brief", "Inside an AI brain →", kept because `site-journey` requires each page to end on it). "A rule worth keeping" and the second closing quote (the publisher's C-17 excerpt) went. The homepage has three sheets again. `#words` still lands on the quotes.
 - Replaced in `03_DESIGN_CONTRACT.md`: the third ("In their words.") and fourth (the 30 days with "A rule worth keeping" and one client voice) sheets.
 - Krish, 2 December 2026: "Louisa Thrave should be changed to Louisa Garrett, and her title is CRO". Her quote now reads "Louisa Garrett, CRO, Media"; the stories export fixture keeps the name it was supplied with, and `use-case-parity` carries the correction as an attribution ruling. Her record keeps the id `thrave`.
+- Released as krishanraja/mindmake#362, merged to main at `e2bbf58`; mindmake.co read back on 2 December 2026 with three sheets (`history`, `ways`, `words`), "Louisa Garrett" in the quotes, and no "In their words." or "A rule worth keeping".
 - Found, not caused here: `qa:line-breaks` reports the eras, ways and quotes absent at 390x844 and 360x780, because the mobile sheet (#358) replaces those sections on a phone. Desktop and laptop click every quote.
 
 ## 2026-11-28: the curtain switched off; mindmake on the Codex lane; Higgsfield share

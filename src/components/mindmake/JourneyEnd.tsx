@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 import { track } from "@/lib/analytics";
+import { PUBLICATION_URL } from "@/lib/publicLinks";
 
+/* /ai-brain is the end of the one journey (Krish, 2026-12-02: "Homepage >
+   Brain page > Media Subscription / Lead Capture"): the brief, or the
+   publication for a reader not ready yet. */
 const onward = {
-  brain: ["/#ways", "See what people built"],
+  brain: [PUBLICATION_URL, "Subscribe to Make Your Mind Up, free"],
   gtm: ["/#ways", "Explore work that stayed yours"],
   cases: ["/ai-brain", "Inside an AI brain"],
   leadership: ["/ai-brain", "Build your AI brain"],
@@ -19,6 +23,8 @@ export function JourneyEnd({ page, onStart }: { page: keyof typeof onward; onSta
       track("scoping_request", { source: "section_close", route: page });
       onStart();
     }}>Start your brief</button>
-    <Link to={href}>{label} <span aria-hidden="true">→</span></Link>
+    {href.startsWith("/")
+      ? <Link to={href}>{label} <span aria-hidden="true">→</span></Link>
+      : <a href={href} target="_blank" rel="noreferrer" data-subscribe-source={`${page}_close`}>{label} <span aria-hidden="true">↗</span></a>}
   </div>;
 }

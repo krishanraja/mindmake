@@ -82,15 +82,16 @@ detail and `01_CANON.md` the exact copy.
 - `/`: the R3 opening (film, a headline that turns through six lines and rests
   on "AI can copy almost anything except your taste.", the lede "So we build
   your AI brain out of it, for the people who shape creative work, culture and
-  sport.", one door (the AI brain's; 28 November 2026), **Start building your AI brain** with "Free and
-  private. It starts with a read of your business." beneath, and a publication
-  line), then three sheets (2 December 2026): "Every new technology asks us
-  to change how we think." with the four eras as a carousel on their
-  pictures; "Ways an AI brain can level you up.", six tilt cards, one per wish,
+  sport.", one door (the AI brain's; 28 November 2026) and **Explore your AI
+  brain**, a link to `/ai-brain`), then four sheets (2 December 2026): "Every
+  new technology asks us to change how we think." with the four eras as a
+  carousel on their pictures; "What AI is doing to your judgement.", five
+  cards behind ink curtains whose numbers fill as they arrive and which lift
+  on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,
   each a bright picture and a promise under ten words that turns over to its
   anchor story (`src/data/ways.ts`); and "We build yours with you in 30 days."
   with its line, the client quotes one at a time, the 4000+ count and the logo
-  rail, "Start your brief" and "Inside an AI brain →"; then the footer. Nothing on it pins.
+  rail, and "Explore your AI brain →"; then the footer. Nothing on it pins.
 - `/ai-brain` (`src/pages/AiBrainLocked.tsx`, title "Build your AI brain";
   rebuilt 28 November 2026): the hero film playing again, "Teach your AI
   what experience taught you." and one sentence; the homepage's sheets; "The
@@ -137,10 +138,17 @@ detail and `01_CANON.md` the exact copy.
   Mindmake's materials (wording version `dtd-quote-consent-v1`); the email
   records yes with name, yes anonymous or no, and the exact sentence agreed.
 - Every page carries the same masthead (logo, Subscribe, menu) and footer.
-  Navigation labels (`PRIMARY_ROUTES` in `src/lib/publicLinks.ts`): Home,
-  Build your AI brain, Your 2-minute AI upgrade toolkit, Questions we get
-  asked and About us (28 November 2026), and the one action, Start building
-  your AI brain (`START_LABEL`).
+  Navigation labels (`PRIMARY_ROUTES` in `src/lib/publicLinks.ts`): Home and
+  Build your AI brain (one journey, 2 December 2026); the toolkit, the
+  questions and about us keep their pages with no menu link. On every page
+  but the homepage the one action is Start building your AI brain
+  (`START_LABEL`); the homepage's menu leads to `/ai-brain` instead, and it
+  carries no subscribe in its masthead or footer.
+- One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
+  Subscription / Lead Capture"): every way forward on the homepage leads to
+  `/ai-brain`; `/ai-brain` closes on "Start your brief" and "Subscribe to Make
+  Your Mind Up, free". The exit offer (the audit and the brain modules) is
+  unchanged. The phone homepage sheet (#358) is not yet on the one journey.
 - www.mindmake.co, themindmaker.ai and www.themindmaker.ai redirect to
   mindmake.co preserving path and query. Canonical non-root routes omit
   trailing slashes.

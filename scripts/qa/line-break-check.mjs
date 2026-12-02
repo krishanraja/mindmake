@@ -73,6 +73,9 @@ const STATES = {
   "/": [
     { name: "eras", controls: "[data-hs-era]", frames: [".hs-eras"] },
     { name: "era rail", setup: '.hs-problem [data-hs-rail-go="0"]', controls: '.hs-problem [data-hs-rail-step="1"]', repeat: 6, ifOverflows: ".hs-problem [data-hs-rail-track]", frames: [".hs-problem .hs-rail"] },
+    // Krish, 2026-12-02: each curtain lifts over its card on a tap, the card never changing size.
+    { name: "curtains", controls: "[data-hs-trap]", frames: [".hs-traps-track", ".hs-traps"] },
+    { name: "curtain rail", setup: '.hs-traps [data-hs-rail-go="0"]', controls: '.hs-traps [data-hs-rail-step="1"]', repeat: 8, ifOverflows: ".hs-traps [data-hs-rail-track]", frames: [".hs-traps .hs-rail"] },
     // Krish, 2026-11-28: the ways cards turn over in place, never changing size, and the rail moves card by card.
     { name: "ways cards", controls: ".hs-ways .vs-tilt-card-toggle", frames: [".hs-ways-track", ".hs-ways"] },
     { name: "ways rail", setup: '.hs-ways [data-hs-rail-go="0"]', controls: '.hs-ways [data-hs-rail-step="1"]', repeat: 12, ifOverflows: ".hs-ways [data-hs-rail-track]", frames: [".hs-ways .hs-rail"] },

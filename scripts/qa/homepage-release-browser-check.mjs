@@ -138,19 +138,27 @@ try {
           const traps = page.locator('.hs-traps-track');
           await traps.scrollIntoViewIfNeeded();
           const trapsHeight = await traps.evaluate(node => node.offsetHeight);
-          const cleared = (i) => curtains.nth(i).evaluate(node => { const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); const box = panel.getBoundingClientRect(); return node.getAttribute('aria-pressed') === 'true' && (box.bottom <= card.top + 1 || Number(getComputedStyle(panel).opacity) < .05); });
+          /* A lifted curtain clears the card's inner edge: the panel sits inside
+             the card's border, so lifted it ends one border-width below the
+             outer top. Measured against the outer edge with a 1px allowance it
+             sat exactly on the line, and Firefox's fractional positions
+             (254.33) tipped it either way (main, 2 December 2026). */
+          const cleared = (i) => curtains.nth(i).evaluate(node => { const inner = node.getBoundingClientRect().top + node.clientTop; const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= inner + .5 || Number(getComputedStyle(panel).opacity) < .05); });
+          const covered = (i) => curtains.nth(i).evaluate(node => { const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return Number(getComputedStyle(panel).opacity) > .95 && panel.getBoundingClientRect().bottom >= box.bottom - node.clientTop - .5; });
           for (let i = 0; i < 5; i++) {
             await curtains.nth(i).evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= card.top + 1 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
+            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= card.top + node.clientTop + .5 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
             assert(await cleared(i), `${label}: curtain ${i + 1} lifts off its picture as the card comes into view`);
             assert(await curtains.nth(i).evaluate(node => node.querySelector('.hs-trap-img')?.complete !== false), `${label}: card ${i + 1} has its picture`);
           }
           const last = curtains.nth(4);
           await last.click();
-          await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
+          await page.waitForTimeout(reducedMotion === 'reduce' ? 700 : 1200);
           assert(await last.getAttribute('aria-pressed') === 'false', `${label}: a tap lets the curtain fall`);
+          /* The negative control: the same measurement reads a fallen curtain as covering the card. */
+          assert(await covered(4), `${label}: the fallen curtain covers its card again`);
           await last.click();
-          await page.waitForTimeout(reducedMotion === 'reduce' ? 400 : 1200);
+          await page.waitForTimeout(reducedMotion === 'reduce' ? 700 : 1200);
           assert(await cleared(4), `${label}: a second tap lifts it again`);
           const now = await traps.evaluate(node => node.offsetHeight);
           assert(Math.abs(now - trapsHeight) <= 1, `${label}: the curtains never resize the row (${trapsHeight} to ${now})`);

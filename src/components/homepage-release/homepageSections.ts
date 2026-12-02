@@ -11,6 +11,11 @@ import { track } from "@/lib/analytics";
 import { swipeIntent, tieLast } from "@/components/leadership-chapters/storyFinder";
 import { mountTiltCards } from "@/lib/tiltCard";
 import { revealOnArrival } from "@/hooks/useReveal";
+import trapFocus from "@/assets/traps/traps-focus-r01-800.webp";
+import trapTime from "@/assets/traps/traps-time-r01-800.webp";
+import trapIp from "@/assets/traps/traps-ip-r01-800.webp";
+import trapTruth from "@/assets/traps/traps-truth-r01-800.webp";
+import trapThink from "@/assets/traps/traps-think-r01-800.webp";
 
 /**
  * The homepage after its opening, in three sections since 2026-12-02 (Ruling,
@@ -54,13 +59,16 @@ const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&
  * adapted from a preloader to a card). No numbers: an order would mean
  * nothing here (Krish, 2026-12-02: "How does a numbering system have any
  * relevance to the points being made?"); each card's stop names its subject.
+ * Under each curtain is the claim's picture (Higgsfield, GPT Image 2.6, made
+ * for it on 2026-12-02): one still-life desk in late light, darker than the
+ * ways cards and brighter than the eras, the picture the lift reveals.
  */
 const TRAPS = [
-  { stop: "Focus", claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
-  { stop: "Time", claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
-  { stop: "IP", claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
-  { stop: "Truth", claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
-  { stop: "Think", claim: "AI thinks for you", cost: "And is not designed to help you think." },
+  { stop: "Focus", image: trapFocus, claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
+  { stop: "Time", image: trapTime, claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
+  { stop: "IP", image: trapIp, claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
+  { stop: "Truth", image: trapTruth, claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
+  { stop: "Think", image: trapThink, claim: "AI thinks for you", cost: "And is not designed to help you think." },
 ] as const;
 
 /** The four eras, in the history chapter's own approved words and pictures. */
@@ -166,9 +174,15 @@ const holdClaim = (claim: string) => {
 /* The card and its curtain share one grid, row for row, so the claim stands
    in exactly the same place on both and on every card: the lift changes
    what is shown, never where anything sits. */
-const trapMarkup = ({ claim: said, cost }: (typeof TRAPS)[number]) => {
+const trapImage = (src: string) => {
+  const srcset = srcsetFor(src, 800);
+  const placeholder = placeholderFor(src);
+  return `<img class="hs-trap-img" src="${esc(src)}"${srcset ? ` srcset="${esc(srcset)}" sizes="(max-width: 760px) 80vw, 256px"` : ""} alt="" width="800" height="1062" loading="lazy" decoding="async" draggable="false"${placeholder ? ` style="background:#1a140e url(${placeholder}) center / cover"` : ""} />`;
+};
+
+const trapMarkup = ({ claim: said, cost, image }: (typeof TRAPS)[number]) => {
   const claim = holdClaim(said);
-  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap><span class="hs-trap-claim"><span>${esc(claim)}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${esc(claim)}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${esc(claim)}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${esc(claim)}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
 };
 
 const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">What AI is doing to <span class="hs-ul">your judgement</span>.</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;

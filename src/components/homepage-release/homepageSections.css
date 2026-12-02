@@ -921,8 +921,8 @@
   height: 340px;
   border: 1px solid rgba(19, 34, 26, .18);
   border-radius: 6px;
-  background: #f1ead9;
-  color: var(--hs-paper-ink);
+  background: var(--hs-ink-2);
+  color: var(--hs-cream);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
@@ -932,6 +932,24 @@
   .mm-homepage-release .hs-trap:hover { border-color: var(--hs-mint-d); }
 }
 .mm-homepage-release .hs-trap:focus-visible { outline: 2px solid var(--hs-mint-d); outline-offset: 3px; }
+/* The claim's picture, revealed by the lift: clear above the words, under an
+   ink wash where they stand (never thinner than 90% behind any line, as on
+   the eras), so the words keep their contrast whatever the picture holds. */
+.mm-homepage-release .hs-trap-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mm-homepage-release .hs-trap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(13, 28, 22, 0) 0, rgba(13, 28, 22, .12) 34%, rgba(13, 28, 22, .9) 52%, rgba(13, 28, 22, .94) 100%);
+}
 .mm-homepage-release .hs-trap-claim {
   grid-row: 2;
   display: flex;
@@ -944,10 +962,10 @@
 .mm-homepage-release .hs-trap-hint {
   grid-row: 3;
   padding-top: 12px;
-  border-top: 1px solid rgba(19, 34, 26, .18);
+  border-top: 1px solid rgba(234, 223, 200, .16);
 }
 .mm-homepage-release .hs-trap-cost {
-  color: var(--hs-paper-ink-2);
+  color: var(--hs-cream-2);
   font: 400 var(--hs-foot-size) / 1.4 var(--r3-serif);
 }
 .mm-homepage-release .hs-trap-curtain { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -980,7 +998,6 @@
   -webkit-text-fill-color: transparent;
 }
 .mm-homepage-release .hs-trap-hint {
-  border-top-color: rgba(234, 223, 200, .16);
   color: var(--hs-cream-3);
   font: 400 12px / 1.2 var(--r3-mono);
   letter-spacing: .12em;

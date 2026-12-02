@@ -270,12 +270,13 @@ async function navigation(browser, engine, viewport) {
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
-    // The homepage menu carries the toolkit where it once carried /blog (menu
-    // since 20 Nov 2026), so core navigation follows the links that exist.
-    for (const destination of ['/ai-brain', '/2-minute-ai-upgrade-toolkit']) {
+    // One journey since 2 December 2026: the homepage menu carries Home and
+    // Build your AI brain, and its way in ("Explore your AI brain") leads to
+    // the same page. Core navigation follows both links that exist.
+    for (const [link, destination] of [['.primary-routes', '/ai-brain'], ['.start-action', '/ai-brain']]) {
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' }); await ready(page, record);
       await page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true }).click();
-      await page.locator(`.r3-navigation a[href="${destination}"]:visible`).click();
+      await page.locator(link === '.start-action' ? `.r3-navigation a.start-action[href="${destination}"]:visible` : `.r3-navigation ${link} a[href="${destination}"]:visible`).click();
       await page.waitForURL(url => url.pathname.replace(/\/$/, '') === destination);
       await ready(page, record);
       record.destinations.push({ expected: destination, actual: new URL(page.url()).pathname, heading: await page.locator('h1:visible').allTextContents(), homepageCleanup: await page.evaluate(() => !document.documentElement.classList.contains('mm-homepage-active')) });

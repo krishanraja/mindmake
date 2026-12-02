@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./lib/lastPressed";
+import { mountElasticTouch } from "./lib/elasticTouch";
 
 const root = document.getElementById("root")!;
 const app = (
@@ -29,3 +30,8 @@ if (root.firstChild) {
 } else {
   createRoot(root).render(app);
 }
+
+/* Elastic touch on every card of every page (src/lib/elasticTouch.ts). One
+   delegated listener for the life of the page, outside React, so it needs no
+   part of the hydration tree. */
+mountElasticTouch();

@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-02: elastic touch site-wide; the brain splash on every load
+
+- Krish, 2 December 2026: "Make the mobile experience stretchy and elastic in terms of how the cards react to touch, and ensure this experience replicates across the entire site." `src/lib/elasticTouch.ts`, mounted once in `src/main.tsx`: under a finger every card on every page squashes, stretches toward a drag against a rubber band, and springs back past rest; a swiped row of cards leans with its speed. Touch and pen only; reduced motion turns it off; no card's layout size changes.
+- Krish, 2 December 2026: "Ensure every time a page loads, the brain rotates in a way that feels elastic motion too as the splash, so that every loading experience is a stunner even if brief." The faceted brain of `/ai-brain`, rendered from its own model into 33 frames (`public/media/brain/brain-spin-r1.webp`, 57 KB), swings in on a spring in an ink splash that lifts off at 0.82s and is gone by about 1.35s, in `index.html` before any app code. It reverses the 11 November rule (no opaque entrance before readable content) and sits against the 28 November one ("Page loading is important"); `SPLASH` in `index.html` is its one switch. `qa:entrance` reports the same failures in this container with the splash on and off (17 and 16), so it gave no reading of the splash's cost.
+
 ## 2026-12-02: one journey; what AI is doing to your judgement
 
 - Krish, 2 December 2026: "There should be literally only one journey possible for the user now. Homepage > Brain page > Media Subscription / Lead Capture. And then keep the exit pop up for the quiz and brain modules." Every way forward on the homepage leads to `/ai-brain` ("Explore your AI brain" in the hero, the menu and the close); the homepage loses its masthead and footer subscribe, its publication line and the "Prefer to ...?" nudge (which stays on `/ai-brain`). The menus carry Home and Build your AI brain; the toolkit, the questions and about us keep their pages with no menu link. `/ai-brain` closes on "Start your brief" and "Subscribe to Make Your Mind Up, free". The exit offer is unchanged.

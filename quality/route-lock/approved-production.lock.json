@@ -44,7 +44,7 @@
   "files": {
     ".github/workflows/approved-route-lock.yml": "143af5fa34c02b9461b0ff9a1a2e3a95ec09e1eb451cc3c9a8004a1e17064099",
     ".vercelignore": "f162171ded7ff8c1d6032f7cb50317bc19cc4d1bbd4757be9f8ea75cdec540f1",
-    "index.html": "cec0d64c3941a4a2b4d8d184ae7288e23f820f428ab6ef1599f1b3c66a9b3a5a",
+    "index.html": "4178e80a9637525b4f8ff93017491014c41c609af5e673e82c4638f55c219ca2",
     "package-lock.json": "b89c99f615402523c52ae8fb5b7197d1cd35f1629f4c0c3d8acb0a882293178e",
     "package.json": "f044e5e246afba158a975a9872868c5c6f65ff3db929301a4e409a0dee4f5345",
     "prototypes/website-redesign-recovery/brain-signature/index-s2-motion-s3.html": "1040fd54e660e0040f740ce769cee7033957e2a6d79b4bf0389479fd1d590c9e",

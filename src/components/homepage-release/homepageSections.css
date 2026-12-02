@@ -875,9 +875,9 @@
 
 /* 1b. What AI is doing to your judgement (Krish, 2026-12-02): five cards on
    paper, halfway between the dark eras above and the bright ways cards
-   below. Each sits behind an ink curtain carrying its number and its claim
-   (the vividsites Counter Curtain, adapted from a preloader to a card): the
-   number fills with mint from its foot as the card arrives, and a tap lifts
+   below. Each sits behind an ink curtain carrying its claim (the vividsites
+   Counter Curtain, adapted from a preloader to a card): the claim fills
+   with mint from its foot as the card arrives, and a tap lifts
    the curtain on a spring, its leading edge bowing with its speed, to show
    what the claim costs you. The curtain moves over the card and never
    changes its size. */
@@ -897,17 +897,28 @@
 }
 .mm-homepage-release .hs-traps-track { grid-auto-columns: min(80%, 256px); gap: 12px; }
 .mm-homepage-release .hs-traps-track > li { display: grid; min-width: 0; }
+/* The card and its curtain share one grid, row for row and to the pixel:
+   room above, then the claim in a box two lines tall whose last line sits
+   on the same baseline on every card, then the foot (what the claim costs
+   you on the card, the hint on the curtain) behind the same rule. Lifting
+   changes what is shown, never where anything sits (Krish, 2026-12-02:
+   "Elements are not horizontally stable across cards"). */
+.mm-homepage-release .hs-trap,
+.mm-homepage-release .hs-trap-panel {
+  --hs-claim-size: 22px;
+  --hs-foot-size: 17px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) calc(var(--hs-claim-size) * 1.15 * 2) calc(var(--hs-foot-size) * 1.4 * 2 + 13px);
+  gap: 14px;
+  padding: 18px;
+}
 .mm-homepage-release .hs-trap {
   --hs-fill: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 14px;
   min-width: 0;
-  min-height: 340px;
-  padding: 18px;
+  height: 340px;
   border: 1px solid rgba(19, 34, 26, .18);
   border-radius: 6px;
   background: #f1ead9;
@@ -921,30 +932,29 @@
   .mm-homepage-release .hs-trap:hover { border-color: var(--hs-mint-d); }
 }
 .mm-homepage-release .hs-trap:focus-visible { outline: 2px solid var(--hs-mint-d); outline-offset: 3px; }
-.mm-homepage-release .hs-trap-no {
-  color: var(--hs-mint-d);
-  font: 400 12px / 1.2 var(--r3-mono);
-  letter-spacing: .12em;
-}
 .mm-homepage-release .hs-trap-claim {
-  align-self: end;
-  font: 400 clamp(20px, 1.55vw, 23px) / 1.15 var(--r3-serif);
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  font: 400 var(--hs-claim-size) / 1.15 var(--r3-serif);
   letter-spacing: -.015em;
 }
-.mm-homepage-release .hs-trap-cost {
+.mm-homepage-release .hs-trap-cost,
+.mm-homepage-release .hs-trap-hint {
+  grid-row: 3;
   padding-top: 12px;
   border-top: 1px solid rgba(19, 34, 26, .18);
+}
+.mm-homepage-release .hs-trap-cost {
   color: var(--hs-paper-ink-2);
-  font: 400 17px / 1.4 var(--r3-serif);
+  font: 400 var(--hs-foot-size) / 1.4 var(--r3-serif);
 }
 .mm-homepage-release .hs-trap-curtain { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .mm-homepage-release .hs-trap-panel {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 12px;
-  padding: 18px;
+  border-radius: inherit;
   background: var(--hs-ink-2);
   color: var(--hs-cream);
   will-change: transform;
@@ -960,27 +970,17 @@
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background: inherit;
 }
-.mm-homepage-release .hs-trap-num {
-  align-self: center;
-  overflow: hidden;
-  line-height: .9;
-  font: 380 clamp(110px, 9vw, 150px) / .9 var(--r3-serif);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.05em;
-}
-/* The number fills with ink from its foot as the card arrives. */
+/* The claim fills with ink from its foot as the card arrives: the counter
+   curtain's fill, on the words rather than on a number. */
 .mm-homepage-release .hs-trap-fill {
-  display: inline-block;
-  padding: 0 .04em;
-  background: linear-gradient(to top, var(--hs-mint) calc(var(--hs-fill) * 100%), rgba(234, 223, 200, .14) calc(var(--hs-fill) * 100%));
+  background: linear-gradient(to top, var(--hs-mint) calc(var(--hs-fill) * 100%), rgba(234, 223, 200, .28) calc(var(--hs-fill) * 100%));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
-.mm-homepage-release .hs-trap-front { font: 400 clamp(20px, 1.55vw, 23px) / 1.15 var(--r3-serif); letter-spacing: -.015em; }
 .mm-homepage-release .hs-trap-hint {
-  justify-self: start;
+  border-top-color: rgba(234, 223, 200, .16);
   color: var(--hs-cream-3);
   font: 400 12px / 1.2 var(--r3-mono);
   letter-spacing: .12em;
@@ -991,8 +991,9 @@
   .mm-homepage-release .hs-trap-curtain { display: none; }
 }
 @media (max-width: 760px) {
-  .mm-homepage-release .hs-trap { min-height: 320px; padding: 14px; }
-  .mm-homepage-release .hs-trap-panel { padding: 14px; }
+  .mm-homepage-release .hs-trap,
+  .mm-homepage-release .hs-trap-panel { --hs-claim-size: 21px; --hs-foot-size: 16px; padding: 14px; }
+  .mm-homepage-release .hs-trap { height: 320px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mm-homepage-release .hs-trap { transition: none; }

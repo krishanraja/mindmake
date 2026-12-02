@@ -86,7 +86,7 @@ detail and `01_CANON.md` the exact copy.
   brain**, a link to `/ai-brain`), then four sheets (2 December 2026): "Every
   new technology asks us to change how we think." with the four eras as a
   carousel on their pictures; "What AI is doing to your judgement.", five
-  cards behind ink curtains whose numbers fill as they arrive and which lift
+  cards behind ink curtains whose claims fill as they arrive and which lift
   on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,
   each a bright picture and a promise under ten words that turns over to its
   anchor story (`src/data/ways.ts`); and "We build yours with you in 30 days."

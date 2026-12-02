@@ -48,18 +48,19 @@ const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&
 
 /**
  * What AI does to a leader's judgement today (Krish, 2026-12-02), under the
- * eras: five cards, each behind a curtain that carries its number and its
- * claim. The number fills with ink as the card arrives, and a tap lifts the
- * curtain on a spring to show what the claim costs you (the vividsites
- * Counter Curtain, adapted from a preloader to a card). Halfway between the
- * eras above, which turn on a tap, and the ways cards below, which turn over.
+ * eras: five cards, each behind a curtain that carries its claim. The claim
+ * fills with ink as the card arrives, and a tap lifts the curtain on a
+ * spring to show what the claim costs you (the vividsites Counter Curtain,
+ * adapted from a preloader to a card). No numbers: an order would mean
+ * nothing here (Krish, 2026-12-02: "How does a numbering system have any
+ * relevance to the points being made?"); each card's stop names its subject.
  */
 const TRAPS = [
-  { claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
-  { claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
-  { claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
-  { claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
-  { claim: "AI thinks for you", cost: "And is not designed to help you think." },
+  { stop: "Focus", claim: "AI amplifies indecision", cost: "Keeping you engaged, but no more focused." },
+  { stop: "Time", claim: "AI eats your time proactively", cost: "Bringing you tasks, but not clarity." },
+  { stop: "IP", claim: "AI takes your IP", cost: "Learning from you without improving your thoughts." },
+  { stop: "Truth", claim: "AI guesses confidently", cost: "And brings you back the average of fact and opinion." },
+  { stop: "Think", claim: "AI thinks for you", cost: "And is not designed to help you think." },
 ] as const;
 
 /** The four eras, in the history chapter's own approved words and pictures. */
@@ -162,13 +163,15 @@ const holdClaim = (claim: string) => {
   return words.length <= 3 ? words.join("\u00a0") : tieLast(`${words[0]}\u00a0${words.slice(1).join(" ")}`);
 };
 
-const trapMarkup = ({ claim: said, cost }: (typeof TRAPS)[number], index: number) => {
-  const no = String(index + 1).padStart(2, "0");
+/* The card and its curtain share one grid, row for row, so the claim stands
+   in exactly the same place on both and on every card: the lift changes
+   what is shown, never where anything sits. */
+const trapMarkup = ({ claim: said, cost }: (typeof TRAPS)[number]) => {
   const claim = holdClaim(said);
-  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap><span class="hs-trap-no" aria-hidden="true">${no}</span><span class="hs-trap-claim">${esc(claim)}</span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-num"><span class="hs-trap-fill">${no}</span></span><span class="hs-trap-front">${esc(claim)}</span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap><span class="hs-trap-claim"><span>${esc(claim)}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${esc(claim)}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
 };
 
-const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">What AI is doing to <span class="hs-ul">your judgement</span>.</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
+const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">What AI is doing to <span class="hs-ul">your judgement</span>.</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;
 
 const waysMarkup = () => `<section id="ways" class="hs-section hs-ways" aria-labelledby="ways-title"><div class="hs-inner"><h2 id="ways-title" class="hs-title">Ways an AI brain can level <span class="hs-ul">you</span> up.</h2><div class="hs-rail" data-hs-rail><ul class="hs-ways-track" data-hs-rail-track aria-label="Ways an AI brain helps, one card each; turn a card for its story">${WAYS.map(wayMarkup).join("")}</ul>${railNav("card", WAYS.map((_, index) => String(index + 1).padStart(2, "0")))}</div></div></section>`;
 
@@ -276,10 +279,10 @@ function mountWords(section: HTMLElement, signal: AbortSignal) {
 
 /**
  * The curtains over the five cards (the vividsites Counter Curtain, adapted).
- * As a card arrives its number fills with ink from the foot; a tap lifts the
+ * As a card arrives its claim fills with ink from the foot; a tap lifts the
  * curtain on a spring whose leading edge bows with its speed, and a second
- * tap lets it fall again. The first card lifts itself once, after its number
- * has filled, to show that the others will. Under reduced motion the number
+ * tap lets it fall again. The first card lifts itself once, after its claim
+ * has filled, to show that the others will. Under reduced motion the claim
  * is already full and the curtain fades. The curtain only ever moves over
  * the card, so the card never changes size.
  */
@@ -317,7 +320,7 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
     return { card, set };
   });
   springs.forEach(({ card, set }) => card.addEventListener("click", () => set(card.getAttribute("aria-pressed") !== "true"), { signal }));
-  /* The number fills as the card comes into view, each once. */
+  /* The claim fills as the card comes into view, each once. */
   const fill = (card: HTMLElement, then?: () => void) => {
     if (reduced) { card.style.setProperty("--hs-fill", "1"); then?.(); return; }
     const start = performance.now();

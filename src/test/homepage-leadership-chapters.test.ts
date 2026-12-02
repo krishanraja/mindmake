@@ -173,7 +173,7 @@ describe("the homepage in four sheets", () => {
     const rails = [...root.querySelectorAll<HTMLElement>("[data-hs-rail]")];
     expect(rails).toHaveLength(3);
     expect([...rails[0].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["370 BC", "1675", "1970s", "2000s"]);
-    expect([...rails[1].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["01", "02", "03", "04", "05"]);
+    expect([...rails[1].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["Focus", "Time", "IP", "Truth", "Think"]);
     expect([...rails[2].querySelectorAll("[data-hs-rail-go]")].map((stop) => stop.textContent)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09"]);
     for (const rail of rails) {
       expect(rail.querySelector('[data-hs-rail-step="-1"]')?.getAttribute("aria-label")).toMatch(/^Previous /);

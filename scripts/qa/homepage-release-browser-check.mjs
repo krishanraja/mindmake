@@ -152,13 +152,21 @@ try {
             assert(await curtains.nth(i).evaluate(node => node.querySelector('.hs-trap-img')?.complete !== false), `${label}: card ${i + 1} has its picture`);
           }
           const last = curtains.nth(4);
+          /* Each state is waited for until the spring settles (up to 4s), not
+             for a fixed time: WebKit's frames ran past a fixed 1.2s once on
+             main (2 December 2026). */
+          const settleTo = (state) => page.waitForFunction(([want]) => {
+            const node = document.querySelectorAll('[data-hs-trap]')[4];
+            const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); const p = panel.getBoundingClientRect(); const op = Number(getComputedStyle(panel).opacity);
+            return want === 'covered' ? op > .95 && p.bottom >= box.bottom - node.clientTop - .5 : node.getAttribute('aria-pressed') === 'true' && (p.bottom <= box.top + node.clientTop + .5 || op < .05);
+          }, [state], { timeout: 4000 }).catch(() => {});
           await last.click();
-          await page.waitForTimeout(reducedMotion === 'reduce' ? 700 : 1200);
+          await settleTo('covered');
           assert(await last.getAttribute('aria-pressed') === 'false', `${label}: a tap lets the curtain fall`);
           /* The negative control: the same measurement reads a fallen curtain as covering the card. */
           assert(await covered(4), `${label}: the fallen curtain covers its card again`);
           await last.click();
-          await page.waitForTimeout(reducedMotion === 'reduce' ? 700 : 1200);
+          await settleTo('cleared');
           assert(await cleared(4), `${label}: a second tap lifts it again`);
           const now = await traps.evaluate(node => node.offsetHeight);
           assert(Math.abs(now - trapsHeight) <= 1, `${label}: the curtains never resize the row (${trapsHeight} to ${now})`);

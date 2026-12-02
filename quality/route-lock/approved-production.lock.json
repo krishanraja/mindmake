@@ -97,7 +97,7 @@
     "scripts/qa/discoverability-check.mjs": "3df8fb684a766d908fce60e2af7f0a60368130d21a6bac9843896d0f6b79ad0c",
     "scripts/qa/full-route-continuity-check.mjs": "1a86c67744e3e10a8c181a3d7021e68b164029c2d7669c023c69e49252a192ef",
     "scripts/qa/homepage-release-adapter-check.mjs": "2a7e2f1d516af64fc4d0821220f19ef7897fda3b7478af6622994fb0b1367a5e",
-    "scripts/qa/homepage-release-browser-check.mjs": "b262113c3366b3cd9051af2bf19395ead06cbf7e370cf86ffaa2eb9a6ce9cf22",
+    "scripts/qa/homepage-release-browser-check.mjs": "c4ce0eda26dcc1e1f18a503e934af5282225df8576c4a31184b90f9dc25da682",
     "scripts/qa/homepage-release-visual-parity-check.mjs": "c45405559cb8a5e3499b5d29e9d9b397dadfaedc48efe409fe8f0cbfc33573ad",
     "scripts/qa/homepage-scroll-contract.mjs": "0e303572d7de8b7701ca9d99e1585be3e1f91bae3657553b1e7fd46c1ed463c9",
     "scripts/qa/line-break-check.mjs": "8954c6c37e91c6d3ae853f8b619f48914a04b1ac8ced38c52bbefa6820787455",

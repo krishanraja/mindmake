@@ -154,6 +154,11 @@ detail and `01_CANON.md` the exact copy.
 - Every homepage heading and every curtained card's claim sits in two fixed
   rows on every screen; the heading size scales down on narrow phones so the
   longest row fits (Krish, 2 December 2026).
+- Every page load opens on a short splash: the faceted brain swings in on a
+  spring and the ink lifts off at 0.82s, gone by about 1.35s (`index.html`,
+  `SPLASH`); skipped under reduced motion and without script. Under touch,
+  every card on every page squashes, stretches and springs back
+  (`src/lib/elasticTouch.ts`).
 - `/brain-modules` shows the faceted brain of `/ai-brain` with a module
   sliding into it (`public/media/parts/brain-module-r2-*.webp`).
 - www.mindmake.co, themindmaker.ai and www.themindmaker.ai redirect to

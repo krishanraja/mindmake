@@ -14,6 +14,11 @@
  * TREND_INGEST_TOKEN is absent it is skipped with a logged reason, and a failed
  * post never fails the local snapshot.
  *
+ * Backfill: a POST body {"backfill": true, "from": "YYYY-MM-DD", "to":
+ * "YYYY-MM-DD"}, behind the same cron header, sends days already held in
+ * aa_model_snapshots to the trend store (backfill.ts). It reads the table
+ * only, never calls Artificial Analysis and never writes a row.
+ *
  * Deploy with verify_jwt false and guard on the cron header, as the project's
  * other scheduled functions do.
  */
@@ -21,6 +26,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { postTrendMeasurements, trendConfig } from "../_shared/trends/post.ts";
 import { fetchAllModels, methodFor, toMeasurements, toSnapshotRows } from "./snapshot.ts";
+import { isBackfillBody, parseBackfillRequest, runBackfill, type ReadOnlyDb } from "./backfill.ts";
 
 const FETCH_TIMEOUT_MS = 30_000;
 
@@ -31,6 +37,16 @@ Deno.serve(async (request) => {
   const expected = Deno.env.get("MINDMAKE_CRON_SECRET")?.trim();
   const presented = request.headers.get("x-mindmake-cron-secret")?.trim();
   if (!expected || presented !== expected) return json(403, { error: "forbidden" });
+
+  let body: unknown = null;
+  if (request.method === "POST") {
+    try {
+      body = await request.json();
+    } catch {
+      body = null; // The daily cron may post no body or a non-JSON one; that is the daily run.
+    }
+  }
+  if (isBackfillBody(body)) return backfill(body);
 
   const apiKey = Deno.env.get("ARTIFICIALANALYSIS_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -87,3 +103,32 @@ Deno.serve(async (request) => {
     trends,
   });
 });
+
+/** The backfill branch: reads the stored table and posts it; never inserts, updates or deletes. */
+async function backfill(body: unknown): Promise<Response> {
+  const retrievedAt = new Date().toISOString();
+  const parsed = parseBackfillRequest(body, retrievedAt.slice(0, 10));
+  if (!parsed.ok) return json(400, { error: "invalid_backfill", reason: parsed.reason });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error("[aa-price-snapshot] backfill missing configuration", {
+      supabase_url: Boolean(supabaseUrl),
+      service_role: Boolean(serviceRoleKey),
+    });
+    return json(503, { error: "service_unavailable" });
+  }
+  const config = trendConfig((key) => Deno.env.get(key));
+  if (!config.ok) return json(503, { error: "trend_store_unconfigured", reason: config.reason });
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+  const result = await runBackfill(
+    supabase as unknown as ReadOnlyDb,
+    parsed.days,
+    retrievedAt,
+    (measurements) => postTrendMeasurements(measurements, config, fetch),
+  );
+  console.log("[aa-price-snapshot] backfill", JSON.stringify({ from: result.from, to: result.to, totals: result.totals, stopped: result.stopped ?? null }));
+  return json(result.stopped ? 502 : 200, { backfill: result });
+}

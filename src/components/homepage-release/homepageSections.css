@@ -395,28 +395,58 @@
   
 }
 
-/* The way in, in the hero and at the end. */
-.mm-homepage-release .hs-start { display: grid; justify-items: start; gap: 8px; }
-.mm-homepage-release .r3-opening .hs-start { margin-top: 16px; }
-.mm-homepage-release .hs-start-button {
+/* The hero's one way in is its door (Krish, 2026-12-03: "two buttons at the
+   top ... do exactly the same thing"): the approved door, its words and its
+   place unchanged, filled in mint so it reads as the action it is. */
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] {
+  border-color: #9df0c8;
+  background: #9df0c8;
+  color: #06110d;
+  transition: background-color .12s ease, box-shadow .12s ease;
+}
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] :is(span, small) { color: rgba(6, 17, 13, .74); }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] strong { color: #06110d; }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] i { color: #06110d; }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"]:hover { border-color: #b6f5d6; background: #b6f5d6; box-shadow: 0 0 0 4px rgba(157, 240, 200, .18); }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"]:focus-visible { outline-color: #eadfc8; }
+/* The way to /ai-brain in the masthead, beside the menu: it takes its room
+   whether shown or not, so nothing in the masthead moves when it appears
+   (homepageSections.ts shows it once the door has scrolled away). */
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain {
   display: inline-flex;
-  min-height: 54px;
   align-items: center;
-  gap: 10px;
-  padding: 0 24px;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0 18px 0 auto;
+  padding: 0 14px;
   border: 1px solid #9df0c8;
   border-radius: 2px;
   background: #9df0c8;
   color: #06110d;
-  font: 700 15px / 1.1 var(--r3-sans);
+  font: 700 13px / 1 var(--r3-sans);
   letter-spacing: -.01em;
-  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
-  transition: background-color .1s ease, box-shadow .1s ease;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear 0s, background-color .12s ease;
 }
-.mm-homepage-release .hs-start-button:hover { background: #b6f5d6; box-shadow: 0 0 0 4px rgba(157, 240, 200, .18); }
-.mm-homepage-release .hs-start-button:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
-.mm-homepage-release .hs-start-note { color: rgba(234, 223, 200, .72); font: 400 14px / 1.4 var(--r3-serif); }
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:hover { background: #b6f5d6; }
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
+@media (scripting: enabled) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:not([data-hs-mast="on"]) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, -4px, 0);
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+}
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { min-height: 34px; margin-right: 14px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { transform: none !important; }
+}
 /* The publication, one quiet line at the foot of the hero. */
 .mm-homepage-release .hs-issue {
   display: flex;
@@ -550,7 +580,7 @@
   .mm-homepage-release .hs-rail-nav { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mm-homepage-release :is(.hs-era, .hs-era-q, .hs-era-a, .hs-era-mark::before, .hs-era-mark::after, .hs-start-button, .hs-rail-stops::after) { transition: none; }
+  .mm-homepage-release :is(.hs-era, .hs-era-q, .hs-era-a, .hs-era-mark::before, .hs-era-mark::after, .hs-rail-stops::after) { transition: none; }
 }
 
 /* One section, one screen (Krish, 2026-11-04: "every section needs to fit on
@@ -592,7 +622,6 @@
   .mm-homepage-release .hs-how-figure .hs-card-img { max-height: calc(100svh - var(--masthead) - 2 * clamp(24px, 4.5vh, 64px)); }
   /* The opening's way in and publication line close up on a short screen,
      so at 1536x730 the subscribe line no longer falls below the fold. */
-  .mm-homepage-release .r3-opening .hs-start { margin-top: clamp(6px, 1.4vh, 16px); }
   .mm-homepage-release .hs-issue { margin-top: clamp(8px, 1.6vh, 20px); padding-top: clamp(8px, 1.4vh, 14px); }
 }
 
@@ -972,7 +1001,11 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--hs-ink-2);
+  /* The curtain lets its picture show through, dimmed, so a card is never a
+     blank slab while it waits to lift (Krish, 2026-12-03: "a fairly bland
+     card"): clear enough above the words to read the scene, solid from just
+     above the claim down, so nothing of the card's own words shows through. */
+  background: linear-gradient(180deg, rgba(13, 28, 22, .74) 0, rgba(13, 28, 22, .8) 40%, var(--hs-ink-2) 54%, var(--hs-ink-2) 100%);
   color: var(--hs-cream);
   /* A damped spring sampled into linear(): it overshoots the top, dips back a
      little and settles, played by the compositor. */
@@ -987,7 +1020,7 @@
   right: -10%;
   height: 16%;
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  background: inherit;
+  background: var(--hs-ink-2);
   transform: scaleY(0);
   transform-origin: 50% 0;
   pointer-events: none;
@@ -1008,7 +1041,7 @@
 .mm-homepage-release .hs-trap-wash { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, 100%, 0); }
 .mm-homepage-release .hs-trap-wash > span { display: block; color: var(--hs-mint); transform: translate3d(0, -100%, 0); }
 .mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
-.mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transform: none; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transform: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) {
   .mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
   .mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transition: none; }

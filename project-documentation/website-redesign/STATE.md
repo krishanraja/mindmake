@@ -43,16 +43,19 @@ section supersedes them.
   second.
 - Homepage opening: the rotation rests on "AI can copy almost anything except
   your taste." and the lede reads "So we build your AI brain out of it, for the
-  people who shape creative work, culture and sport." The doors are **Build
-  your AI brain** ("Put your taste and judgement to work on your next call.")
-  and **Build your AI business** ("Make, share and earn from your work with
-  AI."), converted by `scripts/qa/build-homepage-release.mjs`. The footer
+  people who shape creative work, culture and sport." One door, **Build your
+  AI brain** ("Put your taste and judgement to work on your next call."),
+  filled in mint, is the opening's one way in; the masthead carries "Your AI
+  brain →" from the moment it scrolls away until the close's button is on
+  screen (3 December 2026), both converted by
+  `scripts/qa/build-homepage-release.mjs`. The footer
   statement reads "Keep the final say on your best work."
 - Homepage sections (`homepageSections.ts`, 2 December 2026): "Every new
-  technology asks us to change how we think." (the four eras); "Ways an AI
-  brain can level you up." (six tilt cards); "We build yours with you in 30
-  days." (its line, the client quotes one at a time, the 4000+ count and the
-  logo rail, "Start your brief", "Inside an AI brain →"). The floating Brain
+  technology asks us to change how we think." (the four eras); "What AI is
+  doing to your judgement." (five curtained cards that lift as each rises
+  into view); "Ways an AI brain can level you up." (the tilt cards); "We
+  build yours with you in 30 days." (its line, the client quotes one at a
+  time, the 4000+ count and the logo rail, "Explore your AI brain →"). The floating Brain
   orb asking "Where do you want to start?" is gone from the homepage.
 - `/ai-brain` is `src/pages/AiBrainLocked.tsx`: "Teach your AI what experience
   taught you.", "The questions only you can answer.", "Your AI brain knows how

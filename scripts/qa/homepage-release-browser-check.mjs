@@ -143,11 +143,13 @@ try {
              outer top. Measured against the outer edge with a 1px allowance it
              sat exactly on the line, and Firefox's fractional positions
              (254.33) tipped it either way (main, 2 December 2026). */
-          const cleared = (i) => curtains.nth(i).evaluate(node => { const inner = node.getBoundingClientRect().top + node.clientTop; const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= inner + .5 || Number(getComputedStyle(panel).opacity) < .05); });
-          const covered = (i) => curtains.nth(i).evaluate(node => { const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return Number(getComputedStyle(panel).opacity) > .95 && panel.getBoundingClientRect().bottom >= box.bottom - node.clientTop - .5; });
+          /* Measured once the spring has settled (no transition still running):
+             the lift overshoots the top and dips back a little on its way. */
+          const cleared = (i) => curtains.nth(i).evaluate(node => { const inner = node.getBoundingClientRect().top + node.clientTop; const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && !panel.getAnimations().length && (panel.getBoundingClientRect().bottom <= inner + .5 || Number(getComputedStyle(panel).opacity) < .05); });
+          const covered = (i) => curtains.nth(i).evaluate(node => { const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return !panel.getAnimations().length && Number(getComputedStyle(panel).opacity) > .95 && panel.getBoundingClientRect().bottom >= box.bottom - node.clientTop - .5; });
           for (let i = 0; i < 5; i++) {
             await curtains.nth(i).evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && (panel.getBoundingClientRect().bottom <= card.top + node.clientTop + .5 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
+            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && !panel.getAnimations().length && (panel.getBoundingClientRect().bottom <= card.top + node.clientTop + .5 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
             assert(await cleared(i), `${label}: curtain ${i + 1} lifts off its picture as the card comes into view`);
             assert(await curtains.nth(i).evaluate(node => node.querySelector('.hs-trap-img')?.complete !== false), `${label}: card ${i + 1} has its picture`);
           }
@@ -158,6 +160,7 @@ try {
           const settleTo = (state) => page.waitForFunction(([want]) => {
             const node = document.querySelectorAll('[data-hs-trap]')[4];
             const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); const p = panel.getBoundingClientRect(); const op = Number(getComputedStyle(panel).opacity);
+            if (panel.getAnimations().length) return false;
             return want === 'covered' ? op > .95 && p.bottom >= box.bottom - node.clientTop - .5 : node.getAttribute('aria-pressed') === 'true' && (p.bottom <= box.top + node.clientTop + .5 || op < .05);
           }, [state], { timeout: 4000 }).catch(() => {});
           await last.click();

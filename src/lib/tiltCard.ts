@@ -13,6 +13,8 @@
  *
  * Returns a cleanup that removes every listener and cancels the loop.
  */
+import { PRESS_DELAY_MS, PRESS_SLOP_PX } from "@/lib/elasticTouch";
+
 type Spring = { x: number; v: number; t: number; k: number; c: number };
 const spring = (k: number, c: number, x = 0): Spring => ({ x, v: 0, t: x, k, c });
 
@@ -88,12 +90,38 @@ function mountCard(card: HTMLElement, signal: AbortSignal, reduce: MediaQueryLis
   };
 
   const on = <K extends keyof HTMLElementEventMap>(type: K, fn: (e: HTMLElementEventMap[K]) => void) => card.addEventListener(type, fn, { signal });
+  /* A touch tilts the card only as a press, never a scroll (2026-12-03: a
+     thumb that started a scroll on a card set this loop running under the
+     scroll, and the page painted late). It waits PRESS_DELAY_MS, still;
+     moving first means a scroll, and the card does nothing. */
+  let touch: { id: number; x: number; y: number; live: boolean; timer: number } | null = null;
+  const endTouch = () => { if (touch) clearTimeout(touch.timer); touch = null; };
   on("pointerenter", (e) => { refresh(); if (e.pointerType !== "touch") fromEvent(e); });
-  on("pointermove", (e) => { if (e.pointerType !== "touch" || e.pressure > 0) fromEvent(e); });
-  on("pointerleave", rest);
-  on("pointercancel", rest);
-  on("pointerdown", (e) => { sc.t = 0.965; if (e.pointerType === "touch") { refresh(); fromEvent(e); } kick(); });
-  on("pointerup", (e) => { sc.t = 1; if (e.pointerType === "touch") setTimeout(rest, 260); kick(); });
+  on("pointermove", (e) => {
+    if (e.pointerType !== "touch") { fromEvent(e); return; }
+    if (!touch || touch.id !== e.pointerId) return;
+    if (!touch.live) { if (Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > PRESS_SLOP_PX) endTouch(); return; }
+    fromEvent(e);
+  });
+  on("pointerleave", (e) => { if (e.pointerType !== "touch") rest(); });
+  on("pointercancel", () => { const was = touch?.live; endTouch(); if (was) rest(); });
+  on("pointerdown", (e) => {
+    if (e.pointerType !== "touch") { sc.t = 0.965; kick(); return; }
+    endTouch();
+    const at = { id: e.pointerId, x: e.clientX, y: e.clientY, live: false, timer: 0 };
+    at.timer = window.setTimeout(() => {
+      if (touch !== at) return;
+      at.live = true; refresh(); sc.t = 0.965;
+      const r = card.getBoundingClientRect();
+      aim(((at.x - r.left) / r.width) * 2 - 1, ((at.y - r.top) / r.height) * 2 - 1, 1);
+    }, PRESS_DELAY_MS);
+    touch = at;
+  });
+  on("pointerup", (e) => {
+    if (e.pointerType !== "touch") { sc.t = 1; kick(); return; }
+    const was = touch?.live; endTouch();
+    if (was) { sc.t = 1; kick(); setTimeout(rest, 260); }
+  });
   on("click", flip);
   /* Enter and Space press the button natively, which is the click above. */
   on("keydown", (e) => {

@@ -26,7 +26,7 @@ describe("the homepage in four sheets", () => {
     const sections = homepageSectionsMarkup();
     /* Since 2026-12-02 each heading sits in fixed rows (hs-row), read as one line. */
     const words = sections.replace(/<span class="hs-(?:mark|ul)"[^>]*>([^<]*)<\/span>/g, "$1").replace(/<\/span><span class="hs-row">/g, " ").replace(/<\/?span(?: class="hs-row")?>/g, "");
-    const order = ["Every new technology asks us to change how we think.", "What AI is doing to your judgement.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
+    const order = ["Every new technology asks us to change how we think.", "What AI without a brain will do to your judgement.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."].map((title) => words.indexOf(title));
     expect(order.every((index, i) => index > -1 && (i === 0 || index > order[i - 1]))).toBe(true);
     expect(sections.match(/<section\b/g)).toHaveLength(4);
     for (const cut of ["In their words.", "A rule worth keeping", "hs-closing-voice"]) expect(sections, cut).not.toContain(cut);

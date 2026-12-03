@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-03: the judgement section's title
+
+- Krish, 3 December 2026: change "What AI is doing to your judgement." to "What AI minus a brain layer will do to your judgement over time", "or something shorter for mobile too". His line runs past a phone's width in two rows, and every homepage heading sits in two fixed rows on every screen, so it is now "What AI without a brain / will do to your judgement.". At 360px the longer row ends 55px inside the gutter; at 1440px it ends at 590px of 1377px.
+
 ## 2026-12-03: docs steward reconciliation
 
 - Folded 20 closeout notes from `now-notes/` (15 November to 1 December 2026) into `NOW.md`; the originals stay in git history.

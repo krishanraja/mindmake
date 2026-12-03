@@ -65,8 +65,8 @@ brain can level you up." (nine tilt cards that turn over: one per wish, then
 three for the business), "In their words." (the client quotes, the count and
 the logo rail) and "We build yours with you in 30 days." (one client voice,
 "Start your brief" and "Inside an AI brain →"); nothing on the homepage pins.
-Since 2 December 2026 (Krish) the homepage runs the eras, "What AI is doing
-to your judgement." (five curtained cards), the ways cards and one closing
+Since 2 December 2026 (Krish) the homepage runs the eras, "What AI without a
+brain will do to your judgement." (five curtained cards), the ways cards and one closing
 section (the 30 days, the quotes and the logo rail), and every way forward
 leads to `/ai-brain`, which closes on the brief or the publication: one
 journey.

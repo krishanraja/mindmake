@@ -87,7 +87,8 @@ detail and `01_CANON.md` the exact copy.
   masthead until the close's own button is on screen (3 December 2026)),
   then four sheets (2 December 2026): "Every
   new technology asks us to change how we think." with the four eras as a
-  carousel on their pictures; "What AI is doing to your judgement.", five
+  carousel on their pictures; "What AI without a brain will do to your
+  judgement." (3 December 2026), five
   cards behind ink curtains whose claims fill and lift as each card rises
   into view, the picture faint through the curtain until then, and fall or
   lift again on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,

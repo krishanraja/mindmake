@@ -7,15 +7,15 @@
  * still, never a scroll), a card squashes a little; dragged, it stretches
  * toward the finger against a rubber band that stiffens the further it goes;
  * let go, it springs back past rest and settles. A row of cards that is
- * swiped gives one elastic wobble along the swipe when it comes to rest.
+ * swiped simply scrolls and settles: the wobble it once gave along the swipe
+ * read as cards glitching from side to side (Krish, 2026-12-03), so it went.
  * Only touch and pen: a mouse keeps the desktop's own hover and tilt. Reduced
  * motion turns it all off.
  *
  * A pressed card moves by the individual `translate` and `scale` properties,
- * which compose with any `transform` it already uses (the ways cards' tilt);
- * a row's wobble is a skew animation on each card's list item, which carries
- * no transform of its own. Neither changes a card's layout size, so nothing around a card
- * moves (qa:line-breaks).
+ * which compose with any `transform` it already uses (the ways cards' tilt),
+ * and never change a card's layout size, so nothing around a card moves
+ * (qa:line-breaks).
  */
 
 /** Every card and tile a reader can press, on every page. */
@@ -29,9 +29,6 @@ export const ELASTIC_CARDS = [
 /** A touch must rest this long, and move no further than this, to be a press and not a scroll. */
 export const PRESS_DELAY_MS = 110;
 export const PRESS_SLOP_PX = 8;
-
-/** Rows of cards that swipe sideways. */
-export const ELASTIC_ROWS = "[data-hs-rail-track]";
 
 type Spring = { x: number; vx: number; y: number; vy: number; sx: number; vsx: number; sy: number; vsy: number; tx: number; ty: number; tsx: number; tsy: number; k: number; c: number };
 
@@ -141,54 +138,18 @@ export function mountElasticTouch(doc: Document = document): () => void {
     run();
   };
 
-  /* The rows: when a swipe of a row of cards comes to rest, each card in view
-     gives one elastic wobble along the swipe, played by the browser's own
-     animation engine (transform only), so nothing is written per frame while
-     the row moves. */
-  const rows = new Map<HTMLElement, { left: number; t: number; speed: number; timer: number }>();
-  const wobble = (row: HTMLElement, speed: number) => {
-    const lean = Math.max(-8, Math.min(8, -speed * 6));
-    if (Math.abs(lean) < 1.2) return;
-    const view = row.getBoundingClientRect();
-    for (const card of row.children as HTMLCollectionOf<HTMLElement>) {
-      const box = card.getBoundingClientRect();
-      if (box.right < view.left || box.left > view.right || typeof card.animate !== "function") continue;
-      card.animate(
-        [{ transform: `skewX(${lean.toFixed(2)}deg)` }, { transform: `skewX(${(-lean * 0.45).toFixed(2)}deg)` }, { transform: `skewX(${(lean * 0.18).toFixed(2)}deg)` }, { transform: "skewX(0deg)" }],
-        { duration: 620, easing: "cubic-bezier(.25, .8, .35, 1)" },
-      );
-    }
-  };
-  const scrolled = (event: Event) => {
-    if (reduced.matches || !win.matchMedia("(pointer: coarse)").matches) return;
-    const row = event.target as HTMLElement;
-    if (!(row instanceof win.HTMLElement) || !row.matches(ELASTIC_ROWS)) return;
-    const now = win.performance.now();
-    let r = rows.get(row);
-    if (!r) { r = { left: row.scrollLeft, t: now, speed: 0, timer: 0 }; rows.set(row, r); }
-    const speed = (row.scrollLeft - r.left) / Math.max(8, now - r.t);
-    if (Math.abs(speed) > Math.abs(r.speed) * 0.5) r.speed = speed;
-    r.left = row.scrollLeft; r.t = now;
-    win.clearTimeout(r.timer);
-    r.timer = win.setTimeout(() => { wobble(row, r!.speed); r!.speed = 0; }, 90);
-  };
-
   doc.addEventListener("pointerdown", down, { capture: true, passive: true });
   doc.addEventListener("pointermove", move, { capture: true, passive: true });
   doc.addEventListener("pointerup", up, { capture: true, passive: true });
   doc.addEventListener("pointercancel", up, { capture: true, passive: true });
-  doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
   return () => {
     doc.removeEventListener("pointerdown", down, { capture: true });
     doc.removeEventListener("pointermove", move, { capture: true });
     doc.removeEventListener("pointerup", up, { capture: true });
     doc.removeEventListener("pointercancel", up, { capture: true });
-    doc.removeEventListener("scroll", scrolled, { capture: true });
     win.cancelAnimationFrame(frame);
     for (const [el] of springs) clear(el);
     springs.clear();
     if (held) win.clearTimeout(held.timer);
-    for (const [, r] of rows) win.clearTimeout(r.timer);
-    rows.clear();
   };
 }

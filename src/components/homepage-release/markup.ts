@@ -4,7 +4,7 @@ import asset1 from "../../assets/mindmake-wordmark.svg";
 import asset2 from "../../assets/films/sep2026/archive-engine-hero-poster-r07-w1280.webp";
 import asset3 from "../../assets/films/sep2026/archive-engine-hero-loop-r07-16s-1080p-review-sealed.mp4";
 import asset4 from "../../assets/films/sep2026/archive-engine-hero-loop-r07-16s-720p-phone.mp4";
-import { heroStartMarkup, homepageSectionsMarkup } from "@/components/homepage-release/homepageSections";
+import { homepageSectionsMarkup, mastheadBrainMarkup } from "@/components/homepage-release/homepageSections";
 export const homepageMarkup = `<a class="skip-link" href="#history">Skip to the story</a>
     <main id="site" data-release="homepage-integrated-candidate-r3" aria-label="Mindmake homepage">
       <section id="opening" class="r3-section r3-opening" data-component="opening"><div class="r3-variant preview-desktop"><div class="site-frame" data-composition-desktop="editorial" data-title-desktop="balanced" data-measure-desktop="balanced" data-position-desktop="middle" data-crop-desktop="center" data-contrast="cinema" data-lede="show" data-doors="paired" data-proof="show" data-reveal="staged">
@@ -13,7 +13,7 @@ export const homepageMarkup = `<a class="skip-link" href="#history">Skip to the 
                   <img class="mark" src="${asset0}" alt="">
                   <img class="wordmark" src="${asset1}" alt="Mindmake">
                 </a>
-                <button class="menu-control" type="button" aria-label="Open navigation"><b>Menu</b><i aria-hidden="true"></i></button>
+                ${mastheadBrainMarkup()}<button class="menu-control" type="button" aria-label="Open navigation"><b>Menu</b><i aria-hidden="true"></i></button>
               </header>
               <section class="hero-stage">
                 <video data-mm-poster="true" muted="" loop="" playsinline="" preload="none" poster="${asset2}" aria-hidden="true">
@@ -26,7 +26,7 @@ export const homepageMarkup = `<a class="skip-link" href="#history">Skip to the 
                   <div class="route-doors" role="group" aria-label="Choose a Mindmake route">
                     <a href="/ai-brain" data-route-choice="brain"><span>Build your</span><strong>AI brain</strong><small>Put your taste and judgement to work on your next call.</small><i>↗</i></a>
                     
-                  </div>${heroStartMarkup()}
+                  </div>
                 </div>
               </section>
             </div></div><div class="r3-variant preview-mobile"><div class="site-frame" data-composition-mobile="overlay" data-title-mobile="balanced" data-measure-mobile="balanced" data-position-mobile="high" data-crop-mobile="right" data-contrast="cinema" data-lede="show" data-doors="paired" data-proof="show" data-reveal="staged">
@@ -35,7 +35,7 @@ export const homepageMarkup = `<a class="skip-link" href="#history">Skip to the 
                   <img class="mark" src="${asset0}" alt="">
                   <img class="wordmark" src="${asset1}" alt="Mindmake">
                 </a>
-                <button class="menu-control" type="button" aria-label="Open navigation"><b>Menu</b><i aria-hidden="true"></i></button>
+                ${mastheadBrainMarkup()}<button class="menu-control" type="button" aria-label="Open navigation"><b>Menu</b><i aria-hidden="true"></i></button>
               </header>
               <section class="hero-stage">
                 <video data-mm-poster="true" muted="" loop="" playsinline="" preload="none" poster="${asset2}" aria-hidden="true">
@@ -48,7 +48,7 @@ export const homepageMarkup = `<a class="skip-link" href="#history">Skip to the 
                   <div class="route-doors" role="group" aria-label="Choose a Mindmake route">
                     <a href="/ai-brain" data-route-choice="brain"><span>Build your</span><strong>AI brain</strong><small>Put your taste and judgement to work on your next call.</small><i>↗</i></a>
                     
-                  </div>${heroStartMarkup()}
+                  </div>
                 </div>
               </section>
             </div></div></section>

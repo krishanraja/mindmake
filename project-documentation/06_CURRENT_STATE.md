@@ -82,12 +82,15 @@ detail and `01_CANON.md` the exact copy.
 - `/`: the R3 opening (film, a headline that turns through six lines and rests
   on "AI can copy almost anything except your taste.", the lede "So we build
   your AI brain out of it, for the people who shape creative work, culture and
-  sport.", one door (the AI brain's; 28 November 2026) and **Explore your AI
-  brain**, a link to `/ai-brain`), then four sheets (2 December 2026): "Every
+  sport.", one door (the AI brain's; 28 November 2026), the opening's one way in,
+  filled in mint; once it scrolls away "Your AI brain →" sits in the
+  masthead until the close's own button is on screen (3 December 2026)),
+  then four sheets (2 December 2026): "Every
   new technology asks us to change how we think." with the four eras as a
   carousel on their pictures; "What AI is doing to your judgement.", five
-  cards behind ink curtains whose claims fill as they arrive and which lift
-  on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,
+  cards behind ink curtains whose claims fill and lift as each card rises
+  into view, the picture faint through the curtain until then, and fall or
+  lift again on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,
   each a bright picture and a promise under ten words that turns over to its
   anchor story (`src/data/ways.ts`); and "We build yours with you in 30 days."
   with its line, the client quotes one at a time, the 4000+ count and the logo
@@ -164,7 +167,7 @@ detail and `01_CANON.md` the exact copy.
   spring and the ink lifts off at 0.82s, gone by about 1.35s (`index.html`,
   `SPLASH`); skipped under reduced motion and without script. Under touch,
   every card on every page squashes, stretches and springs back
-  (`src/lib/elasticTouch.ts`).
+  (`src/lib/elasticTouch.ts`); a swiped row scrolls and snaps without a lean.
 - `/brain-modules` shows the faceted brain of `/ai-brain` with a module
   sliding into it (`public/media/parts/brain-module-r2-*.webp`).
 - www.mindmake.co, themindmaker.ai and www.themindmaker.ai redirect to

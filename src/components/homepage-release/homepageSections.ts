@@ -107,9 +107,16 @@ const brainLink = (className: string, source: string) => `<a class="${className}
    (2026-12-02); it stays on /ai-brain. Index.tsx still looks for its hosts. */
 export const HOME_COMPARE_IN_HERO = "(min-width: 1180px)";
 
-/** The hero's way in, after the door (desktop and phone): to /ai-brain. */
-export function heroStartMarkup() {
-  return `<div class="hs-start">${brainLink("hs-start-button", "homepage_hero")}</div>`;
+/**
+ * The way to /ai-brain that stays with the reader (Krish, 2026-12-03: "two
+ * buttons at the top ... do exactly the same thing but there isn't really a
+ * continued path to the Brain page"). The hero keeps one way in, its door;
+ * this sits in the masthead beside the menu, and shows from the moment the
+ * door scrolls away until the close's own button is on screen
+ * (mountMastheadBrain). Without script it simply stays.
+ */
+export function mastheadBrainMarkup() {
+  return `<a class="hs-mast-brain" href="/ai-brain" data-journey-source="homepage_masthead">Your AI brain <span aria-hidden="true">→</span></a>`;
 }
 
 /**
@@ -299,6 +306,19 @@ function mountWords(section: HTMLElement, signal: AbortSignal) {
  * is already full and the curtain fades. The curtain only ever moves over
  * the card, so the card never changes size.
  */
+export const LIFT_AFTER_FILL_MS = 140;
+
+/**
+ * Whether a card's curtain should lift: it has risen well into the window
+ * (its top above the lowest third, so the reader sees it go) and most of it is across, so a card
+ * lifts as the reader reaches it, not once it sits whole on the screen.
+ */
+export function curtainDue(box: { left: number; right: number; top: number; bottom: number; width: number }, width: number, height: number) {
+  if (box.width <= 0) return false;
+  const across = Math.min(box.right, width) - Math.max(box.left, 0);
+  return across >= box.width * .6 && box.top < height * .66 && box.bottom > height * .15;
+}
+
 function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
   const cards = [...root.querySelectorAll<HTMLButtonElement>("[data-hs-trap]")];
   if (!cards.length) return;
@@ -326,7 +346,10 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
      rises over the faint claim, moved by transform alone (homepageSections.css). */
   const fill = (card: HTMLElement, then?: () => void) => {
     card.classList.add("is-filled");
-    const timer = setTimeout(() => then?.(), reduced ? 0 : 900);
+    /* The lift follows the fill almost at once (Krish, 2026-12-03: "the
+       curtains rise too late over a fairly bland card"): the claim is still
+       filling as the curtain starts to rise. */
+    const timer = setTimeout(() => then?.(), reduced ? 0 : LIFT_AFTER_FILL_MS);
     signal.addEventListener("abort", () => clearTimeout(timer));
   };
   /* Every card is revealed by its own curtain as it comes into view (Krish,
@@ -342,15 +365,14 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
     if (signal.aborted) return;
     const fresh = springs.filter(({ card }) => {
       if (shown.has(card)) return false;
-      const box = card.getBoundingClientRect();
-      return box.width > 0 && box.left >= -2 && box.right <= innerWidth + 2 && box.top < innerHeight && box.bottom > 0;
+      return curtainDue(card.getBoundingClientRect(), innerWidth, innerHeight);
     });
     fresh.forEach(({ card, set }) => {
       shown.add(card);
-      /* One card after another, 160ms apart, however many arrive at once. */
+      /* One card after another, 110ms apart, however many arrive at once. */
       const wait = Math.max(0, queue - performance.now());
-      queue = performance.now() + wait + 160;
-      setTimeout(() => fill(card, () => setTimeout(() => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }, 200)), wait);
+      queue = performance.now() + wait + 110;
+      setTimeout(() => fill(card, () => { if (!signal.aborted && card.getAttribute("aria-pressed") !== "true") set(true); }), wait);
     });
   };
   const section = root.querySelector<HTMLElement>(".hs-traps");
@@ -363,6 +385,41 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
   addEventListener("resize", later, { passive: true, signal });
   signal.addEventListener("abort", () => cancelAnimationFrame(frame));
   root.querySelector(".hs-traps")?.classList.add("is-live");
+}
+
+/**
+ * The masthead's way to /ai-brain shows once the hero's door has scrolled up
+ * out of sight and stands aside while the close's own button is on screen, so
+ * the page never offers the same way twice at once. One passive scroll
+ * listener, as the site's action bar uses (SiteActionBar.tsx): at most one
+ * read of two boxes a frame, and a write only when the answer changes. It
+ * fades in place and takes the same room either way.
+ */
+function mountMastheadBrain(root: HTMLElement, signal: AbortSignal) {
+  const links = [...root.querySelectorAll<HTMLElement>(".hs-mast-brain")];
+  if (!links.length) return;
+  const shown = (list: HTMLElement[]) => list.find((node) => node.getClientRects().length > 0);
+  const door = shown([...root.querySelectorAll<HTMLElement>(".r3-opening .route-doors a")]);
+  const end = shown([...root.querySelectorAll<HTMLElement>(".journey-end a")]);
+  let state = "";
+  let frame = 0;
+  const paint = () => {
+    frame = 0;
+    const masthead = links.find((link) => link.getClientRects().length)?.closest("header")?.getBoundingClientRect().bottom ?? 0;
+    const passed = door ? door.getBoundingClientRect().bottom <= masthead : false;
+    const closeBox = end?.getBoundingClientRect();
+    const closeOnScreen = closeBox ? closeBox.bottom > 0 && closeBox.top < innerHeight : false;
+    const next = passed && !closeOnScreen ? "on" : "off";
+    if (next === state) return;
+    state = next;
+    links.forEach((link) => link.setAttribute("data-hs-mast", next));
+  };
+  const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  addEventListener("scroll", request, { passive: true, signal });
+  addEventListener("resize", request, { passive: true, signal });
+  links.forEach((link) => link.addEventListener("click", () => track("door_click", { source: "homepage_masthead", route: "brain" }), { signal }));
+  paint();
+  signal.addEventListener("abort", () => { cancelAnimationFrame(frame); links.forEach((link) => link.removeAttribute("data-hs-mast")); });
 }
 
 /**
@@ -437,6 +494,7 @@ export function mountHomepageSections(root: HTMLElement) {
   stillFilms(root, abort.signal);
   const unTilt = mountTiltCards(root);
   mountTraps(root, abort.signal, reduced);
+  mountMastheadBrain(root, abort.signal);
   root.querySelectorAll<HTMLElement>(".hs-words").forEach((section) => mountWords(section, abort.signal));
   root.querySelectorAll<HTMLElement>("[data-hs-count]").forEach((figure) => mountCount(figure, abort.signal, reduced));
   /* Each section builds as the reader reaches it (src/lib/scrollBuild.ts). */

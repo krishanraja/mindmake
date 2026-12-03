@@ -76,6 +76,20 @@ describe("elastic touch", () => {
     still();
   });
 
+  /* 2026-12-03, on a phone: "a lot of movement glitches from side to side". */
+  it("lets a swiped row of cards settle with no wobble", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const stop = setup();
+    document.body.innerHTML = '<ul data-hs-rail-track><li class="hs-trap">A</li><li class="hs-trap">B</li></ul>';
+    const row = document.querySelector<HTMLElement>("[data-hs-rail-track]")!;
+    const animate = vi.fn();
+    for (const card of row.children) (card as HTMLElement).animate = animate;
+    for (let left = 0; left <= 300; left += 30) { row.scrollLeft = left; row.dispatchEvent(new Event("scroll")); vi.advanceTimersByTime(16); }
+    vi.advanceTimersByTime(500);
+    expect(animate).not.toHaveBeenCalled();
+    stop();
+  });
+
   it("covers the cards of every page", () => {
     for (const card of [".hs-era", ".hs-trap", ".vs-tilt-card", ".finder-card", ".product-tile", ".lx-card", ".mm-idea-entry", ".mc-module"]) expect(ELASTIC_CARDS).toContain(card);
   });

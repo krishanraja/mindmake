@@ -127,8 +127,9 @@ try {
              and no brief of its own; its ways forward lead to /ai-brain. */
           assert(await page.locator('#site a[href*="makeyourmindup"]:visible').count() === 0, `${label}: no subscribe on the homepage`);
           assert(await page.locator('#site [data-start-route]').count() === 0, `${label}: nothing on the homepage opens the brief`);
-          const ways = await page.locator('#site [data-mm-primary]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
-          assert(ways.length >= 2 && ways.every(href => href === '/ai-brain'), `${label}: every way forward leads to /ai-brain (${ways.join(', ')})`);
+          /* The door, the masthead's way on (Krish, 2026-12-03) and the close. */
+          const ways = await page.locator('#site [data-mm-primary], #site .r3-opening .route-doors a, #site .hs-mast-brain').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => node.getAttribute('href')));
+          assert(ways.length >= 3 && ways.every(href => href === '/ai-brain'), `${label}: every way forward leads to /ai-brain (${ways.join(', ')})`);
 
           /* The curtains (Krish, 2026-12-02): every card lifts its own curtain as
              it comes into view, swiped to or scrolled to, showing its picture;
@@ -207,7 +208,24 @@ try {
 
           /* The way in at the top; where to start at the end. */
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-          assert(await page.locator('.r3-opening .hs-start-button:visible').first().getAttribute('href') === '/ai-brain', `${label}/hero: the way in leads to /ai-brain`);
+          /* A frame for the masthead to answer, and its fade (homepageSections.css). */
+          await page.waitForTimeout(400);
+          assert(await page.locator('.r3-opening .route-doors a:visible').count() === 1, `${label}/hero: one way in`);
+          assert(await page.locator('.r3-opening .route-doors a:visible').first().getAttribute('href') === '/ai-brain', `${label}/hero: the way in leads to /ai-brain`);
+          assert(await page.locator('.r3-opening .hs-mast-brain:visible').count() === 0, `${label}/hero: the masthead's way in waits while the door is on screen`);
+          /* The way on stays in the masthead once the door has gone, and
+             stands aside while the close's own button is on screen
+             (Krish, 2026-12-03). */
+          const mastState = () => page.evaluate(() => [...document.querySelectorAll('.r3-opening .hs-mast-brain')].filter(node => node.getClientRects().length).map(node => getComputedStyle(node).visibility).join());
+          assert(await mastState() === 'hidden', `${label}/masthead: no way in beside the menu at the top (${await mastState()})`);
+          await page.evaluate(() => document.querySelector('#today')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+          await page.waitForTimeout(450);
+          assert(await mastState() === 'visible', `${label}/masthead: the way to /ai-brain shows once the door has gone (${await mastState()})`);
+          await page.evaluate(() => document.querySelector('.journey-end a')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.waitForTimeout(450);
+          assert(await mastState() === 'hidden', `${label}/masthead: it stands aside beside the close's own button (${await mastState()})`);
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+          await page.waitForTimeout(300);
           /* The ways cards (Krish, 2026-11-28): six, each turning over in place
              without changing the rail's size. */
           const cards = page.locator('.hs-ways .vs-tilt-card-toggle');

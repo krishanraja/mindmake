@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { homepageMarkup } from "@/components/homepage-release/markup";
-import { heroStartMarkup, homepageSectionsMarkup, mountHomepageSections } from "@/components/homepage-release/homepageSections";
+import { curtainDue, homepageSectionsMarkup, mastheadBrainMarkup, mountHomepageSections } from "@/components/homepage-release/homepageSections";
 import { leadershipChaptersMarkup, mountLeadershipChapters, organisationGridMarkup, practiceRest, practiceSweep } from "@/components/leadership-chapters/leadershipChapters";
 import { readFileSync } from "node:fs";
 
@@ -43,18 +43,39 @@ describe("the homepage in four sheets", () => {
     expect(homepageSectionsMarkup()).not.toContain("work-scroll");
   });
 
-  it("puts the way to /ai-brain in the opening, after the door, on desktop and phone", () => {
-    /* markup.ts interpolates the hero's way in when it loads: once on desktop, once on the phone. */
-    expect(homepageMarkup.split(heroStartMarkup()).length - 1).toBe(2);
-    const hero = heroStartMarkup();
-    /* One journey (Krish, 2026-12-02): the hero leads to /ai-brain, and the
-       publication waits at its end. */
-    expect(hero).toContain('href="/ai-brain"');
-    expect(hero).toContain("Explore your AI brain");
-    expect(hero).not.toContain("data-start-route");
-    expect(hero).not.toContain("makeyourmindup");
-    expect(hero).not.toContain("hs-compare");
+  /* Krish, 2026-12-03: "two buttons at the top ... do exactly the same thing
+     but there isn't really a continued path to the Brain page". */
+  it("gives the opening one way in, its door, and keeps a way to /ai-brain in the masthead", () => {
+    expect(homepageMarkup).not.toContain("hs-start");
+    expect(homepageMarkup).not.toContain("heroStartMarkup");
+    /* markup.ts interpolates the masthead's way in once on desktop, once on the phone, never in the open menu. */
+    expect(homepageMarkup.split(mastheadBrainMarkup()).length - 1).toBe(2);
+    const root = document.createElement("div");
+    root.innerHTML = homepageMarkup;
+    const opening = root.querySelector(".r3-opening")!;
+    const doors = [...opening.querySelectorAll<HTMLAnchorElement>(".route-doors a")];
+    expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/ai-brain", "/ai-brain"]);
+    expect(opening.querySelectorAll(".route-doors ~ a, .route-doors + div a")).toHaveLength(0);
+    for (const masthead of opening.querySelectorAll(".site-masthead")) {
+      expect([...masthead.children].map((node) => node.className)).toEqual(["brand", "hs-mast-brain", "menu-control"]);
+    }
+    expect(root.querySelectorAll(".r3-navigation .hs-mast-brain")).toHaveLength(0);
+    const link = mastheadBrainMarkup();
+    expect(link).toContain('href="/ai-brain"');
+    expect(link).toContain("Your AI brain");
+    expect(link).not.toContain("data-mm-primary");
     expect(homepageMarkup).toContain("So we build your AI brain out of it, for the people who shape creative work, culture and sport.");
+  });
+
+  it("lifts a curtain as its card rises into the window, not once it sits whole on screen", () => {
+    const at = (top: number, left = 20, width = 256) => ({ top, bottom: top + 320, left, right: left + width, width });
+    expect(curtainDue(at(600), 390, 844)).toBe(false);
+    expect(curtainDue(at(540), 390, 844)).toBe(true);
+    expect(curtainDue(at(-200), 390, 844)).toBe(false);
+    /* Most of it across the row's window counts; a peeking edge does not. */
+    expect(curtainDue(at(300, 290), 390, 844)).toBe(false);
+    expect(curtainDue(at(300, 220), 390, 844)).toBe(true);
+    expect(curtainDue(at(300, 0, 0), 390, 844)).toBe(false);
   });
 
   it("turns each era in place, the question giving way to what happened, and stops listening once unmounted", () => {
@@ -188,7 +209,7 @@ describe("the homepage in four sheets", () => {
      Subscription / Lead Capture"). */
   it("leads every way forward on the homepage to /ai-brain, and nowhere else", () => {
     const root = document.createElement("div");
-    root.innerHTML = homepageMarkup.replaceAll("${heroStartMarkup()}", heroStartMarkup()).replace("${homepageSectionsMarkup()}", homepageSectionsMarkup());
+    root.innerHTML = homepageMarkup;
     const site = root.querySelector("#site")!;
     expect(site.querySelectorAll("[data-start-route], a[href='/start']")).toHaveLength(0);
     expect(site.querySelectorAll("a[href*='makeyourmindup']")).toHaveLength(0);

@@ -4,7 +4,7 @@ import { LeadBrief } from "@/components/mindmake/LeadBrief";
 import { track } from "@/lib/analytics";
 import { SEO } from "@/components/SEO";
 import { useLeadBriefHistory } from "@/hooks/useLeadBriefHistory";
-import { ProductSprint, DepthTile } from "@/components/mindmake/ProductSprint";
+import { ProductSprint, TraceWords } from "@/components/mindmake/ProductSprint";
 import { filmsMayLoad } from "@/lib/filmGate";
 import { BrainStage } from "@/components/mindmake/BrainStage";
 import { BRAIN_PARTS } from "@/components/mindmake/LiquidBrain";
@@ -65,6 +65,12 @@ function HeroFilm() {
   </div>;
 }
 
+const TRUTHS = [
+  ["Taste", "Correct its reading.", "A guess stays dotted until you say yes. Change the reading when it misses your point."],
+  ["Judgement", "Weigh a choice.", "Your own rules come back as questions before a hard call."],
+  ["Preferences", "Keep control of what you share.", "Nothing is shared or reused without your say."],
+] as const;
+
 function Passage({ part, children }: { part: string; children: ReactNode }) {
   return <div className="brain-passage" data-brain-part={part}>{children}</div>;
 }
@@ -113,7 +119,7 @@ export default function AiBrainLocked() {
   useEffect(() => {
     const root = story.current;
     if (!root) return;
-    return buildOnScroll(root, { sections: ".product-section", title: "h2", lede: ".brain-lede", items: ".product-tile, .sprint-weeks li, .product-receipt" });
+    return buildOnScroll(root, { sections: ".product-section", title: "h2", lede: ".brain-lede", items: ".mm-trace-row" });
   }, []);
 
   const choose = (part: string) => { pinnedByTap.current = Date.now(); setActive(part); };
@@ -145,11 +151,18 @@ export default function AiBrainLocked() {
             <p className="brain-lede">It holds your goals, taste and standards, so you can trust its answers.</p>
           </div>
         </Passage>
-        <div className="brain-truths">
-          <Passage part="Taste"><DepthTile group="brain-truth" title="Correct its reading." detail="A guess stays dotted until you say yes. Change the reading when it misses your point." /></Passage>
-          <Passage part="Judgement"><DepthTile group="brain-truth" title="Weigh a choice." detail="Your own rules come back as questions before a hard call." /></Passage>
-          <Passage part="Preferences"><DepthTile group="brain-truth" title="Keep control of what you share." detail="Nothing is shared or reused without your say." /></Passage>
-        </div>
+        {/* Three truths on one trace (the owner, 2026-12-03): each is whole on
+            the page, and a tap lights its part on the brain, as scrolling to
+            it does. Choosing one changes a node's colour and nothing's size. */}
+        <ol className="mm-trace brain-truths">{TRUTHS.map(([part, title, detail]) =>
+          <li className="mm-trace-row brain-truth" key={part} data-brain-part={part}>
+            <button type="button" className="mm-trace-hit" aria-pressed={active === part} onClick={() => choose(part)}>
+              <span className="mm-trace-node" aria-hidden="true" />
+              <strong>{title}</strong>
+              <span className="mm-trace-text"><TraceWords text={detail} /></span>
+            </button>
+          </li>)}
+        </ol>
       </section>
       <div className="brain-passage" data-brain-part="Standards">
         <ProductSprint door="brain" onStart={openBrief} />

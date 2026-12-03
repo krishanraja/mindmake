@@ -96,7 +96,8 @@ detail and `01_CANON.md` the exact copy.
   rebuilt 28 November 2026): the hero film playing again, "Teach your AI
   what experience taught you." and one sentence; the homepage's sheets; "The
   questions only you can answer." with one question; "Your AI brain knows how
-  you think." with three tiles; the 30-day Sprint; and beside the words the
+  you think." with its three truths on one trace; the 30-day Sprint, its
+  weeks on the same trace ending in what stays with you; and beside the words the
   AI brain in 3D, lighting the part each passage is about as the reader
   scrolls (North Star, Vision, Taste, Judgement, Preferences, Standards).
 - `/ai-gtm` retired on 28 November 2026 and redirects to `/ai-brain`; its

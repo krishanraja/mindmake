@@ -21,7 +21,6 @@
 .product-page .product-hero p, .product-page .product-section > p, .product-page .brain-inside > div > p {
   max-width: 43ch; font: 400 clamp(21px, 2vw, 30px)/1.22 var(--mm-serif); margin: 16px 0 24px; text-wrap: pretty;
 }
-.product-hero small, .sprint > small, .sprint-weeks small { color: var(--mm-mint); font: 500 13px/1.4 var(--mm-mono); }
 .product-problem { display: grid; grid-template-columns: 1.15fr 1fr; align-content: center; column-gap: 7%; min-height: 52svh; }
 .product-page .product-problem h2 { grid-row: span 2; }
 .brain-inside { display: grid; grid-template-columns: .92fr 1fr; column-gap: 6%; align-items: center; }
@@ -38,23 +37,16 @@
 .brain-answer { display: grid; align-content: start; border-top: 1px solid var(--mm-seam); padding-top: 16px; min-height: 7rem; }
 .brain-answer > div { grid-area: 1 / 1; }
 .brain-answer > [aria-hidden=true] { visibility: hidden; }
-.product-page .brain-answer h3, .product-receipt h3 { font: 500 clamp(22px, 2vw, 32px)/1.15 var(--mm-serif); margin: 0; text-wrap: balance; }
-.brain-answer p, .product-receipt p, .product-tile p { color: var(--mm-tx2); margin: 8px 0 0; font: 400 18px/1.4 var(--mm-serif); text-wrap: pretty; }
-.brain-truths { position: relative; padding-bottom: 4.6rem; }
+.product-page .brain-answer h3 { font: 500 clamp(22px, 2vw, 32px)/1.15 var(--mm-serif); margin: 0; text-wrap: balance; }
+.brain-answer p, .product-tile p { color: var(--mm-tx2); margin: 8px 0 0; font: 400 18px/1.4 var(--mm-serif); text-wrap: pretty; }
 .product-tile { border-top: 1px solid var(--mm-seam); }
 .product-tile summary { padding: 12px 30px 12px 0; list-style: none; cursor: pointer; position: relative; }
 .product-tile summary::-webkit-details-marker { display: none; }
 .product-tile summary::after { content: "+"; position: absolute; right: 4px; top: 12px; color: var(--mm-mint); }
 .product-tile[open] summary::after { content: "−"; }
-.brain-truths .product-tile p { position: absolute; bottom: 0; inset-inline: 0; min-height: 4.2rem; }
-.product-levers, .sprint-weeks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,3vw,52px); margin: 36px 0 0; padding: 0; }
+.product-levers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(18px,3vw,52px); margin: 36px 0 0; padding: 0; }
 .product-levers .product-tile { min-height: 15rem; }
 .product-levers summary strong { display: block; font: 400 clamp(27px,3vw,46px)/1.1 var(--mm-serif); margin: 6px 0 14px; }
-.product-levers summary span, .sprint-weeks li { display: block; font: 400 21px/1.25 var(--mm-serif); text-wrap: pretty; }
-.sprint-weeks { grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none; }
-.sprint-weeks li { border-top: 1px solid var(--mm-seam); padding-top: 14px; }
-.sprint-weeks small { display: block; margin-bottom: 12px; }
-.product-receipt { margin: 32px 0 20px; }
 .product-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 .product-actions .mm-compare-float { --nudge-cross: 0px; }
 .product-actions small { font: 500 13px/1.4 var(--mm-mono); color: var(--mm-tx2); }
@@ -71,7 +63,6 @@
   .product-levers .product-tile p { position: absolute; top: 6.3rem; font-size: 16px; margin: 0; }
   .brain-field { height: 290px; }
   .brain-field > button { font-size: 12px; }
-  .sprint-weeks { grid-template-columns: 1fr 1fr; }
   .product-stories { padding: 12px; }
 }
 
@@ -152,6 +143,15 @@
 @media (prefers-reduced-motion: reduce) {
   .brain-page .ln > span, .brain-page [data-reveal="pending"] .ln > span { transform: none; transition: none; }
 }
+/* Every heading keeps its set rows on every screen (the owner, 2026-12-02:
+   "Visually headings should all occupy the same number of lines on all
+   devices"). A row never wraps; on a phone the size comes down until the
+   longest row fits the column. */
+.brain-page .ln > span { white-space: nowrap; }
+@media (max-width: 700px) {
+  .brain-page .brain-story .brain-passage h2 { font-size: min(44px, calc((100vw - 2 * var(--room-pad, 20px)) / 8.4)); }
+  .brain-page .product-hero h1 { font-size: min(clamp(40px, 12vw, 66px), calc((100vw - 2 * var(--room-pad, 20px)) / 9.2)); }
+}
 
 /* Sheets, as on the homepage. */
 .brain-page .brain-story { position: relative; }
@@ -198,7 +198,6 @@
     padding: 24px var(--room-pad) 24px 0; pointer-events: none;
   }
   .brain-page .brain-aside > * { pointer-events: auto; }
-  .brain-page .sprint-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1023px) {
   .brain-page .brain-story { display: flex; flex-direction: column; }
@@ -208,13 +207,104 @@
   .brain-page .brain-story > .brain-passage { order: 4; }
   .brain-page .brain-story .product-section { --sheet-lap: 22px; }
 }
-/* Beside the brain the Sprint has half the width, so its four weeks sit two
-   by two in a tighter set, keeping the section within one desktop screen
+/* Beside the brain the Sprint has half the width, so its heading is set a
+   little smaller, keeping the section within one desktop screen
    (qa:section-heights, 1280x800). */
 @media (min-width: 1024px) {
   .brain-page .sprint h2 { font-size: clamp(38px, min(4.4vw, 7vh), 72px); margin-bottom: .2em; }
-  .brain-page .sprint-weeks { margin-top: 18px; row-gap: 16px; }
-  .brain-page .sprint-weeks li { font-size: clamp(17px, 1.3vw, 19px); padding-top: 10px; }
-  .brain-page .sprint-weeks small { margin-bottom: 6px; }
-  .brain-page .product-receipt { margin: 18px 0 12px; }
 }
+
+/* ---------- The trace (the owner, 2026-12-03) ----------
+   The truths and the Sprint's weeks, after the Drive folder's Thinking Text:
+   a thread with a node per step. Every word is on the page from the start and
+   nothing opens, folds or changes size. A step that arrives below the fold
+   pops its node on a spring, draws its thread down to the next and lifts its
+   words in one after another: one CSS animation each, transform and opacity
+   only, started once by the site's arrival primitive, so nothing runs while
+   the page scrolls. Without scripts, already on screen or with reduced
+   motion, every step is simply there. */
+.mm-trace {
+  --trace-col: 22px; --trace-gap: 16px; --trace-lh: 26px;
+  --trace-spring: linear(0, .16, .502, .851, 1.101, 1.219, 1.225, 1.162, 1.077, 1.004, .96, .945, .953, .971, .991, 1.005, 1.012, 1.012, 1.009, 1.005, 1, .998, .997, .997, 1);
+  --trace-out: cubic-bezier(.16, 1, .3, 1);
+  list-style: none; margin: 30px 0 0; padding: 0;
+}
+.mm-trace ol { list-style: none; margin: 0; padding: 0; }
+.mm-trace-row { position: relative; margin: 0; padding: 0 0 22px; }
+.mm-trace-row, .mm-trace-hit { display: grid; grid-template-columns: var(--trace-col) minmax(0, 1fr); column-gap: var(--trace-gap); align-items: start; }
+.mm-trace-row > :not(.mm-trace-node), .mm-trace-hit > :not(.mm-trace-node) { grid-column: 2; min-width: 0; }
+/* The node sits in a box one first line tall, so it centres on that line. */
+.mm-trace-node { grid-column: 1; grid-row: 1; position: relative; height: var(--trace-lh); display: grid; place-items: center; }
+.mm-trace-node::before, .mm-trace-node::after { content: ""; grid-area: 1 / 1; width: 11px; height: 11px; border-radius: 50%; }
+.mm-trace-node::before { background: var(--mm-ink); box-shadow: inset 0 0 0 1.5px var(--mm-mint); transition: background-color .35s var(--trace-out), transform .5s var(--trace-spring); }
+.mm-trace-node::after { box-shadow: 0 0 0 1px var(--mm-mint); opacity: 0; }
+/* The thread, from below this node to above the next. */
+.mm-trace-row:not(.mm-trace-end)::before {
+  content: ""; position: absolute; left: calc(var(--trace-col) / 2 - .5px); width: 1px;
+  top: calc(var(--trace-lh) / 2 + 9px); bottom: calc(9px - var(--trace-next, var(--trace-lh)) / 2);
+  background: linear-gradient(var(--mm-mint), var(--mm-seam)); opacity: .7; transform-origin: top;
+}
+.mm-trace > .mm-trace-row:last-child::before { content: none; }
+.mm-trace-word { display: inline-block; }
+
+/* The truths: a step is one button, and the part it lights on the brain is
+   the step that reads as current. */
+.brain-truths { --trace-lh: 27px; margin-top: 26px; }
+.brain-page .brain-truths .mm-trace-row { display: block; padding-bottom: 20px; }
+.mm-trace-hit {
+  width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; border-radius: 6px;
+}
+.mm-trace-hit:focus-visible { outline: 2px solid var(--mm-mint); outline-offset: 6px; }
+.mm-trace-hit strong { display: block; font: 600 clamp(20px, 1.6vw, 23px)/var(--trace-lh) var(--mm-serif); letter-spacing: -.01em; color: var(--mm-tx); text-wrap: balance; }
+.mm-trace-hit .mm-trace-text { display: block; margin-top: 4px; font: 400 clamp(17px, 1.35vw, 19px)/1.42 var(--mm-serif); color: var(--mm-tx2); text-wrap: pretty; transition: color .35s var(--trace-out); }
+.mm-trace-hit[aria-pressed="true"] .mm-trace-node::before { background: var(--mm-mint); transform: scale(1.18); }
+.mm-trace-hit[aria-pressed="true"] .mm-trace-text { color: var(--mm-tx); }
+@media (hover: hover) { .mm-trace-hit:hover .mm-trace-node::before { transform: scale(1.18); } }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-trace-hit[aria-pressed="true"] .mm-trace-node::after { animation: trace-ping 1.6s var(--trace-out) 2; }
+}
+
+/* The Sprint: its name heads the thread, four weeks follow, and what stays
+   with you is where the thread ends. */
+.sprint-trace { --trace-lh: 20px; }
+.sprint-name { margin: 0; color: var(--mm-mint); font: 500 13px/var(--trace-lh) var(--mm-mono); letter-spacing: .02em; }
+.sprint-trace .mm-trace-row { padding-bottom: 20px; }
+.sprint-weeks small { display: block; color: var(--mm-mint); font: 500 13px/var(--trace-lh) var(--mm-mono); }
+.sprint-weeks .mm-trace-text { display: block; margin-top: 4px; font: 400 20px/1.32 var(--mm-serif); color: var(--mm-tx); text-wrap: pretty; }
+.sprint-weeks li:last-child { --trace-next: var(--receipt-lh); }
+.sprint-trace { --receipt-lh: 30px; }
+.mm-trace-end { --trace-lh: var(--receipt-lh); padding-bottom: 0; }
+.mm-trace-end .mm-trace-node::before { width: 15px; height: 15px; background: var(--mm-mint); box-shadow: 0 0 0 5px rgb(145 232 188 / .14); }
+.product-page .mm-trace-end h3 { margin: 0; font: 500 26px/var(--receipt-lh) var(--mm-serif); letter-spacing: -.01em; }
+.mm-trace-end p { margin: 4px 0 0; color: var(--mm-tx2); font: 400 18px/1.42 var(--mm-serif); text-wrap: pretty; }
+.sprint .mm-trace + .product-actions { margin-top: 22px; }
+/* Beside the brain on a desktop each week reads on one line, its label in
+   the thread's margin, which keeps the Sprint within one screen. */
+@media (min-width: 1024px) {
+  .sprint-trace { margin-top: 20px; }
+  .sprint-trace .mm-trace-row { padding-bottom: 14px; }
+  .sprint-weeks .mm-trace-row { grid-template-columns: var(--trace-col) 4.6rem minmax(0, 1fr); }
+  .sprint-weeks .mm-trace-row > small { grid-column: 2; }
+  .sprint-weeks .mm-trace-text { grid-column: 3; margin: 0; font-size: clamp(17px, 1.3vw, 19px); line-height: var(--trace-lh); }
+  .sprint-weeks small { line-height: var(--trace-lh); }
+  .sprint-trace { --trace-lh: 24px; --receipt-lh: 28px; }
+  .product-page .mm-trace-end h3 { font-size: 24px; }
+}
+
+/* The arrival, run once by CSS when the step's data-reveal turns "shown". */
+.mm-trace-row[data-reveal="pending"] { opacity: 1; transform: none; }
+.mm-trace-row[data-reveal="shown"] { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-trace-row { --trace-at: calc(var(--mm-reveal-i, 0) * 90ms); }
+  .mm-trace-row[data-reveal="pending"] :is(.mm-trace-node, strong, small, h3, .mm-trace-word),
+  .mm-trace-row[data-reveal="pending"]::before { opacity: 0; }
+  .mm-trace-row[data-reveal="shown"] .mm-trace-node { animation: trace-pop .8s var(--trace-spring) var(--trace-at) backwards; }
+  .mm-trace-row[data-reveal="shown"] :is(strong, small, h3) { animation: trace-lift .6s var(--trace-out) calc(var(--trace-at) + 60ms) backwards; }
+  .mm-trace-row[data-reveal="shown"] .mm-trace-word { animation: trace-lift .55s var(--trace-out) calc(var(--trace-at) + 140ms + var(--w, 0) * 24ms) backwards; }
+  .mm-trace-row[data-reveal="shown"]::before { animation: trace-draw .9s var(--trace-out) calc(var(--trace-at) + 260ms) backwards; }
+}
+@keyframes trace-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes trace-lift { from { opacity: 0; transform: translate3d(0, .42em, 0); } }
+@keyframes trace-draw { from { opacity: 0; transform: scaleY(0); } }
+@keyframes trace-ping { 0% { opacity: .8; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.4); } }

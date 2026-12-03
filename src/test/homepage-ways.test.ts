@@ -38,7 +38,7 @@ describe("homepage ways and words", () => {
     expect(at('id="words"')).toBeGreaterThan(at('id="ways"'));
     expect(at("We build yours with you")).toBeGreaterThan(at('id="words"'));
     expect(at('class="hs-words-stack"')).toBeGreaterThan(at("We build yours with you"));
-    expect(html).toContain('<span class="hs-row">Ways an AI brain</span><span class="hs-row">can level <span class="hs-ul">you</span> up.</span>');
+    expect(html).toContain('<span class="hs-row">Ways an AI brain</span> <span class="hs-row">can level <span class="hs-ul">you</span> up.</span>');
     expect(html.match(/class="vs-tilt-card"/g)?.length).toBe(WAYS.length);
     expect(html).not.toContain("/case-studies");
     expect(html).not.toContain("What would you do more of?");

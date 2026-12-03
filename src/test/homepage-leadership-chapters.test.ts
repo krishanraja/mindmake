@@ -35,6 +35,22 @@ describe("the homepage in four sheets", () => {
     expect(sections).toContain('id="history"');
   });
 
+  it("reads as words, not fused rows, to anything that reads the text alone", () => {
+    /* Krish, 2026-12-03: the rows are blocks, so the page looks the same either
+       way, but a crawler or answer engine reading textContent saw
+       "brainwill" and "indecisionKeeping". */
+    const root = document.createElement("div");
+    root.innerHTML = homepageSectionsMarkup();
+    const titles = [...root.querySelectorAll("h2.hs-title")].map((node) => node.textContent);
+    expect(titles).toEqual(["Every new technology asks us to change how we think.", "What AI without a brain will do to your judgement.", "Ways an AI brain can level you up.", "We build yours with you in 30 days."]);
+    const claim = root.querySelector(".hs-trap")?.textContent ?? "";
+    expect(claim).toContain("AI amplifies your indecision Keeping you engaged");
+    const era = root.querySelector(".hs-era")?.textContent ?? "";
+    expect(era).toMatch(/Writing “If knowledge[^”]*” What actually happened instead \S/);
+    const way = (root.querySelector(".vs-tilt-card-front")?.textContent ?? "").replace(/\s+/g, " ");
+    expect(way).toMatch(/Taste Back the work you believe in\. 01 \/ 09/);
+  });
+
   it("no longer carries the cut chapters: history pin, reach, practice, stories, returned hour, route or receipt", () => {
     for (const retired of ['data-component="authority"', 'data-component="leadership-dividend"', 'data-component="history"', 'id="route"', 'id="new-age-leadership"', "r3-mode-switch", "data-stage=", "data-practice=", "data-story-finder", "proof-return", "What stays with you", "Get your free AI brief"]) {
       expect(homepageMarkup + homepageSectionsMarkup(), retired).not.toContain(retired);

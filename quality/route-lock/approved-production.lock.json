@@ -209,7 +209,7 @@
     "src/test/use-case-parity.test.ts": "5e2cb36b0fb6cafc2c445a37c5ddf004163239ae8b54be631c3458d09e68ec9a",
     "supabase/functions/submit-mindmake-brief/core.ts": "8080a68c6dfb2fc17a7542b143bde500880f3b5404f610bca2f4779e4a23b313",
     "supabase/functions/submit-mindmake-brief/core_test.ts": "402bd774ef0ec4bf2359720b228cd24ab611e28806fbe77a66847df9ca4c1971",
-    "vercel.json": "a643f894c4db8a5d3d68c855fd8d650036112ddcb8a19877209f27d52b26d79d",
+    "vercel.json": "c4e04b7091d66d361939959cd05089f6a0a75004e738ff0513e85dd4958e2a49",
     "vite.config.ts": "025dce05e5d03f86929ac84c9878a910740e6da4d40c88c08a8d3f433eb364a2"
   }
 }

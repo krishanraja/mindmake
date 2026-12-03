@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-03: the docs steward's check passes again
+
+- Krish, 3 December 2026: "fix the steward validate failure on main". The steward's validator (`scripts/steward/validate.mjs` in `krishanraja/ai-harness`) had failed on every push to main since at least `f5db402`, so the steward itself never ran. Run locally against main, it named three faults: NOW.md was 232 lines against a limit of 200; a block of kits entries dated 16 to 18 November sat at the foot of this log, below 2026-08-11; and one of its headings, "Kits candidate, 16 November 2026", was not a date. The kits block now sits in date order, its 18 November entries as their own dated headings and the candidate account as a subheading of "kits reframed as AI brain parts". Four 10 and 11 November bullets in NOW.md, all since superseded, were rolled into the 2026-11-11 entry below, and the 28 November bullet no longer says it awaits a merge. No wording of any entry changed.
+- Release receipt for "the truths and the Sprint on one trace": krishanraja/mindmake#368, merged at `35f7fa8` after its exact-head checks passed; production served the trace on `/ai-brain`, read back on a phone render, and main's Chromium browser verification passed on `35f7fa8`.
+
 ## 2026-12-03: the truths and the Sprint on one trace
 
 - Krish, 3 December 2026, with two phone screenshots of `/ai-brain`: "These sections are really poorly designed on mobile and they glitch as well. I need you to think with the highest of high standards around how these two operate, particularly on mobile but even desktop as well", pointing at the components folder in Drive. The truths were native details whose answer was set absolutely at the foot of the list, so an opened answer lay over the headings on a phone; the Sprint's eyebrow sat above its heading and its four weeks were squeezed two by two.
@@ -241,6 +246,78 @@ in this file is a reading on the date above it, not a baseline.
 
 - Ruling (Krish, 2026-11-18): preserve the live DNS fix; allow one credential-free Amazon accounts download redirect; restore deterministic registry facts; rank headline measures and significant board announcements before caps; separate the forecourt movement into dated values; restrict questions to the strongest facts. Added r20 fixtures and pack checks. 87 offline test bodies pass; real PDF decoding and live acceptance remain pending.
 
+## 2026-11-18: r17 UK and sparse-company research fixes
+
+Ruling (Krish, 2026-11-18): preserve the reviewer edits for Claude 5, independent question attempts and separate fact caps; fix UK identity and never turn undated marketing into announcements. Implemented bounded prefix reads, compact company-name matching, Companies House retry/legal-page binding and the sparse-publication fallback. Live acceptance remains pending.
+
+## 2026-11-18: UK sources research engine
+
+Ruling (Krish, 2026-11-18): "Fix UK sources". Added bounded Investegate RNS discovery and parsing, bound Companies House account documents, fiscal half-year/year tables and longer purchase identity probes. Offline fixtures pass full pack validation; live acceptance and actual PDF decoding remain pending. Reviewer edits and the protected homepage manifest were preserved.
+
+## 2026-11-17: kits reframed as AI brain parts
+
+The prior candidate account below is historical, superseded by the parts section
+in `website-redesign/STATE.md`. It does not describe the current branch.
+
+### Kits candidate, 16 November 2026
+
+`codex/kits-page` adds `/kits`, catalogue-driven `/kits/:slug` and the private
+receipt route `/kits/download` as an unapproved local candidate. It is not live.
+The explicit [kits rulings](../rulings/2026-11-16-kits.md) govern this surface;
+the homepage and paid proof retain their existing commercial and design rules.
+Three invented examples are preview/local only. No kit is ready for sale.
+
+The selected route uses the supplied words and reference structure, warm paper,
+the existing shell, Newsreader claims, Archivo body and Mono labels. The brief
+authorises implementation before rendered approval; publication remains blocked.
+One factual copy correction: the privacy FAQ distinguishes no files sent to
+Mindmake from content processed by Claude. Local installation does not establish
+that Claude inference or shared file content stays entirely on the computer.
+
+Readiness: source implementation and mocked commerce checks exist. The full
+build stopped at `spawn EPERM` in esbuild; no built candidate or screenshots
+exist. The material firewall correctly reports `ready: false`. Do not present
+a raw runtime or these source files as the rendered candidate. The new manifest
+is `quality/website-redesign/kits-material-review-candidate.json`; the old
+homepage manifest is preserved. `quality/kits/verification.json` records the
+executed gates and remaining evidence, and the deployment runbook owns the
+test and launch steps. Independent specialist receipts and physical-device
+evidence are not available. No approval is inferred from source checks.
+Commit is also blocked: staging the full change cannot create the linked
+worktree's `index.lock`. The earlier partial stage is not the complete change;
+stage all intended files again when write access is restored. No commit exists.
+
+### 2026-11-17: seven plainly named jobs before a decision
+
+Ruling (Krish, 2026-11-17): "I'd appreciate anything that is incredibly clear";
+"i dont think ad money is the biggest question when it comes to what Mindmake
+exists for". The twelve-part, four-group candidate was superseded by seven
+approved job names in one ungrouped list. The hero gains the exact explanation
+of an AI brain and a shorter sub; the decision-audit part links to the free six
+questions. Other catalogue copy, quotes and test-commerce rules are retained.
+Current source and acceptance limits remain in `website-redesign/STATE.md`.
+
+### 2026-11-17: report checks and human judgement supplied
+
+Krish supplied the seven verbatim pairs from the parts' own reports in
+`krishanraja/mindmake-kits`. The detail pages now show each under "What it
+checks" and "What only you can judge"; the one-line fallback is removed.
+He identified `/who-decided` as `feat/who-decided`, Mindmake PR #309, to exist
+once approved, and asked that its ordinary links remain. No implementation
+was imported from that branch and no live availability was inferred.
+
+### 2026-11-17: Narrative business evidence correction
+
+Ruling (Krish, 2026-11-17): retain business figures and decisions from company statements, use filing dates and explicit period provenance, and prepare at most three narrative questions rather than XBRL questions. Implemented locally; 64 offline test bodies passed. Live Duolingo acceptance pending.
+
+### 2026-11-17: Run 9 research corrections
+
+Ruling (Krish, 2026-11-17): parse current-period KPI table columns deterministically, narrow prose to the relevant sentence, retain literal attributed quotes and record each rejected proposal. Implemented locally with 66 passing offline test bodies, including full pack validation of the supplied letter excerpts. Live acceptance pending.
+
+### 2026-11-17: Run 10 research corrections
+
+Ruling (Krish, 2026-11-17): retain primary-source figure sentences without relying on model proposals, and generate up to eight specific, cited questions with validated figures. Repo contract rule 5 updated; part display limit remains three. Offline full-pack fixture retains EBITDA, margin and cash with an empty model response. Live acceptance pending.
+
 ## 2026-11-17: per-source narrative extraction
 
 - Ruling (Krish, 2026-11-17): replace the temporary timeout probe with per-source extraction, four-call concurrency, extraction-only model routing and complete-object recovery from truncated JSON. Added typed EX-99 HTML discovery, narrative row and period checks, per-attempt extraction receipts, a four-minute build deadline and one purchase website retry. Offline fixtures pass; live acceptance remains pending.
@@ -286,6 +363,10 @@ in this file is a reading on the date above it, not a baseline.
 
 ## 2026-11-11
 
+- rolled from NOW.md: 2026-11-11, Krish's phone review: a tap on the way in before the page has started is kept ("Start building your AI business button no longer works": on a slow phone it showed at 0.75s and answered at 5.1s; aimed at the North Star, `src/lib/earlyStart.ts`). "Prefer to …?" rides the seam above "Where would you start?" on its own raised surface, ending in "See how we compare →"; homepage sections are sheets laid over one another on alternating grounds, nothing pinned (the opening's old divider, which drew a line across the first sheet, is off); the chooser says "Your AI business"; /ai-gtm's stories lost their nested box. Ledger rows `S9-START-001`, `S9-NUDGE-001`, `S9-SHEETS-001`, `S9-CHOOSER-001`, `S9-GTM-GROUND-001`.
+- rolled from NOW.md: 2026-11-11: "Private to you" left `/ai-brain` and the homepage's "An AI chief of staff knows how you think." took its place. The homepage close lost its button: a floating Brain orb asks "Where do you want to start?" (with yourself, to /ai-brain; with your business, to /ai-gtm) and the band is only about exploring what leaders built. No section is taller than a desktop screen on `/`, `/ai-brain` or `/ai-gtm`, enforced by `qa:section-heights`.
+- rolled from NOW.md: 2026-11-11: "Prefer to …?" on `/ai-brain` and `/ai-gtm`, at "Where would you start?", led by a floating piece of the living Brain (`liquidOrb.ts`) (it replaced the same day's inline "Instead of…", which Krish found too much page). A bubble's caption turns through the routes a visitor is weighing; tapping opens the comparison set to that route, full screen on a phone, closing back to the same pixel. Aimed at the North Star (cash collected, U4). Measure `compare_nudge_open`, `compare_pick` and `compare_board_open` against starts.
+- rolled from NOW.md: 2026-11-10: S9 "a more alive site" shipped in the morning (a liquid Brain, a floating way in, sections stacked over one another) and broke the reading by evening. Krish's phone recording: "an audit mapped 96 issues, three of them P0" (ledger `S9-AUDIT-001`). Repair in five stages the same day (PRs #283 to #287): stacking and pinning removed entirely, replaced by a gentle 3% settle; the story deck became a swipe deck on every screen, including the homepage's results and `/case-studies` (Krish: "Same style and movement on desktop"); the Brain became one connected Brain of twenty ideas in seven clusters, approved after three rounds of mocks; and every link to `/ai-gtm` now reads "Build your AI business". Krish: "Why don't you just fix all the small issues?" `qa:reading-flow` is new and scrolls the pages both ways to catch these defects returning.
 - Krish, with a phone screenshot of /case-studies: "This is actually a fintech leader". The story added on 24 October 2026 from his own account ("a senior leader at an insurance company") now reads "A fintech leader who networks less now still hears what her market says." and "A senior fintech leader used to hear her industry's news by networking."; nothing else in its approved wording changed. Corrected in `leadershipChapters.ts`, the finder's card list, 04_PROOF.md and website-redesign/STATE.md, with a test that no story says insurance; ledger `S9-STORY-FINTECH-001`. Route lock regenerated for the intended edit.
 - Krish, the same evening, with a phone screenshot of the live homepage: "Glitch". A straight mint line crossed the first sheet 22px (phone) and 28px (laptop) under its rounded top: R3's 1px divider along the opening's foot (`page.css`, `.r3-section::after`, z-index 20) painted above the sheet (z-index 1), and the post-release review had missed it in its own laptop screenshot. Holding the opening's layers below the sheets would have trapped the fixed masthead, which lives inside the opening, so the divider is switched off for the opening (`homepageSections.css`); the sheet's edge marks the seam. `qa:reading-flow` now checks the first sheet against the opening, which it had skipped, and fails anything of the section before that paints over a sheet's lap; it flagged production at four sizes before the fix and passes after. Route lock regenerated for the intended edit; ledger `S9-SHEETS-001`.
 - Krish's phone review of 11 November 2026, five screenshots of /, /ai-brain and /ai-gtm: "The "Prefer to" dialogues should go above the "Where would you start?" heading on both pages", the orb should "visually be its own thing and not look like a part of the page", "Underneath "With your business" it should just say "Your AI business."", "Each section just blends into the next and looks like one endless section ... Is there no middle ground or visual distinction we can implement?", "two green boxes stacked inside one another. That's an error.", and "the "Start building your AI business" button no longer works". The button worked once a page had started; on production, with a 4x slower processor and slow 4G, /ai-gtm painted at 0.75s and answered at 5.1s, and throttled taps in that gap on /ai-gtm, /ai-brain and / opened nothing. An inline catcher in index.html now keeps that tap (`src/lib/earlyStart.ts`); the same taps on the built change opened the brief at the right door about 2.8s later. "Prefer to Ã¢â‚¬Â¦?" is rendered by the page above the question, riding the seam with the section before, with "See how we compare Ã¢â€ â€™" (new words, approved with the plan); the homepage sections are sheets with rounded top edges, an upward shadow and alternating grounds, the middle ground between one flat ground and the sticky stack removed on 10 November; the chooser reads "Your AI business"; /ai-gtm's finder ground is transparent; /ai-brain's close carries the finder's gradient up behind the nudge; /ai-gtm's stories end in "Start building your AI business". `qa:line-breaks` also caught, on main as well as on this change, the /case-studies finder shrinking 19px at 1280x800 when the business side was chosen (three situations against two); the list of situations now holds the longer side's height. Ledger rows `S9-START-001`, `S9-NUDGE-001`, `S9-SHEETS-001`, `S9-CHOOSER-001`, `S9-GTM-GROUND-001`; route lock regenerated for these intended edits.
@@ -3325,76 +3406,3 @@ characters of the page's copy reaching a reader with JavaScript disabled.
 ## 2026-08-11
 
 - rolled from NOW.md: 2026-08-11 to 12, pre-rebuild (`cda3c70`, pull requests #136, #137): one 21-day Sprint and a fit-call action retired, ten orphaned routes redirected, dead Builder Economy links retired. Every offer named in those commits is retired by canon and stays retired.
-
-
-## 2026-11-17: kits reframed as AI brain parts
-
-The prior candidate account below is historical, superseded by the parts section
-in `website-redesign/STATE.md`. It does not describe the current branch.
-
-## Kits candidate, 16 November 2026
-
-`codex/kits-page` adds `/kits`, catalogue-driven `/kits/:slug` and the private
-receipt route `/kits/download` as an unapproved local candidate. It is not live.
-The explicit [kits rulings](../rulings/2026-11-16-kits.md) govern this surface;
-the homepage and paid proof retain their existing commercial and design rules.
-Three invented examples are preview/local only. No kit is ready for sale.
-
-The selected route uses the supplied words and reference structure, warm paper,
-the existing shell, Newsreader claims, Archivo body and Mono labels. The brief
-authorises implementation before rendered approval; publication remains blocked.
-One factual copy correction: the privacy FAQ distinguishes no files sent to
-Mindmake from content processed by Claude. Local installation does not establish
-that Claude inference or shared file content stays entirely on the computer.
-
-Readiness: source implementation and mocked commerce checks exist. The full
-build stopped at `spawn EPERM` in esbuild; no built candidate or screenshots
-exist. The material firewall correctly reports `ready: false`. Do not present
-a raw runtime or these source files as the rendered candidate. The new manifest
-is `quality/website-redesign/kits-material-review-candidate.json`; the old
-homepage manifest is preserved. `quality/kits/verification.json` records the
-executed gates and remaining evidence, and the deployment runbook owns the
-test and launch steps. Independent specialist receipts and physical-device
-evidence are not available. No approval is inferred from source checks.
-Commit is also blocked: staging the full change cannot create the linked
-worktree's `index.lock`. The earlier partial stage is not the complete change;
-stage all intended files again when write access is restored. No commit exists.
-
-### 2026-11-17: seven plainly named jobs before a decision
-
-Ruling (Krish, 2026-11-17): "I'd appreciate anything that is incredibly clear";
-"i dont think ad money is the biggest question when it comes to what Mindmake
-exists for". The twelve-part, four-group candidate was superseded by seven
-approved job names in one ungrouped list. The hero gains the exact explanation
-of an AI brain and a shorter sub; the decision-audit part links to the free six
-questions. Other catalogue copy, quotes and test-commerce rules are retained.
-Current source and acceptance limits remain in `website-redesign/STATE.md`.
-
-### 2026-11-17: report checks and human judgement supplied
-
-Krish supplied the seven verbatim pairs from the parts' own reports in
-`krishanraja/mindmake-kits`. The detail pages now show each under "What it
-checks" and "What only you can judge"; the one-line fallback is removed.
-He identified `/who-decided` as `feat/who-decided`, Mindmake PR #309, to exist
-once approved, and asked that its ordinary links remain. No implementation
-was imported from that branch and no live availability was inferred.
-
-### 2026-11-17: Narrative business evidence correction
-
-Ruling (Krish, 2026-11-17): retain business figures and decisions from company statements, use filing dates and explicit period provenance, and prepare at most three narrative questions rather than XBRL questions. Implemented locally; 64 offline test bodies passed. Live Duolingo acceptance pending.
-
-### 2026-11-17: Run 9 research corrections
-
-Ruling (Krish, 2026-11-17): parse current-period KPI table columns deterministically, narrow prose to the relevant sentence, retain literal attributed quotes and record each rejected proposal. Implemented locally with 66 passing offline test bodies, including full pack validation of the supplied letter excerpts. Live acceptance pending.
-
-### 2026-11-17: Run 10 research corrections
-
-Ruling (Krish, 2026-11-17): retain primary-source figure sentences without relying on model proposals, and generate up to eight specific, cited questions with validated figures. Repo contract rule 5 updated; part display limit remains three. Offline full-pack fixture retains EBITDA, margin and cash with an empty model response. Live acceptance pending.
-
-### 2026-11-18: r17 UK and sparse-company research fixes
-
-Ruling (Krish, 2026-11-18): preserve the reviewer edits for Claude 5, independent question attempts and separate fact caps; fix UK identity and never turn undated marketing into announcements. Implemented bounded prefix reads, compact company-name matching, Companies House retry/legal-page binding and the sparse-publication fallback. Live acceptance remains pending.
-
-### 2026-11-18: UK sources research engine
-
-Ruling (Krish, 2026-11-18): "Fix UK sources". Added bounded Investegate RNS discovery and parsing, bound Companies House account documents, fiscal half-year/year tables and longer purchase identity probes. Offline fixtures pass full pack validation; live acceptance and actual PDF decoding remain pending. Reviewer edits and the protected homepage manifest were preserved.

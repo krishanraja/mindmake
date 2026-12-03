@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-11-27
-head: 19c81d25
+as_of: 2026-12-03
+head: 52e7fa90
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -48,7 +48,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-11-27)
+## Where it is right now (as of 2026-12-03)
 
 <!-- north-star-state {"week_of":"2026-11-02","week_target":"private","current":"private","current_as_of":"2026-11-02","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":4,"urgency_reason":"at 28% of this week's target"} --> **North Star number: U4, far behind.** Cash collected by Mindmake, trailing 4 weeks: at 28% of this week's target (figures private). A bold swing every day; work that does not move the number waits.
 
@@ -92,6 +92,21 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 ## What changed recently
 
+- 2026-12-03: the homepage hero keeps one way in, its door, filled mint; "Your AI
+  brain" joins the masthead once the door scrolls away (#371). Krish: two
+  buttons "do exactly the same thing". Curtains lift once their card is
+  two-thirds up, 0.14s after the fill begins (it was 1.1s). `/onboarding` is
+  served by rewrite from the client onboarding tool, signed link only, noindex
+  (#370). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
+- 2026-12-02: one journey, homepage to `/ai-brain` to the brief or the
+  publication; a new section, "What AI is doing to your judgement."; elastic
+  touch on every card; the 30 days and the client words fold into one section
+  (#362 to #368). Krish: "There should be literally only one journey possible
+  for the user now."
+- 2026-12-01: the two unlisted AI Brain rooms (Vision, Creative) are released
+  by link only and share one mobile sheet; both Brain Food games use the Make
+  Your Mind Up mark; the homepage exit offer fires only on a sustained desktop
+  mouse departure (#356 to #361).
 - 2026-11-28 (merged): the ways cards and the client words on the homepage, `/case-studies`
   and `/ai-gtm` retired, one door, the trimmed menu, and `/ai-brain` rebuilt
   with its film playing and the 3D brain. Detail in
@@ -103,19 +118,6 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
   (Krish's 24 October ruling). Browser verification on main passed in Chromium,
   Firefox and WebKit (run 45755491040 on `19c81d25`). Detail:
   [06_CURRENT_STATE.md](project-documentation/06_CURRENT_STATE.md).
-- 2026-11-14: the SendLinks recipient page is served at `/l/<link>` (PR #300),
-  from `public/l/index.html`, with `/l/config.js` coming from
-  `api/sendlinks-config.js`, which reads `SENDLINKS_OPEN_BASE` so the SendLinks
-  address is never committed to this public repository. `/l/` is noindex,
-  no-referrer and no-store. The page's source is `krishanraja/sendlinks`
-  `web/recipient/`; the route lock was regenerated for the intended edit.
-- 2026-11-13: Microsoft Clarity is in the head of every page, behind the same
-  Allow as Google Analytics (Krish: "Copy and paste the Clarity code into the
-  <head> element of site"). Allow now covers two tools, so the page notice
-  asks "Analytics cookies?" and the brief "Can we use analytics cookies on your
-  visit?"; `/privacy` sections 4 and 5 name Clarity; the brief's panel is
-  masked from recordings. Aimed at the North Star: recordings and heatmaps of
-  where consenting readers stop between the hero and "Check your email."
 
 ## What is next and what is waiting on Krish
 
@@ -147,6 +149,8 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
+- Closeout notes of 15 November to 1 December were folded on 2026-12-03; their
+  detail is in git history under `now-notes/`.
 - Next: Change 3, the brief names one thing AI could carry in the reader's
   own week, shown rendered before it is built
   ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
@@ -160,7 +164,7 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-11-16): holds.
+- North Star check (2026-12-01): holds.
 
 ## Read next
 

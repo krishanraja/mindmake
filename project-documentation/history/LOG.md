@@ -5,6 +5,24 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-03: docs steward reconciliation
+
+- Folded 20 closeout notes from `now-notes/` (15 November to 1 December 2026) into `NOW.md`; the originals stay in git history.
+- rolled from NOW.md:
+  - 2026-11-14: the SendLinks recipient page is served at `/l/<link>` (PR #300),
+    from `public/l/index.html`, with `/l/config.js` coming from
+    `api/sendlinks-config.js`, which reads `SENDLINKS_OPEN_BASE` so the SendLinks
+    address is never committed to this public repository. `/l/` is noindex,
+    no-referrer and no-store. The page's source is `krishanraja/sendlinks`
+    `web/recipient/`; the route lock was regenerated for the intended edit.
+  - 2026-11-13: Microsoft Clarity is in the head of every page, behind the same
+    Allow as Google Analytics (Krish: "Copy and paste the Clarity code into the
+    <head> element of site"). Allow now covers two tools, so the page notice
+    asks "Analytics cookies?" and the brief "Can we use analytics cookies on your
+    visit?"; `/privacy` sections 4 and 5 name Clarity; the brief's panel is
+    masked from recordings. Aimed at the North Star: recordings and heatmaps of
+    where consenting readers stop between the hero and "Check your email."
+
 ## 2026-12-03: one way into the hero, a way that stays; curtains on time
 
 - Krish, 3 December 2026, with a phone recording of the homepage: "there are two buttons at the top, in the top section, that do exactly the same thing but there isn't really a continued path to the Brain page on either of them as I scroll through the page. Can you not think smarter about this?" and "as I get to the newest section, the curtains rise too late over a fairly bland card and then there are a lot of movement glitches from side to side". The recording (31 MB) was over the Drive connector's 10 MB limit, so the page was traced instead on an emulated iPhone 13: the door and "Explore your AI brain →" both led to `/ai-brain`, and nothing did again until the close; the first curtain lifted about 1.1s after its card arrived (a 0.9s fill, then a 0.2s wait, then the lift), and each card further along waited until it sat whole on the screen; every swipe ended with each card in view leaning up to 5 degrees and springing upright, the row wobble added with elastic touch on 2 December.

@@ -144,6 +144,26 @@ describe("public route contract", () => {
     expect(new RegExp(`^${indexable.source}$`).test("/privacy")).toBe(true);
   });
 
+  it("serves Mindmake onboarding at /onboarding from its own project, never cached or indexed", () => {
+    /* Krish, 2026-12-03: the client onboarding tool (krishanraja/onboarding-to-ai-brain) lives at
+       mindmake.co/onboarding. A rewrite, never a redirect: the page POSTs its answers to
+       /onboarding/api/..., and a redirect would turn that POST into a GET. The prefix is kept, because
+       the tool serves itself under /onboarding and strips it there. */
+    const origin = "https://mindmake-onboarding-krish-rajas-projects.vercel.app";
+    expect(vercel.rewrites).toContainEqual({ source: "/onboarding", destination: `${origin}/onboarding` });
+    expect(vercel.rewrites).toContainEqual({ source: "/onboarding/:path*", destination: `${origin}/onboarding/:path*` });
+    expect(bySource.has("/onboarding")).toBe(false);
+    expect(vercel.redirects.some((route: { source: string }) => route.source.startsWith("/onboarding"))).toBe(false);
+    const own = vercel.headers.find((header: { source: string }) => header.source === "/onboarding(.*)");
+    const values = Object.fromEntries(own.headers.map((h: { key: string; value: string }) => [h.key, h.value]));
+    expect(values).toEqual({ "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" });
+    const indexable = vercel.headers.find((header: { headers: { value: string }[] }) => header.headers.some((h) => h.value === "index, follow"));
+    for (const path of ["/onboarding", "/onboarding/", "/onboarding/api/onboarding/session"]) {
+      expect(new RegExp(`^${indexable.source}$`).test(path)).toBe(false);
+    }
+    expect(new RegExp(`^${indexable.source}$`).test("/onboardings")).toBe(true);
+  });
+
   it("keeps the internal email test harness out of the deployed site", () => {
     expect(bySource.get("/test-email-flows.html")?.destination).toBe("/");
     expect(bySource.get("/test-email-flows.html")?.permanent).toBe(false);

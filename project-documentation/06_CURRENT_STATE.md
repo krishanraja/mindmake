@@ -123,6 +123,11 @@ detail and `01_CANON.md` the exact copy.
   Control Center): the one-click opt-out link under every cold email. `vercel.json` rewrites it, token unchanged and
   method kept, to Control Center's `/api/optout`, which owns the page and the deletion; it is noindex, never cached
   and sends no referrer. Nothing links to it until Control Center switches cold email on.
+- `/onboarding` (Krish, 2026-12-03): Mindmake onboarding, the client setup tool reached only by a
+  personal signed link. `vercel.json` rewrites `/onboarding` and `/onboarding/:path*`, prefix and
+  method kept, to the `mindmake-onboarding` Vercel project, built from
+  `krishanraja/onboarding-to-ai-brain`, which owns the page, its API and its documentation. It is
+  noindex, never cached and sends no referrer, with no menu link and no `pages.mjs` entry.
 - `/feedback/dtd` (Krish, 2026-11-02): an unlisted, noindex feedback form for
   DoThinkDo staff, one screen at a time (Krish, 2026-11-02): pick what they
   liked, one screen per pick, then the same for what to do better, then send.

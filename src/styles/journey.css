@@ -133,6 +133,6 @@
 }
 
 /* Hash links and disclosure controls land below the visible, fixed masthead. */
-:is(.mm-site, .mm-homepage-release) :where([id], a[name], .brain-truths summary) {
+:is(.mm-site, .mm-homepage-release) :where([id], a[name], .brain-truths button) {
   scroll-margin-top: var(--mm-measured-nav-height, var(--mm-header-height, 64px));
 }

@@ -84,7 +84,7 @@ const STATES = {
   ],
   "/ai-brain": [
     { name: "parts", controls: ".brain-field button", frames: [".brain-inside", ".brain-answer"] },
-    { name: "truths", controls: ".brain-truths summary", frames: [".brain-inside"] },
+    { name: "truths", controls: ".brain-truths button", frames: [".brain-inside", ".brain-truths"] },
     // Ruling (Krish, 2026-11-25): story exploration is the secondary action inside the Sprint.
     { name: "finder", setup: ".product-story-link", controls: ".brain-finder [data-finder-tab]", frames: [".story-finder"] },
     { name: "finder rail", setup: '[data-finder-tab="brief"]', controls: ".finder-panel.is-active [data-finder-next]", repeat: 8, frames: [".story-finder"] },

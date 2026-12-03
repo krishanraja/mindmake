@@ -1,14 +1,22 @@
 import { JourneyEnd } from "@/components/mindmake/JourneyEnd";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { StoryLibrary } from "./StoryLibrary";
 import { CompareNudge } from "./CompareNudge";
 import { results, type Door } from "@/data/useCases";
 
-export function DepthTile({ title, line, detail, group }: { title: string; line?: string; detail: string; group?: string }) {
-  return <details className="product-tile" {...(group ? { name: group } : {})}>
-    <summary><strong>{title}</strong>{line && <span>{line}</span>}</summary>
-    <p>{detail}</p>
-  </details>;
+/**
+ * The trace (the owner, 2026-12-03, on a phone: "These sections are really
+ * poorly designed on mobile and they glitch as well", with the Drive folder's
+ * Thinking Text component as the reference). A thread with a node per step,
+ * as an AI answer shows its reasoning: every word is on the page from the
+ * start, nothing opens, folds or changes size, and arriving steps draw their
+ * thread and lift their words in once, by CSS alone, with no script running
+ * while the page scrolls.
+ */
+export function TraceWords({ text }: { text: string }) {
+  /* The spaces sit between the words, never inside them: a word lifts as its
+     own inline block, and a block's trailing space would collapse. */
+  return <>{text.split(" ").map((word, i) => <Fragment key={i}>{i ? " " : ""}<span className="mm-trace-word" style={{ ["--w" as string]: i }}>{word}</span></Fragment>)}</>;
 }
 
 export function ProductSprint({ door, onStart }: { door: Door; onStart: (door: Door) => void }) {
@@ -30,12 +38,19 @@ export function ProductSprint({ door, onStart }: { door: Door; onStart: (door: D
     "Do it again on your own and keep the result.",
   ];
   return <section className="product-section sprint" id="built">
-    <small>30-day Sprint</small>
-    <h2>{business ? "One decision, from brief to return." : "We build yours with you in 30 days."}</h2>
-    <ol className="sprint-weeks">{steps.map((step, i) => <li key={step}><small>Week {i + 1}</small>{step}</li>)}</ol>
-    <div className="product-receipt">
-      <h3>What stays with you</h3>
-      <p>{business ? "The finished work, the terms you agreed and a brief for the next release." : "Your brain, built out. Your standards, the systems you tested and a record of the call."}</p>
+    {/* Two set rows, so the heading reads on two lines on every screen. */}
+    <h2>{(business ? ["One decision, from", "brief to return."] : ["We build yours with", "you in 30 days."]).map((row, i) =>
+      <span className="ln" key={row} style={{ ["--i" as string]: i }}><span>{row}{i ? "" : " "}</span></span>)}</h2>
+    <div className="mm-trace sprint-trace">
+      <p className="mm-trace-row sprint-name"><span className="mm-trace-node" aria-hidden="true" />30-day Sprint</p>
+      <ol className="sprint-weeks">{steps.map((step, i) => <li className="mm-trace-row" key={step}>
+        <span className="mm-trace-node" aria-hidden="true" /><small>Week {i + 1}</small><span className="mm-trace-text"><TraceWords text={step} /></span>
+      </li>)}</ol>
+      <div className="mm-trace-row mm-trace-end product-receipt">
+        <span className="mm-trace-node" aria-hidden="true" />
+        <h3>What stays with you</h3>
+        <p><TraceWords text={business ? "The finished work, the terms you agreed and a brief for the next release." : "Your brain, built out. Your standards, the systems you tested and a record of the call."} /></p>
+      </div>
     </div>
     <noscript><a href="/#ways">Explore the stories</a></noscript>
     <div className="product-actions">

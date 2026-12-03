@@ -25,10 +25,18 @@ describe("the AI brain route", () => {
     expect([...main.querySelectorAll("section.product-section")].map(el => el.id)).toEqual(["you", "inside", "built"]);
     expect(main.querySelector("[data-mm-hero]")?.textContent).toBe("Start building your AI brain");
   });
-  it("explains one North Star and five parts beside three disclosures", () => {
+  it("explains one North Star and five parts beside three truths on one trace", () => {
     expect([...main.querySelectorAll(".brain-field button")].map(el => el.textContent)).toEqual(["North Star","Vision","Judgement","Taste","Standards","Preferences"]);
     expect(main.querySelector("#brain-answer")?.textContent).toContain("What are you trying to make possible?");
-    expect(main.querySelectorAll(".brain-truths details")).toHaveLength(3);
+    /* The owner, 2026-12-03: the truths are whole on the page, each a button
+       that lights its part on the brain; nothing opens or folds. */
+    expect(main.querySelectorAll(".brain-truths details")).toHaveLength(0);
+    expect([...main.querySelectorAll<HTMLElement>(".brain-truths [data-brain-part]")].map(el => el.dataset.brainPart)).toEqual(["Taste", "Judgement", "Preferences"]);
+    expect([...main.querySelectorAll(".brain-truths button")].map(el => el.textContent)).toEqual([
+      "Correct its reading.A guess stays dotted until you say yes. Change the reading when it misses your point.",
+      "Weigh a choice.Your own rules come back as questions before a hard call.",
+      "Keep control of what you share.Nothing is shared or reused without your say.",
+    ]);
     expect(main.textContent).not.toMatch(/\bCTRL\b|four answers|chief of staff/i);
   });
   it("updates the same answer panel for a reader's choice", () => {
@@ -70,6 +78,11 @@ describe("the AI brain route", () => {
   });
   it("ends in the four weeks, the receipt and the six wishes", () => {
     expect(main.querySelectorAll(".sprint-weeks li")).toHaveLength(4);
+    /* One thread: the Sprint's name heads it and what stays with you ends it. */
+    const rows = [...main.querySelectorAll(".sprint-trace .mm-trace-row")].map(el => el.textContent ?? "");
+    ["30-day Sprint", "Week 1Agree your North Star", "Week 2Build your brain", "Week 3Test it", "Week 4Do it again", "What stays with you"]
+      .forEach((start, i) => expect(rows[i]).toMatch(new RegExp(`^${start}`)));
+    expect(rows).toHaveLength(6);
     expect(main.querySelector(".product-receipt")?.textContent).toContain("What stays with you");
     expect(main.querySelectorAll("[data-finder-tab]")).toHaveLength(6);
   });

@@ -53,7 +53,9 @@ import trapThink from "@/assets/traps/traps-think-r01-800.webp";
    "Visually headings should all occupy the same number of lines on all
    devices"): each row is one unbroken line, and the size scales so the
    longest row fits the narrowest phone (homepageSections.css). */
-const rows = (...lines: string[]) => lines.map((line) => `<span class="hs-row">${line}</span>`).join("");
+/* Rows are blocks, so a reader sees no gap either way; the space is for
+   anything that reads the text alone (crawlers, answer engines, textContent). */
+const rows = (...lines: string[]) => lines.map((line) => `<span class="hs-row">${line}</span>`).join(" ");
 
 const esc = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
@@ -140,7 +142,7 @@ const railNav = (noun: string, stops: readonly string[]) =>
   `<div class="hs-rail-nav" data-hs-rail-nav><button type="button" class="hs-rail-step" data-hs-rail-step="-1" aria-label="Previous ${noun}" disabled><span aria-hidden="true">←</span></button><ol class="hs-rail-stops" style="--hs-stops:${stops.length}">${stops.map((stop, index) => `<li><button type="button" data-hs-rail-go="${index}"${index ? "" : ' aria-current="true"'}>${stop}</button></li>`).join("")}</ol><button type="button" class="hs-rail-step" data-hs-rail-step="1" aria-label="Next ${noun}"><span aria-hidden="true">→</span></button></div>`;
 
 const eraMarkup = ({ when, image, question, answer }: (typeof ERAS)[number]) =>
-  `<li><button type="button" class="hs-era" aria-pressed="false" data-hs-era>${cardImage(image, 1600)}<span class="hs-era-when">${when}</span><span class="hs-era-faces"><span class="hs-era-q">“${question}”</span><span class="hs-era-a"><b>What actually happened instead</b>${answer}</span></span><span class="hs-era-mark" aria-hidden="true"></span></button></li>`;
+  `<li><button type="button" class="hs-era" aria-pressed="false" data-hs-era>${cardImage(image, 1600)}<span class="hs-era-when">${when}</span> <span class="hs-era-faces"><span class="hs-era-q">“${question}”</span> <span class="hs-era-a"><b>What actually happened instead</b> ${answer}</span></span><span class="hs-era-mark" aria-hidden="true"></span></button></li>`;
 
 /* A small brain with its six parts, the card's own part lit (the /ai-brain map). */
 const PART_DOTS: Record<BrainPart, [number, number]> = {
@@ -164,7 +166,7 @@ const wayImage = (src: string) => {
 };
 
 const wayMarkup = (card: WayCard, index: number) =>
-  `<li><div class="vs-tilt-card" data-way="${card.wish}" data-part="${partSlug(card.part)}"><div class="vs-tilt-card-shadow" aria-hidden="true"></div><div class="vs-tilt-card-body"><div class="vs-tilt-card-face vs-tilt-card-front">${wayImage(card.art)}<div class="vs-tilt-card-scrim"></div><div class="vs-tilt-card-foil" aria-hidden="true"><i></i></div><div class="vs-tilt-card-content"><p class="vs-tilt-card-row"><span class="vs-tilt-card-part"><i class="vs-tilt-card-dot" aria-hidden="true"></i>${esc(card.part)}</span></p><h3 class="vs-tilt-card-title">${esc(tieLast(card.front))}</h3><p class="vs-tilt-card-foot"><span>${String(index + 1).padStart(2, "0")} / ${String(WAYS.length).padStart(2, "0")}</span><span class="vs-tilt-card-turn" aria-hidden="true">Turn ${turnIcon}</span></p></div><div class="vs-tilt-card-glare" aria-hidden="true"><i></i></div></div><div class="vs-tilt-card-face vs-tilt-card-back"><div class="vs-tilt-card-foil" aria-hidden="true"><i></i></div><div class="vs-tilt-card-content"><p class="vs-tilt-card-row">${brainGlyph(card.part)}<span>${esc(card.part)}</span></p>${wayBack(card)}</div><div class="vs-tilt-card-glare" aria-hidden="true"><i></i></div></div></div><button type="button" class="vs-tilt-card-toggle" aria-pressed="false" aria-label="${esc(card.front)} Turn the card over"></button></div></li>`;
+  `<li><div class="vs-tilt-card" data-way="${card.wish}" data-part="${partSlug(card.part)}"><div class="vs-tilt-card-shadow" aria-hidden="true"></div><div class="vs-tilt-card-body"><div class="vs-tilt-card-face vs-tilt-card-front">${wayImage(card.art)}<div class="vs-tilt-card-scrim"></div><div class="vs-tilt-card-foil" aria-hidden="true"><i></i></div><div class="vs-tilt-card-content"><p class="vs-tilt-card-row"><span class="vs-tilt-card-part"><i class="vs-tilt-card-dot" aria-hidden="true"></i>${esc(card.part)}</span></p> <h3 class="vs-tilt-card-title">${esc(tieLast(card.front))}</h3> <p class="vs-tilt-card-foot"><span>${String(index + 1).padStart(2, "0")} / ${String(WAYS.length).padStart(2, "0")}</span><span class="vs-tilt-card-turn" aria-hidden="true">Turn ${turnIcon}</span></p></div><div class="vs-tilt-card-glare" aria-hidden="true"><i></i></div></div><div class="vs-tilt-card-face vs-tilt-card-back"><div class="vs-tilt-card-foil" aria-hidden="true"><i></i></div><div class="vs-tilt-card-content"><p class="vs-tilt-card-row">${brainGlyph(card.part)}<span>${esc(card.part)}</span></p>${wayBack(card)}</div><div class="vs-tilt-card-glare" aria-hidden="true"><i></i></div></div></div><button type="button" class="vs-tilt-card-toggle" aria-pressed="false" aria-label="${esc(card.front)} Turn the card over"></button></div></li>`;
 
 const quoteMarkup = (voice: (typeof QUOTES)[number], index: number) =>
   `<li${index ? "" : ' class="is-on"'} id="q-${esc(voice.id)}"><blockquote><p>“${esc(tieLast(voice.full))}”</p></blockquote><p class="hs-words-who">${voice.name ? `<cite>${esc(voice.name)}</cite> ` : ""}${esc(tieLast(voice.role))}</p></li>`;
@@ -189,7 +191,7 @@ const trapImage = (src: string) => {
 const trapMarkup = ({ claim: lines, cost, image }: (typeof TRAPS)[number]) => {
   /* Every claim in the same two rows (Krish, 2026-12-02), never a word alone. */
   const claim = rows(...lines.map(esc));
-  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${claim}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-ink">${claim}<span class="hs-trap-wash"><span>${claim}</span></span></span></span><span class="hs-trap-hint">Lift <span>↑</span></span><span class="hs-trap-bow"></span></span></span></button></li>`;
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${claim}</span></span> <span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-ink">${claim}<span class="hs-trap-wash"><span>${claim}</span></span></span></span><span class="hs-trap-hint">Lift <span>↑</span></span><span class="hs-trap-bow"></span></span></span></button></li>`;
 };
 
 const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">${rows("What AI without a brain", 'will do to <span class="hs-ul">your judgement</span>.')}</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;

@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-03: homepage rows read as words
+
+- Every homepage heading and curtain claim joined its rows with no space in the HTML, and so did an era's date, question and answer and a ways card's part, promise and count. The page looked right, but anything reading the text alone (crawlers, answer engines, `textContent`) saw "brainwill", "indecisionKeeping" and "TasteBack". `homepageSections.ts` now puts a space between them. A unit test fails on the old markup, and the position of every element in the four sheets matches production at 1440x900, 1280x800, 390x844 and 360x780. The generated R3 opening and footer have the same seams and are left as approved.
+
 ## 2026-12-03: the judgement section's title
 
 - Krish, 3 December 2026: change "What AI is doing to your judgement." to "What AI minus a brain layer will do to your judgement over time", "or something shorter for mobile too". His line runs past a phone's width in two rows, and every homepage heading sits in two fixed rows on every screen, so it is now "What AI without a brain / will do to your judgement.". At 360px the longer row ends 55px inside the gutter; at 1440px it ends at 590px of 1377px.

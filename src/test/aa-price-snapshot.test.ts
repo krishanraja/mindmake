@@ -93,6 +93,16 @@ describe("the trend measurements", () => {
     expect(out.find((m) => m.series_key === "aa.intelligence_index")?.dims.index_version).toBe(4);
   });
 
+  it("never posts a fallback score from another scale as the intelligence index", () => {
+    const rows = toSnapshotRows([
+      { id: "elo-only", model_creator: { name: "Example Lab" }, evaluations: { arena_elo: 1200 } },
+      { id: "quality-only", model_creator: { name: "Example Lab" }, evaluations: { quality_index: 50 } },
+    ], "2026-12-03");
+    expect(rows.map((r) => r.intelligence)).toEqual([1200, 50]);
+    const keys = toMeasurements(rows, "2026-12-03T11:00:00.000Z", "aa.v2.language.models", 4).map((m) => m.series_key);
+    expect(keys).not.toContain("aa.intelligence_index");
+  });
+
   it("never sends a missing value as zero", () => {
     const rows = toSnapshotRows([current({ pricing: { price_1m_input_tokens: null, price_1m_output_tokens: null } })], "2026-12-03");
     const keys = toMeasurements(rows, "2026-12-03T11:00:00.000Z", "aa.v2.language.models", null).map((m) => m.series_key);

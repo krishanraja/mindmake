@@ -166,8 +166,10 @@ export interface Measurement {
 
 /**
  * The day's rows as trend measurements. A value Artificial Analysis did not
- * publish is left out, never sent as zero. The intelligence index carries its
- * version, because a score is comparable only within one major version.
+ * publish is left out, never sent as zero. The intelligence index is sent only
+ * from Artificial Analysis's own index field, never a fallback on another
+ * scale, and carries its version, because a score is comparable only within
+ * one major version.
  */
 export function toMeasurements(
   rows: SnapshotRow[],
@@ -181,7 +183,12 @@ export function toMeasurements(
     const base = { observed_on: row.snapshot_date, retrieved_at: retrievedAt, source: SOURCE, source_url: SOURCE_URL, method, collector: COLLECTOR };
     if (row.input_price_per_m !== null) out.push({ ...base, series_key: "aa.price_input_per_1m", value: row.input_price_per_m, unit: "usd_per_1m_tokens", dims });
     if (row.output_price_per_m !== null) out.push({ ...base, series_key: "aa.price_output_per_1m", value: row.output_price_per_m, unit: "usd_per_1m_tokens", dims });
-    if (row.intelligence !== null) out.push({ ...base, series_key: "aa.intelligence_index", value: row.intelligence, unit: "index", dims: { ...dims, index_version: indexVersion } });
+    // Only Artificial Analysis's own index is posted as aa.intelligence_index.
+    // The local column may fall back to quality_index or arena_elo, which are
+    // other scales, and the trend store is append-only, so a fallback value
+    // posted under this series could never be corrected.
+    const aaIndex = numberOrNull(row.raw?.evaluations?.artificial_analysis_intelligence_index);
+    if (aaIndex !== null) out.push({ ...base, series_key: "aa.intelligence_index", value: aaIndex, unit: "index", dims: { ...dims, index_version: indexVersion } });
     if (row.tokens_per_sec !== null) out.push({ ...base, series_key: "aa.tokens_per_second", value: row.tokens_per_sec, unit: "tokens_per_second", dims });
   }
   return out;

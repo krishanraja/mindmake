@@ -36,6 +36,9 @@ $$;
 
 revoke all on function private.mindmake_brief_pressure_counts(date)
   from public, anon, authenticated;
+-- The public wrapper runs with invoker rights, so the service role needs its
+-- own right to run the private function, as every other private routine here.
+grant execute on function private.mindmake_brief_pressure_counts(date) to service_role;
 
 -- PostgREST reaches only the public schema, so the edge function calls this
 -- thin invoker-rights wrapper, executable by the service role alone, as the

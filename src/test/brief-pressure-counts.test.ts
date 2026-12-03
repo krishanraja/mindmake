@@ -99,6 +99,9 @@ describe("the database read", () => {
   it("is reachable only by the service role", () => {
     expect(sql).toMatch(/revoke all on function public\.mindmake_brief_pressure_counts\(date\)\s+from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.mindmake_brief_pressure_counts\(date\) to service_role/);
+    // The wrapper is security invoker, so without this grant every run fails.
+    expect(sql).toMatch(/grant execute on function private\.mindmake_brief_pressure_counts\(date\) to service_role/);
+    expect(sql).not.toMatch(/grant execute on function private\.mindmake_brief_pressure_counts\(date\) to (public|anon|authenticated)/);
   });
 
   it("runs before the 02:17 retention purge and carries no project id", () => {

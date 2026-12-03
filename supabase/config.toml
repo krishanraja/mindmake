@@ -23,6 +23,11 @@ verify_jwt = false
 [functions.aa-price-snapshot]
 verify_jwt = false
 
+# Called by pg_cron with the shared secret header. Reads counts only and posts
+# them to Control Center's trend store.
+[functions.brief-pressure-counts]
+verify_jwt = false
+
 # Called by the browser from /feedback/dtd, with the origin allowlist enforced
 # in code. Emails the operator; stores nothing.
 [functions.submit-dtd-feedback]

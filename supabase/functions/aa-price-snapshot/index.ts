@@ -1,125 +1,89 @@
 /**
  * aa-price-snapshot
  *
- * Records what published models cost and how they score, once a day.
+ * Records what published models cost and how they score, once a day, and
+ * sends the same day's figures to Control Center's trend store.
  *
  * This renders nothing on the site today. It exists because the price history a
  * future cost curve needs cannot be back-filled: every day this does not run is
- * a gap in the record. The mapping is the same one get-ai-news already uses for
- * its market pulse, so the two agree about what a field means.
+ * a gap in the record.
+ *
+ * The day's rows are append-only. A second run on the same day keeps the rows
+ * the first run wrote (ON CONFLICT DO NOTHING) and never updates or deletes
+ * one. The trend post is a side path: when CONTROL_CENTER_URL or
+ * TREND_INGEST_TOKEN is absent it is skipped with a logged reason, and a failed
+ * post never fails the local snapshot.
  *
  * Deploy with verify_jwt false and guard on the cron header, as the project's
  * other scheduled functions do.
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { postTrendMeasurements, trendConfig } from "../_shared/trends/post.ts";
+import { fetchAllModels, methodFor, toMeasurements, toSnapshotRows } from "./snapshot.ts";
 
-const AA_ENDPOINT = "https://artificialanalysis.ai/api/v2/data/llms/models";
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 30_000;
 
-interface RawModel {
-  id?: string;
-  slug?: string;
-  name?: string;
-  model_creator?: { name?: string };
-  evaluations?: { quality_index?: number; arena_elo?: number };
-  pricing?: {
-    input_per_million_tokens?: number;
-    input?: number;
-    output_per_million_tokens?: number;
-    output?: number;
-  };
-  median_output_tokens_per_second?: number;
-  median_time_to_first_token_seconds?: number;
-}
-
-const numberOrNull = (value: unknown): number | null =>
-  typeof value === "number" && Number.isFinite(value) ? value : null;
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (request) => {
   const expected = Deno.env.get("MINDMAKE_CRON_SECRET")?.trim();
   const presented = request.headers.get("x-mindmake-cron-secret")?.trim();
-  if (!expected || presented !== expected) {
-    return new Response(JSON.stringify({ error: "forbidden" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  if (!expected || presented !== expected) return json(403, { error: "forbidden" });
 
   const apiKey = Deno.env.get("ARTIFICIALANALYSIS_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!apiKey || !supabaseUrl || !serviceRoleKey) {
-    return new Response(JSON.stringify({ error: "service_unavailable" }), {
-      status: 503,
-      headers: { "Content-Type": "application/json" },
+    console.error("[aa-price-snapshot] missing configuration", {
+      artificialanalysis_key: Boolean(apiKey),
+      supabase_url: Boolean(supabaseUrl),
+      service_role: Boolean(serviceRoleKey),
     });
+    return json(503, { error: "service_unavailable" });
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  let rawModels: RawModel[] = [];
+  let fetched;
   try {
-    const response = await fetch(AA_ENDPOINT, {
-      headers: { "x-api-key": apiKey },
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`upstream ${response.status}`);
-    const body = await response.json();
-    rawModels = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : [];
+    fetched = await fetchAllModels(fetch, apiKey, controller.signal);
   } catch (error) {
-    console.error("[aa-price-snapshot] fetch", (error as Error).message);
-    return new Response(JSON.stringify({ error: "upstream_unavailable" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    fetched = { ok: false as const, reason: `fetch_${(error as Error).name}` };
   } finally {
     clearTimeout(timer);
   }
-
-  const snapshotDate = new Date().toISOString().slice(0, 10);
-  const rows = rawModels
-    .map((model) => {
-      const modelId = model.id ?? model.slug ?? model.name;
-      if (!modelId) return null;
-      return {
-        snapshot_date: snapshotDate,
-        model_id: String(modelId),
-        name: model.name ?? null,
-        creator: model.model_creator?.name ?? null,
-        input_price_per_m: numberOrNull(model.pricing?.input_per_million_tokens ?? model.pricing?.input),
-        output_price_per_m: numberOrNull(model.pricing?.output_per_million_tokens ?? model.pricing?.output),
-        intelligence: numberOrNull(model.evaluations?.quality_index ?? model.evaluations?.arena_elo),
-        tokens_per_sec: numberOrNull(model.median_output_tokens_per_second),
-        ttft_s: numberOrNull(model.median_time_to_first_token_seconds),
-        raw: model,
-      };
-    })
-    .filter((row): row is NonNullable<typeof row> => row !== null);
-
-  if (rows.length === 0) {
-    return new Response(JSON.stringify({ error: "no_models" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+  if (!fetched.ok) {
+    console.error("[aa-price-snapshot] fetch", fetched.reason);
+    return json(502, { error: "upstream_unavailable", reason: fetched.reason });
   }
+
+  const retrievedAt = new Date().toISOString();
+  const snapshotDate = retrievedAt.slice(0, 10);
+  const rows = toSnapshotRows(fetched.models, snapshotDate);
+  if (rows.length === 0) return json(502, { error: "no_models", endpoint: fetched.endpoint });
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
-  // Upsert on the day, so a second run repairs the day rather than duplicating.
-  const { error } = await supabase
+  // Append only: a row already held for this day and model is kept as it was.
+  const { error, count } = await supabase
     .from("aa_model_snapshots")
-    .upsert(rows, { onConflict: "snapshot_date,model_id" });
+    .upsert(rows, { onConflict: "snapshot_date,model_id", ignoreDuplicates: true, count: "exact" });
+  if (error) console.error("[aa-price-snapshot] insert", error.message);
 
-  if (error) {
-    console.error("[aa-price-snapshot] upsert", error.message);
-    return new Response(JSON.stringify({ error: "write_failed" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  const trends = await postTrendMeasurements(
+    toMeasurements(rows, retrievedAt, methodFor(fetched.endpoint), fetched.indexVersion),
+    trendConfig((key) => Deno.env.get(key)),
+    fetch,
+  );
 
-  return new Response(JSON.stringify({ snapshot_date: snapshotDate, models: rows.length }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
+  if (error) return json(500, { error: "write_failed", trends });
+  return json(200, {
+    snapshot_date: snapshotDate,
+    endpoint: fetched.endpoint,
+    pages: fetched.pages,
+    models: rows.length,
+    inserted: count ?? null,
+    trends,
   });
 });

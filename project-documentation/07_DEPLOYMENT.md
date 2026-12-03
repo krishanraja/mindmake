@@ -34,7 +34,8 @@ Project bkyuxvschuwngtcdhsyg. Versions/source evidence are in current state.
 | mindmake-personal-read | off | Retained personal-read API and human handoff |
 | get-ai-news | off | Retained cache API, not the approved homepage composition |
 | send-follow-ups | off | Cron-secret-guarded scheduled sender |
-| aa-price-snapshot | off | Cron-secret-guarded daily price recorder |
+| aa-price-snapshot | off | Cron-secret-guarded daily price recorder; append-only, and posts the day's figures to Control Center's trend store |
+| brief-pressure-counts | off | Cron-secret-guarded; posts yesterday's AI-pressure counts (3 and over only) to Control Center's trend store; not deployed yet |
 
 Deploy full import closures, preserve JWT flags and independently read back
 source. Browser endpoints enforce origin/body allowlists and rate limits.
@@ -51,6 +52,12 @@ Scheduled functions authenticate x-mindmake-cron-secret. The symbolic secret is
 mindmake_cron_secret in Vault and MINDMAKE_CRON_SECRET in the function environment;
 they must agree. Never put values in migrations, reports or transcripts.
 Read live cron configuration before changing it.
+
+The trend post (aa-price-snapshot, brief-pressure-counts) reads CONTROL_CENTER_URL
+and TREND_INGEST_TOKEN from the function environment and is skipped with a logged
+reason when either is absent. The pressure-count schedule
+(20261203120000_mindmake_brief_pressure_counts.sql, not applied) builds its URL
+from the Vault secret mindmake_project_url, which must exist before it is applied.
 
 ## Delivery and privacy
 

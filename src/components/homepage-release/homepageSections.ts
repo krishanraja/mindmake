@@ -182,7 +182,7 @@ const trapImage = (src: string) => {
 const trapMarkup = ({ claim: lines, cost, image }: (typeof TRAPS)[number]) => {
   /* Every claim in the same two rows (Krish, 2026-12-02), never a word alone. */
   const claim = rows(...lines.map(esc));
-  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${claim}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-fill">${claim}</span></span><span class="hs-trap-hint">Lift <span>↑</span></span></span></span></button></li>`;
+  return `<li><button type="button" class="hs-trap" aria-pressed="false" data-hs-trap>${trapImage(image)}<span class="hs-trap-claim"><span>${claim}</span></span><span class="hs-trap-cost">${esc(tieLast(cost))}</span><span class="hs-trap-curtain" aria-hidden="true"><span class="hs-trap-panel"><span class="hs-trap-claim"><span class="hs-trap-ink">${claim}<span class="hs-trap-wash"><span>${claim}</span></span></span></span><span class="hs-trap-hint">Lift <span>↑</span></span><span class="hs-trap-bow"></span></span></span></button></li>`;
 };
 
 const trapsMarkup = () => `<section id="today" class="hs-section hs-traps" aria-labelledby="traps-title"><div class="hs-inner"><h2 id="traps-title" class="hs-title">${rows("What AI is doing", 'to <span class="hs-ul">your judgement</span>.')}</h2><div class="hs-rail" data-hs-rail><ul class="hs-traps-track" data-hs-rail-track aria-label="Five things AI does today; lift a card to see what it costs you">${TRAPS.map(trapMarkup).join("")}</ul>${railNav("card", TRAPS.map((trap) => trap.stop))}</div></div></section>`;
@@ -302,50 +302,32 @@ function mountWords(section: HTMLElement, signal: AbortSignal) {
 function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
   const cards = [...root.querySelectorAll<HTMLButtonElement>("[data-hs-trap]")];
   if (!cards.length) return;
+  /* One style change per lift; the browser's own transition, on transform
+     (or opacity under reduced motion), plays the spring from there and turns
+     it round if a tap lands mid-lift. Nothing is written frame by frame: a
+     lift that ran as script while a phone scrolled re-styled the whole card
+     every frame and the page painted late (2026-12-03, "Lots of glitches when
+     scrolling this section"). The spring curve lives in homepageSections.css. */
   const springs = cards.map((card) => {
-    const curtain = card.querySelector<HTMLElement>(".hs-trap-curtain")!;
     const panel = card.querySelector<HTMLElement>(".hs-trap-panel")!;
-    let y = 0, v = 0, goal = 0, frame = 0, last = 0;
-    const paint = () => {
-      if (reduced) { panel.style.opacity = String(1 - y); return; }
-      panel.style.transform = `translate3d(0, ${(-y * 100).toFixed(3)}%, 0)`;
-      curtain.style.setProperty("--hs-bulge", `${Math.min(18, Math.abs(v) * 7).toFixed(2)}%`);
-    };
-    const tick = (now: number) => {
-      const dt = Math.min(.05, (now - (last || now)) / 1000);
-      last = now;
-      for (let h = 0; h < dt; h += 1 / 120) {
-        const step = Math.min(1 / 120, dt - h);
-        v += (-90 * (y - goal) - 20 * v) * step;
-        y += v * step;
-      }
-      if (reduced) { y += (goal - y) * Math.min(1, dt * 8); v = 0; }
-      paint();
-      if (Math.abs(y - goal) < .002 && Math.abs(v) < .01) { y = goal; v = 0; paint(); frame = 0; last = 0; return; }
-      frame = requestAnimationFrame(tick);
-    };
     const set = (up: boolean) => {
-      goal = up ? 1 : 0;
       card.setAttribute("aria-pressed", String(up));
-      if (!frame) frame = requestAnimationFrame(tick);
+      if (reduced) panel.style.opacity = up ? "0" : "";
+      else {
+        panel.style.transform = up ? "translate3d(0, -100%, 0)" : "";
+        /* The bowed edge swells and settles with each move (two names, so it restarts). */
+        card.dataset.bow = card.dataset.bow === "a" ? "b" : "a";
+      }
     };
-    signal.addEventListener("abort", () => cancelAnimationFrame(frame));
     return { card, set };
   });
   springs.forEach(({ card, set }) => card.addEventListener("click", () => set(card.getAttribute("aria-pressed") !== "true"), { signal }));
-  /* The claim fills as the card comes into view, each once. */
+  /* The claim fills with mint from its foot as the card arrives: a wash that
+     rises over the faint claim, moved by transform alone (homepageSections.css). */
   const fill = (card: HTMLElement, then?: () => void) => {
-    if (reduced) { card.style.setProperty("--hs-fill", "1"); then?.(); return; }
-    const start = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / 900);
-      card.style.setProperty("--hs-fill", (1 - Math.pow(1 - t, 3)).toFixed(4));
-      if (t < 1) frame = requestAnimationFrame(step);
-      else then?.();
-    };
-    frame = requestAnimationFrame(step);
-    signal.addEventListener("abort", () => cancelAnimationFrame(frame));
+    card.classList.add("is-filled");
+    const timer = setTimeout(() => then?.(), reduced ? 0 : 900);
+    signal.addEventListener("abort", () => clearTimeout(timer));
   };
   /* Every card is revealed by its own curtain as it comes into view (Krish,
      2026-12-02: "Why doesnt every card have an image?"): its claim fills,
@@ -375,7 +357,7 @@ function mountTraps(root: HTMLElement, signal: AbortSignal, reduced: boolean) {
   const track = root.querySelector<HTMLElement>(".hs-traps-track");
   if (section) signal.addEventListener("abort", revealOnArrival(section, 0, look));
   let frame = 0;
-  const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(look); };
+  const later = () => { cancelAnimationFrame(frame); frame = shown.size < springs.length ? requestAnimationFrame(look) : 0; };
   track?.addEventListener("scroll", later, { passive: true, signal });
   addEventListener("scroll", later, { passive: true, signal });
   addEventListener("resize", later, { passive: true, signal });

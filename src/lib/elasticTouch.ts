@@ -3,17 +3,18 @@
  * stretchy and elastic in terms of how the cards react to touch, and ensure
  * this experience replicates across the entire site").
  *
- * One delegated listener for every card the site has. Under a finger a card
- * squashes a little; dragged, it stretches toward the finger against a rubber
- * band that stiffens the further it goes; let go, it springs back past rest
- * and settles. A row of cards that is swiped leans with its speed and springs
- * upright when it stops. Only touch and pen: a mouse keeps the desktop's own
- * hover and tilt. Reduced motion turns it all off.
+ * One delegated listener for every card the site has. Pressed (a finger held
+ * still, never a scroll), a card squashes a little; dragged, it stretches
+ * toward the finger against a rubber band that stiffens the further it goes;
+ * let go, it springs back past rest and settles. A row of cards that is
+ * swiped gives one elastic wobble along the swipe when it comes to rest.
+ * Only touch and pen: a mouse keeps the desktop's own hover and tilt. Reduced
+ * motion turns it all off.
  *
  * A pressed card moves by the individual `translate` and `scale` properties,
  * which compose with any `transform` it already uses (the ways cards' tilt);
- * a row's lean is a skew on each card's list item, which carries no transform
- * of its own. Neither changes a card's layout size, so nothing around a card
+ * a row's wobble is a skew animation on each card's list item, which carries
+ * no transform of its own. Neither changes a card's layout size, so nothing around a card
  * moves (qa:line-breaks).
  */
 
@@ -24,6 +25,10 @@ export const ELASTIC_CARDS = [
   ".kit-card", ".uc-card-link", ".wish-paths a", ".journey-question-choice",
   ".mm-blog-card", ".mm-deck-card", ".proof-story-card", ".route-doors a",
 ].join(", ");
+
+/** A touch must rest this long, and move no further than this, to be a press and not a scroll. */
+export const PRESS_DELAY_MS = 110;
+export const PRESS_SLOP_PX = 8;
 
 /** Rows of cards that swipe sideways. */
 export const ELASTIC_ROWS = "[data-hs-rail-track]";
@@ -72,23 +77,43 @@ export function mountElasticTouch(doc: Document = document): () => void {
     return s;
   };
 
-  /* The press: squash under the finger, stretch toward it as it drags. */
-  let held: { el: HTMLElement; id: number; x: number; y: number; w: number; h: number } | null = null;
+  /* The press: squash under the finger, stretch toward it as it drags.
+
+     Only a press, never a scroll (Krish, 2026-12-03, on a phone: "Lots of
+     glitches when scrolling this section"). On a phone nearly every scroll
+     starts with a thumb on a card, and animating the card under it while the
+     browser scrolled rewrote styles every frame, so the page painted late and
+     showed blank ground. A touch now waits PRESS_DELAY_MS, still, before the
+     card answers; moving more than PRESS_SLOP_PX first means a scroll and
+     nothing moves. Once the browser takes the gesture (pointercancel) a card
+     already pressed is put back at once, with no wobble to run under the
+     scroll. */
+  let held: { el: HTMLElement; id: number; x: number; y: number; w: number; h: number; live: boolean; timer: number } | null = null;
+  const press = () => {
+    if (!held || held.live) return;
+    held.live = true;
+    const s = spring(held.el);
+    s.k = 520; s.c = 26; s.tsx = 0.965; s.tsy = 0.965; s.tx = 0; s.ty = 0;
+    run();
+  };
   const down = (event: PointerEvent) => {
     if (reduced.matches || event.pointerType === "mouse" || !event.isPrimary) return;
     const el = (event.target as Element | null)?.closest?.<HTMLElement>(ELASTIC_CARDS);
     if (!el) return;
     const box = el.getBoundingClientRect();
-    held = { el, id: event.pointerId, x: event.clientX, y: event.clientY, w: box.width || 1, h: box.height || 1 };
-    const s = spring(el);
-    s.k = 520; s.c = 26; s.tsx = 0.965; s.tsy = 0.965; s.tx = 0; s.ty = 0;
-    run();
+    if (held) win.clearTimeout(held.timer);
+    held = { el, id: event.pointerId, x: event.clientX, y: event.clientY, w: box.width || 1, h: box.height || 1, live: false, timer: 0 };
+    held.timer = win.setTimeout(press, PRESS_DELAY_MS);
   };
   const move = (event: PointerEvent) => {
     if (!held || event.pointerId !== held.id) return;
+    const dx = event.clientX - held.x, dy = event.clientY - held.y;
+    if (!held.live) {
+      if (Math.hypot(dx, dy) > PRESS_SLOP_PX) { win.clearTimeout(held.timer); held = null; }
+      return;
+    }
     const s = springs.get(held.el);
     if (!s) return;
-    const dx = event.clientX - held.x, dy = event.clientY - held.y;
     s.tx = rubber(dx, 22); s.ty = rubber(dy, 22);
     /* Stretch along the pull, and give back a little across it, as a soft thing does. */
     const along = Math.min(0.07, (Math.abs(s.tx) / held.w) * 1.6), across = Math.min(0.07, (Math.abs(s.ty) / held.h) * 1.6);
@@ -98,28 +123,41 @@ export function mountElasticTouch(doc: Document = document): () => void {
   };
   const up = (event: PointerEvent) => {
     if (!held || event.pointerId !== held.id) return;
-    const s = springs.get(held.el);
+    const { el, live, timer } = held;
     held = null;
+    win.clearTimeout(timer);
+    /* A tap shorter than the wait still gets its squash and spring back. */
+    if (!live && event.type === "pointerup") {
+      const s = spring(el);
+      s.sx = 0.965; s.sy = 0.965; s.k = 380; s.c = 11; s.tsx = 1; s.tsy = 1;
+      run();
+      return;
+    }
+    const s = springs.get(el);
     if (!s) return;
+    if (event.type === "pointercancel") { springs.delete(el); clear(el); return; }
     /* Let go: a looser spring, so it overshoots and settles. */
     s.k = 380; s.c = 11; s.tx = 0; s.ty = 0; s.tsx = 1; s.tsy = 1;
     run();
   };
 
-  /* The rows: each card leans with the row's speed and springs upright. */
-  const rows = new Map<HTMLElement, { left: number; t: number; lean: number; v: number; target: number; frame: number }>();
-  const lean = (row: HTMLElement) => {
-    const r = rows.get(row);
-    if (!r) return;
-    const step = () => {
-      r.v += (-260 * (r.lean - r.target) - 16 * r.v) / 60; r.lean += r.v / 60;
-      r.target *= 0.82;
-      const cards = row.children as HTMLCollectionOf<HTMLElement>;
-      if (Math.abs(r.lean) < 0.02 && Math.abs(r.v) < 0.05 && Math.abs(r.target) < 0.02) { r.frame = 0; for (const card of cards) card.style.removeProperty("transform"); return; }
-      for (const card of cards) card.style.transform = `skewX(${r.lean.toFixed(2)}deg)`;
-      r.frame = win.requestAnimationFrame(step);
-    };
-    if (!r.frame) r.frame = win.requestAnimationFrame(step);
+  /* The rows: when a swipe of a row of cards comes to rest, each card in view
+     gives one elastic wobble along the swipe, played by the browser's own
+     animation engine (transform only), so nothing is written per frame while
+     the row moves. */
+  const rows = new Map<HTMLElement, { left: number; t: number; speed: number; timer: number }>();
+  const wobble = (row: HTMLElement, speed: number) => {
+    const lean = Math.max(-8, Math.min(8, -speed * 6));
+    if (Math.abs(lean) < 1.2) return;
+    const view = row.getBoundingClientRect();
+    for (const card of row.children as HTMLCollectionOf<HTMLElement>) {
+      const box = card.getBoundingClientRect();
+      if (box.right < view.left || box.left > view.right || typeof card.animate !== "function") continue;
+      card.animate(
+        [{ transform: `skewX(${lean.toFixed(2)}deg)` }, { transform: `skewX(${(-lean * 0.45).toFixed(2)}deg)` }, { transform: `skewX(${(lean * 0.18).toFixed(2)}deg)` }, { transform: "skewX(0deg)" }],
+        { duration: 620, easing: "cubic-bezier(.25, .8, .35, 1)" },
+      );
+    }
   };
   const scrolled = (event: Event) => {
     if (reduced.matches || !win.matchMedia("(pointer: coarse)").matches) return;
@@ -127,11 +165,12 @@ export function mountElasticTouch(doc: Document = document): () => void {
     if (!(row instanceof win.HTMLElement) || !row.matches(ELASTIC_ROWS)) return;
     const now = win.performance.now();
     let r = rows.get(row);
-    if (!r) { r = { left: row.scrollLeft, t: now, lean: 0, v: 0, target: 0, frame: 0 }; rows.set(row, r); }
+    if (!r) { r = { left: row.scrollLeft, t: now, speed: 0, timer: 0 }; rows.set(row, r); }
     const speed = (row.scrollLeft - r.left) / Math.max(8, now - r.t);
+    if (Math.abs(speed) > Math.abs(r.speed) * 0.5) r.speed = speed;
     r.left = row.scrollLeft; r.t = now;
-    r.target = Math.max(-9, Math.min(9, -speed * 7));
-    lean(row);
+    win.clearTimeout(r.timer);
+    r.timer = win.setTimeout(() => { wobble(row, r!.speed); r!.speed = 0; }, 90);
   };
 
   doc.addEventListener("pointerdown", down, { capture: true, passive: true });
@@ -148,7 +187,8 @@ export function mountElasticTouch(doc: Document = document): () => void {
     win.cancelAnimationFrame(frame);
     for (const [el] of springs) clear(el);
     springs.clear();
-    for (const [row, r] of rows) { win.cancelAnimationFrame(r.frame); for (const card of row.children as HTMLCollectionOf<HTMLElement>) card.style.removeProperty("transform"); }
+    if (held) win.clearTimeout(held.timer);
+    for (const [, r] of rows) win.clearTimeout(r.timer);
     rows.clear();
   };
 }

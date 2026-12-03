@@ -913,7 +913,6 @@
   padding: 18px;
 }
 .mm-homepage-release .hs-trap {
-  --hs-fill: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -975,27 +974,48 @@
   border-radius: inherit;
   background: var(--hs-ink-2);
   color: var(--hs-cream);
-  will-change: transform;
+  /* A damped spring sampled into linear(): it overshoots the top, dips back a
+     little and settles, played by the compositor. */
+  transition: transform .76s linear(0, .16, .502, .851, 1.101, 1.219, 1.225, 1.162, 1.077, 1.004, .96, .945, .953, .971, .991, 1.005, 1.012, 1.012, 1.009, 1.005, 1, .998, .997, .997, 1), opacity .26s ease-out;
 }
-/* The bowed edge: a band of curtain beyond its moving edge, sized by speed. */
-.mm-homepage-release .hs-trap-panel::after {
-  content: "";
+/* The bowed edge: a band of curtain below its moving edge that swells and
+   settles as it lifts (scaleY, played by the browser's animation engine). */
+.mm-homepage-release .hs-trap-bow {
   position: absolute;
   top: 100%;
   left: -10%;
   right: -10%;
-  height: var(--hs-bulge, 0%);
+  height: 16%;
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
   background: inherit;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.mm-homepage-release .hs-trap[data-bow="a"] .hs-trap-bow { animation: hs-bow-a .64s ease-out; }
+.mm-homepage-release .hs-trap[data-bow="b"] .hs-trap-bow { animation: hs-bow-b .64s ease-out; }
+@keyframes hs-bow-a { 30% { transform: scaleY(1); } }
+@keyframes hs-bow-b { 30% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap-panel { transition: opacity .26s ease-out; }
+  .mm-homepage-release .hs-trap .hs-trap-bow { animation: none; }
 }
 /* The claim fills with ink from its foot as the card arrives: the counter
-   curtain's fill, on the words rather than on a number. */
-.mm-homepage-release .hs-trap-fill {
-  background: linear-gradient(to top, var(--hs-mint) calc(var(--hs-fill) * 100%), rgba(234, 223, 200, .28) calc(var(--hs-fill) * 100%));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+   curtain's fill, on the words. The faint claim stays put; a mint copy of it
+   rises inside a window that rises with it, transform only, so nothing is
+   re-styled or re-laid out while the page scrolls. */
+.mm-homepage-release .hs-trap-ink { position: relative; display: block; color: rgba(234, 223, 200, .28); }
+.mm-homepage-release .hs-trap-wash { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, 100%, 0); }
+.mm-homepage-release .hs-trap-wash > span { display: block; color: var(--hs-mint); transform: translate3d(0, -100%, 0); }
+.mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
+.mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transform: none; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
+  .mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transition: none; }
+}
+@media (scripting: none) {
+  .mm-homepage-release .hs-trap-wash { transform: none; }
+  .mm-homepage-release .hs-trap-wash > span { transform: none; }
 }
 .mm-homepage-release .hs-trap-hint {
   color: var(--hs-cream-3);

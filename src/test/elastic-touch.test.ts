@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ELASTIC_CARDS, mountElasticTouch } from "@/lib/elasticTouch";
+import { ELASTIC_CARDS, PRESS_DELAY_MS, mountElasticTouch } from "@/lib/elasticTouch";
 
 /* Krish, 2026-12-02: "Make the mobile experience stretchy and elastic in
    terms of how the cards react to touch, and ensure this experience
@@ -9,7 +9,7 @@ import { ELASTIC_CARDS, mountElasticTouch } from "@/lib/elasticTouch";
 describe("elastic touch", () => {
   let frames: FrameRequestCallback[] = [];
   const flush = (ms: number) => { let now = performance.now(); for (let t = 0; t < ms; t += 16) { now += 16; const run = frames; frames = []; run.forEach((cb) => cb(now)); } };
-  afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ""; frames = []; });
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); document.body.innerHTML = ""; frames = []; });
   const setup = (reduced = false) => {
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; });
     vi.stubGlobal("cancelAnimationFrame", () => undefined);
@@ -20,10 +20,15 @@ describe("elastic touch", () => {
   const touch = (type: string, target: Element, x: number, y: number) =>
     target.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { pointerType: "touch", isPrimary: true, pointerId: 1, clientX: x, clientY: y }));
 
-  it("squashes a card under a finger, stretches it toward a drag, and lets it spring back to rest", () => {
+  it("squashes a card under a finger held still, stretches it toward a drag, and lets it spring back to rest", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const stop = setup();
     const card = document.querySelector<HTMLElement>(".hs-trap")!;
     touch("pointerdown", card, 50, 50);
+    flush(60);
+    /* Not yet a press: a scroll might still begin. */
+    expect(card.style.scale).toBe("");
+    vi.advanceTimersByTime(PRESS_DELAY_MS + 5);
     flush(200);
     expect(Number(card.style.scale.split(" ")[0])).toBeLessThan(1);
     touch("pointermove", card, 70, 50);
@@ -33,6 +38,23 @@ describe("elastic touch", () => {
     flush(2000);
     expect(card.style.scale).toBe("");
     expect(card.style.translate).toBe("");
+    stop();
+  });
+
+  /* 2026-12-03, on a phone: "Lots of glitches when scrolling this section".
+     A thumb that starts a scroll on a card must not animate it. */
+  it("never moves a card when the touch turns into a scroll", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const stop = setup();
+    const card = document.querySelector<HTMLElement>(".hs-trap")!;
+    touch("pointerdown", card, 50, 50);
+    touch("pointermove", card, 50, 70);
+    vi.advanceTimersByTime(PRESS_DELAY_MS + 50);
+    flush(400);
+    expect(card.style.scale).toBe("");
+    touch("pointercancel", card, 50, 90);
+    flush(400);
+    expect(card.style.scale).toBe("");
     stop();
   });
 

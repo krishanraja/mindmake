@@ -486,6 +486,21 @@ function stillFilms(root: HTMLElement, signal: AbortSignal) {
  * in the same place, so a tile never changes size. Without script a tile shows
  * both, and each carousel is a row to swipe (homepageSections.css).
  */
+/**
+ * Each sheet rises into its place as it comes into view (Krish, 2026-12-05:
+ * "it should move into view elastically rather than just be there"), through
+ * the site's one entrance primitive, so its guarantees hold: only a sheet
+ * still below the screen at mount waits lower, and nothing waits without an
+ * observer or under reduced motion. The sheet itself is never faded; its
+ * pending state only sits lower (homepageSections.css).
+ */
+function mountSheets(root: HTMLElement, signal: AbortSignal) {
+  root.querySelectorAll<HTMLElement>(".hs-section").forEach((sheet) => {
+    sheet.dataset.hsSheet = "";
+    signal.addEventListener("abort", revealOnArrival(sheet));
+  });
+}
+
 export function mountHomepageSections(root: HTMLElement) {
   const abort = new AbortController();
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -494,6 +509,7 @@ export function mountHomepageSections(root: HTMLElement) {
   });
   root.querySelectorAll<HTMLElement>("[data-hs-rail]").forEach((rail) => mountRail(rail, abort.signal, reduced));
   stillFilms(root, abort.signal);
+  mountSheets(root, abort.signal);
   const unTilt = mountTiltCards(root);
   mountTraps(root, abort.signal, reduced);
   mountMastheadBrain(root, abort.signal);

@@ -685,15 +685,31 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-opening h1 .mm-hero-probe { position: absolute; visibility: hidden; pointer-events: none; }
 .mm-homepage-release .r3-opening h1 { position: relative; }
 .mm-homepage-release .r3-opening h1 .mm-hero-outgoing { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+/* The turn moves rather than blinks (Krish, 2026-12-05: "animate in a bit
+   more nicely than just appearing"). Row by row, the outgoing headline lifts
+   away while the incoming one rises in under it on the homepage's spring
+   (--hs-spring, homepageSections.css), each row a beat after the one above,
+   and the pen stroke under "your" is drawn once its row has landed. Only
+   translate and opacity move, so the block keeps its one shape and nothing
+   under it shifts. The ghost is removed at 800ms (CROSS, heroRotation.ts);
+   its last row has finished by 590ms. */
 @media (prefers-reduced-motion: no-preference) {
-  .mm-homepage-release .r3-opening h1 .mm-hero-outgoing {
-    animation: mm-hero-fade-out var(--journey-swap) var(--journey-ease) both;
+  .mm-homepage-release .r3-opening h1 .mm-hero-outgoing .mm-hero-row {
+    animation: mm-hero-row-out 450ms cubic-bezier(.55, 0, .75, .2) calc(var(--row, 0) * 70ms) both;
   }
-  .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering {
-    animation: journey-in var(--journey-swap) var(--journey-ease) both;
+  .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering .mm-hero-row {
+    animation:
+      mm-hero-row-fade 420ms var(--journey-ease) calc(160ms + var(--row, 0) * 90ms) both,
+      mm-hero-row-in 820ms var(--hs-spring) calc(160ms + var(--row, 0) * 90ms) both;
+  }
+  .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering .mm-hero-your::after {
+    animation: mm-hero-ul-draw 520ms cubic-bezier(.65, 0, .35, 1) calc(520ms + var(--row, 0) * 90ms) both;
   }
 }
-@keyframes mm-hero-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mm-hero-row-out { to { opacity: 0; translate: 0 -.32em; } }
+@keyframes mm-hero-row-fade { from { opacity: 0; } }
+@keyframes mm-hero-row-in { from { translate: 0 .5em; } }
+@keyframes mm-hero-ul-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* On a phone the three-line headline left a third of the screen empty between
    the lede and the doors (Krish, 2026-09-27: "close the gap on mobile"). The
    headline and lede now settle just above the doors, at the spacing they kept

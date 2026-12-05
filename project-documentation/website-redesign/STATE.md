@@ -57,6 +57,11 @@ section supersedes them.
   build yours with you in 30 days." (its line, the client quotes one at a
   time, the 4000+ count and the logo rail, "Explore your AI brain →"). The floating Brain
   orb asking "Where do you want to start?" is gone from the homepage.
+- Homepage motion (Krish, 5 December 2026): a sheet still below the screen
+  rises into its place on a spring as its edge comes into view, and the hero
+  headline turns row by row, the new rows rising in under the old ones as
+  they lift away, with the pen stroke drawn once its row lands. Translate and
+  opacity only; reduced motion and no script see everything in place.
 - `/ai-brain` is `src/pages/AiBrainLocked.tsx`: "Teach your AI what experience
   taught you.", "The questions only you can answer.", "Your AI brain knows how
   you think." with the liquid Brain (North Star and five parts), then the

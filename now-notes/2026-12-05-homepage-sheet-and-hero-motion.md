@@ -1,0 +1,4 @@
+Status: homepage sheets rise into place on a spring as they come into view (mountSheets in homepageSections.ts, through revealOnArrival; CSS in homepageSections.css), and the hero rotation turns row by row with a staggered spring rise and the underline drawn in (integration.css). Committed on branch ccr-b4b284f3-4sfq29; not merged, not deployed.
+Next: Krish looks at it on his phone and says merge, or tunes the rise (--hs-sheet-rise) or spring (--hs-spring).
+Changed: gates green locally (approved-routes and self-test, homepage-handoff, website-feedback, material-review self-test, plain-language, typecheck, lint, 890 unit tests, build, line-breaks, homepage-release pre-merge in Chromium). Route lock regenerated for the intended edits to the three homepage files.
+North Star check (2026-12-05): U5, stalled. This polish does not move cash collected; done because Krish asked for it directly.

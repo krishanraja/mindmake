@@ -45,6 +45,30 @@
   /* The shadow falls only upwards, onto the section it lies over. */
   box-shadow: 0 -24px 40px -16px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(157, 240, 200, .18);
 }
+/* Each sheet arrives rather than being carried up by the page (Krish,
+   2026-12-05: "As each section comes into view it should move into view
+   elastically rather than just be there"). A sheet still below the screen
+   when the page mounts waits a little lower than its place; as its edge comes
+   into view it rises into position on a spring that overshoots once and
+   settles (mountSheets, homepageSections.ts, on revealOnArrival). Only translate moves, so
+   nothing is hidden or resized, the settle's scale composes with it, and a
+   page without script, a sheet already on screen and a reader who asked for
+   stillness all see every sheet in place. */
+.mm-homepage-release {
+  /* A damped spring: about 12% past the mark, back, and still. */
+  --hs-spring: cubic-bezier(.3, 1.4, .5, 1);
+  --hs-sheet-rise: clamp(56px, 9vh, 96px);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .mm-homepage-release {
+    --hs-spring: linear(0, .076, .253, .47, .68, .858, .989, 1.073, 1.116, 1.126, 1.115, 1.092, 1.064, 1.038, 1.016, 1, .99, .985, .984, .986, .989, .992, .995, .998, 1);
+  }
+}
+.mm-homepage-release .hs-section[data-hs-sheet][data-reveal] { opacity: 1; transform: none; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="pending"] { translate: 0 var(--hs-sheet-rise); }
+  .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="shown"] { transition: translate 900ms var(--hs-spring); }
+}
 .mm-homepage-release .hs-problem { --hs-ground: #0b1812; --hs-rail-ground: var(--hs-ground); z-index: 1; background: var(--hs-ground); }
 
 /* The section a sheet lies over keeps the lapped strip clear of its words. */

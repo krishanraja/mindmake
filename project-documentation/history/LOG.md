@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-05: docs steward reconciliation
+
+- Folded 2 closeout notes from `now-notes/` (3 December 2026: the Artificial Analysis snapshot repair and its backfill) into `NOW.md`; the originals stay in git history. The fold job had not run, so the steward folded them by hand.
+- Re-stamped `NOW.md` to head `43223c82`; the day's North Star refresh (U5) was already on its state line.
+
 ## 2026-12-03: homepage rows read as words
 
 - Every homepage heading and curtain claim joined its rows with no space in the HTML, and so did an era's date, question and answer and a ways card's part, promise and count. The page looked right, but anything reading the text alone (crawlers, answer engines, `textContent`) saw "brainwill", "indecisionKeeping" and "TasteBack". `homepageSections.ts` now puts a space between them. A unit test fails on the old markup, and the position of every element in the four sheets matches production at 1440x900, 1280x800, 390x844 and 360x780. The generated R3 opening and footer have the same seams and are left as approved.

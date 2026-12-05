@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-03
-head: 52e7fa90
+as_of: 2026-12-05
+head: 43223c82
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -48,7 +48,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-03)
+## Where it is right now (as of 2026-12-05)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -92,6 +92,19 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 ## What changed recently
 
+- 2026-12-03: the daily AI price recorder was repaired in code, not deployed. It
+  read an endpoint and field names Artificial Analysis no longer documents, took
+  only the first page and overwrote the day, so every price and score it stored
+  would have been null; why the table is empty is suspected, not proven, because
+  this repository's Supabase project was not reachable from the session (#372).
+  It now posts four series to Control Center's trend store, and a new
+  brief-pressure-counts function plus an unapplied migration keep daily
+  AI-pressure counts (3 and over) before the retention purge. A backfill mode
+  re-posts stored snapshots, at most 10 days a request, never calling
+  Artificial Analysis and never writing a row (#375). Homepage rows now read as
+  words to crawlers and `textContent`, which had seen "brainwill" (#374). The
+  judgement section is "What AI without a brain / will do to your judgement."
+  (#373). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
 - 2026-12-03: the homepage hero keeps one way in, its door, filled mint; "Your AI
   brain" joins the masthead once the door scrolls away (#371). Krish: two
   buttons "do exactly the same thing". Curtains lift once their card is
@@ -149,8 +162,15 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Closeout notes of 15 November to 1 December were folded on 2026-12-03; their
-  detail is in git history under `now-notes/`.
+- Closeout notes of 15 November to 3 December are folded; earlier detail is in
+  git history under `now-notes/`.
+- Waiting on Krish, AI trend recording: approve deploying `aa-price-snapshot`
+  and `brief-pressure-counts` and applying
+  `20261203120000_mindmake_brief_pressure_counts.sql`, after the Vault secret
+  and the function secrets are set; then read back the first day's rows. After
+  that, approve the backfill for 2026-08-28 to 2026-11-04 in seven requests of
+  up to 10 days, a minute apart, all on one UTC day so a repeat is a duplicate.
+  Nothing here is deployed or run.
 - Next: Change 3, the brief names one thing AI could carry in the reader's
   own week, shown rendered before it is built
   ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
@@ -164,7 +184,7 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-01): holds.
+- North Star check (2026-12-03): holds.
 
 ## Read next
 

@@ -32,7 +32,9 @@ export const LINES: ReadonlyArray<readonly [Row, Row, Row]> = [
   ["Amplify *your*", "judgement, and the", "business follows."],
   ["Build the human + AI", "business that augments", "*your* vision."],
 ];
-const FIRST_HOLD = 6500;
+/* The first turn comes inside three seconds of the page opening (Krish,
+   2026-12-05: "The hero text doesn't change within 3 sec of page load"). */
+const FIRST_HOLD = 2000;
 const HOLD = 5500;
 /* How long the outgoing line lingers over the incoming one before it is removed. */
 const CROSS = 800;

@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-03
-head: 52e7fa90
+as_of: 2026-12-06
+head: adaa292a
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -48,7 +48,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-03)
+## Where it is right now (as of 2026-12-06)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -59,13 +59,7 @@ Do not repeat deployment journals here. History lives only in
 [history/LOG.md](project-documentation/history/LOG.md).
 
 Keep the accepted composition, copy, imagery, controls and responsive choices.
-Between the R3 opening and the footer the homepage carries "Every new
-technology asks us to change how we think." (the four eras), "Ways an AI
-brain can level you up." (nine tilt cards that turn over: one per wish, then
-three for the business), "In their words." (the client quotes, the count and
-the logo rail) and "We build yours with you in 30 days." (one client voice,
-"Start your brief" and "Inside an AI brain →"); nothing on the homepage pins.
-Since 2 December 2026 (Krish) the homepage runs the eras, "What AI without a
+Since 2 December 2026 (Krish) the homepage between the R3 opening and the footer runs the eras, "What AI without a
 brain will do to your judgement." (five curtained cards), the ways cards and one closing
 section (the 30 days, the quotes and the logo rail), and every way forward
 leads to `/ai-brain`, which closes on the brief or the publication: one
@@ -92,25 +86,28 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 
 ## What changed recently
 
-- 2026-12-03: the homepage hero keeps one way in, its door, filled mint; "Your AI
-  brain" joins the masthead once the door scrolls away (#371). Krish: two
-  buttons "do exactly the same thing". Curtains lift once their card is
-  two-thirds up, 0.14s after the fill begins (it was 1.1s). `/onboarding` is
-  served by rewrite from the client onboarding tool, signed link only, noindex
-  (#370). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
-- 2026-12-02: one journey, homepage to `/ai-brain` to the brief or the
-  publication; a new section, "What AI is doing to your judgement."; elastic
-  touch on every card; the 30 days and the client words fold into one section
-  (#362 to #368). Krish: "There should be literally only one journey possible
-  for the user now."
-- 2026-12-01: the two unlisted AI Brain rooms (Vision, Creative) are released
-  by link only and share one mobile sheet; both Brain Food games use the Make
-  Your Mind Up mark; the homepage exit offer fires only on a sustained desktop
-  mouse departure (#356 to #361).
-- 2026-11-28 (merged): the ways cards and the client words on the homepage, `/case-studies`
-  and `/ai-gtm` retired, one door, the trimmed menu, and `/ai-brain` rebuilt
-  with its film playing and the 3D brain. Detail in
-  [history/LOG.md](project-documentation/history/LOG.md).
+- 2026-12-05: homepage sheets rise into place on a spring and the hero turns row by
+  row (#376). Then Krish, on his phone: "The hero text doesn't change within 3 sec
+  of page load, and the video doesn't play." The film gate refused any connection
+  Chrome labels "3g", which an LTE line at 350ms reports, so the hero film never
+  started on most phones (paused, readyState 0 for 9s on production). It now
+  refuses only data saver and 2G; the first turn comes 2s after mount, about 2.2s
+  after first paint (#377).
+- 2026-12-03: `aa-price-snapshot` was reading an Artificial Analysis endpoint and
+  field names no longer documented, so every stored price and score would have
+  been null; it now reads the current list and posts four series to Control
+  Center's trend store, with a backfill mode (max 10 days a request) and a new
+  `brief-pressure-counts` function (#372, #375). Suspected, not proven, as the
+  cause of the empty table: that Supabase project is not reachable from the
+  session's connector. Written, not deployed or applied; see Next.
+- 2026-12-02 to 12-03: one journey, homepage to `/ai-brain` to the brief or the
+  publication; "What AI is doing to your judgement."; the hero keeps one door.
+  Krish: "There should be literally only one journey possible for the user now."
+  (#362 to #371). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
+- 2026-12-01: the two unlisted AI Brain rooms are link-only; the homepage exit
+  offer fires only on a sustained desktop mouse departure (#356 to #361).
+- 2026-11-28: the ways cards, `/case-studies` and `/ai-gtm` retired, one door,
+  `/ai-brain` rebuilt with its film and the 3D brain.
 - 2026-11-25 to 26: the creative repositioning (PRs #337 to #343, merge
   `19c81d25` on 26 November) is live. New headline, audience, door names and
   copy across `/`, `/ai-brain` and `/ai-gtm`; stories grouped by six wishes
@@ -149,8 +146,11 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Closeout notes of 15 November to 1 December were folded on 2026-12-03; their
-  detail is in git history under `now-notes/`.
+- Closeout notes up to 5 December are folded here; earlier detail is in git
+  history under `now-notes/`.
+- Waiting on Krish (2026-12-05): deploy `aa-price-snapshot` and
+  `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
+  once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
 - Next: Change 3, the brief names one thing AI could carry in the reader's
   own week, shown rendered before it is built
   ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").

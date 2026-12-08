@@ -138,6 +138,23 @@ describe("offer.ts agrees with the canon", () => {
   it("no longer retires the door name in the canon's banned framing", () => {
     expect(canon).not.toMatch(/chief of staff[”"]? is retired across all public copy/i);
   });
+
+  it("names the door in every current document that retires the old framing", () => {
+    /* Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's
+       Talk door, reversing the 25 Nov retirement. A current document may still
+       say the old framing was retired, but only beside the ruling that names the
+       door, so no reader takes the 25 November retirement as the last word.
+       history/ is the record of what was, and is left as it was written. */
+    const docs = walk("project-documentation").filter((path) => path.endsWith(".md") && !path.includes("/history/"));
+    const stale = docs.flatMap((path) =>
+      read(path)
+        .split(/\n\s*\n|\n(?=\s*- )/)
+        .filter((block) => /ai chief of staff/i.test(block) && /retire/i.test(block))
+        .filter((block) => !block.includes(RULINGS.doorName) && !/8 December 2026/.test(block))
+        .map((block) => `${path}: ${block.trim().slice(0, 80)}`),
+    );
+    expect(stale).toEqual([]);
+  });
 });
 
 describe("words that wait on Krish stay unset", () => {

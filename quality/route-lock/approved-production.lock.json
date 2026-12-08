@@ -196,7 +196,7 @@
     "src/styles/route-transition.css": "9f5eaa784f5f90ccf2fd1771374a668db3155b97a6ffa6b4394a6367dcad2cd0",
     "src/styles/story-examples.css": "5ca1a1706bc765600e58527cd58d6684260b996c52ea92f9e9ae581175b8b460",
     "src/styles/vs-tilt-card.css": "20ede479e53a3453b648e52ecf16f0e06bc4cd12fa04fc51d65fa4f1b8812bc1",
-    "src/test/brain-narrative.test.ts": "4aea6b5cb1f57a3b226c96a5cf9ff288ebcaf0e3999dc8047b5a0952e38b043a",
+    "src/test/brain-narrative.test.ts": "42f1517f9c80d6115eea1324e48fc80fa7d12a00137e3054cb856e950a06ce7f",
     "src/test/brief2-public-contract.test.ts": "24ee47b49697cf435a4a1d0d57074f262d6120f79f87839e999dd599ce8e967e",
     "src/test/discoverability.test.ts": "aef70ed4f937537e57226110c6abeb90a8dee36eaf0cb75c714172b2fa44546b",
     "src/test/fixtures/stories-export-2026-11-11.json": "94fca219ac981fe4520466831549526d44ef6d6ee7b226d27a14dcd187e8d0d2",

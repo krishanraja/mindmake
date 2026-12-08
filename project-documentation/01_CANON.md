@@ -25,27 +25,27 @@ capability the business should still have when the work ends.
 
 ---
 
-## Proposed, awaiting Krish's yes: the AI brain at work across the team (8 December 2026)
+## Proposed, awaiting Krish's yes: the ecosystem is the product (8 December 2026)
 
 *Not approved. Nothing in this section changes a page, a price or the public contract below until Krish says yes to it, item by item. The argument and its tests are in krishanraja/strategist `docs/memos/2026-12-08-mindmake-engines.md`.*
 
-**Why it is proposed.** No surface can say what Mindmake sells or to whom: the repositories hold more than 20 buyer definitions, and every journey ends in a hand-off that is not happening. The one engagement a business is paying attention to is the client in its second Sprint, where Mindmake builds engines for on-brand decks, new business and nurture, each guaranteed to beat a week-one baseline.
+**Why it is proposed.** No surface can say what Mindmake sells or to whom: the repositories hold more than 20 buyer definitions, and every journey ends in a hand-off that is not happening. Asked which part of the work he would keep, Krish kept all three (the publication, the room and the machine): "all 3. the ecosystem is the product" (8 December 2026).
 
-**The proposition, in plain words.** Mindmake builds a leader's AI brain and puts it to work across the team. The engines hold the leader's standards on the recurring work that wins the business its revenue (pitch decks, proposals, new business and client nurture), and each comes with a number the business already keeps.
+**The proposition, in plain words.** Mindmake shows leaders what AI is about to change in their business, and helps them act on it while it still counts. Read it, talk it through, then install it.
 
 **What it would change here, item by item:**
 
-1. **The business.** The line "It is **not** an automation shop... It does not begin with a list of repetitive tasks" would be reworded. Mindmake would still not be a shop that automates tasks. It would begin with the leader's standards and the work that wins revenue, and hold the standards on that work. This is the one reversal Krish must make knowingly.
-2. **Who buys.** The owner or managing director of a 10 to 200 person services business (agency, media, creative or professional services) whose revenue rides on pitches, decks, proposals and client communication. Media and creative first. The current buyer groups become the best-fit examples.
-3. **The offer, at most three ways to buy:**
-   - the read (a private read of the team's real AI use plus one baseline);
-   - the 30-day Sprint as one engine, or a per-unit desk (finished decks and proposals, paid only when they pass the buyer's own checks);
-   - engines that keep running, measured monthly.
-   The guarantee is graded on a number the buyer already keeps, never one we write and score ourselves.
-4. **CTRL.** It becomes the client's console, showing their engines, their numbers and the standards the engines hold.
-5. **Proof.** The client's before and after, named only with their yes, and Mindmake's own company running on engines with evals.
+1. **Three doors, one journey.**
+   - *Read it* (free): makeyourmindup, what is coming, every week. Its pieces carry no pitch; windows onto Mindmake sit around them, never inside them (Ruling, Krish, 2026-12-08).
+   - *Talk it through* (the first paid step, Krish's choice on 8 December): a private read with Krish on one fork the business faces.
+   - *Install it* (paid, recurring): the AI brain and the engines that hold the leader's standards on the team's recurring work, as in the client now in its second Sprint. The 30-day Sprint becomes the first install.
+2. **One action per surface.** mindmake.co asks for one thing, "Book a read". The installs and their numbers sit below it as what a read can lead to. No page offers all three doors at once.
+3. **The business line stays.** Mindmake is still not an automation shop. The machine is what a leader takes home after a read, not where the conversation starts.
+4. **Who buys.** The owner, managing director or senior leader of a 10 to 200 person business facing a decision that AI changes, media and creative first. The current buyer groups become the best-fit examples.
+5. **CTRL.** It becomes the console of an install, showing a team its engines, numbers and standards. A separate decision for Krish.
+6. **Proof.** Mindmake's own company running on the machine, and the client's before and after, named only with their yes.
 
-**Tests that decide it, each graded B in the strategist (no fatal flag):** a private read offered by Krish to 10 owners he knows (pass 3 booked); a paid engine Sprint from a second business (pass 1); per-unit decks offered to the current client (pass 5 committed).
+**Tests that decide it, each graded B in the strategist (no fatal flag):** a private read offered by Krish to 10 leaders he knows (pass 3 booked, 9 to 16 December); a paid install from a second business (pass 1); per-unit decks offered to the current client (pass 5 committed).
 
 ---
 

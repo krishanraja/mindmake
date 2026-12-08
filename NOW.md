@@ -37,9 +37,10 @@ the numbered canon and the one source of truth for the business. Numbered docume
 
 ## Who it is for and why it matters for Mindmake
 
-This is Mindmake itself, so the buyer is the canon's buyer: a person who shapes
-creative work, culture or sport and can move a decision on their own, such as a
-publisher, commissioning editor, creative producer or studio owner. Media comes
+This is Mindmake itself, so the buyer is the canon's buyer, the same on all
+three doors (Ruling, Krish, 2026-12-08): the commercial or operating leader of a
+media, entertainment, sport or creative business who owes the board an AI
+position. Readers of the publication may be broader. Media comes
 first, then entertainment, sport, arts and creative businesses; the people who
 make the calls first, the people who make the work second. Music is outside v1.
 [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) and

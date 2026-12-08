@@ -20,6 +20,7 @@ import { MindmakeProposal } from "@/components/mindmake/MindmakeProposal";
 import { buildPrivateBriefHtml, type PrivateBriefContent } from "@/components/mindmake/privateBriefHtml";
 import "@/styles/mindmake-brief.css";
 import { CONTACT_EMAIL, SUBSCRIBE_LABEL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { PUBLICATION_CADENCE } from "@/lib/offer";
 import { track, trackBrief } from "@/lib/analytics";
 import { allowAnalytics, consentStored, declineAnalytics, setBriefOpen } from "@/lib/consent";
 import { heldPlacement, type BriefPlacement } from "@/lib/visitTag";
@@ -1843,7 +1844,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
                 so this is where a subscription can actually happen. Below the
                 brief's own actions, never above them. */}
             <div className="mm-success-subscribe">
-              <p>Between briefs, The Money of AI and Built with AI come free by email.</p>
+              <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
               <a
                 className="mm-subscribe-cta"
                 href={SUBSCRIBE_URL}

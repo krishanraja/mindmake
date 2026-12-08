@@ -12,7 +12,7 @@ const flat = (value: string) => value.replace(/\s+/g, " ").trim();
 describe("growth canon contract", () => {
   it("exposes the buyer groups, gate, situations and sectors in their sections", () => {
     const who = section(canon, "Who buys");
-    expect(who.match(/\*\*Buyer groups\.\*\*\s+([^\n]+(?:\n(?!\n)[^\n]+)*)/)?.[1]).toContain("Commissioning lead.");
+    expect(who.match(/\*\*Buyer groups\.\*\*\s+([^\n]+(?:\n(?!\n)[^\n]+)*)/)?.[1]).toContain("CRO, or whoever owns revenue.");
     expect(who).toMatch(/\*\*The gate\.\*\*\s+([\s\S]+?)(?:\n\n|$)/);
     expect(who).toMatch(/\*\*Best-fit moments\.\*\*\s*\n- \S/);
     expect(who).toMatch(/\*\*Poor fit\.\*\*\s+([\s\S]+?)(?:\n\n|$)/);

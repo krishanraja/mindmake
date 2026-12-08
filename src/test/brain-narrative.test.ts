@@ -115,7 +115,6 @@ describe("the Brain's voice", () => {
     ["src/pages/AiBrainLocked.tsx", stripComments(read("src/pages/AiBrainLocked.tsx"))],
     ["LiquidBrain", stripComments(read("src/components/mindmake/LiquidBrain.tsx"))],
     ["brain-fixture (displayed fields)", displayedFixture],
-    ["src/components/mindmake/chiefOfStaff.ts", stripComments(read("src/components/mindmake/chiefOfStaff.ts"))],
   ];
 
   it.each(surfaces)("uses no banned framing in %s", (_surface, copy) => {

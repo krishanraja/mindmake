@@ -25,6 +25,30 @@ capability the business should still have when the work ends.
 
 ---
 
+## Proposed, awaiting Krish's yes: the AI brain at work across the team (8 December 2026)
+
+*Not approved. Nothing in this section changes a page, a price or the public contract below until Krish says yes to it, item by item. The argument and its tests are in krishanraja/strategist `docs/memos/2026-12-08-mindmake-engines.md`.*
+
+**Why it is proposed.** No surface can say what Mindmake sells or to whom: the repositories hold more than 20 buyer definitions, and every journey ends in a hand-off that is not happening. The one engagement a business is paying attention to is the client in its second Sprint, where Mindmake builds engines for on-brand decks, new business and nurture, each guaranteed to beat a week-one baseline.
+
+**The proposition, in plain words.** Mindmake builds a leader's AI brain and puts it to work across the team. The engines hold the leader's standards on the recurring work that wins the business its revenue (pitch decks, proposals, new business and client nurture), and each comes with a number the business already keeps.
+
+**What it would change here, item by item:**
+
+1. **The business.** The line "It is **not** an automation shop... It does not begin with a list of repetitive tasks" would be reworded. Mindmake would still not be a shop that automates tasks. It would begin with the leader's standards and the work that wins revenue, and hold the standards on that work. This is the one reversal Krish must make knowingly.
+2. **Who buys.** The owner or managing director of a 10 to 200 person services business (agency, media, creative or professional services) whose revenue rides on pitches, decks, proposals and client communication. Media and creative first. The current buyer groups become the best-fit examples.
+3. **The offer, at most three ways to buy:**
+   - the read (a private read of the team's real AI use plus one baseline);
+   - the 30-day Sprint as one engine, or a per-unit desk (finished decks and proposals, paid only when they pass the buyer's own checks);
+   - engines that keep running, measured monthly.
+   The guarantee is graded on a number the buyer already keeps, never one we write and score ourselves.
+4. **CTRL.** It becomes the client's console, showing their engines, their numbers and the standards the engines hold.
+5. **Proof.** The client's before and after, named only with their yes, and Mindmake's own company running on engines with evals.
+
+**Tests that decide it, each graded B in the strategist (no fatal flag):** a private read offered by Krish to 10 owners he knows (pass 3 booked); a paid engine Sprint from a second business (pass 1); per-unit decks offered to the current client (pass 5 committed).
+
+---
+
 ## Current public contract
 
 The public brand and wordmark are **mind/make**. The company is **Mindmake**. The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit we use with you inside the 30-day Sprint; clients do not sign up for it or use it on their own. The price is agreed privately.

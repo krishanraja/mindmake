@@ -490,6 +490,9 @@ describe("Mindmake private brief journey", () => {
         wordingVersion: NEWSLETTER_CONSENT_WORDING_VERSION,
       },
       website: "",
+      /* M4: who the brief is for, from step 2, so the digest and Control
+         Center can name the leader. The visit came through no other door. */
+      leader: { firstName: "Ada", lastName: "Lovelace", division: "leadership" },
     });
     expect(requestCalls[1][1].body.requestId).not.toBe(requestCalls[0][1].body.requestId);
     expect(confirmCall?.[1].body).toEqual({

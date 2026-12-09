@@ -92,7 +92,7 @@ export const staticPages = [
   },
   {
     path: "/privacy",
-    lastmod: "2026-11-15",
+    lastmod: "2026-12-08",
     title: "Privacy policy",
     description: "How Mindmake collects, uses and protects information.",
     headline: "Privacy policy.",

@@ -24,6 +24,7 @@ import {
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
+  talkRefOf,
   verificationRequiredResponse,
   type DeliveryKind,
   type DeliveryState,
@@ -61,6 +62,15 @@ interface BriefRow {
   entry_route: MindmakeBriefRequestActionV2["choices"]["entryRoute"];
   utm_source: string | null;
   utm_medium: "referral" | null;
+  /* Migration 20261208120000: who the brief is for, the door it came from and
+     its payment ref. Null on rows made before it (or before the browser sent
+     them); undefined until the migration is applied. */
+  first_name?: string | null;
+  last_name?: string | null;
+  division?: string | null;
+  from_source?: string | null;
+  from_ref?: string | null;
+  talk_ref?: string | null;
   publication_requested: boolean;
   consent_wording_version: MindmakeBriefRequestActionV2["consent"]["wordingVersion"];
   company_research: StoredCompanyResearch | null;
@@ -382,6 +392,12 @@ function storedBriefFromRow(row: BriefRow, tailoredLabel?: string): StoredBrief 
       wordingVersion: row.consent_wording_version,
     },
     website: "",
+    ...(row.first_name && row.last_name && row.division
+      ? { leader: { firstName: row.first_name, lastName: row.last_name, division: row.division } }
+      : {}),
+    ...(row.from_source
+      ? { arrival: row.from_ref ? { from: row.from_source, ref: row.from_ref } : { from: row.from_source } }
+      : {}),
   });
   if (reconstructed.action !== "request") throw new StorageError();
   return createStoredBrief(reconstructed, row.company_research, tailoredLabel);
@@ -489,7 +505,7 @@ async function deliverBrief(
         }],
       }, { label: "mindmake-brief:visitor", idempotencyKey });
     } else {
-      const email = renderOperatorEmail(brief);
+      const email = renderOperatorEmail(brief, row.talk_ref ?? await talkRefOf(row.request_id));
       result = await sendResendEmail({
         from: config.from,
         to: [config.operatorEmail],
@@ -648,6 +664,16 @@ async function handleRequestAction(
        null when the visit came from none. */
     utm_source: parsed.placement?.source ?? null,
     utm_medium: parsed.placement?.medium ?? null,
+    /* Who the brief is for and the door it came through (M4), already held
+       to their allowlists by the parser; null when the browser sent none.
+       The talk ref is what a payment link carries so Control Center can read
+       "paid" from Stripe; it is derived from the request id and names nobody. */
+    first_name: parsed.leader?.firstName ?? null,
+    last_name: parsed.leader?.lastName ?? null,
+    division: parsed.leader?.division ?? null,
+    from_source: parsed.arrival?.from ?? null,
+    from_ref: parsed.arrival?.ref ?? null,
+    talk_ref: await talkRefOf(parsed.requestId),
     publication_requested: parsed.consent.publicationRequested,
     consent_wording_version: parsed.consent.wordingVersion,
     rate_limit_ip_hash: ipHash,

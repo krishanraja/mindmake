@@ -16,6 +16,7 @@ import {
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
+  talkRefOf,
   verificationRequiredResponse,
   type MindmakeBriefRequestActionV2,
 } from "../../supabase/functions/submit-mindmake-brief/core";
@@ -325,5 +326,80 @@ describe("Mindmake brief V2 backend core", () => {
     const id = await signTailoredChoice('test-secret', 'mindmake.co', lens, label);
     expect(await verifyTailoredChoice('test-secret', 'themindmaker.ai', lens, label, id)).toBe(true);
     expect(await verifyTailoredChoice('test-secret', 'other.example', lens, label, id)).toBe(false);
+  });
+});
+
+/* M4: the leader and the door reach the server, the digest names the leader,
+   and the talk ref a payment link carries is derived from the request id. */
+describe("the leader, the door and the talk ref", () => {
+  const withLeader = (extra: Record<string, unknown> = {}) => ({
+    ...validRequest(),
+    choices: { ...validRequest().choices, entryRoute: "home", pressureId: "real-problem-still-unclear" },
+    leader: { firstName: " Ana ", lastName: "Rossi", division: "product" },
+    arrival: { from: "ask", ref: "ask_x1y2" },
+    ...extra,
+  });
+
+  it("keeps the leader and the door in their exact shapes", () => {
+    const parsed = parseMindmakeBriefRequest(withLeader());
+    if (parsed.action !== "request") throw new Error("Expected request action");
+    expect(parsed.leader).toEqual({ firstName: "Ana", lastName: "Rossi", division: "product" });
+    expect(parsed.arrival).toEqual({ from: "ask", ref: "ask_x1y2" });
+    const plain = parseMindmakeBriefRequest(validRequest());
+    expect("leader" in plain).toBe(false);
+    expect("arrival" in plain).toBe(false);
+    const door = parseMindmakeBriefRequest(withLeader({ arrival: { from: "ctrl" } }));
+    if (door.action !== "request") throw new Error("Expected request action");
+    expect(door.arrival).toEqual({ from: "ctrl" });
+  });
+
+  it("refuses a leader or a door outside the allowlists", () => {
+    for (const leader of [
+      { firstName: "Ana", lastName: "Rossi" },
+      { firstName: "Ana", lastName: "Rossi", division: "astrology" },
+      { firstName: "", lastName: "Rossi", division: "product" },
+      { firstName: "<b>Ana</b>", lastName: "Rossi", division: "product" },
+      { firstName: "A".repeat(81), lastName: "Rossi", division: "product" },
+      { firstName: "Ana", lastName: "Rossi", division: "product", email: "x@example.com" },
+    ]) {
+      expect(() => parseMindmakeBriefRequest(withLeader({ leader }))).toThrow(BriefValidationError);
+    }
+    for (const arrival of [
+      { from: "linkedin" },
+      { from: "ask", ref: "a b" },
+      { from: "ask", ref: "ana@example.com" },
+      { from: "ask", ref: "abc" },
+      { from: "ctrl", ref: "ok_ref_1", name: "Ana" },
+    ]) {
+      expect(() => parseMindmakeBriefRequest(withLeader({ arrival }))).toThrow(BriefValidationError);
+    }
+  });
+
+  it("derives the talk ref the migration derives, from the request id only", async () => {
+    // The same vector supabase/tests/lead_inbound.sql checks against private.mindmake_talk_ref.
+    expect(await talkRefOf("f7f8ce98-76a3-49a4-bf73-f96735d60589")).toBe("tr_a8e9970d921bcd19a1be");
+    expect(await talkRefOf("0b6f3c2e-6a8d-4c1e-9f2a-1d2e3f4a5b6c")).toBe("tr_351e7711e7881e6ab4b6");
+  });
+
+  it("names the leader in the digest and says what a payment link carries", () => {
+    const parsed = parseMindmakeBriefRequest(withLeader());
+    if (parsed.action !== "request") throw new Error("Expected request action");
+    const operator = renderOperatorEmail(createStoredBrief(parsed, research()), "tr_a8e9970d921bcd19a1be");
+    expect(operator.subject).toBe("Mindmake brief: Ana Rossi, Product at Example & Co | The real problem is still unclear");
+    for (const body of [operator.text, operator.html]) {
+      expect(body).toContain("Ana Rossi, Product at Example");
+      expect(body).toContain("Your personal ask. Ref ask_x1y2.");
+      expect(body).toContain("talk_ref tr_a8e9970d921bcd19a1be and ask_ref ask_x1y2");
+    }
+  });
+
+  it("keeps the old digest for a brief with no leader, and drops the retired go-to-market route", () => {
+    const operator = renderOperatorEmail(createStoredBrief(parsedRequest(), research()));
+    expect(operator.subject).toBe("Mindmake brief: Example & Co | Our product is moving faster than our message");
+    expect(operator.text).not.toContain("Build Your AI GTM");
+    expect(operator.html).not.toContain("Build Your AI GTM");
+    expect(operator.text).toContain("They came from an older Mindmake page.");
+    expect(operator.text).toContain("Arrived from: The brief on mindmake.co.");
+    expect(operator.text).not.toContain("IF THEY PAY");
   });
 });

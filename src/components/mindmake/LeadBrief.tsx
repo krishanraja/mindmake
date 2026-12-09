@@ -44,6 +44,8 @@ import {
   type Division,
 } from "@/lib/workEmail";
 
+import type { LeadArrival } from "@/lib/arrival";
+
 export type { BriefRoute } from "@/components/mindmake/leadDelivery";
 
 interface LeadBriefProps {
@@ -74,6 +76,10 @@ interface LeadBriefProps {
   /** Browser-history identity for this attempt. It restores an interrupted
       draft on refresh or Forward without carrying it into a fresh CTA. */
   journeyKey?: string | null;
+  /** The door the visit came through, when a page that received it opens the
+      brief (src/lib/arrival.ts): sent with the request so Control Center can
+      say where the lead came from. Nothing on screen changes. */
+  arrival?: LeadArrival | null;
 }
 
 /* The approved entry separates the company from the person. A work email starts
@@ -354,7 +360,7 @@ const readableText = (value: unknown): string => {
   return declarativeOnly(text);
 };
 
-export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey }: LeadBriefProps) {
+export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey, arrival }: LeadBriefProps) {
   /* Opened without a door, the first thing to settle is which one. Given one,
      that question has an obvious answer and asking it would be furniture. */
   const [step, setStep] = useState<Step>("company");
@@ -984,6 +990,10 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       route: door,
       tailored: tailoredChoice ? { id: tailoredChoice.id, label: tailoredChoice.label } : undefined,
       placement: placementRef.current.placement,
+      /* Who the brief is for, from step 2, so the digest and Control Center
+         can name the leader. A step left half filled sends nothing. */
+      leader: collected ?? { firstName, lastName, division: division || undefined },
+      arrival: arrival ?? null,
     });
     handoffAbortRef.current?.abort();
     const controller = new AbortController();

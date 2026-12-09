@@ -155,7 +155,55 @@ export interface MindmakeBriefRequestActionV2 {
   /** The growth placement the visit arrived from, held by the browser in
    *  page memory only. Absent when there is none. */
   placement?: BriefPlacement;
+  /** Who the brief is for, as typed on step 2: first name, last name and
+   *  the allowlisted part of the business. Absent from an older browser. */
+  leader?: BriefLeader;
+  /** The door the visit came through when it was not the brief itself:
+   *  Krish's personal ask, CTRL or another Mindmake page, with its opaque
+   *  ref. Absent means the brief. Never a name, address or free text. */
+  arrival?: BriefArrival;
 }
+
+/** The parts of the business a leader can pick (src/lib/workEmail.ts
+ *  DIVISIONS, and the table's CHECK constraint, hold the same list). */
+export const DIVISION_LABELS = {
+  leadership: "Leadership",
+  sales: "Sales",
+  marketing: "Marketing",
+  product: "Product",
+  engineering: "Engineering",
+  operations: "Operations",
+  finance: "Finance",
+  people: "People",
+} as const;
+export type DivisionId = keyof typeof DIVISION_LABELS;
+
+export interface BriefLeader {
+  firstName: string;
+  lastName: string;
+  division: DivisionId;
+}
+
+/** The doors a brief can arrive from besides itself (M4; the shared
+ *  from= contract). The table's CHECK constraint holds the same list. */
+export const ARRIVAL_SOURCES = ["ask", "ctrl", "mm"] as const;
+export type ArrivalSource = (typeof ARRIVAL_SOURCES)[number];
+/** An opaque id only: letters, digits, hyphen and underscore. */
+export const ARRIVAL_REF_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
+
+export interface BriefArrival {
+  from: ArrivalSource;
+  ref?: string;
+}
+
+/** The ref a payment link carries for a brief (`talk_ref` in its metadata),
+ *  so Control Center can read "paid" from Stripe. Derived from the request
+ *  id, so it names nobody; migration 20261208120000 computes the same value
+ *  in SQL for rows made before it. */
+export async function talkRefOf(requestId: string): Promise<string> {
+  return `tr_${(await sha256Hex(`talk:${requestId}`)).slice(0, 20)}`;
+}
+export const TALK_REF_PATTERN = /^tr_[0-9a-f]{20}$/;
 
 /** growth-mindmake's placement tag: `utm_source=growth-<path>` (at most 40
  *  characters) with `utm_medium=referral`, and nothing else. The table's
@@ -226,6 +274,8 @@ export interface StoredBrief {
     publicationRequested: boolean;
     wordingVersion: typeof CONSENT_WORDING_VERSION;
   };
+  leader?: BriefLeader;
+  arrival?: BriefArrival;
 }
 
 export interface VerificationRequiredResponseV2 {
@@ -357,7 +407,7 @@ const parseRequestAction = (input: unknown): MindmakeBriefRequestActionV2 => {
     ["version", "action", "requestId", "contact", "company", "choices", "consent", "website"],
     "request",
     issues,
-    ["placement"],
+    ["placement", "leader", "arrival"],
   );
   const root = rootOk ? input : {};
 
@@ -425,6 +475,8 @@ const parseRequestAction = (input: unknown): MindmakeBriefRequestActionV2 => {
   }
   if (root.website !== "") issues.push("website must be empty");
   const placement = parsePlacement(root.placement, issues);
+  const leader = parseLeader(root.leader, issues);
+  const arrival = parseArrival(root.arrival, issues);
 
   if (issues.length) throw new BriefValidationError([...new Set(issues)]);
 
@@ -443,7 +495,49 @@ const parseRequestAction = (input: unknown): MindmakeBriefRequestActionV2 => {
     },
     website: "",
     ...(placement ? { placement } : {}),
+    ...(leader ? { leader } : {}),
+    ...(arrival ? { arrival } : {}),
   };
+};
+
+/** A name as typed: trimmed, 1 to 80 characters, no control characters and
+ *  no angle brackets (it is printed in an email). */
+const plainName = (value: string): boolean =>
+  !/[<>]/.test(value) && [...value].every((ch) => ch.charCodeAt(0) > 31 && ch.charCodeAt(0) !== 127);
+
+/** Validate the optional leader. The browser sends it only when all three
+ *  were given on step 2; anything else rejects the request, like every
+ *  other unexpected value here. */
+const parseLeader = (value: unknown, issues: string[]): BriefLeader | undefined => {
+  if (value === undefined) return undefined;
+  if (!exactKeys(value, ["firstName", "lastName", "division"], "leader", issues)) return undefined;
+  const record = value as Record<string, unknown>;
+  const firstName = textField(record.firstName, "leader.firstName", { min: 1, max: 80 }, issues);
+  const lastName = textField(record.lastName, "leader.lastName", { min: 1, max: 80 }, issues);
+  if (!plainName(firstName) || !plainName(lastName)) issues.push("leader has an invalid name");
+  const division = enumField(
+    record.division,
+    Object.keys(DIVISION_LABELS) as DivisionId[],
+    "leader.division",
+    issues,
+  );
+  if (issues.some((issue) => issue.startsWith("leader"))) return undefined;
+  return { firstName, lastName, division };
+};
+
+/** Validate the optional arrival: a known door and, at most, one opaque ref. */
+const parseArrival = (value: unknown, issues: string[]): BriefArrival | undefined => {
+  if (value === undefined) return undefined;
+  if (!exactKeys(value, ["from"], "arrival", issues, ["ref"])) return undefined;
+  const record = value as Record<string, unknown>;
+  const from = enumField(record.from, ARRIVAL_SOURCES, "arrival.from", issues);
+  let ref: string | undefined;
+  if (record.ref !== undefined) {
+    if (typeof record.ref !== "string" || !ARRIVAL_REF_PATTERN.test(record.ref)) issues.push("arrival.ref is not valid");
+    else ref = record.ref;
+  }
+  if (issues.some((issue) => issue.startsWith("arrival"))) return undefined;
+  return ref ? { from, ref } : { from };
 };
 
 /** Validate the optional placement tag. Anything but the engine's exact shape
@@ -596,6 +690,8 @@ export function createStoredBrief(
       publicationRequested: request.consent.publicationRequested,
       wordingVersion: CONSENT_WORDING_VERSION,
     },
+    ...(request.leader ? { leader: { ...request.leader } } : {}),
+    ...(request.arrival ? { arrival: { ...request.arrival } } : {}),
   };
 }
 
@@ -807,10 +903,40 @@ const routeRead = (route: BriefEntryRoute): string => {
   if (route === "brain") {
     return "They came through Build Your AI Brain. Check whether the first proof should improve their judgement, memory or use of time.";
   }
-  if (route === "gtm") {
-    return "They came through Build Your AI GTM. Check whether one product, price, message or team decision is ready for a real market test.";
+  if (route === "home") {
+    return "They came from the homepage. Use their chosen pressure to decide where the work should begin.";
   }
-  return "They came from the homepage. Use their chosen pressure to decide where the work should begin.";
+  /* The go-to-market page closed on 28 November 2026; an older request that
+     still carries its route reads like any other. */
+  return "They came from an older Mindmake page. Use their chosen pressure to decide where the work should begin.";
+};
+
+/** The leader in one line: "Ana Rossi, Product at Acme", or null for a
+ *  brief from a browser that did not send the name. */
+export const leaderLine = (brief: Pick<StoredBrief, "leader" | "company">): string | null => {
+  if (!brief.leader) return null;
+  const name = singleLine(`${brief.leader.firstName} ${brief.leader.lastName}`);
+  return `${name}, ${DIVISION_LABELS[brief.leader.division]} at ${singleLine(brief.company.name)}`;
+};
+
+const ARRIVAL_WORDS: Record<ArrivalSource | "brief", string> = {
+  ask: "Your personal ask.",
+  ctrl: "CTRL.",
+  mm: "Another Mindmake page.",
+  brief: "The brief on mindmake.co.",
+};
+
+/** Where the visit came from, in words, with its ref when it carried one. */
+export const arrivalLine = (arrival: BriefArrival | undefined): string => {
+  const words = ARRIVAL_WORDS[arrival?.from ?? "brief"];
+  return arrival?.ref ? `${words} Ref ${arrival.ref}.` : words;
+};
+
+/** What to put on a payment link so Control Center reads it as paid. */
+export const paymentLine = (talkRef: string | null, arrival: BriefArrival | undefined): string | null => {
+  if (!talkRef || !TALK_REF_PATTERN.test(talkRef)) return null;
+  const ask = arrival?.from === "ask" && arrival.ref ? ` and ask_ref ${arrival.ref}` : "";
+  return `If they agree a paid session, give the payment link the metadata talk_ref ${talkRef}${ask}. Control Center then reads the payment as paid.`;
 };
 
 const publicationRead = (requested: boolean): string => requested
@@ -818,9 +944,12 @@ const publicationRead = (requested: boolean): string => requested
   : "No publication interest was requested. Never import this address directly.";
 
 /** Krish receives the private fit digest, built only from the stored brief. */
-export function renderOperatorEmail(brief: StoredBrief): ServerEmail {
+export function renderOperatorEmail(brief: StoredBrief, talkRef: string | null = null): ServerEmail {
   const companyName = singleLine(brief.company.name);
-  const subject = `Mindmake brief: ${companyName} | ${singleLine(brief.choices.pressure)}`;
+  const leader = leaderLine(brief);
+  const subject = `Mindmake brief: ${leader ?? companyName} | ${singleLine(brief.choices.pressure)}`;
+  const arrival = arrivalLine(brief.arrival);
+  const payment = paymentLine(talkRef, brief.arrival);
   const publicationChoice = publicationRead(brief.consent.publicationRequested);
   const replyHref = esc(`mailto:${brief.contact.email}`);
 
@@ -835,6 +964,7 @@ export function renderOperatorEmail(brief: StoredBrief): ServerEmail {
   const body = `
   <h1 style="max-width:18ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.08;letter-spacing:-.03em;">${esc(brief.choices.pressure)}.</h1>
   ${emailBlock("The leader", `
+    ${leader ? `<p style="margin:0 0 6px;font-size:17px;font-weight:600;">${esc(leader)}</p>` : ""}
     <p style="margin:0;font-size:17px;"><a href="${replyHref}" style="color:#0b756c;font-weight:600;">${esc(brief.contact.email)}</a></p>
     <p style="margin:6px 0 0;color:#5d6562;font-size:14px;">${esc(companyName)} &#183; ${esc(brief.company.domain)}</p>
     <p style="margin:6px 0 0;color:#5d6562;font-size:14px;">Replying to this email goes straight to them.</p>`)}
@@ -846,7 +976,8 @@ export function renderOperatorEmail(brief: StoredBrief): ServerEmail {
     <p style="margin:0;"><b>AI carries.</b> ${esc(brief.recommendation.aiCarries)}</p>
     <p style="margin:12px 0 0;"><b>The leader keeps.</b> ${esc(brief.recommendation.humanKeeps)}</p>
     <p style="margin:12px 0 0;"><b>First proof.</b> ${esc(brief.recommendation.proofForThirtyDays)}</p>`)}
-  ${emailAside("Route read", `<p style="margin:0;">${esc(routeRead(brief.choices.entryRoute))}</p>`)}
+  ${emailAside("Route read", `<p style="margin:0;">${esc(routeRead(brief.choices.entryRoute))}</p><p style="margin:6px 0 0;">Arrived from: ${esc(arrival)}</p>`)}
+  ${payment ? emailAside("If they pay", `<p style="margin:0;">${esc(payment)}</p>`) : ""}
   ${emailAside("Publication interest", `<p style="margin:0;">${esc(publicationChoice)}</p><p style="margin:6px 0 0;color:#5d6562;font-size:13px;">Wording: ${esc(brief.consent.wordingVersion)}</p>`, "#5d6562")}
   <div style="margin-top:26px;border:1px solid #0b756c;background:#fffdf8;padding:18px 20px;">${emailLabel("Reply only when useful")}<p style="margin:0;">Share a useful thought, a strong fit or a clear question worth testing. Do not chase the visitor.</p></div>`;
 
@@ -857,6 +988,7 @@ export function renderOperatorEmail(brief: StoredBrief): ServerEmail {
     `${brief.choices.pressure}.`,
     "",
     "THE LEADER",
+    ...(leader ? [leader] : []),
     brief.contact.email,
     `${brief.company.name} (${brief.company.domain})`,
     "Replying to this email goes straight to them.",
@@ -877,7 +1009,9 @@ export function renderOperatorEmail(brief: StoredBrief): ServerEmail {
     "",
     "ROUTE READ",
     routeRead(brief.choices.entryRoute),
+    `Arrived from: ${arrival}`,
     "",
+    ...(payment ? ["IF THEY PAY", payment, ""] : []),
     "PUBLICATION INTEREST",
     publicationChoice,
     `Wording: ${brief.consent.wordingVersion}`,

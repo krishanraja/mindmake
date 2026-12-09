@@ -17,7 +17,7 @@ const sections = [
   },
   {
     title: "3. Why we use it",
-    body: <><p>Before you confirm your email, we use the information to research the company, prepare the brief, send the code and protect the service from misuse. Nothing is sent to us from the brief until the code is confirmed.</p><p>After confirmation, Mindmake tries to send your brief to you and a separate fit summary to our team. The summary contains your email, company, choices, public company read and a server-made starting recommendation. Either email can fail on its own. No automated sales sequence follows.</p><p>The publication box is separate and unticked. It records interest only. It does not subscribe you or authorise an automatic import. A publication sign-up must be completed separately.</p><p>We may also use information to take steps you ask for before a contract, to carry out a contract, to meet a legal duty and for the reasonable needs of running, protecting and improving Mindmake.</p></>,
+    body: <><p>Before you confirm your email, we use the information to research the company, prepare the brief, send the code and protect the service from misuse. Nothing is sent to us from the brief until the code is confirmed.</p><p>After confirmation, Mindmake tries to send your brief to you and a separate fit summary to our team. The summary contains your name, the part of the business you work in, your email, company, choices, where you arrived from, public company read and a server-made starting recommendation. Either email can fail on its own. No automated sales sequence follows.</p><p>The same details, without the company read, also go to Control Centre, the private system Mindmake runs its work from, so that we see your brief and nothing waits unanswered. Your email address is kept there only to see when we have replied, and a payment record is matched to your brief by a reference code, never by your name.</p><p>The publication box is separate and unticked. It records interest only. It does not subscribe you or authorise an automatic import. A publication sign-up must be completed separately.</p><p>We may also use information to take steps you ask for before a contract, to carry out a contract, to meet a legal duty and for the reasonable needs of running, protecting and improving Mindmake.</p></>,
   },
   {
     title: "4. Who helps us handle it",
@@ -33,7 +33,7 @@ const sections = [
   },
   {
     title: "7. How long we keep it",
-    body: <><p>A private-brief code works for ten minutes. Five failed tries stop it. The code itself is not stored.</p><p>Private-brief records are deleted on a schedule. A request that is never confirmed is deleted 7 days after it was made. The one-way abuse-limit records are deleted after 48 hours. A confirmed request, together with its consent and delivery records, is deleted 12 months after it last changed. The follow-up record described below is deleted 7 days after that email is sent. You can ask for earlier deletion at any time. We first check the request really comes from you, then delete the record unless a legal duty requires part of it to be kept elsewhere.</p><p>Other information is kept only while it is needed for the reason it was collected, an active customer relationship, security, normal business records or a legal duty. You can ask what is held and why it is held.</p></>,
+    body: <><p>A private-brief code works for ten minutes. Five failed tries stop it. The code itself is not stored.</p><p>Private-brief records are deleted on a schedule. A request that is never confirmed is deleted 7 days after it was made. The one-way abuse-limit records are deleted after 48 hours. A confirmed request, together with its consent and delivery records, is deleted 12 months after it last changed. The follow-up record described below is deleted 7 days after that email is sent. The copy in Control Centre is deleted 12 months after it last changed, like the brief itself. You can ask for earlier deletion at any time. We first check the request really comes from you, then delete the record unless a legal duty requires part of it to be kept elsewhere.</p><p>Other information is kept only while it is needed for the reason it was collected, an active customer relationship, security, normal business records or a legal duty. You can ask what is held and why it is held.</p></>,
   },
   {
     title: "8. Your choices and rights",
@@ -63,7 +63,7 @@ export default function Privacy() {
         <header className="mm-container mm-legal-hero">
           <h1>Privacy policy.</h1>
           <p>This page explains what Mindmake collects, why it is needed and the choices you have.</p>
-          <small>Last updated: 15 November 2026</small>
+          <small>Last updated: 8 December 2026</small>
         </header>
         <div className="mm-container mm-legal-sections">
           {sections.map((section) => <section key={section.title}><h2>{section.title}</h2><div>{section.body}</div></section>)}

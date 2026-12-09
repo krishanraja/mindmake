@@ -1,4 +1,6 @@
 import type { BriefPlacement } from "@/lib/visitTag";
+import type { Division } from "@/lib/workEmail";
+import type { LeadArrival } from "@/lib/arrival";
 
 export type BriefRoute = "home" | "brain" | "gtm";
 
@@ -48,6 +50,17 @@ export interface MindmakeBriefRequestV2 {
   /* The growth placement the visit arrived from, only when one is held in
      page memory (`heldPlacement` in src/lib/visitTag.ts). Omitted otherwise. */
   placement?: BriefPlacement;
+  /* Who the brief is for, from step 2. Sent only when all three were given. */
+  leader?: BriefLeader;
+  /* The door the visit came through when it was not the brief itself, with
+     its one opaque ref (src/lib/arrival.ts). Omitted for the brief. */
+  arrival?: LeadArrival;
+}
+
+export interface BriefLeader {
+  firstName: string;
+  lastName: string;
+  division: Division;
 }
 
 /* A server-authored tailored pressure the browser carries back unchanged;
@@ -95,6 +108,8 @@ interface MindmakeBriefRequestInputV2 {
   route: BriefRoute;
   tailored?: TailoredChoiceRef;
   placement?: BriefPlacement;
+  leader?: Partial<BriefLeader> | null;
+  arrival?: LeadArrival | null;
 }
 
 interface MindmakeBriefConfirmInputV2 {
@@ -114,6 +129,8 @@ export const buildMindmakeBriefRequestV2 = ({
   route,
   tailored,
   placement,
+  leader,
+  arrival,
 }: MindmakeBriefRequestInputV2): MindmakeBriefRequestV2 => ({
   version: 2,
   action: "request",
@@ -132,7 +149,18 @@ export const buildMindmakeBriefRequestV2 = ({
   },
   website: "",
   ...(placement ? { placement: { source: placement.source, medium: placement.medium } } : {}),
+  ...(completeLeader(leader) ? { leader: completeLeader(leader)! } : {}),
+  ...(arrival ? { arrival: arrival.ref ? { from: arrival.from, ref: arrival.ref } : { from: arrival.from } } : {}),
 });
+
+/* The leader as the server accepts it: both names trimmed to 80 characters
+   and a division, or nothing at all. A half-filled step sends nothing. */
+const completeLeader = (leader: Partial<BriefLeader> | null | undefined): BriefLeader | null => {
+  const firstName = leader?.firstName?.trim().slice(0, 80) ?? "";
+  const lastName = leader?.lastName?.trim().slice(0, 80) ?? "";
+  if (!firstName || !lastName || !leader?.division) return null;
+  return { firstName, lastName, division: leader.division };
+};
 
 export const buildMindmakeBriefConfirmV2 = ({
   code,

@@ -12,6 +12,7 @@ import { TALK_PRIMARY_MODE } from "@/lib/offer";
 import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest, routeRead } from "../../supabase/functions/submit-mindmake-brief/core";
 import WhoDecided from "@/pages/WhoDecided";
 import { resetReadLine } from "@/lib/publicationGate";
+import { PUBLICATION_JSON_URL } from "../../supabase/functions/_shared/publication";
 
 /* The brief is mocked here: these tests read what the audit hands it. The
    brief's own behaviour is LeadBrief.test.tsx's. */
@@ -322,6 +323,34 @@ describe("the audit's Read line", () => {
       expect(audit.queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
       expect(audit.getByRole("link", { name: "Start your brief" })).toHaveAttribute("href", "/?start=1");
     } finally {
+      resetReadLine();
+    }
+  });
+
+  /* "Nothing you pick leaves this page": with the switch off, the audit must
+     not ask makeyourmindup.ai anything, on load or at its close. The gate
+     skips its runtime read in test mode, so this runs it as a built page
+     would, with a fetch that records every call. */
+  it("switched off, never asks makeyourmindup.ai, on load or at the close", async () => {
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response("{}", { status: 404 }));
+    vi.stubEnv("MODE", "production");
+    vi.stubGlobal("fetch", fetcher);
+    try {
+      resetReadLine();
+      const asked = () => fetcher.mock.calls.filter(([url]) => String(url) === PUBLICATION_JSON_URL).length;
+      reachClose();
+      await Promise.resolve();
+      expect(asked()).toBe(0);
+      cleanup();
+      /* The control: switched on, the same page does ask once it reaches the
+         close, so the check above can fail. */
+      resetReadLine();
+      reachClose(true);
+      await Promise.resolve();
+      expect(asked()).toBe(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
       resetReadLine();
     }
   });

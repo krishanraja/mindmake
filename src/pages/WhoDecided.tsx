@@ -37,8 +37,10 @@ export default function WhoDecided({ handoff = AUDIT_HANDOFF_ON, readLine = AUDI
   };
   const named = cleanDecision(decision);
   const bring = handoff ? auditHandoff() : null;
-  /* The Read line (M7): its switch, and Brain Food really sending. */
-  const readLineShows = useReadLine() && readLine;
+  /* The Read line (M7): its switch, and Brain Food really sending. The gate
+     asks makeyourmindup.ai only with the switch on and only at the close, so
+     with it off the audit sends nothing anywhere. */
+  const readLineShows = useReadLine(readLine && screen === STEPS.length);
 
   useEffect(() => {
     setReady(true);

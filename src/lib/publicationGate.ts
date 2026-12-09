@@ -73,7 +73,14 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** True while the Read line shows. */
-export function useReadLine(): boolean {
-  return useSyncExternalStore(subscribe, () => open, () => false);
+/* A surface whose line is switched off listens to nothing and asks nothing. */
+const subscribeQuietly = () => () => undefined;
+
+/**
+ * True while the Read line shows. `enabled` false (a surface whose own switch
+ * is off, such as the private audit) never reads makeyourmindup.ai and always
+ * answers false, so a page that promises nothing leaves it sends nothing.
+ */
+export function useReadLine(enabled = true): boolean {
+  return useSyncExternalStore(enabled ? subscribe : subscribeQuietly, () => enabled && open, () => false);
 }

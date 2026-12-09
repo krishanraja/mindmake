@@ -105,7 +105,17 @@ detail and `01_CANON.md` the exact copy.
   AI brain in 3D, lighting the part each passage is about as the reader
   scrolls (North Star, Vision, Taste, Judgement, Preferences, Standards).
 - `/ai-gtm` retired on 28 November 2026 and redirects to `/ai-brain`; its
-  three levers are the last three ways cards on the homepage.
+  three levers are the last three ways cards on the homepage. M7 (built 9
+  December 2026, not deployed): the app redirects an in-app click too, and
+  the Decision Balance on `/new-age-leadership` no longer links to it (a click
+  there used to show "There is nothing here.").
+- The Read line (M7, built 9 December 2026, not deployed): "Make Your Mind
+  Up: Brain Food, free", linking to makeyourmindup with `from=mm` and the
+  surface, on the brief email, the brief's success step, the site-wide exit
+  sheet and the day-14 email, and on the audit's close once Krish switches it
+  on. It shows only while makeyourmindup's publication.json says Brain Food
+  sent in the last 7 days, so today it shows nowhere. `05_LEAD_DELIVERY_SPEC.md`
+  owns the detail.
 - Both offer pages and the homepage: "Prefer to …?" with "See how we compare
   →" opens the comparison set. On the door pages it sits beside "Explore the
   stories"; on the homepage it floats in the hero on a wide screen and leads
@@ -161,6 +171,11 @@ detail and `01_CANON.md` the exact copy.
   unchanged. A phone reads the same homepage (2 December 2026): the
   entrance sheet from #358 left it, and the Vision and Creative Brain rooms
   (`/visionary`, `/creative`) stay live at their links with no link to them.
+  M7 (built 9 December 2026, not deployed): each room's session press now
+  leads to the brief, `/?start=1&from=mm&src=visionary` (or `creative`),
+  instead of a blank email. The rooms themselves stay, by the 2 December
+  ruling "accessible via their links until further notice"; retiring them
+  waits on Krish.
 - Every homepage heading and every curtained card's claim sits in two fixed
   rows on every screen; the heading size scales down on narrow phones so the
   longest row fits (Krish, 2 December 2026).
@@ -289,7 +304,7 @@ matches the PR #255 head file for file:
 | submit-mindmake-brief | 24 | off | Verified brief, visitor/operator delivery, truthful day-14 disclosure/enqueue; sends the code before the company research behind the brief (26 October 2026); records a growth placement's tag (28 October 2026) |
 | mindmake-personal-read | 26 | off | Retained personal read and human handoff |
 | get-ai-news | 71 | off | Retained cache API |
-| send-follow-ups | 6 | off | Cron sender; not invoked in release testing |
+| send-follow-ups | 6 | off | Cron sender; not invoked in release testing. M7's rewrite (company, pressure, Read line) is built, not deployed |
 | aa-price-snapshot | 4 | off | Daily price recorder |
 
 `submit-mindmake-brief` v24 was deployed on 28 October 2026 from the PR #255

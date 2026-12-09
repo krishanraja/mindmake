@@ -610,7 +610,11 @@ describe("the conversion contract", () => {
        publication stays in the masthead and the footer's own subscribe. */
     expect(shell).toContain("PRIMARY_ROUTES");
     expect(links).not.toMatch(/label: "Media", href: PUBLICATION_URL/);
-    expect(read("src/components/mindmake/LeadBrief.tsx")).toContain("SUBSCRIBE_LABEL");
+    /* The brief's success step carries the Read line instead (M7), only
+       while Brain Food is sending, with the door and surface it counts. */
+    const brief = read("src/components/mindmake/LeadBrief.tsx");
+    expect(brief).toContain("READ_LINE_LABEL");
+    expect(brief).toContain('readLineHref("brief-success")');
   });
 });
 

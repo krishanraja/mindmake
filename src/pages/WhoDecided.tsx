@@ -3,8 +3,9 @@ import { SEO } from "@/components/SEO";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
 import { STEPS, SUBTITLE, readDecision, type Level } from "@/features/who-decided/audit";
 import { DecisionResults } from "@/features/who-decided/DecisionResults";
-import { AUDIT_HANDOFF_ON, DECISION_HINT, DECISION_MAX, DECISION_QUESTION, auditHandoff, cleanDecision } from "@/features/who-decided/handoff";
+import { AUDIT_HANDOFF_ON, AUDIT_READ_LINE_ON, DECISION_HINT, DECISION_MAX, DECISION_QUESTION, auditHandoff, cleanDecision } from "@/features/who-decided/handoff";
 import { LeadExit } from "@/components/ui/lead-exit";
+import { useReadLine } from "@/lib/publicationGate";
 import "@/styles/mindmake.css";
 import "@/styles/who-decided.css";
 import "@/styles/who-decided-results.css";
@@ -15,7 +16,7 @@ const emptyAnswers = () => STEPS.map(() => null as Level | null);
    the locked audit carries none of its weight until then. */
 const LeadBrief = lazy(() => import("@/components/mindmake/LeadBrief").then(module => ({ default: module.LeadBrief })));
 
-export default function WhoDecided({ handoff = AUDIT_HANDOFF_ON }: { handoff?: boolean } = {}) {
+export default function WhoDecided({ handoff = AUDIT_HANDOFF_ON, readLine = AUDIT_READ_LINE_ON }: { handoff?: boolean; readLine?: boolean } = {}) {
   const [screen, setScreen] = useState(-1);
   const [answers, setAnswers] = useState(emptyAnswers);
   /* The decision the reader names on the intro (M6). Page memory only,
@@ -36,6 +37,8 @@ export default function WhoDecided({ handoff = AUDIT_HANDOFF_ON }: { handoff?: b
   };
   const named = cleanDecision(decision);
   const bring = handoff ? auditHandoff() : null;
+  /* The Read line (M7): its switch, and Brain Food really sending. */
+  const readLineShows = useReadLine() && readLine;
 
   useEffect(() => {
     setReady(true);
@@ -91,7 +94,7 @@ export default function WhoDecided({ handoff = AUDIT_HANDOFF_ON }: { handoff?: b
           </section>
         ) : read ? (
           <DecisionResults read={read} heading={heading} onRevise={() => setScreen(0)} onClear={clear}
-            bring={bring && { handoff: bring, decision: named, onBrief: () => setBriefOpen(true) }} />
+            bring={bring && { handoff: bring, decision: named, onBrief: () => setBriefOpen(true) }} readLine={readLineShows} />
         ) : null}
       </article>
       {bring?.kind === "brief" && briefOpen && <Suspense fallback={null}>

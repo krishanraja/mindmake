@@ -19,7 +19,8 @@ import { BrandMarks } from "@/components/mindmake/MindmakeBrand";
 import { MindmakeProposal } from "@/components/mindmake/MindmakeProposal";
 import { buildPrivateBriefHtml, type PrivateBriefContent } from "@/components/mindmake/privateBriefHtml";
 import "@/styles/mindmake-brief.css";
-import { CONTACT_EMAIL, SUBSCRIBE_LABEL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { CONTACT_EMAIL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { READ_LINE_LABEL, readLineHref, useReadLine } from "@/lib/publicationGate";
 import { PUBLICATION_CADENCE } from "@/lib/offer";
 import { track, trackBrief } from "@/lib/analytics";
 import { allowAnalytics, consentStored, declineAnalytics, setBriefOpen } from "@/lib/consent";
@@ -364,6 +365,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   /* Opened without a door, the first thing to settle is which one. Given one,
      that question has an obvious answer and asking it would be furniture. */
   const [step, setStep] = useState<Step>("company");
+  const readLineShows = useReadLine();
   const [door, setDoor] = useState<BriefRoute>(doorFor(route));
   /* What this dialog collected itself. On /ai-gtm the page has already asked,
      and hands them in through `visitor`; opened cold from the homepage or the
@@ -1855,18 +1857,23 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
                 something useful. The invitation checkbox only records interest,
                 so this is where a subscription can actually happen. Below the
                 brief's own actions, never above them. */}
-            <div className="mm-success-subscribe">
-              <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
-              <a
-                className="mm-subscribe-cta"
-                href={SUBSCRIBE_URL}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => track("substack_click", { source: "brief_success" })}
-              >
-                {SUBSCRIBE_LABEL} <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+            {/* The Read line (M7): only while Brain Food is really sending,
+                so the weekly email it promises is going out. It carries the
+                door and surface makeyourmindup counts, from=mm&src=brief-success. */}
+            {readLineShows && (
+              <div className="mm-success-subscribe">
+                <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
+                <a
+                  className="mm-subscribe-cta"
+                  href={readLineHref("brief-success")}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => track("substack_click", { source: "brief_success" })}
+                >
+                  {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
           </section>
         )}
       </div>

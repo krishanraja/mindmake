@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SiteExit } from "@/components/ui/lead-exit";
+import { LeadExit, SiteExit } from "@/components/ui/lead-exit";
+import { resetReadLine } from "@/lib/publicationGate";
 
 function advance(ms: number) {
   act(() => { vi.advanceTimersByTime(ms); });
@@ -71,6 +72,44 @@ describe("homepage exit invitation", () => {
     const sheet = screen.getByRole("dialog", { name: "Before you go" });
     expect(within(sheet).getByRole("link", { name: /Measure your AI judgement/ })).toHaveAttribute("href", "/measure-your-ai-judgement");
     expect(within(sheet).getByRole("link", { name: /Brain modules/ })).toHaveAttribute("href", "/brain-modules");
+    /* Brain Food has not sent, so there is no Read line (M7). */
+    expect(within(sheet).queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
+  });
+
+  it("adds the Read line under the cards only while Brain Food is sending (M7)", () => {
+    resetReadLine({ sending: true, last_brain_food_sent: new Date(Date.now() - 864e5).toISOString() });
+    try {
+      mount();
+      advance(8100);
+      leavePage();
+      advance(500);
+      const sheet = screen.getByRole("dialog", { name: "Before you go" });
+      const line = within(sheet).getByRole("link", { name: /Make Your Mind Up: Brain Food, free/ });
+      expect(line).toHaveAttribute("href", "https://makeyourmindup.ai/?subscribe&from=mm&src=exit");
+      expect(line).toHaveClass("lx-dismiss");
+      // The cards and the dismissal are unchanged: two offers, then the line, then No thanks.
+      expect(within(sheet).getAllByRole("link").map(link => link.textContent?.trim())).toEqual([
+        expect.stringContaining("Measure your AI judgement"),
+        expect.stringContaining("Brain modules"),
+        "Make Your Mind Up: Brain Food, free ↗",
+      ]);
+      expect(within(sheet).getByRole("button", { name: "No thanks" })).toBeInTheDocument();
+    } finally {
+      resetReadLine();
+    }
+  });
+
+  it("keeps a page's own exit sheet without the Read line unless it asks for one", () => {
+    resetReadLine({ sending: true, last_brain_food_sent: new Date(Date.now() - 864e5).toISOString() });
+    try {
+      render(<LeadExit offers={["modules"]} />);
+      advance(8100);
+      fireEvent.mouseOut(document, { clientY: 0, relatedTarget: null });
+      const sheet = screen.getByRole("dialog", { name: "Before you go" });
+      expect(within(sheet).queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
+    } finally {
+      resetReadLine();
+    }
   });
 
   it("leaves ordinary reading, scrolling back, and keyboard navigation uninterrupted", () => {

@@ -54,10 +54,12 @@ describe("the approved commercial Decision Balance surface", () => {
     expect(videos.some((video) => /\ssrc=/.test(video))).toBe(false);
   });
 
-  it("keeps both offer routes and the sole filled commercial action available in the markup", () => {
+  it("keeps the one live offer route and the sole filled commercial action available in the markup", () => {
     const html = serverRender(HOME_ROUTE);
     expect(html).toContain('href="/ai-brain"');
-    expect(html).toContain('href="/ai-gtm"');
+    /* /ai-gtm retired on 28 November 2026; its link here led a click to
+       "There is nothing here." (M7). */
+    expect(html).not.toContain('href="/ai-gtm"');
     expect(html.match(/class="mm-decision-balance-start"/g)).toHaveLength(1);
     const doc = new DOMParser().parseFromString(html, "text/html");
     expect(doc.querySelectorAll(".mm-decision-balance [data-mm-primary]")).toHaveLength(1);

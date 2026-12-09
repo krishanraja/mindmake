@@ -3,6 +3,8 @@
  * private brief. This module has no Deno or database dependency.
  */
 
+import type { ReadLine } from "../_shared/publication.ts";
+
 export const BODY_LIMIT_BYTES = 12 * 1024;
 export const CONSENT_WORDING_VERSION = "mindmake-publication-consent-v1";
 
@@ -847,8 +849,19 @@ ${card(`${label("A useful first proof")}<strong style="display:block;font-family
 </main></body></html>`;
 }
 
-/** The visitor receives the server-owned brief they confirmed. */
-export function renderVisitorEmail(brief: StoredBrief): ServerEmail & { attachmentHtml: string } {
+/** The Read line in an email (M7): its label as a link, and the cadence.
+    Given only while Brain Food is sending (../_shared/publication.ts). */
+const readLineHtml = (line: ReadLine): string =>
+  `<p style="margin:22px 0 0;"><a href="${esc(line.href)}" style="color:#0b756c;font-weight:700;">${esc(line.label)}</a><br><span style="color:#5d6562;">${esc(READ_LINE_CADENCE)}</span></p>`;
+
+const readLineText = (line: ReadLine): string[] => [line.label, `${READ_LINE_CADENCE} ${line.href}`];
+
+/** What the Read line says beneath its label in an email. */
+export const READ_LINE_CADENCE = "One email every Saturday:";
+
+/** The visitor receives the server-owned brief they confirmed. `readLine` is
+ *  the Read line, given only while Brain Food is sending. */
+export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null = null): ServerEmail & { attachmentHtml: string } {
   const companyName = singleLine(brief.company.name);
   const subject = `Your Mindmake brief for ${companyName}`;
   const source = brief.company.readSource === "live"
@@ -868,6 +881,7 @@ export function renderVisitorEmail(brief: StoredBrief): ServerEmail & { attachme
   ${emailAside("Where the returned time goes", `<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p>`)}
   <p style="margin:26px 0 0;">${esc(attachmentLine)}</p>
   <p style="margin:14px 0 0;">${esc(boundary)}</p>
+  ${readLine ? readLineHtml(readLine) : ""}
   <p style="margin:26px 0 0;color:#5d6562;font-size:13px;">${esc(ILLUSTRATIVE_LINE)}</p>`;
 
   const text = [
@@ -899,6 +913,7 @@ export function renderVisitorEmail(brief: StoredBrief): ServerEmail & { attachme
     "",
     boundary,
     "",
+    ...(readLine ? [...readLineText(readLine), ""] : []),
     ILLUSTRATIVE_LINE,
     "",
     "mindmake.co",
@@ -907,6 +922,64 @@ export function renderVisitorEmail(brief: StoredBrief): ServerEmail & { attachme
   const cover = companyCover(companyName, `${brief.company.domain} · Private brief`);
   const html = htmlDocument(subject, body, cover);
   return { subject, html, text, attachmentHtml: renderProposalDocument(brief) };
+}
+
+/**
+ * The day-14 email: the second and last a lead receives (send-follow-ups).
+ *
+ * M7: it names the company and the pressure the leader chose, when the queue
+ * row still points at their brief, and asks for the one call they are
+ * weighing. Without a brief (a personal read, or a brief already deleted) it
+ * says only what is true of every lead. It promises no price, no scope and no
+ * offer, and it stays the last email. The Read line is given only while Brain
+ * Food is sending.
+ */
+export interface FollowUpInput {
+  /** The company name the brief's research found, or null. */
+  companyName: string | null;
+  /** The pressure the leader chose, as the brief stored it, or null. */
+  pressureId: string | null;
+  readLine: ReadLine | null;
+}
+
+export const FOLLOW_UP_ASK = "Reply with the call you are weighing and we will answer it.";
+export const FOLLOW_UP_LAST = "This is the last email we will send you.";
+export const FOLLOW_UP_GENERIC_SUBJECT = "Your read, two weeks on";
+
+/** The chosen pressure's words, or null for an id the server does not own. */
+export const pressureLabelOf = (id: string | null): string | null =>
+  id && Object.prototype.hasOwnProperty.call(PRESSURE_DEFINITIONS, id)
+    ? PRESSURE_DEFINITIONS[id as PressureId].label
+    : null;
+
+export function renderFollowUpEmail(input: FollowUpInput): ServerEmail & { personal: boolean } {
+  const company = input.companyName ? singleLine(input.companyName).slice(0, 160) : "";
+  const pressure = pressureLabelOf(input.pressureId);
+  const personal = Boolean(company && pressure);
+  const subject = personal ? `${company}: your read, two weeks on` : FOLLOW_UP_GENERIC_SUBJECT;
+  const opening = personal
+    ? [`Two weeks ago you asked us to read ${company}.`, `The pressure you chose was: ${pressure}.`]
+    : ["Two weeks ago you asked us for a read, and we sent you what we found."];
+
+  const body = `
+  <p style="margin:40px 0 0;font-size:17px;">${opening.map(esc).join(" ")}</p>
+  <p style="margin:18px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;letter-spacing:-.02em;">${esc(FOLLOW_UP_ASK)}</p>
+  ${input.readLine ? readLineHtml(input.readLine) : ""}
+  <p style="margin:26px 0 0;color:#5d6562;font-size:13.5px;">${esc(FOLLOW_UP_LAST)}</p>`;
+
+  const text = [
+    opening.join(" "),
+    "",
+    FOLLOW_UP_ASK,
+    "",
+    ...(input.readLine ? [...readLineText(input.readLine), ""] : []),
+    FOLLOW_UP_LAST,
+    "",
+    "Mindmake",
+  ].join("\n");
+
+  const cover = personal ? companyCover(company, "Two weeks on") : wordmarkCover;
+  return { subject, html: htmlDocument(subject, body, cover), text, personal };
 }
 
 const routeRead = (route: BriefEntryRoute): string => {

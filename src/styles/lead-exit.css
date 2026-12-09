@@ -46,6 +46,8 @@
 .lx-sheet .lx-card { min-height: 240px; padding: 24px; }
 .lx-sheet .lx-count-1 .lx-card { min-height: 200px; }
 .lx-dismiss { display: block; margin: 18px auto 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #c4c8c2; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* The Read line is a link in the dismissal's own style: sized to its words and centred like the button. */
+a.lx-dismiss { display: flex; align-items: center; width: fit-content; }
 .lx-sheet :is(button, a):focus-visible { outline: 3px solid var(--lx-mint); outline-offset: 3px; }
 
 @media (max-width: 720px) {

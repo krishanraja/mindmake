@@ -15,6 +15,16 @@ import type { LeadArrival } from "@/lib/arrival";
  */
 export const AUDIT_HANDOFF_ON = false;
 
+/**
+ * M7: the audit's last screen also carries the Read line, "Make Your Mind Up:
+ * Brain Food, free", linking to makeyourmindup with from=mm&src=audit, and
+ * only while Brain Food is sending (src/lib/publicationGate.ts). The audit is
+ * locked in the same way as above, so this is off by default too: turning it
+ * on is one edit here, in the pull request that records his yes on the
+ * rendered line.
+ */
+export const AUDIT_READ_LINE_ON = false;
+
 /** The words this change adds, in one place for his review. */
 export const DECISION_QUESTION = "Which decision are you measuring?";
 export const DECISION_HINT = "A few words is enough. It stays on this page.";

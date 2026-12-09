@@ -271,6 +271,10 @@ function AppRoutes() {
             <Route path="/kits/download" element={<KitDownload />} />
             <Route path="/brain-modules/:slug" element={<Kits />} />
             <Route path="/operator" element={<Navigate to="/ai-brain" replace />} />
+            {/* /ai-gtm retired on 28 November 2026. The edge sends a full load
+                to /ai-brain (vercel.json); this does the same for a click inside
+                the app, which otherwise showed "There is nothing here." (M7). */}
+            <Route path="/ai-gtm" element={<Navigate to="/ai-brain" replace />} />
 
             <Route path="/start" element={<ToStart />} />
             <Route path="/decision" element={<ToStart />} />

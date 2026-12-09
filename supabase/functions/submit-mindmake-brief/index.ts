@@ -11,6 +11,7 @@ import { assembleDossier } from "../_shared/enrich/orchestrate.ts";
 import type { Dossier } from "../_shared/enrich/types.ts";
 import { sendResendEmail, toBase64 } from "../_shared/http/resend.ts";
 import { verifyTailoredChoice } from "../_shared/lead/choiceSignature.ts";
+import { readLineFor, readLineOpen, readPublication } from "../_shared/publication.ts";
 import {
   BODY_LIMIT_BYTES,
   BriefValidationError,
@@ -497,7 +498,10 @@ async function deliverBrief(
   try {
     const idempotencyKey = await deliveryIdempotencyKey(kind, row.request_id);
     if (kind === "visitor") {
-      const email = renderVisitorEmail(brief);
+      /* The Read line (M7), only while Brain Food is sending. A slow or
+         failed read leaves it out; it never holds the brief back. */
+      const readLine = readLineFor("brief-email", readLineOpen(await readPublication(), Date.now()));
+      const email = renderVisitorEmail(brief, readLine);
       result = await sendResendEmail({
         from: config.from,
         to: [row.email],
@@ -539,12 +543,20 @@ const FOLLOW_UP_DAYS = 14;
  * returning visitor cannot stack a second follow-up, which is what keeps the
  * two-email cap true rather than merely stated.
  */
-async function queueFollowUp(admin: AdminClient, email: string): Promise<void> {
+async function queueFollowUp(admin: AdminClient, email: string, briefId: string): Promise<void> {
   try {
     const sendAfter = new Date(Date.now() + FOLLOW_UP_DAYS * 864e5).toISOString();
-    const { error } = await admin
+    /* M7: the row points at its brief (migration 20261209120000), so the
+       day-14 email can name the company and the pressure. Before that
+       migration is applied the column is missing, and the row is queued
+       without it rather than not at all. */
+    const row = { email, source: "brief", send_after: sendAfter };
+    let { error } = await admin
       .from("follow_up_queue")
-      .upsert({ email, source: "brief", send_after: sendAfter }, { onConflict: "email,source" });
+      .upsert({ ...row, brief_request_id: briefId }, { onConflict: "email,source" });
+    if (error && /brief_request_id/.test(error.message)) {
+      ({ error } = await admin.from("follow_up_queue").upsert(row, { onConflict: "email,source" }));
+    }
     if (error) console.error(`[mindmake-brief] follow-up queue failed: ${error.message}`);
   } catch (error) {
     console.error(`[mindmake-brief] follow-up queue threw: ${(error as Error).message}`);
@@ -563,7 +575,7 @@ async function deliverConfirmedBrief(
     deliverBrief(admin, row, "operator", brief, config),
   ]);
   const finished = requireRow(await callRpc(admin, "get", { row_id: row.id }));
-  if (finished.visitor_delivery === "queued") await queueFollowUp(admin, finished.email);
+  if (finished.visitor_delivery === "queued") await queueFollowUp(admin, finished.email, finished.id);
   return finished;
 }
 

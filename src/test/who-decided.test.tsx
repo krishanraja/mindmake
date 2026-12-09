@@ -4,13 +4,14 @@ import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { FACTS, LEVELS, STEPS, SUBTITLE, THESIS, readDecision } from "@/features/who-decided/audit";
 import {
-  ANSWERS_STAY, AUDIT_ARRIVAL, AUDIT_HANDOFF_ON, BRING_BUTTON, BRING_WITH, BRING_WITHOUT,
+  ANSWERS_STAY, AUDIT_ARRIVAL, AUDIT_HANDOFF_ON, AUDIT_READ_LINE_ON, BRING_BUTTON, BRING_WITH, BRING_WITHOUT,
   DECISION_HINT, DECISION_QUESTION, auditHandoff, cleanDecision,
 } from "@/features/who-decided/handoff";
 import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery";
 import { TALK_PRIMARY_MODE } from "@/lib/offer";
 import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest } from "../../supabase/functions/submit-mindmake-brief/core";
 import WhoDecided from "@/pages/WhoDecided";
+import { resetReadLine } from "@/lib/publicationGate";
 
 /* The brief is mocked here: these tests read what the audit hands it. The
    brief's own behaviour is LeadBrief.test.tsx's. */
@@ -284,5 +285,51 @@ describe("bringing the measured decision to us (M6, behind its switch)", () => {
     const sql = source("supabase/migrations/20261208120000_mindmake_lead_inbound.sql");
     expect(sql).toContain("from_surface ~ '^[a-z][a-z0-9-]{1,31}$'");
     expect(sql).toContain("p_payload ->> 'from_surface'");
+  });
+});
+
+/* M7: the Read line under the audit's close, "Make Your Mind Up: Brain Food,
+   free", with from=mm and src=audit. Two conditions: its switch, off until
+   Krish says yes to the locked audit's rendered change, and Brain Food
+   really sending. */
+describe("the audit's Read line", () => {
+  const sending = () => resetReadLine({ sending: true, last_brain_food_sent: new Date(Date.now() - 864e5).toISOString() });
+  function reachClose(readLine?: boolean) {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(<MemoryRouter initialEntries={["/measure-your-ai-judgement"]}>{readLine === undefined ? <WhoDecided /> : <WhoDecided readLine={readLine} />}</MemoryRouter>);
+    const audit = within(screen.getByRole("article"));
+    fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
+    completeQuestions(audit);
+    fireEvent.click(audit.getByRole("button", { name: "Turn this into an AI brain rule" }));
+    fireEvent.click(audit.getByRole("button", { name: "See how the gains add up" }));
+    return audit;
+  }
+
+  it("is off by default, even while Brain Food is sending", () => {
+    expect(AUDIT_READ_LINE_ON).toBe(false);
+    sending();
+    try {
+      const audit = reachClose();
+      expect(audit.queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
+      expect(audit.getByRole("link", { name: "Start your brief" })).toHaveAttribute("href", "/?start=1");
+    } finally {
+      resetReadLine();
+    }
+  });
+
+  it("switched on, shows only while Brain Food is sending, under the one primary", () => {
+    const closed = reachClose(true);
+    expect(closed.queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
+    cleanup();
+    sending();
+    try {
+      const audit = reachClose(true);
+      const line = audit.getByRole("link", { name: /Make Your Mind Up: Brain Food, free/ });
+      expect(line).toHaveAttribute("href", "https://makeyourmindup.ai/?subscribe&from=mm&src=audit");
+      expect(line).not.toHaveAttribute("data-mm-primary");
+      expect(audit.getAllByRole("link").filter(link => link.hasAttribute("data-mm-primary"))).toHaveLength(1);
+    } finally {
+      resetReadLine();
+    }
   });
 });

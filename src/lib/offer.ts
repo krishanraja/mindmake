@@ -141,7 +141,29 @@ export const RULINGS = {
   /* How long the direct Talk form keeps the call a leader typed
      (TALK_CALL_RETENTION_DAYS). */
   callTextRetention: null,
+  /* Krish's material review of the rendered /ai-brain with the first step
+     before day 1 of the Sprint and the three calls (M5). Only Krish approves a
+     material surface (website-redesign/STATE.md); until he does, /ai-brain
+     shows neither (AI_BRAIN_OFFER_ON). */
+  aiBrainOffer: null,
 } as const satisfies Record<string, string | null>;
+
+/**
+ * Whether /ai-brain shows the offer (M5): the first step as the first node of
+ * the Sprint's trace, in the canon's own sentence (FIRST_STEP_LINE), and the
+ * three calls by DECISION_IDS with their quotes. Off until Krish's material
+ * review (RULINGS.aiBrainOffer); src/test/ai-brain-offer.test.ts holds both
+ * states. The first session's deliverable stays out either way until
+ * RULINGS.firstSessionDeliverable is ruled.
+ */
+export const AI_BRAIN_OFFER_ON: boolean = RULINGS.aiBrainOffer !== null;
+
+/**
+ * Whether the close of /ai-brain carries a third link, to the Talk door. Only
+ * once Krish rules the conversion path; /talk stays linked from nowhere until
+ * then.
+ */
+export const TALK_LINK_ON: boolean = RULINGS.conversionPath !== null;
 
 /*
  * The paid first session's terms (its fee, what it delivers, and whether the fee

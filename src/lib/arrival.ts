@@ -27,6 +27,10 @@ export interface LeadArrival {
   src?: string;
 }
 
+/** Every brief opened on /ai-brain says it came from there (M5, door 3):
+ *  another Mindmake page, surface ai-brain, recorded on the brief row. */
+export const AI_BRAIN_ARRIVAL: LeadArrival = { from: "mm", src: "ai-brain" };
+
 /** The arrival a page hands the brief, or null when `from` is not a known
  *  door. A ref or a surface of the wrong shape is dropped, never sent. Pure. */
 export function parseArrival(from: unknown, ref?: unknown, src?: unknown): LeadArrival | null {

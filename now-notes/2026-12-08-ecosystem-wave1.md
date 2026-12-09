@@ -4,7 +4,7 @@ Waits on Krish, each in his own words:
 1. "Yes: open the pull request for claude/trusting-meitner-uhddk1." The standing merge authorisation applies once it is green; offer.json goes live on mindmake.co when main promotes.
 2. "Yes: apply mindmake migration 20261208120000_mindmake_lead_inbound.sql to the Mindmake Supabase project."
 3. "Yes: apply mindmake migration 20261209120000_follow_up_brief_ref.sql to the Mindmake Supabase project."
-4. "Yes: deploy the submit-mindmake-brief, send-follow-ups and kits-webhook edge functions from main." kits-webhook carries the module receipt email, which now states no cadence.
+4. "Yes: deploy the submit-mindmake-brief edge function from the frozen head of claude/trusting-meitner-uhddk1 before it merges", then "Yes: deploy send-follow-ups, kits-webhook and kits-members from main." Order matters: the live brief function rejects any request field it does not know, and once main promotes, the site sends the leader's names, so the merge must come after the new submit-mindmake-brief is live (it accepts both the old and the new request, and works before or after the migrations). kits-webhook and kits-members send the module receipt email, which now states no cadence.
 5. "Yes: apply control-center migration 20261231243000_mindmake_leads.sql to Mindmaker OS", and confirm the Control Center settings MINDMAKE_SUPABASE_URL and MINDMAKE_SUPABASE_SERVICE_ROLE_KEY are set (names only).
 6. Every Stripe payment link for a brief sets talk_ref (or ask_ref) in payment_intent_data.metadata, or the payment never reads as paid.
 7. The buyer line in public: "Yes: the buyer line may stand in mindmake.co/.well-known/offer.json." Until then it is null there, and CTRL's pinned copy reads null on its next sync.

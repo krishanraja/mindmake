@@ -14,23 +14,34 @@ export interface PrivateBriefContent {
   nextStep?: "reply" | "keep";
 }
 
-const escapeHtml = (value: string) => value.replace(/[&<>"]/g, (char) => ({
+export const escapeHtml = (value: string) => value.replace(/[&<>"]/g, (char) => ({
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
   '"': "&quot;",
 }[char] ?? char));
 
-/* The downloadable private brief, built as a self-contained branded
-   proposal: system fonts only, no scripts, no external requests, printable
-   to a clean A4. Shares its content contract with the on-screen render. */
-export const buildPrivateBriefHtml = (brief: PrivateBriefContent) => {
-  const sections = buildProposalSections({ ...brief, nextStep: brief.nextStep ?? "keep" } as ProposalContent);
-  const esc = escapeHtml;
+/**
+ * The document the private brief is printed in: the same fonts, colours, cards
+ * and A4 print rule, with no scripts and no external requests. The brief below
+ * fills it; so does the Talk page's call record sample
+ * (src/data/callRecordSample.ts), so a buyer sees one Mindmake document, never
+ * two styles. `cover`, `metaHtml`, `body` and `foot` arrive already escaped.
+ */
+export interface MindmakeDocument {
+  title: string;
+  coverHtml: string;
+  metaHtml: string;
+  headline: string;
+  bodyHtml: string;
+  footHtml: string;
+}
 
+export const buildMindmakeDocumentHtml = (doc: MindmakeDocument) => {
+  const esc = escapeHtml;
   return `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(sections.company)} | Mindmake private brief</title>
+<title>${esc(doc.title)}</title>
 <style>
 body{margin:0;background:#f4f0e8;color:#0d1929;font:16px/1.55 "Segoe UI",Arial,sans-serif}
 .wrap{max-width:760px;margin:auto;padding:44px 24px 64px}
@@ -56,14 +67,33 @@ h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.04em;max-width:1
 @media print{body{background:#fff}.wrap{padding:0;max-width:none}.card{box-shadow:none}}
 </style></head>
 <body><main class="wrap">
-<div class="cover"><p class="brand"><b>Mindmake</b> &#215; ${esc(sections.company)}</p><p class="meta">${esc(sections.domain)}${sections.preparedFor ? ` &#183; prepared for ${esc(sections.preparedFor)}` : ""} &#183; Private brief</p></div>
-<h1>${esc(sections.headline)}.</h1>
-<div class="card"><p class="label">${esc(sections.read.title)}</p><p>${esc(sections.read.body)}</p>${sections.read.evidence.length ? `<ul>${sections.read.evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}</div>
-<div class="pair"><div class="card"><p class="label">${esc(sections.carries.title)}</p><p>${esc(sections.carries.body)}</p></div><div class="card"><p class="label">${esc(sections.keeps.title)}</p><p>${esc(sections.keeps.body)}</p></div></div>
-<div class="card proof"><p class="label">${esc(sections.proof.title)}</p><strong>${esc(sections.proof.body)}</strong></div>
-<div class="time"><p class="label">${esc(sections.returnedTime.title)}</p><p>${esc(sections.returnedTime.body)}</p></div>
-<p class="honesty">${esc(sections.honesty.cannotKnow)}</p>
-<div class="next"><p class="label">${esc(sections.nextStep.title)}</p><p>${esc(sections.nextStep.body)}</p></div>
-<div class="foot"><p>${esc(sections.disclaimer)}</p><p>${esc(sections.honesty.illustrative)}</p></div>
+<div class="cover"><p class="brand">${doc.coverHtml}</p><p class="meta">${doc.metaHtml}</p></div>
+<h1>${esc(doc.headline)}</h1>
+${doc.bodyHtml}
+<div class="foot">${doc.footHtml}</div>
 </main></body></html>`;
+};
+
+/* The downloadable private brief, built as a self-contained branded
+   proposal: system fonts only, no scripts, no external requests, printable
+   to a clean A4. Shares its content contract with the on-screen render. */
+export const buildPrivateBriefHtml = (brief: PrivateBriefContent) => {
+  const sections = buildProposalSections({ ...brief, nextStep: brief.nextStep ?? "keep" } as ProposalContent);
+  const esc = escapeHtml;
+
+  return buildMindmakeDocumentHtml({
+    title: `${sections.company} | Mindmake private brief`,
+    coverHtml: `<b>Mindmake</b> &#215; ${esc(sections.company)}`,
+    metaHtml: `${esc(sections.domain)}${sections.preparedFor ? ` &#183; prepared for ${esc(sections.preparedFor)}` : ""} &#183; Private brief`,
+    headline: `${sections.headline}.`,
+    bodyHtml: [
+      `<div class="card"><p class="label">${esc(sections.read.title)}</p><p>${esc(sections.read.body)}</p>${sections.read.evidence.length ? `<ul>${sections.read.evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}</div>`,
+      `<div class="pair"><div class="card"><p class="label">${esc(sections.carries.title)}</p><p>${esc(sections.carries.body)}</p></div><div class="card"><p class="label">${esc(sections.keeps.title)}</p><p>${esc(sections.keeps.body)}</p></div></div>`,
+      `<div class="card proof"><p class="label">${esc(sections.proof.title)}</p><strong>${esc(sections.proof.body)}</strong></div>`,
+      `<div class="time"><p class="label">${esc(sections.returnedTime.title)}</p><p>${esc(sections.returnedTime.body)}</p></div>`,
+      `<p class="honesty">${esc(sections.honesty.cannotKnow)}</p>`,
+      `<div class="next"><p class="label">${esc(sections.nextStep.title)}</p><p>${esc(sections.nextStep.body)}</p></div>`,
+    ].join("\n"),
+    footHtml: `<p>${esc(sections.disclaimer)}</p><p>${esc(sections.honesty.illustrative)}</p>`,
+  });
 };

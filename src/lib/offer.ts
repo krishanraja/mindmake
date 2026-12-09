@@ -68,6 +68,39 @@ export { PUBLICATION_CADENCE };
 export const DECISION_IDS = ["C-15", "C-17", "C-18"] as const;
 
 /**
+ * The offer in the canon's own sentences, for the Talk page (/talk). Each is
+ * copied word for word from 01_CANON.md ("The offer" and "Pricing", the public
+ * boundary), and src/test/talk-request.test.ts fails when one stops being
+ * there. No fee, no hours and no duration beyond the canon's 30 days.
+ */
+export const FIRST_STEP_LINE =
+  "AI Immersion helps a leader identify where their own taste and standards can guide AI.";
+export const SPRINT_LINE = "In the 30-day Sprint, they put those standards to work on a real decision.";
+export const FEE_LINE = "Scope and fee are agreed privately in writing before work starts.";
+
+/** "What the client keeps.", the canon's four sentences, in its order. */
+export const CLIENT_KEEPS_TITLE = "What the client keeps.";
+export const CLIENT_KEEPS = [
+  "A useful result they say is working.",
+  "The judgement, evidence and reasons behind it.",
+  "A working first version in their hands.",
+  "A private CTRL-backed system that can keep improving.",
+] as const;
+
+/** The Talk door's page. Unlisted, noindex and linked from nowhere until the
+ *  conversion path is ruled (RULINGS.conversionPath). */
+export const TALK_PATH = "/talk";
+
+/**
+ * How many days the direct Talk form keeps the call a leader typed before it
+ * is deleted (call_text in public.mindmake_personal_reads). Krish sets it.
+ * Null until he does, and the direct form cannot be switched on while it is
+ * null: src/test/talk-request.test.ts holds the two together, and /privacy
+ * states the number only once it exists.
+ */
+export const TALK_CALL_RETENTION_DAYS: number | null = null;
+
+/**
  * Words still waiting on Krish. Each stays null until he rules, and no surface
  * may render a placeholder in its place.
  *
@@ -105,6 +138,9 @@ export const RULINGS = {
      the buyer archetype off every published surface (NOW.md, never_publish), so
      the line stays out of publicOffer() until Krish says it may be public. */
   buyerLinePublic: null,
+  /* How long the direct Talk form keeps the call a leader typed
+     (TALK_CALL_RETENTION_DAYS). */
+  callTextRetention: null,
 } as const satisfies Record<string, string | null>;
 
 /*

@@ -8,6 +8,7 @@
  */
 
 import { FREE_EMAIL_DOMAINS } from "../_shared/enrich/types.ts";
+import { sha256Hex } from "../_shared/security/hmac.ts";
 
 export const Q1_IDS = ["writing", "chasing", "admin", "deciding"] as const;
 export const Q2_IDS = ["network", "pipeline", "content", "decisions"] as const;
@@ -823,13 +824,103 @@ export const HANDOFF_REASON_LINES: Record<HandoffReason, string> = {
 const isHandoffReason = (value: unknown): value is HandoffReason =>
   HANDOFF_REASONS.includes(value as HandoffReason);
 
+/* ---------------------------------------------------------------------------
+ * The direct Talk request
+ *
+ * The Talk page (/talk) on mindmake.co sends its leader to the brief until
+ * Krish rules on the conversion path. After that ruling its one action can be
+ * the direct form instead (TALK_PRIMARY_MODE in src/lib/offer.ts): the four
+ * details, the company, the call in one line, and when it has to be made. It
+ * is a request for a person, not a dead end, so it is not one of the nine
+ * reasons above and the page's list of dead ends stays as it is; it travels as
+ * a handoff with its own reason, `ask-direct`, and lands on the same table.
+ *
+ * The call is the only free text this function keeps. It is one line, and it
+ * is deleted after the number of days Krish sets (private.mindmake_purge_talk_calls,
+ * migration 20261210120000); /privacy states that number once it exists.
+ * ------------------------------------------------------------------------- */
+
+export const TALK_REASON = "ask-direct";
+
+/** When the call has to be made: an allowlist, the page's chips, never free text. */
+export const TALK_WHEN_IDS = ["this-week", "this-month", "this-quarter", "no-date"] as const;
+export type TalkWhen = typeof TALK_WHEN_IDS[number];
+
+/** The doors a Talk visit can come through, and the shape of what they carry
+ *  (the same rules as src/lib/arrival.ts and submit-mindmake-brief). */
+export const TALK_FROM_SOURCES = ["ask", "ctrl", "mm"] as const;
+export type TalkFrom = typeof TALK_FROM_SOURCES[number];
+export const TALK_OPAQUE_REF = /^[A-Za-z0-9_-]{4,64}$/;
+export const TALK_SURFACE = /^[a-z][a-z0-9-]{1,31}$/;
+
+export const TALK_COMPANY_MAX = 120;
+export const TALK_CALL_MAX = 200;
+
+export interface TalkDetails {
+  company: string;
+  call_text: string;
+  call_when: TalkWhen;
+  from_source?: TalkFrom;
+  from_surface?: string;
+  ask_ref?: string;
+  decision_ref?: string;
+}
+
 export interface HandoffRequest {
   action: "handoff";
-  reason: HandoffReason;
+  reason: HandoffReason | typeof TALK_REASON;
   first_name: string;
   last_name: string;
   division: Division;
   email: string;
+  /** Present on a direct Talk request, and only there. */
+  talk?: TalkDetails;
+}
+
+/** The ref a payment link carries for a talk request (`talk_ref` in its
+ *  metadata), the same rule as the brief's talkRefOf and SQL's
+ *  private.mindmake_talk_ref, over the stored row's id. Names nobody. */
+export async function talkRefOf(rowId: string): Promise<string> {
+  return `tr_${(await sha256Hex(`talk:${rowId}`)).slice(0, 20)}`;
+}
+
+/** One line of free text: control characters out, spaces collapsed, length held. */
+function readLine(value: unknown, field: string, max: number): string {
+  if (typeof value !== "string") throw new InvalidRequestError(field);
+  const printable = Array.from(value, (character) => {
+    const code = character.codePointAt(0) ?? 0;
+    return code < 0x20 || code === 0x7f ? " " : character;
+  }).join("");
+  const clean = printable.trim().replace(/\s+/g, " ");
+  if (!clean || clean.length > max) throw new InvalidRequestError(field);
+  return clean;
+}
+
+function readTalk(raw: Record<string, unknown>): TalkDetails {
+  const when = raw.call_when;
+  if (!TALK_WHEN_IDS.includes(when as TalkWhen)) throw new InvalidRequestError("call_when");
+  const talk: TalkDetails = {
+    company: readLine(raw.company, "company", TALK_COMPANY_MAX),
+    call_text: readLine(raw.call_text, "call_text", TALK_CALL_MAX),
+    call_when: when as TalkWhen,
+  };
+  const optional = (key: string, ok: (value: string) => boolean) => {
+    if (raw[key] === undefined) return undefined;
+    if (typeof raw[key] !== "string" || !ok(raw[key] as string)) throw new InvalidRequestError(key);
+    return raw[key] as string;
+  };
+  const from = optional("from_source", (value) => TALK_FROM_SOURCES.includes(value as TalkFrom));
+  const surface = optional("from_surface", (value) => TALK_SURFACE.test(value));
+  const ask = optional("ask_ref", (value) => TALK_OPAQUE_REF.test(value));
+  const decision = optional("decision_ref", (value) => TALK_OPAQUE_REF.test(value));
+  /* A surface or a ref means nothing without the door it came through, the
+     same rule the brief's table holds in its CHECK constraints. */
+  if (!from && (surface || ask || decision)) throw new InvalidRequestError("from_source");
+  if (from) talk.from_source = from as TalkFrom;
+  if (surface) talk.from_surface = surface;
+  if (ask) talk.ask_ref = ask;
+  if (decision) talk.decision_ref = decision;
+  return talk;
 }
 
 /**
@@ -850,13 +941,17 @@ export function parseHandoff(body: unknown): HandoffRequest {
   if (!body || typeof body !== "object") throw new InvalidRequestError("body");
   const raw = body as Record<string, unknown>;
 
+  const direct = raw.reason === TALK_REASON;
   const allowed = new Set(["action", "reason", "first_name", "last_name", "division", "email"]);
+  if (direct) {
+    for (const key of ["company", "call_text", "call_when", "from_source", "from_surface", "ask_ref", "decision_ref"]) allowed.add(key);
+  }
   for (const key of Object.keys(raw)) {
     if (!allowed.has(key)) throw new InvalidRequestError(`unexpected:${key}`);
   }
 
   if (raw.action !== "handoff") throw new InvalidRequestError("action");
-  if (!isHandoffReason(raw.reason)) throw new InvalidRequestError("reason");
+  if (!direct && !isHandoffReason(raw.reason)) throw new InvalidRequestError("reason");
   if (!isDivision(raw.division)) throw new InvalidRequestError("division");
 
   const firstName = readName(raw.first_name, "first_name");
@@ -870,11 +965,12 @@ export function parseHandoff(body: unknown): HandoffRequest {
 
   return {
     action: "handoff",
-    reason: raw.reason,
+    reason: direct ? TALK_REASON : raw.reason as HandoffReason,
     first_name: firstName,
     last_name: lastName,
     division: raw.division,
     email,
+    ...(direct ? { talk: readTalk(raw) } : {}),
   };
 }
 
@@ -890,27 +986,71 @@ export function parseHandoff(body: unknown): HandoffRequest {
  * because a summary written by the same machinery that just failed is not worth
  * the paragraph it would take.
  */
-export function renderHandoffNotice(request: HandoffRequest): PersonalReadEmail {
+const TALK_WHEN_WORDS: Record<TalkWhen, string> = {
+  "this-week": "This week",
+  "this-month": "This month",
+  "this-quarter": "This quarter",
+  "no-date": "No date yet",
+};
+
+const TALK_DOOR_WORDS: Record<TalkFrom | "talk", string> = {
+  ask: "Your personal ask.",
+  ctrl: "CTRL.",
+  mm: "Another Mindmake page.",
+  talk: "The Talk page on mindmake.co.",
+};
+
+/** Where a direct Talk request came from, in words, with its surface and refs. */
+export const talkArrivalLine = (talk: TalkDetails): string => {
+  const door = TALK_DOOR_WORDS[talk.from_source ?? "talk"];
+  const surface = talk.from_surface ? ` Page: ${talk.from_surface}.` : "";
+  const refs = [
+    talk.ask_ref ? `ask_ref ${talk.ask_ref}` : null,
+    talk.decision_ref ? `decision ref ${talk.decision_ref}` : null,
+  ].filter(Boolean).join(", ");
+  return `${door}${surface}${refs ? ` Refs: ${refs}.` : ""}`;
+};
+
+export function renderHandoffNotice(request: HandoffRequest, talkRef?: string | null): PersonalReadEmail {
   const name = `${request.first_name} ${request.last_name}`;
   const domain = request.email.slice(request.email.lastIndexOf("@") + 1);
-  const subject = `Asked for a person: ${name} at ${domain}`;
-  const why = HANDOFF_REASON_LINES[request.reason];
+  const talk = request.reason === TALK_REASON ? request.talk : undefined;
+  const subject = talk ? `Asked to talk: ${name} at ${talk.company}` : `Asked for a person: ${name} at ${domain}`;
 
-  const rows: Array<[string, string]> = [
-    ["Name", name],
-    ["Email", request.email],
-    ["Company domain", domain],
-    ["Division", request.division],
-    ["Dead end", request.reason],
-    ["What happened", why],
-  ];
+  const rows: Array<[string, string]> = talk
+    ? [
+      ["Name", name],
+      ["Email", request.email],
+      ["Company", talk.company],
+      ["Company domain", domain],
+      ["Division", request.division],
+      ["The call", talk.call_text],
+      ["When", TALK_WHEN_WORDS[talk.call_when]],
+      ["Arrived from", talkArrivalLine(talk)],
+    ]
+    : [
+      ["Name", name],
+      ["Email", request.email],
+      ["Company domain", domain],
+      ["Division", request.division],
+      ["Dead end", request.reason],
+      ["What happened", HANDOFF_REASON_LINES[request.reason as HandoffReason]],
+    ];
+
+  const lead = talk
+    ? "They asked to talk through one call, from the Talk page."
+    : "They asked to speak to a person after the site could not help them.";
+  const payment = talk && talkRef && /^tr_[0-9a-f]{20}$/.test(talkRef)
+    ? `If they agree a paid session, give the payment link the metadata talk_ref ${talkRef}${talk.ask_ref ? ` and ask_ref ${talk.ask_ref}` : ""}. Control Center then reads the payment as paid.`
+    : null;
 
   const text = [
     subject,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
-    "They asked to speak to a person after the site could not help them.",
+    lead,
+    ...(payment ? [payment] : []),
     "Nothing has been sent to them. Replying to this is the whole hand-off.",
   ].join("\n");
 
@@ -925,7 +1065,8 @@ export function renderHandoffNotice(request: HandoffRequest): PersonalReadEmail 
 <table style="width:100%;border-collapse:collapse;margin:0 0 20px">
 ${rows.map(([label, value]) => `<tr><td style="padding:7px 12px 7px 0;border-bottom:1px solid #23342c;color:#788c82;font-size:13px;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td><td style="padding:7px 0;border-bottom:1px solid #23342c;color:#e6ede8;font-size:14px">${escapeHtml(value)}</td></tr>`).join("\n")}
 </table>
-<p style="margin:0 0 12px;color:#b0c0b7">They asked to speak to a person after the site could not help them.</p>
+<p style="margin:0 0 12px;color:#b0c0b7">${escapeHtml(lead)}</p>
+${payment ? `<p style="margin:0 0 12px;color:#b0c0b7">${escapeHtml(payment)}</p>` : ""}
 <p style="margin:0;color:#788c82;font-size:13px">Nothing has been sent to them. Replying to this is the whole hand-off.</p>
 </div></body></html>`;
 

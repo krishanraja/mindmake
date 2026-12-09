@@ -31,6 +31,7 @@ import DtdFeedback from "./pages/DtdFeedback";
 import Kits from "./pages/Kits";
 import KitDownload from "./pages/KitDownload";
 import WhoDecided from "./pages/WhoDecided";
+import Talk from "./pages/Talk";
 
 /**
  * The pages, rendered to HTML at build time.
@@ -80,6 +81,7 @@ function SiteRoutes() {
       <Route path="/terms" element={<Terms />} />
       <Route path="/alumni" element={<Alumni />} />
       <Route path="/feedback/dtd" element={<DtdFeedback />} />
+      <Route path="/talk" element={<Talk />} />
     </Routes>
   );
 }

@@ -36,6 +36,7 @@ import {
   personalReadIdempotencyKey,
   renderHandoffNotice,
   renderPersonalRead,
+  talkRefOf,
   type PersonalReadRequest,
   type Profile,
 } from "./core.ts";
@@ -308,18 +309,33 @@ async function handleHandoff(
   if (countError) console.error("[mindmake-personal-read] handoff count", countError.message);
   const alreadyToldToday = (count ?? 0) > 0;
 
-  const { error: storeError } = await supabase.from("mindmake_personal_reads").insert({
+  /* A direct Talk request (reason ask-direct, the Talk page behind
+     TALK_PRIMARY_MODE) carries the company, the call in one line, when it has
+     to be made and the door it came through, in the columns migration
+     20261210120000 adds. Every other handoff writes exactly what it did. */
+  const talk = parsed.talk;
+  const { data: stored, error: storeError } = await supabase.from("mindmake_personal_reads").insert({
     email: parsed.email,
     first_name: parsed.first_name,
     last_name: parsed.last_name,
     division: parsed.division,
     handoff_reason: parsed.reason,
-  });
+    ...(talk ? {
+      company_name: talk.company,
+      call_text: talk.call_text,
+      call_when: talk.call_when,
+      from_source: talk.from_source ?? null,
+      from_surface: talk.from_surface ?? null,
+      ask_ref: talk.ask_ref ?? null,
+      decision_ref: talk.decision_ref ?? null,
+    } : {}),
+  }).select("id").single();
   if (storeError) console.error("[mindmake-personal-read] handoff store", storeError.message);
+  const talkRef = talk && stored?.id ? await talkRefOf(String(stored.id)) : null;
 
   let notified = false;
   if (!alreadyToldToday) {
-    const notice = renderHandoffNotice(parsed);
+    const notice = renderHandoffNotice(parsed, talkRef);
     const result = await sendResendEmail(
       {
         from: config.from,

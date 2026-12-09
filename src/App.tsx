@@ -30,6 +30,7 @@ const AiBrain = preloadable(() => import("./pages/AiBrainLocked"));
 const Kits = preloadable(() => import("./pages/Kits"));
 const KitDownload = preloadable(() => import("./pages/KitDownload"));
 const WhoDecided = preloadable(() => import("./pages/WhoDecided"));
+const Talk = preloadable(() => import("./pages/Talk"));
 
 // The audit must start in a fresh document with third-party tags excluded.
 // This also covers programmatic navigation, not just clicks on native links.
@@ -74,6 +75,7 @@ const PAGE_CODE: ReadonlyArray<[RegExp, { preload: () => Promise<unknown> }]> = 
   [/^\/privacy\/?$/, Privacy],
   [/^\/terms\/?$/, Terms],
   [/^\/alumni\/?$/, Alumni],
+  [/^\/talk\/?$/, Talk],
   [/^\/feedback\/dtd\/?$/, DtdFeedback],
 ];
 const preloadPage = (pathname: string) => PAGE_CODE.find(([pattern]) => pattern.test(pathname))?.[1].preload();
@@ -301,6 +303,9 @@ function AppRoutes() {
             <Route path="/terms" element={<Terms />} />
             <Route path="/alumni" element={<Alumni />} />
             <Route path="/feedback/dtd" element={<DtdFeedback />} />
+            {/* The Talk door (DOOR_NAME in src/lib/offer.ts): unlisted, noindex and linked
+                from nowhere until the conversion path is ruled. */}
+            <Route path="/talk" element={<Talk />} />
 
             <Route path="/sprint" element={<ToStart />} />
             <Route path="/teardown" element={<ToStart />} />

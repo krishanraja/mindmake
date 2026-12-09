@@ -4,6 +4,7 @@ Allow: /answers
 Disallow: /api/
 Disallow: /admin/
 Disallow: /alumni
+Disallow: /talk
 Disallow: /feedback/
 Disallow: /test-email-flows.html
 
@@ -30,6 +31,7 @@ Allow: /answers
 Disallow: /api/
 Disallow: /admin/
 Disallow: /alumni
+Disallow: /talk
 Disallow: /feedback/
 Disallow: /test-email-flows.html
 

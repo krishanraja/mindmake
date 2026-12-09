@@ -36,6 +36,8 @@ import {
   personalReadIdempotencyKey,
   renderHandoffNotice,
   renderPersonalRead,
+  talkRefOf,
+  TALK_REASON,
   type PersonalReadRequest,
   type Profile,
 } from "./core.ts";
@@ -299,27 +301,47 @@ async function handleHandoff(
   allowed: string,
 ): Promise<Response> {
   const since = new Date(Date.now() - HANDOFF_NOTICE_WINDOW_MS).toISOString();
-  const { count, error: countError } = await supabase
+  /* A direct Talk request is counted only against earlier direct requests: a
+     dead end an hour before must not swallow the notice that carries the call
+     and its talk_ref, the only way the operator sees the payment line. */
+  const prior = supabase
     .from("mindmake_personal_reads")
     .select("id", { count: "exact", head: true })
     .eq("email", parsed.email)
-    .not("handoff_reason", "is", null)
     .gt("created_at", since);
+  const { count, error: countError } = parsed.reason === TALK_REASON
+    ? await prior.eq("handoff_reason", TALK_REASON)
+    : await prior.not("handoff_reason", "is", null);
   if (countError) console.error("[mindmake-personal-read] handoff count", countError.message);
   const alreadyToldToday = (count ?? 0) > 0;
 
-  const { error: storeError } = await supabase.from("mindmake_personal_reads").insert({
+  /* A direct Talk request (reason ask-direct, the Talk page behind
+     TALK_PRIMARY_MODE) carries the company, the call in one line, when it has
+     to be made and the door it came through, in the columns migration
+     20261210120000 adds. Every other handoff writes exactly what it did. */
+  const talk = parsed.talk;
+  const { data: stored, error: storeError } = await supabase.from("mindmake_personal_reads").insert({
     email: parsed.email,
     first_name: parsed.first_name,
     last_name: parsed.last_name,
     division: parsed.division,
     handoff_reason: parsed.reason,
-  });
+    ...(talk ? {
+      company_name: talk.company,
+      call_text: talk.call_text,
+      call_when: talk.call_when,
+      from_source: talk.from_source ?? null,
+      from_surface: talk.from_surface ?? null,
+      ask_ref: talk.ask_ref ?? null,
+      decision_ref: talk.decision_ref ?? null,
+    } : {}),
+  }).select("id").single();
   if (storeError) console.error("[mindmake-personal-read] handoff store", storeError.message);
+  const talkRef = talk && stored?.id ? await talkRefOf(String(stored.id)) : null;
 
   let notified = false;
   if (!alreadyToldToday) {
-    const notice = renderHandoffNotice(parsed);
+    const notice = renderHandoffNotice(parsed, talkRef);
     const result = await sendResendEmail(
       {
         from: config.from,

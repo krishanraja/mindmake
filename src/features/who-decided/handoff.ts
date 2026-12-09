@@ -1,4 +1,4 @@
-import { TALK_PRIMARY_MODE } from "@/lib/offer";
+import { TALK_PATH, TALK_PRIMARY_MODE } from "@/lib/offer";
 import type { LeadArrival } from "@/lib/arrival";
 
 /**
@@ -54,7 +54,7 @@ export type AuditHandoff =
 export function auditHandoff(mode: "brief" | "direct" = TALK_PRIMARY_MODE): AuditHandoff {
   if (mode === "direct") {
     const query = new URLSearchParams({ from: AUDIT_ARRIVAL.from, src: AUDIT_ARRIVAL.src! });
-    return { kind: "link", href: `/talk?${query.toString()}` };
+    return { kind: "link", href: `${TALK_PATH}?${query.toString()}` };
   }
   return { kind: "brief", arrival: AUDIT_ARRIVAL };
 }

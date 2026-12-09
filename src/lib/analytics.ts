@@ -28,7 +28,11 @@ export type MindmakeEvent =
   /* The "Instead of…" comparison on the two offer pages. */
   | "compare_pick"
   | "compare_board_open"
-  | "compare_nudge_open";
+  | "compare_nudge_open"
+  /* The Talk page (/talk): an arrival, with its door and surface only, and a
+     direct request sent from it. Never a ref, a name or anything typed. */
+  | "talk_open"
+  | "talk_request";
 
 type EventProps = Record<string, string | number | boolean>;
 

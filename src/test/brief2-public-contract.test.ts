@@ -44,6 +44,11 @@ const PUBLIC_SURFACES = [
   "src/components/ai-gtm/Unbroken.tsx",
   "src/pages/Contact.tsx",
   "src/pages/Alumni.tsx",
+  /* The Talk door (M3, 8 December 2026): the practice speaking; the name
+     reaches it only inside the clients' own quotes, from testimonials.ts. */
+  "src/pages/Talk.tsx",
+  "src/data/callRecordSample.ts",
+  "src/lib/talk.ts",
   "src/pages/Library.tsx",
   "src/pages/About.tsx",
   "src/pages/NewAgeLeadership.tsx",

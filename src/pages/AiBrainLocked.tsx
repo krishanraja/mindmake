@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
 import { LeadBrief } from "@/components/mindmake/LeadBrief";
 import { track } from "@/lib/analytics";
@@ -12,6 +13,9 @@ import { buildOnScroll } from "@/lib/scrollBuild";
 import "@/styles/mindmake.css";
 import "@/styles/product-pages.css";
 import { START_LABEL } from "@/lib/publicLinks";
+import { AI_BRAIN_OFFER_ON } from "@/lib/offer";
+import { callsHeading, talkRows } from "@/lib/talk";
+import { aiBrainArrivalOf } from "@/lib/arrival";
 import heroImage from "@/assets/films/aug2026/film-02-poster.jpg";
 import heroImageWebp from "@/assets/films/aug2026/film-02-poster.webp";
 import heroLoop from "@/assets/films/aug2026/film-02-loop.mp4";
@@ -71,12 +75,32 @@ const TRUTHS = [
   ["Preferences", "Keep control of what you share.", "Nothing is shared or reused without your say."],
 ] as const;
 
+/* The three calls paying buyers brought (M5), by DECISION_IDS, each with its
+   published quote. Shown only once Krish's material review turns
+   AI_BRAIN_OFFER_ON on. */
+function Calls() {
+  const rows = talkRows();
+  const heading = callsHeading();
+  return <div className="brain-calls" data-brain-calls>
+    {heading && <h3>{heading}</h3>}
+    <ul>{rows.map(({ id, entry, quote }) => <li key={id} data-call={id}>
+      <strong>{entry.heading}</strong>
+      <blockquote><p>&ldquo;{quote.text}&rdquo;</p></blockquote>
+      <small>{quote.name ? `${quote.name}, ${quote.role}` : quote.role}</small>
+    </li>)}</ul>
+  </div>;
+}
+
 function Passage({ part, children }: { part: string; children: ReactNode }) {
   return <div className="brain-passage" data-brain-part={part}>{children}</div>;
 }
 
 export default function AiBrainLocked() {
   const { briefOpen, briefJourneyKey, openBrief, closeBrief } = useLeadBriefHistory();
+  /* The door this visit came through, when the address names one; otherwise
+     every brief opened here says it came from /ai-brain (M5). */
+  const { search } = useLocation();
+  const arrival = useMemo(() => aiBrainArrivalOf(search), [search]);
   const start = () => openBrief("brain");
   const startFromHero = () => {
     track("scoping_request", { source: "hero", route: "brain" });
@@ -165,9 +189,9 @@ export default function AiBrainLocked() {
         </ol>
       </section>
       <div className="brain-passage" data-brain-part="Standards">
-        <ProductSprint door="brain" onStart={openBrief} />
+        <ProductSprint door="brain" onStart={openBrief} calls={AI_BRAIN_OFFER_ON ? <Calls /> : undefined} />
       </div>
     </div>
-    <LeadBrief open={briefOpen} onClose={closeBrief} route="brain" presentation="drawer" journeyKey={briefJourneyKey} />
+    <LeadBrief open={briefOpen} onClose={closeBrief} route="brain" presentation="drawer" journeyKey={briefJourneyKey} arrival={arrival} />
   </MindmakeShell>;
 }

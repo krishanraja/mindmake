@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Instrument } from "@/components/mindmake/Instrument";
 import { DetailsJourney, type Details, type PartialDetails } from "@/components/mindmake/journeys/DetailsJourney";
 import {
@@ -9,8 +9,21 @@ import {
   HANDOFF_DONE_TITLE,
   HANDOFF_LAST_RESORT,
   HANDOFF_TRIGGER,
+  TALK_CALL_HINT,
+  TALK_CALL_LABEL,
+  TALK_CALL_MISSING,
+  TALK_COMPANY_LABEL,
+  TALK_COMPANY_MISSING,
+  TALK_DIRECT_ACTION,
+  TALK_EMAIL_HINT,
+  TALK_WHEN,
+  TALK_WHEN_LEGEND,
+  TALK_WHEN_MISSING,
   type HandoffReason,
+  type TalkWhenId,
 } from "@/content/handoff";
+import type { TalkArrival } from "@/lib/arrival";
+import { TALK_CALL_MAX, TALK_COMPANY_MAX, talkRequestBody } from "@/lib/talk";
 import { track } from "@/lib/analytics";
 import { postPersonalRead } from "@/lib/personalReadClient";
 import { CONTACT_EMAIL } from "@/lib/publicLinks";
@@ -157,6 +170,110 @@ export function HumanHandoff({ reason, details, prefill, onRetry, retryLabel, as
           onSubmit={(person) => void request(person)}
         />
       )}
+
+      {sending === "failed" && (
+        <p className="mm-handoff-last" role="alert">
+          {HANDOFF_LAST_RESORT} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The direct mode: a leader bringing one call to a person, on purpose.
+ *
+ * Shown only on the Talk page, and only once TALK_PRIMARY_MODE is "direct"
+ * (src/lib/offer.ts), which waits on the conversion-path ruling. It is the
+ * same panel as the dead ends, the same form and the same promise: the
+ * visitor gets no email from it, the operator is told, and a person replies.
+ * The only things it asks beyond the four details are the company, the call in
+ * one line and when it has to be made.
+ */
+export function TalkDirect({ arrival }: { arrival: TalkArrival | null }) {
+  const id = useId();
+  const [company, setCompany] = useState("");
+  const [call, setCall] = useState("");
+  const [when, setWhen] = useState<TalkWhenId | "">("");
+  const [problem, setProblem] = useState("");
+  const [sending, setSending] = useState<Sending>("idle");
+
+  const request = async (person: Details) => {
+    if (!company.trim()) { setProblem(TALK_COMPANY_MISSING); return; }
+    if (!call.trim()) { setProblem(TALK_CALL_MISSING); return; }
+    if (!when) { setProblem(TALK_WHEN_MISSING); return; }
+    setProblem("");
+    setSending("sending");
+    try {
+      const response = await postPersonalRead(talkRequestBody(person, { company, call, when }, arrival));
+      if (!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      if (data?.status !== "received") throw new Error("not-received");
+      setSending("sent");
+      track("talk_request", { from: arrival?.from ?? "talk" });
+    } catch {
+      setSending("failed");
+    }
+  };
+
+  if (sending === "sent") {
+    return (
+      <div className="mm-handoff is-done" role="status">
+        <Instrument kind="flap" />
+        <p className="mm-handoff-sorry">{HANDOFF_DONE_TITLE}</p>
+        <p className="mm-handoff-aside">{HANDOFF_DONE_BODY}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mm-handoff">
+      <DetailsJourney
+        action={TALK_DIRECT_ACTION}
+        busy={sending === "sending"}
+        busyLabel={HANDOFF_ACTION_BUSY}
+        emailHint={TALK_EMAIL_HINT}
+        onSubmit={(person) => void request(person)}
+      >
+        <p className="mm-details-field">
+          <label htmlFor={`${id}-company`}>{TALK_COMPANY_LABEL}</label>
+          <input
+            id={`${id}-company`}
+            autoComplete="organization"
+            maxLength={TALK_COMPANY_MAX}
+            value={company}
+            onChange={(event) => { setCompany(event.target.value); setProblem(""); }}
+          />
+        </p>
+        <p className="mm-details-field">
+          <label htmlFor={`${id}-call`}>{TALK_CALL_LABEL}</label>
+          <input
+            id={`${id}-call`}
+            maxLength={TALK_CALL_MAX}
+            aria-describedby={`${id}-call-hint`}
+            value={call}
+            onChange={(event) => { setCall(event.target.value); setProblem(""); }}
+          />
+          <small id={`${id}-call-hint`}>{TALK_CALL_HINT}</small>
+        </p>
+        <fieldset className="mm-details-field mm-details-divisions">
+          <legend>{TALK_WHEN_LEGEND}</legend>
+          <div className="mm-qchips">
+            {TALK_WHEN.map((entry) => (
+              <button
+                key={entry.id}
+                className="mm-qchip"
+                type="button"
+                aria-pressed={when === entry.id}
+                onClick={() => { setWhen(entry.id); setProblem(""); }}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {problem && <div className="mm-journey-error" role="alert"><p>{problem}</p></div>}
+      </DetailsJourney>
 
       {sending === "failed" && (
         <p className="mm-handoff-last" role="alert">

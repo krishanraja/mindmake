@@ -92,6 +92,7 @@ const staticRouteModules = {
   "/feedback/dtd": "src/pages/DtdFeedback.tsx",
   "/alumni": "src/pages/Alumni.tsx",
   "/measure-your-ai-judgement": "src/pages/WhoDecided.tsx",
+  "/talk": "src/pages/Talk.tsx",
 };
 const unmappedStaticRoutes = staticPages.map((page) => page.path).filter((path) => !(path in staticRouteModules));
 if (unmappedStaticRoutes.length) {
@@ -180,7 +181,7 @@ const pages = [...staticPages, ...articlePages, ...answerPages];
    first paint is the page itself. Without this the host served them the
    prerendered homepage, which painted the homepage, hydrated on the wrong
    route and then swapped (reported on /feedback/dtd, 2026-11-02). */
-const unlistedPages = [{ path: "/feedback/dtd" }, { path: "/alumni" }, { path: "/measure-your-ai-judgement" }, { path: "/brain-modules/download" },
+const unlistedPages = [{ path: "/feedback/dtd" }, { path: "/alumni" }, { path: "/measure-your-ai-judgement" }, { path: "/talk" }, { path: "/brain-modules/download" },
   { path: "/brain-modules" }, ...builtKits.map(kit => ({ path: `/brain-modules/${kit.slug}` })),
 ];
 

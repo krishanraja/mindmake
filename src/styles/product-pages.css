@@ -270,8 +270,8 @@
 .sprint-trace { --trace-lh: 20px; }
 .sprint-name { margin: 0; color: var(--mm-mint); font: 500 13px/var(--trace-lh) var(--mm-mono); letter-spacing: .02em; }
 .sprint-trace .mm-trace-row { padding-bottom: 20px; }
-.sprint-weeks small { display: block; color: var(--mm-mint); font: 500 13px/var(--trace-lh) var(--mm-mono); }
-.sprint-weeks .mm-trace-text { display: block; margin-top: 4px; font: 400 20px/1.32 var(--mm-serif); color: var(--mm-tx); text-wrap: pretty; }
+.sprint-weeks small, .sprint-first small { display: block; color: var(--mm-mint); font: 500 13px/var(--trace-lh) var(--mm-mono); }
+.sprint-weeks .mm-trace-text, .sprint-first .mm-trace-text { display: block; margin-top: 4px; font: 400 20px/1.32 var(--mm-serif); color: var(--mm-tx); text-wrap: pretty; }
 .sprint-weeks li:last-child { --trace-next: var(--receipt-lh); }
 .sprint-trace { --receipt-lh: 30px; }
 .mm-trace-end { --trace-lh: var(--receipt-lh); padding-bottom: 0; }
@@ -279,6 +279,22 @@
 .product-page .mm-trace-end h3 { margin: 0; font: 500 26px/var(--receipt-lh) var(--mm-serif); letter-spacing: -.01em; }
 .mm-trace-end p { margin: 4px 0 0; color: var(--mm-tx2); font: 400 18px/1.42 var(--mm-serif); text-wrap: pretty; }
 .sprint .mm-trace + .product-actions { margin-top: 22px; }
+/* The three calls (M5), under the thread and above the close: each call's
+   headline, then its quote and who said it. Off until AI_BRAIN_OFFER_ON. */
+.brain-calls { margin-top: 30px; }
+.product-page .brain-calls h3 { margin: 0 0 14px; color: var(--mm-mint); font: 500 13px/1.5 var(--mm-mono); letter-spacing: .02em; text-wrap: balance; }
+.brain-calls ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.brain-calls li { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--mm-seam); }
+.brain-calls strong { font: 500 19px/1.3 var(--mm-serif); color: var(--mm-tx); text-wrap: pretty; }
+.brain-calls blockquote { margin: 0; }
+.brain-calls blockquote p { margin: 0; font: italic 400 17px/1.42 var(--mm-serif); color: var(--mm-tx2); text-wrap: pretty; }
+.brain-calls small { color: var(--mm-tx2); font: 500 12px/1.5 var(--mm-mono); text-wrap: pretty; }
+.brain-calls ~ .product-actions { margin-top: 22px; }
+@media (min-width: 1024px) {
+  .brain-calls ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brain-calls strong { font-size: 17px; }
+  .brain-calls blockquote p { font-size: 16px; }
+}
 /* Beside the brain on a desktop each week reads on one line, its label in
    the thread's margin, which keeps the Sprint within one screen. */
 @media (min-width: 1024px) {

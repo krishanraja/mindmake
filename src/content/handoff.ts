@@ -91,3 +91,35 @@ export const HANDOFF_LAST_RESORT =
 
 /** The quiet way in, where the panel would otherwise interrupt a live form. */
 export const HANDOFF_TRIGGER = "Or ask a person to look at this";
+
+/*
+ * The direct Talk form, the Talk page's action once the conversion path is
+ * ruled (TALK_PRIMARY_MODE in src/lib/offer.ts). It is not a dead
+ * end, so it is not one of the reasons above: it is a leader asking for a
+ * person on purpose, sent as a handoff with its own reason. Until the ruling
+ * none of these words is on a page.
+ */
+
+/** The reason the edge function stores it under. Not a dead end. */
+export const TALK_DIRECT_REASON = "ask-direct";
+
+export const TALK_DIRECT_ACTION = "Talk it through with us";
+export const TALK_COMPANY_LABEL = "Company";
+export const TALK_CALL_LABEL = "The call, in one line";
+export const TALK_CALL_HINT = "One sentence is enough. We read it before we reply.";
+export const TALK_WHEN_LEGEND = "When does it have to be made?";
+export const TALK_EMAIL_HINT = "Where we reply.";
+
+/** When the call has to be made. The ids are the edge function's allowlist,
+ *  and src/test/talk-request.test.ts holds the two identical. */
+export const TALK_WHEN = [
+  { id: "this-week", label: "This week" },
+  { id: "this-month", label: "This month" },
+  { id: "this-quarter", label: "This quarter" },
+  { id: "no-date", label: "No date yet" },
+] as const;
+export type TalkWhenId = typeof TALK_WHEN[number]["id"];
+
+export const TALK_COMPANY_MISSING = "We need the company to know who we are replying to.";
+export const TALK_CALL_MISSING = "We need the call in a line to know who should reply.";
+export const TALK_WHEN_MISSING = "Pick when it has to be made.";

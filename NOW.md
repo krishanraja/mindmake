@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-06
-head: adaa292a
+as_of: 2026-12-09
+head: 0d2d382b
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,15 +49,14 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-06)
+## Where it is right now (as of 2026-12-09)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
 The approved R3 homepage and companion surfaces are live at https://mindmake.co.
 The canonical live deployment, rollback, backend versions and evidence limits
 are in [06_CURRENT_STATE.md](project-documentation/06_CURRENT_STATE.md).
-Do not repeat deployment journals here. History lives only in
-[history/LOG.md](project-documentation/history/LOG.md).
+History lives only in [history/LOG.md](project-documentation/history/LOG.md).
 
 Keep the accepted composition, copy, imagery, controls and responsive choices.
 Since 2 December 2026 (Krish) the homepage between the R3 opening and the footer runs the eras, "What AI without a
@@ -82,11 +81,26 @@ persistence, one due follow-up and a downloaded brief) is from 24 September
 2026; a code confirmed by a person since the 26 October function deploy is not
 yet recorded. That proof is not permission for additional sends.
 
-A live discoverability readback on 26 October 2026 passed on all 36 routes and
-42 metadata assets.
+Wave 1 of the 8 December ecosystem plan is merged to main (#381, `0d2d382b`):
+`src/lib/offer.ts` is the one home for the Talk door's name (AI Chief of Staff),
+the offer names, the buyer line and the cadence, and `/.well-known/offer.json`
+is built from it with `buyer_line` null until Krish rules it public. The brief
+asks for the leader's name and part of the business and keeps the door they came
+from. The day-14 email names the lead's company and chosen pressure and no
+longer promises a price. Every switch is off (`AUDIT_HANDOFF_ON`,
+`AUDIT_READ_LINE_ON`, `TALK_PRIMARY_MODE` "brief"). Unverified here: whether the
+two migrations are applied and the edge functions deployed (see Waiting).
 
 ## What changed recently
 
+- 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). The offer's words
+  now live in one constant, and `one-offer.test.ts` "was red on main (10 of 21)"
+  until a stale "289 automated tests and 355 simulated edge cases" claim, which
+  no release record shows (the record shows 146 tests), and the retired
+  publication names went. The day-14 email dropped "a fixed price agreed up
+  front". An independent review found nine defects, all fixed. "AI Chief of
+  Staff" returns as the Talk door's name (Ruling, Krish, 2026-12-08), and one
+  buyer now serves all three doors.
 - 2026-12-05: homepage sheets rise into place on a spring and the hero turns row by
   row (#376). Then Krish, on his phone: "The hero text doesn't change within 3 sec
   of page load, and the video doesn't play." The film gate refused any connection
@@ -100,39 +114,23 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
   Center's trend store, with a backfill mode (max 10 days a request) and a new
   `brief-pressure-counts` function (#372, #375). Suspected, not proven, as the
   cause of the empty table: that Supabase project is not reachable from the
-  session's connector. Written, not deployed or applied; see Next.
+  session's connector. Written, not deployed or applied.
 - 2026-12-02 to 12-03: one journey, homepage to `/ai-brain` to the brief or the
   publication; "What AI is doing to your judgement."; the hero keeps one door.
   Krish: "There should be literally only one journey possible for the user now."
   (#362 to #371). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
 - 2026-12-01: the two unlisted AI Brain rooms are link-only; the homepage exit
   offer fires only on a sustained desktop mouse departure (#356 to #361).
-- 2026-11-28: the ways cards, `/case-studies` and `/ai-gtm` retired, one door,
-  `/ai-brain` rebuilt with its film and the 3D brain.
-- 2026-11-25 to 26: the creative repositioning (PRs #337 to #343, merge
-  `19c81d25` on 26 November) is live. New headline, audience, door names and
-  copy across `/`, `/ai-brain` and `/ai-gtm`; stories grouped by six wishes
-  with twelve labelled examples; one motion system; the cookie notice docks under the masthead on phones again
-  (Krish's 24 October ruling). Browser verification on main passed in Chromium,
-  Firefox and WebKit (run 45755491040 on `19c81d25`). Detail:
-  [06_CURRENT_STATE.md](project-documentation/06_CURRENT_STATE.md).
 
 ## What is next and what is waiting on Krish
 
 - Brain modules, 20 November: live and on sale at mindmake.co/brain-modules
-  ($59 one-off, eight modules, Claude Desktop only, ticked before buying).
-  Checkout takes every payment method; `MAKEMYMINDUP` (one free module) and
-  `MAKEMYMINDUP-FOREVER` (every module) are permanent codes for the member's
-  own address. Membership is read live from Stripe's Substack subscriptions
-  (founding or paid) with `kit_members` as override; Krish's four addresses are
-  unlimited. After paying: thank-you page, designed receipt email, one-click
-  install page (`/brain-modules/download`, a `.mcpb` the buyer opens in Claude
-  Desktop). Lead magnets: "Measure your AI judgement" and the brain modules,
-  both on `/2-minute-ai-upgrade-toolkit`. Merged and deployed; not yet proven by
-  a real card purchase, a clean-machine install, or the Substack welcome emails
-  (Cowork). Held claims for brand-new members need a manual `kits-members`
-  recheck until a scheduled one is built. The module code lives in the private
-  mindmake-kits repository. Detail: `now-notes/2026-11-20-brain-modules-live.md`.
+  ($59 one-off, eight modules, Claude Desktop only). `MAKEMYMINDUP` and
+  `MAKEMYMINDUP-FOREVER` are permanent member codes; membership is read live
+  from Stripe's Substack subscriptions with `kit_members` as override. Merged
+  and deployed; not yet proven by a real card purchase, a clean-machine install
+  or the Substack welcome emails. Held claims for new members need a manual
+  `kits-members` recheck. Detail: `now-notes/2026-11-20-brain-modules-live.md`.
 
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The
   owner's exception covered the 24 September 2026 release only; every release
@@ -140,32 +138,32 @@ A live discoverability readback on 26 October 2026 passed on all 36 routes and
 - Search-console ownership, indexing, ranking and AI citation outcomes are not
   established by technical checks. Require fresh evidence for those claims.
 - Dependency advisories remain upgrade work, not a clean audit.
-- The 4000+ attendance count Krish approved on 26 September 2026
-  (`04_PROOF.md`) still needs its section 6 evidence trail compiled before the
-  figure is used anywhere beyond the approved line above the brand grid on
-  `/case-studies`.
+- The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence
+  trail compiled before it is used beyond the approved brand-grid line.
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Closeout notes up to 5 December are folded here; earlier detail is in git
+- Closeout notes up to 9 December are folded here; earlier detail is in git
   history under `now-notes/`.
-- Waiting on Krish (2026-12-05): deploy `aa-price-snapshot` and
+- Waiting on Krish (2026-12-09), each in his own words in
+  `now-notes/2026-12-08-ecosystem-wave1.md` (19 items): apply migrations
+  `20261208120000_mindmake_lead_inbound.sql` and
+  `20261209120000_follow_up_brief_ref.sql`; deploy `submit-mindmake-brief`,
+  `send-follow-ups`, `kits-webhook` and `kits-members`; rule the buyer line,
+  conversion path, reply promise, first-session terms and day-14 and audit
+  words; one brief confirmed on his phone; a rendered mock of the corroborated
+  company read and one name for the lead-brief deliverable
+  (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`).
+- Also waiting (2026-12-05): deploy `aa-price-snapshot` and
   `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
   once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
-- Next: Change 3, the brief names one thing AI could carry in the reader's
-  own week, shown rendered before it is built
-  ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
-- Waiting on Krish: a rendered mock of the corroborated company read and one
-  name for the lead-brief deliverable, before that second release is built
-  (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001` in the feedback
-  ledger), and one brief started and confirmed on a phone, the end-to-end
-  proof of the 26 October deploy. The code of 14:33 UTC that day came from a
-  speed test, not a brief, and expired unused. Also: confirm a fresh SendLinks
-  link opens at `https://mindmake.co/l/<link>` on his phone.
+- Next: Krish decides the wave 1 asks above; then Change 3, the brief names one
+  thing AI could carry in the reader's own week, shown rendered before it is
+  built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-01): holds.
+- North Star check (2026-12-09): holds.
 
 ## Read next
 

@@ -5,6 +5,12 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-09: docs steward reconciliation
+
+- Re-stamped `NOW.md` to head `0d2d382b`. Six closeout notes of 8 and 9 December (wave 1: M2 offer constant, door name, M4 lead inbound, M6 audit, M7 day-14 email and Read line, the wave summary) were still in `now-notes/` and are summarised in `NOW.md`; the notes stay in the tree for the fold.
+- rolled from NOW.md: 2026-11-28, the ways cards, `/case-studies` and `/ai-gtm` retired, one door, `/ai-brain` rebuilt with its film and the 3D brain.
+- rolled from NOW.md: 2026-11-25 to 26, the creative repositioning (PRs #337 to #343, merge `19c81d25` on 26 November) is live: new headline, audience, door names and copy across `/`, `/ai-brain` and `/ai-gtm`; stories grouped by six wishes with twelve labelled examples; one motion system; the cookie notice docks under the masthead on phones again (Krish's 24 October ruling). Browser verification on main passed in Chromium, Firefox and WebKit (run 45755491040 on `19c81d25`).
+
 ## 2026-12-08: one home for the offer's words, the Talk door's name and the buyer
 
 - Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement. 01_CANON.md's line that "Chief of staff" is retired across all public copy is superseded; it now retires the phrase only as a description of what AI or Mindmake does.

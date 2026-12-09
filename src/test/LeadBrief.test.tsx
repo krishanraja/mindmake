@@ -1238,6 +1238,17 @@ describe("the analytics question inside the brief", () => {
     expect(document.querySelector(".mm-cookie-notice")).toBeNull();
   });
 
+  it("is not asked on the private judgement audit, where no tag ever loads (M6)", () => {
+    window.mmPrivateAuditDocument = true;
+    try {
+      render(<LeadBrief open onClose={() => undefined} route="brain" />);
+      expect(screen.queryByText("Can we use analytics cookies on your visit?")).toBeNull();
+      expect(localStorage.getItem("mindmake_consent")).toBeNull();
+    } finally {
+      delete window.mmPrivateAuditDocument;
+    }
+  });
+
   it("is not asked again once a choice is stored", () => {
     localStorage.setItem("mindmake_consent", "essential");
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);

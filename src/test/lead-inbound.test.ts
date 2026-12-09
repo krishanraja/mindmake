@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery";
-import { ARRIVAL_REF_PATTERN, ARRIVAL_SOURCES, parseArrival } from "@/lib/arrival";
+import { ARRIVAL_REF_PATTERN, ARRIVAL_SOURCES, ARRIVAL_SRC_PATTERN, parseArrival } from "@/lib/arrival";
 import { DIVISION_IDS } from "@/lib/workEmail";
 import {
   ARRIVAL_REF_PATTERN as SERVER_REF_PATTERN,
   ARRIVAL_SOURCES as SERVER_SOURCES,
+  ARRIVAL_SRC_PATTERN as SERVER_SRC_PATTERN,
   DIVISION_LABELS,
   parseMindmakeBriefRequest,
 } from "../../supabase/functions/submit-mindmake-brief/core";
@@ -60,11 +61,14 @@ describe("the brief request carries the leader and the door", () => {
     expect(parseArrival("ask", "ana@example.com")).toEqual({ from: "ask" });
     expect(parseArrival("linkedin", "abcd")).toBeNull();
     expect(parseArrival(undefined)).toBeNull();
+    expect(parseArrival("mm", undefined, "audit")).toEqual({ from: "mm", src: "audit" });
+    expect(parseArrival("mm", undefined, "My decision")).toEqual({ from: "mm" });
   });
 
   it("holds the same allowlists in the browser, the function and the table", () => {
     expect([...ARRIVAL_SOURCES]).toEqual([...SERVER_SOURCES]);
     expect(ARRIVAL_REF_PATTERN.source).toBe(SERVER_REF_PATTERN.source);
+    expect(ARRIVAL_SRC_PATTERN.source).toBe(SERVER_SRC_PATTERN.source);
     expect(Object.keys(DIVISION_LABELS)).toEqual([...DIVISION_IDS]);
     const sql = read(MIGRATION);
     expect(sql).toContain("from_source in ('ask', 'ctrl', 'mm')");
@@ -92,7 +96,7 @@ describe("the lead inbound read", () => {
     );
     const strip = (text: string) => fn(text)
       .split("\n")
-      .filter((line) => !/first_name|last_name|division|from_source|from_ref|talk_ref|coalesce\($|private\.mindmake_talk_ref\(p_payload|^\s+\),$/.test(line))
+      .filter((line) => !/first_name|last_name|division|from_source|from_ref|from_surface|talk_ref|coalesce\($|private\.mindmake_talk_ref\(p_payload|^\s+\),$/.test(line))
       .join("\n");
     expect(strip(sql)).toBe(strip(placement));
   });

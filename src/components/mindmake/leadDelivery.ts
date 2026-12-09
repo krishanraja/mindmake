@@ -53,7 +53,8 @@ export interface MindmakeBriefRequestV2 {
   /* Who the brief is for, from step 2. Sent only when all three were given. */
   leader?: BriefLeader;
   /* The door the visit came through when it was not the brief itself, with
-     its one opaque ref (src/lib/arrival.ts). Omitted for the brief. */
+     its one opaque ref and its surface (src/lib/arrival.ts). Omitted for the
+     brief. */
   arrival?: LeadArrival;
 }
 
@@ -150,7 +151,11 @@ export const buildMindmakeBriefRequestV2 = ({
   website: "",
   ...(placement ? { placement: { source: placement.source, medium: placement.medium } } : {}),
   ...(completeLeader(leader) ? { leader: completeLeader(leader)! } : {}),
-  ...(arrival ? { arrival: arrival.ref ? { from: arrival.from, ref: arrival.ref } : { from: arrival.from } } : {}),
+  ...(arrival ? { arrival: {
+    from: arrival.from,
+    ...(arrival.ref ? { ref: arrival.ref } : {}),
+    ...(arrival.src ? { src: arrival.src } : {}),
+  } } : {}),
 });
 
 /* The leader as the server accepts it: both names trimmed to 80 characters

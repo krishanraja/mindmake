@@ -674,7 +674,9 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       setAnalyticsAsk(null);
       return;
     }
-    setAnalyticsAsk(consentStored() ? null : "ask");
+    /* The judgement audit is a private document: index.html loads no tag
+       there, so it never asks a question it cannot honour (M6). */
+    setAnalyticsAsk(consentStored() || window.mmPrivateAuditDocument ? null : "ask");
     setBriefOpen(true);
     return () => setBriefOpen(false);
   }, [open]);

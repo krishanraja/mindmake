@@ -190,10 +190,14 @@ export const ARRIVAL_SOURCES = ["ask", "ctrl", "mm"] as const;
 export type ArrivalSource = (typeof ARRIVAL_SOURCES)[number];
 /** An opaque id only: letters, digits, hyphen and underscore. */
 export const ARRIVAL_REF_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
+/** The surface of that door (`src=`, such as `audit`): a short lowercase
+ *  slug, never free text. The table's CHECK constraint holds the same. */
+export const ARRIVAL_SRC_PATTERN = /^[a-z][a-z0-9-]{1,31}$/;
 
 export interface BriefArrival {
   from: ArrivalSource;
   ref?: string;
+  src?: string;
 }
 
 /** The ref a payment link carries for a brief (`talk_ref` in its metadata),
@@ -525,10 +529,11 @@ const parseLeader = (value: unknown, issues: string[]): BriefLeader | undefined 
   return { firstName, lastName, division };
 };
 
-/** Validate the optional arrival: a known door and, at most, one opaque ref. */
+/** Validate the optional arrival: a known door and, at most, one opaque ref
+ *  and one surface slug. */
 const parseArrival = (value: unknown, issues: string[]): BriefArrival | undefined => {
   if (value === undefined) return undefined;
-  if (!exactKeys(value, ["from"], "arrival", issues, ["ref"])) return undefined;
+  if (!exactKeys(value, ["from"], "arrival", issues, ["ref", "src"])) return undefined;
   const record = value as Record<string, unknown>;
   const from = enumField(record.from, ARRIVAL_SOURCES, "arrival.from", issues);
   let ref: string | undefined;
@@ -536,8 +541,13 @@ const parseArrival = (value: unknown, issues: string[]): BriefArrival | undefine
     if (typeof record.ref !== "string" || !ARRIVAL_REF_PATTERN.test(record.ref)) issues.push("arrival.ref is not valid");
     else ref = record.ref;
   }
+  let src: string | undefined;
+  if (record.src !== undefined) {
+    if (typeof record.src !== "string" || !ARRIVAL_SRC_PATTERN.test(record.src)) issues.push("arrival.src is not valid");
+    else src = record.src;
+  }
   if (issues.some((issue) => issue.startsWith("arrival"))) return undefined;
-  return ref ? { from, ref } : { from };
+  return { from, ...(ref ? { ref } : {}), ...(src ? { src } : {}) };
 };
 
 /** Validate the optional placement tag. Anything but the engine's exact shape
@@ -926,10 +936,12 @@ const ARRIVAL_WORDS: Record<ArrivalSource | "brief", string> = {
   brief: "The brief on mindmake.co.",
 };
 
-/** Where the visit came from, in words, with its ref when it carried one. */
+/** Where the visit came from, in words, with its surface and its ref when it
+ *  carried them. */
 export const arrivalLine = (arrival: BriefArrival | undefined): string => {
   const words = ARRIVAL_WORDS[arrival?.from ?? "brief"];
-  return arrival?.ref ? `${words} Ref ${arrival.ref}.` : words;
+  const surface = arrival?.src ? ` Page: ${arrival.src}.` : "";
+  return arrival?.ref ? `${words}${surface} Ref ${arrival.ref}.` : `${words}${surface}`;
 };
 
 /** What to put on a payment link so Control Center reads it as paid. */

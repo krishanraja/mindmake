@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
 import { FACTS, LEVELS, THESIS, type DecisionRead } from "./audit";
 import { CompoundingExample } from "./CompoundingExample";
+import { ANSWERS_STAY, BRING_BUTTON, BRING_WITH, BRING_WITHOUT, type AuditHandoff } from "./handoff";
 
 const chapters = ["Your decision", "Your AI brain", "What compounds"] as const;
 
@@ -43,9 +44,29 @@ type Props = {
   heading: RefObject<HTMLHeadingElement>;
   onRevise: () => void;
   onClear: () => void;
+  /** M6, while its switch is on: the close brings the reader's decision to
+      us instead of starting a fresh brief. Absent, the locked close stands. */
+  bring?: { handoff: AuditHandoff; decision: string | null; onBrief: () => void } | null;
 };
 
-export function DecisionResults({ read, heading, onRevise, onClear }: Props) {
+/** The locked close, or the M6 close that brings the reader's decision. */
+function Close({ bring }: { bring: Props["bring"] }) {
+  if (!bring) return <div className="wd-brief-offer">
+    <p>Build your AI brain around a decision you make often. Your brief starts fresh and your audit answers stay here.</p>
+    <a className="wd-next" data-mm-primary data-mm-native href="/?start=1">Start your brief <ArrowRight size={19} aria-hidden="true" /></a>
+  </div>;
+  const { handoff, decision, onBrief } = bring;
+  const label = <>{BRING_BUTTON} <ArrowRight size={19} aria-hidden="true" /></>;
+  return <div className="wd-brief-offer">
+    {decision && <p className="wd-decision-named">“{decision}”</p>}
+    <p>{decision ? BRING_WITH : BRING_WITHOUT} {ANSWERS_STAY}</p>
+    {handoff.kind === "brief"
+      ? <button type="button" className="wd-next" data-mm-primary onClick={onBrief}>{label}</button>
+      : <a className="wd-next" data-mm-primary data-mm-native href={handoff.href}>{label}</a>}
+  </div>;
+}
+
+export function DecisionResults({ read, heading, onRevise, onClear, bring }: Props) {
   const [chapter, setChapter] = useState(0);
   const [rate, setRate] = useState(10);
   const [weeks, setWeeks] = useState(13);
@@ -112,10 +133,7 @@ export function DecisionResults({ read, heading, onRevise, onClear }: Props) {
         ? <button className="wd-next" type="button" onClick={() => go(chapter + 1)}>
             {chapter === 0 ? "Turn this into an AI brain rule" : "See how the gains add up"} <ArrowRight size={19} aria-hidden="true" />
           </button>
-        : <div className="wd-brief-offer">
-            <p>Build your AI brain around a decision you make often. Your brief starts fresh and your audit answers stay here.</p>
-            <a className="wd-next" data-mm-primary data-mm-native href="/?start=1">Start your brief <ArrowRight size={19} aria-hidden="true" /></a>
-          </div>}
+        : <Close bring={bring} />}
       {chapter > 0 && <button type="button" className="wd-previous" onClick={() => go(chapter - 1)}>
         <ArrowLeft size={15} aria-hidden="true" /> Back to {chapter === 2 ? "your AI brain" : "your decision"}
       </button>}

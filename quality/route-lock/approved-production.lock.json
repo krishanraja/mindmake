@@ -139,7 +139,7 @@
     "src/components/leadership-chapters/storyFinder.ts": "61be70c21b7dc830a9b16f27e4fcd28610500a7ee93698e3434808844126f862",
     "src/components/mindmake/BrainStage.tsx": "a010d4b81b0ba7af564437fcb3462a3d98d132fd20726fc2706569e6405cc323",
     "src/components/mindmake/JourneyEnd.tsx": "9c3fff020ef137e705b5bdc98ffc5f5ce1dbace4c717c551788198df7b35cc6f",
-    "src/components/mindmake/LeadBrief.tsx": "7e3c494ae587be8ec9858d8f92e086578b5b2d3c484d3dd12d2db427084f5e13",
+    "src/components/mindmake/LeadBrief.tsx": "375d32c005c77cc188c4bc45208a0fedbb296c5df18a6abab081a800a02e0a50",
     "src/components/mindmake/LiquidBrain.tsx": "a5ce2d4beada125f21326664e01511794029477da277e5ed61e9e2039155ef98",
     "src/components/mindmake/MindmakeShell.tsx": "9a9a6210b4da18000b83bdad841e0bf24e0e5449402870e0e654964fcbfe4e19",
     "src/components/mindmake/PairingBridge.tsx": "0e258356d98d81c81b5b69117de13e51d09a9adc1c15c21b4f91e1c92d89d426",
@@ -207,7 +207,7 @@
     "src/test/seo-navigation.test.tsx": "df5fdc636cde34d682bec1b9ed80d5e4e47d412e8ca4af8d64bac2719722bb15",
     "src/test/seo-prerender.test.tsx": "06d41cda8cfb44a845cc8e6932d0c846224d6e4ac29069a87aac12c576e32443",
     "src/test/use-case-parity.test.ts": "5e2cb36b0fb6cafc2c445a37c5ddf004163239ae8b54be631c3458d09e68ec9a",
-    "supabase/functions/submit-mindmake-brief/core.ts": "8d418c09a7cc2c5cc8f9bc77b2e65b4bdeb79b3a822c662e6de09951f4309939",
+    "supabase/functions/submit-mindmake-brief/core.ts": "6d1174ca3f04807fe7be3faa9670a747e28a7e77701b81fd221f7f796d7024bb",
     "supabase/functions/submit-mindmake-brief/core_test.ts": "402bd774ef0ec4bf2359720b228cd24ab611e28806fbe77a66847df9ca4c1971",
     "vercel.json": "c4e04b7091d66d361939959cd05089f6a0a75004e738ff0513e85dd4958e2a49",
     "vite.config.ts": "025dce05e5d03f86929ac84c9878a910740e6da4d40c88c08a8d3f433eb364a2"

@@ -3,16 +3,31 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { FACTS, LEVELS, STEPS, SUBTITLE, THESIS, readDecision } from "@/features/who-decided/audit";
+import {
+  ANSWERS_STAY, AUDIT_ARRIVAL, AUDIT_HANDOFF_ON, BRING_BUTTON, BRING_WITH, BRING_WITHOUT,
+  DECISION_HINT, DECISION_QUESTION, auditHandoff, cleanDecision,
+} from "@/features/who-decided/handoff";
+import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery";
+import { TALK_PRIMARY_MODE } from "@/lib/offer";
+import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest } from "../../supabase/functions/submit-mindmake-brief/core";
 import WhoDecided from "@/pages/WhoDecided";
+
+/* The brief is mocked here: these tests read what the audit hands it. The
+   brief's own behaviour is LeadBrief.test.tsx's. */
+vi.mock("@/components/mindmake/LeadBrief", () => ({
+  LeadBrief: (props: { open: boolean; route?: string; initialContext?: string; arrival?: unknown }) => props.open
+    ? <div data-testid="lead-brief" data-route={props.route} data-context={props.initialContext ?? ""} data-arrival={JSON.stringify(props.arrival ?? null)} />
+    : null,
+}));
 
 const source = (path: string) => readFileSync(path, "utf8");
 
 const choices = [2, 1, 0, 2, 2, 1];
 afterEach(cleanup);
 
-function openAudit() {
+function openAudit(handoff?: boolean) {
   Element.prototype.scrollIntoView = vi.fn();
-  render(<MemoryRouter initialEntries={["/measure-your-ai-judgement"]}><WhoDecided /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={["/measure-your-ai-judgement"]}>{handoff === undefined ? <WhoDecided /> : <WhoDecided handoff={handoff} />}</MemoryRouter>);
   return within(screen.getByRole("article"));
 }
 
@@ -54,7 +69,7 @@ describe("Measure your AI judgement evidence, never a score", () => {
   });
 
   it("has no answer transport, persistence, tracking or form submission in the audit module", () => {
-    for (const path of ["src/features/who-decided/audit.ts", "src/pages/WhoDecided.tsx", "src/features/who-decided/DecisionResults.tsx", "src/features/who-decided/CompoundingExample.tsx"]) {
+    for (const path of ["src/features/who-decided/audit.ts", "src/pages/WhoDecided.tsx", "src/features/who-decided/DecisionResults.tsx", "src/features/who-decided/CompoundingExample.tsx", "src/features/who-decided/handoff.ts"]) {
       expect(source(path)).not.toMatch(/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|supabase|track|gtag|plausible)\b|<form\b|document\.cookie/);
     }
     expect(source("scripts/lib/pages.mjs")).not.toContain("/measure-your-ai-judgement");
@@ -174,5 +189,100 @@ describe("Measure your AI judgement evidence, never a score", () => {
       "Consultants given AI on a task beyond what it could do were 19 percentage points less likely to get it right.",
       "Knowledge workers who trusted AI more reported thinking less critically; those more confident in their own judgement thought more critically.",
     ]);
+  });
+});
+
+/* M6 (plan approved by Krish, 8 December 2026): the audit asks which decision
+   is being measured, and its close brings that decision to us, recorded on
+   the brief as from=mm and src=audit. Behind AUDIT_HANDOFF_ON, off until Krish
+   approves the copy on the rendered change (the 18 November lock). */
+describe("bringing the measured decision to us (M6, behind its switch)", () => {
+  function finish(audit: ReturnType<typeof openAudit>) {
+    fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
+    completeQuestions(audit);
+    fireEvent.click(audit.getByRole("button", { name: "Turn this into an AI brain rule" }));
+    fireEvent.click(audit.getByRole("button", { name: "See how the gains add up" }));
+  }
+
+  it("is off by default, so the page stays the locked audit", () => {
+    expect(AUDIT_HANDOFF_ON).toBe(false);
+    const audit = openAudit();
+    expect(audit.queryByLabelText(DECISION_QUESTION)).toBeNull();
+    finish(audit);
+    expect(audit.getByRole("link", { name: "Start your brief" })).toHaveAttribute("href", "/?start=1");
+    expect(audit.queryByRole("button", { name: BRING_BUTTON })).toBeNull();
+  });
+
+  it("goes to the brief before the conversion-path ruling and to /talk after, carrying the door and surface only", () => {
+    expect(TALK_PRIMARY_MODE).toBe("brief");
+    expect(auditHandoff()).toEqual({ kind: "brief", arrival: { from: "mm", src: "audit" } });
+    expect(auditHandoff("direct")).toEqual({ kind: "link", href: "/talk?from=mm&src=audit" });
+    expect(cleanDecision("  Whether to   renew the\nrights deal ")).toBe("Whether to renew the rights deal");
+    expect(cleanDecision("   ")).toBeNull();
+    expect(cleanDecision("x".repeat(400))).toHaveLength(160);
+  });
+
+  it("asks for the decision on the intro, keeps the questions bare, and brings it to the brief", async () => {
+    const audit = openAudit(true);
+    const field = audit.getByLabelText(DECISION_QUESTION);
+    expect(audit.getByText(DECISION_HINT)).toBeVisible();
+    fireEvent.change(field, { target: { value: "Whether to renew the rights deal" } });
+    fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
+    /* Each question screen still shows only the question and its answers. */
+    expect(audit.queryByText(/rights deal/)).toBeNull();
+    expect(audit.queryByRole("textbox")).toBeNull();
+    completeQuestions(audit);
+    fireEvent.click(audit.getByRole("button", { name: "Turn this into an AI brain rule" }));
+    fireEvent.click(audit.getByRole("button", { name: "See how the gains add up" }));
+    expect(audit.getByText("“Whether to renew the rights deal”")).toBeVisible();
+    expect(audit.getByText(`${BRING_WITH} ${ANSWERS_STAY}`)).toBeVisible();
+    expect(audit.queryByRole("link", { name: "Start your brief" })).toBeNull();
+    fireEvent.click(audit.getByRole("button", { name: BRING_BUTTON }));
+    const brief = await screen.findByTestId("lead-brief");
+    expect(brief).toHaveAttribute("data-route", "brain");
+    expect(brief).toHaveAttribute("data-context", "Whether to renew the rights deal");
+    expect(JSON.parse(brief.getAttribute("data-arrival")!)).toEqual({ from: "mm", src: "audit" });
+  });
+
+  it("offers the same door when no decision was named, and forgets the decision with the answers", async () => {
+    const audit = openAudit(true);
+    finish(audit);
+    expect(audit.getByText(`${BRING_WITHOUT} ${ANSWERS_STAY}`)).toBeVisible();
+    fireEvent.click(audit.getByRole("button", { name: BRING_BUTTON }));
+    expect(await screen.findByTestId("lead-brief")).toHaveAttribute("data-context", "");
+
+    fireEvent(window, new Event("pagehide"));
+    expect(screen.queryByTestId("lead-brief")).toBeNull();
+    fireEvent.change(audit.getByLabelText(DECISION_QUESTION), { target: { value: "A pricing call" } });
+    fireEvent(window, new Event("pagehide"));
+    expect(audit.getByLabelText(DECISION_QUESTION)).toHaveValue("");
+  });
+
+  it("records from=mm and src=audit on the brief, and never the decision or the answers", () => {
+    const request = buildMindmakeBriefRequestV2({
+      domain: "example.com",
+      capacityChoice: "Grow this business",
+      email: "leader@example.com",
+      pressure: "The real problem is still unclear",
+      publicationRequested: false,
+      requestId: "5d1c9a7e-2b4f-4e6a-8c3d-9e0f1a2b3c4d",
+      route: "home",
+      arrival: AUDIT_ARRIVAL,
+    });
+    expect(request.arrival).toEqual({ from: "mm", src: "audit" });
+    const wire = JSON.stringify(request);
+    for (const step of STEPS) for (const option of step.options) expect(wire).not.toContain(option.text);
+    /* The brief's request has no field for free text from the page. */
+    expect(source("src/components/mindmake/leadDelivery.ts")).not.toContain("initialContext");
+    const parsed = parseMindmakeBriefRequest(request);
+    if (parsed.action !== "request") throw new Error("Expected request action");
+    expect(parsed.arrival).toEqual({ from: "mm", src: "audit" });
+    expect(arrivalLine(parsed.arrival)).toBe("Another Mindmake page. Page: audit.");
+    for (const src of ["Whether to renew", "audit?x=1", "a", "AUDIT"]) {
+      expect(() => parseMindmakeBriefRequest({ ...request, arrival: { from: "mm", src } })).toThrow(BriefValidationError);
+    }
+    const sql = source("supabase/migrations/20261208120000_mindmake_lead_inbound.sql");
+    expect(sql).toContain("from_surface ~ '^[a-z][a-z0-9-]{1,31}$'");
+    expect(sql).toContain("p_payload ->> 'from_surface'");
   });
 });

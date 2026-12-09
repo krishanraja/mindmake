@@ -9,9 +9,12 @@
 --    and /privacy section 2 says it stores them, but they never reached the
 --    server. Now they do, beside the door (from_source: ask, ctrl or mm; null
 --    means the brief itself) and one opaque ref the door carried (from_ref:
---    the ask_ref of Krish's personal ask, or the decision ref from CTRL).
+--    the ask_ref of Krish's personal ask, or the decision ref from CTRL),
+--    and the surface of that door (from_surface: the src= slug, such as
+--    audit for the free judgement audit; M6, added 9 December 2026 before
+--    this file was applied anywhere).
 --    The CHECK constraints hold the same allowlists as submit-mindmake-brief's
---    parser. Existing rows predate all five and stay null, never a guess.
+--    parser. Existing rows predate all six and stay null, never a guess.
 --
 -- 2. talk_ref: the ref a payment link carries in its metadata, so Control
 --    Center can read "paid" from revenue_events. It is tr_ followed by the
@@ -23,11 +26,11 @@
 --    api/_mindmakeInbound.ts makes inside its done-check sweep, the way
 --    20261116090000_brief_takers_read.sql serves brief takers. Confirmed
 --    briefs only. It returns the leader's name, part of the business,
---    company, the pressure they chose, the door and refs, and the work email,
---    which Control Center keeps only to see when Krish has replied. /privacy
---    sections 3 and 7 say so in the same change.
+--    company, the pressure they chose, the door, its surface and refs, and
+--    the work email, which Control Center keeps only to see when Krish has
+--    replied. /privacy sections 3 and 7 say so in the same change.
 --
--- The RPC is redefined only to insert the six new values; every other line
+-- The RPC is redefined only to insert the seven new values; every other line
 -- is byte-for-byte the definition of 20261028120000. Retention is unchanged:
 -- the columns live and are deleted with their row.
 --
@@ -39,6 +42,7 @@ alter table private.mindmake_brief_requests
   add column if not exists division text,
   add column if not exists from_source text,
   add column if not exists from_ref text,
+  add column if not exists from_surface text,
   add column if not exists talk_ref text;
 
 alter table private.mindmake_brief_requests
@@ -46,6 +50,7 @@ alter table private.mindmake_brief_requests
   drop constraint if exists mindmake_brief_requests_division_check,
   drop constraint if exists mindmake_brief_requests_from_source_check,
   drop constraint if exists mindmake_brief_requests_from_ref_check,
+  drop constraint if exists mindmake_brief_requests_from_surface_check,
   drop constraint if exists mindmake_brief_requests_talk_ref_check;
 
 alter table private.mindmake_brief_requests
@@ -66,6 +71,11 @@ alter table private.mindmake_brief_requests
       from_ref is null
       or (from_source is not null and from_ref ~ '^[A-Za-z0-9_-]{4,64}$')
     ),
+  add constraint mindmake_brief_requests_from_surface_check
+    check (
+      from_surface is null
+      or (from_source is not null and from_surface ~ '^[a-z][a-z0-9-]{1,31}$')
+    ),
   add constraint mindmake_brief_requests_talk_ref_check
     check (talk_ref is null or talk_ref ~ '^tr_[0-9a-f]{20}$');
 
@@ -79,6 +89,8 @@ comment on column private.mindmake_brief_requests.from_source is
   'The door the visit came through: ask, ctrl or mm. Null means the brief itself.';
 comment on column private.mindmake_brief_requests.from_ref is
   'The one opaque ref that door carried (an ask_ref or a decision ref). Never a name or address.';
+comment on column private.mindmake_brief_requests.from_surface is
+  'The surface of that door (src=), a short lowercase slug such as audit. Never free text.';
 comment on column private.mindmake_brief_requests.talk_ref is
   'tr_ plus 20 hex of sha256(''talk:'' || request_id): the payment-link metadata that marks this brief paid.';
 
@@ -263,6 +275,7 @@ begin
       division,
       from_source,
       from_ref,
+      from_surface,
       talk_ref,
       publication_requested,
       consent_wording_version,
@@ -293,6 +306,7 @@ begin
       p_payload ->> 'division',
       p_payload ->> 'from_source',
       p_payload ->> 'from_ref',
+      p_payload ->> 'from_surface',
       coalesce(
         p_payload ->> 'talk_ref',
         private.mindmake_talk_ref(p_payload ->> 'request_id')
@@ -574,7 +588,8 @@ returns table (
   pressure_id text,
   entry_route text,
   confirmed_at timestamptz,
-  operator_delivery text
+  operator_delivery text,
+  from_surface text
 )
 language sql
 stable
@@ -596,7 +611,8 @@ as $$
     r.pressure_id,
     r.entry_route,
     r.verified_at,
-    r.operator_delivery
+    r.operator_delivery,
+    r.from_surface
   from private.mindmake_brief_requests r
   where r.verified_at is not null
     and r.verified_at >= coalesce(p_since, '-infinity'::timestamptz)
@@ -626,7 +642,8 @@ returns table (
   pressure_id text,
   entry_route text,
   confirmed_at timestamptz,
-  operator_delivery text
+  operator_delivery text,
+  from_surface text
 )
 language sql
 security invoker

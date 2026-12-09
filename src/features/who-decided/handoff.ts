@@ -1,0 +1,53 @@
+import { TALK_PRIMARY_MODE } from "@/lib/offer";
+import type { LeadArrival } from "@/lib/arrival";
+
+/**
+ * M6 of the plan Krish approved on 8 December 2026: the free audit asks which
+ * decision the reader is measuring, and its last screen offers to bring that
+ * decision to us.
+ *
+ * Off by default. The audit's words, questions and layout are locked and
+ * change only with Krish's yes on the rendered change (growth-mindmake
+ * docs/RULINGS.md, "Who decided?" is locked, 18 November 2026), and the plan
+ * holds this change until his material-review approval of the copy. While it
+ * is off the page is exactly the locked audit. Turning it on is one edit here,
+ * in the pull request that records his approval.
+ */
+export const AUDIT_HANDOFF_ON = false;
+
+/** The words this change adds, in one place for his review. */
+export const DECISION_QUESTION = "Which decision are you measuring?";
+export const DECISION_HINT = "A few words is enough. It stays on this page.";
+export const DECISION_MAX = 160;
+export const BRING_WITH = "Bring this decision to us. Your brief starts from it, so the first rule of your AI brain is built around a call you really make.";
+export const BRING_WITHOUT = "Bring a decision you make often to us. Your brief starts from it, so the first rule of your AI brain is built around a call you really make.";
+export const BRING_BUTTON = "Bring this decision to us";
+export const ANSWERS_STAY = "Your six answers stay on this page.";
+
+/**
+ * Where the visit came from, as the brief records it: the Mindmake door and
+ * the audit surface. Never the decision, the answers or anything typed.
+ */
+export const AUDIT_ARRIVAL: LeadArrival = { from: "mm", src: "audit" };
+
+export type AuditHandoff =
+  /** Before the conversion-path ruling: the brief opens on this page, so the
+      decision can be its starting point without leaving the page. */
+  | { kind: "brief"; arrival: LeadArrival }
+  /** After it: the Talk door, by a link that carries the door and surface only. */
+  | { kind: "link"; href: string };
+
+/** Where "Bring this decision to us" goes, by the Talk door's mode. Pure. */
+export function auditHandoff(mode: "brief" | "direct" = TALK_PRIMARY_MODE): AuditHandoff {
+  if (mode === "direct") {
+    const query = new URLSearchParams({ from: AUDIT_ARRIVAL.from, src: AUDIT_ARRIVAL.src! });
+    return { kind: "link", href: `/talk?${query.toString()}` };
+  }
+  return { kind: "brief", arrival: AUDIT_ARRIVAL };
+}
+
+/** The decision as typed, on one line and within the limit, or null. Pure. */
+export function cleanDecision(value: string): string | null {
+  const line = value.replace(/\s+/g, " ").trim().slice(0, DECISION_MAX);
+  return line ? line : null;
+}

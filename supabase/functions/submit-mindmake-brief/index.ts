@@ -70,6 +70,8 @@ interface BriefRow {
   division?: string | null;
   from_source?: string | null;
   from_ref?: string | null;
+  /* The surface of that door (src=, such as audit). */
+  from_surface?: string | null;
   talk_ref?: string | null;
   publication_requested: boolean;
   consent_wording_version: MindmakeBriefRequestActionV2["consent"]["wordingVersion"];
@@ -396,7 +398,11 @@ function storedBriefFromRow(row: BriefRow, tailoredLabel?: string): StoredBrief 
       ? { leader: { firstName: row.first_name, lastName: row.last_name, division: row.division } }
       : {}),
     ...(row.from_source
-      ? { arrival: row.from_ref ? { from: row.from_source, ref: row.from_ref } : { from: row.from_source } }
+      ? { arrival: {
+        from: row.from_source,
+        ...(row.from_ref ? { ref: row.from_ref } : {}),
+        ...(row.from_surface ? { src: row.from_surface } : {}),
+      } }
       : {}),
   });
   if (reconstructed.action !== "request") throw new StorageError();
@@ -673,6 +679,7 @@ async function handleRequestAction(
     division: parsed.leader?.division ?? null,
     from_source: parsed.arrival?.from ?? null,
     from_ref: parsed.arrival?.ref ?? null,
+    from_surface: parsed.arrival?.src ?? null,
     talk_ref: await talkRefOf(parsed.requestId),
     publication_requested: parsed.consent.publicationRequested,
     consent_wording_version: parsed.consent.wordingVersion,

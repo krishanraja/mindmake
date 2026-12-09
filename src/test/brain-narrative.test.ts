@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { render as serverRender } from "@/entry-server";
 import { readingProgress, sequenceProgress, stepStates } from "@/components/mindmake/locked/scrollSequence";
 import fixture from "@/data/vnext/brain-fixture.json";
+import { DOOR_NAME } from "@/lib/offer";
 
 
 const ROOT = resolve(__dirname, "../..");
@@ -37,7 +38,11 @@ describe("the AI brain route", () => {
       "Weigh a choice.Your own rules come back as questions before a hard call.",
       "Keep control of what you share.Nothing is shared or reused without your say.",
     ]);
-    expect(main.textContent).not.toMatch(/\bCTRL\b|four answers|chief of staff/i);
+    /* Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's
+       Talk door, reversing the 25 Nov retirement. The page may name the door,
+       through DOOR_NAME only; "chief of staff" as a description of what the
+       Brain does stays out. */
+    expect(main.textContent!.split(DOOR_NAME).join(" ")).not.toMatch(/\bCTRL\b|four answers|chief of staff/i);
   });
   it("updates the same answer panel for a reader's choice", () => {
     const view = render(createElement(LiquidBrain));
@@ -91,7 +96,9 @@ describe("the AI brain route", () => {
 describe("the Brain's voice", () => {
   /* The public voice gates in brief2-public-contract.test.ts read the retired
      src/pages/AiBrain.tsx. These read what /ai-brain actually shows: the page
-     source, its markup and every fixture line the instruments display. */
+     source, its markup and every fixture line the instruments display.
+     "chief of staff" stays banned as framing in source: the Talk door's name
+     reaches a page only through DOOR_NAME, never as words written by hand. */
   const BANNED = ["agentic", "ai literacy", "ai fluency", "prompt engineering", "leveraging ai", "ai-powered", "future of work", "chief of staff", "productivity", "assistant", "thesis", "judgment"];
   const ANTITHESIS = [
     /\bnot [a-z]{2,}[^.?!]{0,40}, but\b/i,
@@ -115,7 +122,6 @@ describe("the Brain's voice", () => {
     ["src/pages/AiBrainLocked.tsx", stripComments(read("src/pages/AiBrainLocked.tsx"))],
     ["LiquidBrain", stripComments(read("src/components/mindmake/LiquidBrain.tsx"))],
     ["brain-fixture (displayed fields)", displayedFixture],
-    ["src/components/mindmake/chiefOfStaff.ts", stripComments(read("src/components/mindmake/chiefOfStaff.ts"))],
   ];
 
   it.each(surfaces)("uses no banned framing in %s", (_surface, copy) => {

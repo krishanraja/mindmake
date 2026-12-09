@@ -5,6 +5,12 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-08: one home for the offer's words, the Talk door's name and the buyer
+
+- Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement. 01_CANON.md's line that "Chief of staff" is retired across all public copy is superseded; it now retires the phrase only as a description of what AI or Mindmake does.
+- Ruling (Krish, 2026-12-08): one buyer on all three doors. The buyer line under "Who this is for" in 00_NORTH_STAR.md read "A publisher, commissioning editor, creative producer or studio owner who can move a decision on their own and has a distinctive body of work to draw on." It now names the commercial or operating leader who owes the board an AI position. The buyer groups in 01_CANON.md read "Media owner. Commissioning lead. Creator-led media founder. Creative director. Maker." and now follow the one buyer.
+- `src/lib/offer.ts` is the one home in code for the door name, the offer names, the buyer line and the publication's cadence; `public/.well-known/offer.json` is written from it at build time, and `src/test/one-offer.test.ts` fails on a hand-written copy. Three stale lines went: the retired publication names on the brief's success screen, "THREE PIECES A WEEK" on the brain-module thank-you, and "289 automated tests and 355 simulated edge cases", which no release record shows (the record shows 146 tests).
+
 ## 2026-12-03: homepage rows read as words
 
 - Every homepage heading and curtain claim joined its rows with no space in the HTML, and so did an era's date, question and answer and a ways card's part, promise and count. The page looked right, but anything reading the text alone (crawlers, answer engines, `textContent`) saw "brainwill", "indecisionKeeping" and "TasteBack". `homepageSections.ts` now puts a space between them. A unit test fails on the old markup, and the position of every element in the four sheets matches production at 1440x900, 1280x800, 390x844 and 360x780. The generated R3 opening and footer have the same seams and are left as approved.

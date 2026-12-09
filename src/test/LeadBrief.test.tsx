@@ -14,6 +14,7 @@ import {
 } from "@/components/mindmake/LeadBrief";
 import { NEWSLETTER_CONSENT_WORDING_VERSION } from "@/components/mindmake/leadDelivery";
 import { CookieConsent } from "@/components/CookieConsent";
+import { resetReadLine } from "@/lib/publicationGate";
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 
@@ -299,6 +300,27 @@ describe("Mindmake private brief journey", () => {
     expect(screen.queryByLabelText("Work email")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /download my brief/i })).toBeEnabled();
     expect(invoke.mock.calls.map(([name]) => name)).toEqual(["enrich-company"]);
+    /* Brain Food has not sent, so the success step promises no weekly email (M7). */
+    expect(screen.queryByRole("link", { name: /Brain Food, free/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/one free email every Saturday/)).not.toBeInTheDocument();
+  });
+
+  it("carries the Read line on success only while Brain Food is sending (M7)", async () => {
+    vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "false");
+    invoke.mockResolvedValue({ data: dossier, error: null });
+    resetReadLine({ sending: true, last_brain_food_sent: new Date(Date.now() - 2 * 864e5).toISOString() });
+    try {
+      render(<LeadBrief open onClose={() => undefined} route="gtm" />);
+      await reachPreview();
+      fireEvent.click(screen.getByRole("button", { name: /keep the private brief/i }));
+      await screen.findByRole("heading", { name: "Keep this. Your brief is ready." });
+      const line = screen.getByRole("link", { name: /Make Your Mind Up: Brain Food, free/ });
+      expect(line).toHaveAttribute("href", "https://makeyourmindup.ai/?subscribe&from=mm&src=brief-success");
+      expect(line).toHaveAttribute("target", "_blank");
+      expect(screen.getByText("Between briefs, Make Your Mind Up sends one free email every Saturday.")).toBeInTheDocument();
+    } finally {
+      resetReadLine();
+    }
   });
 
   it("keeps the four guidance leaves stable when Time changes and restores", async () => {
@@ -490,6 +512,9 @@ describe("Mindmake private brief journey", () => {
         wordingVersion: NEWSLETTER_CONSENT_WORDING_VERSION,
       },
       website: "",
+      /* M4: who the brief is for, from step 2, so the digest and Control
+         Center can name the leader. The visit came through no other door. */
+      leader: { firstName: "Ada", lastName: "Lovelace", division: "leadership" },
     });
     expect(requestCalls[1][1].body.requestId).not.toBe(requestCalls[0][1].body.requestId);
     expect(confirmCall?.[1].body).toEqual({
@@ -1233,6 +1258,17 @@ describe("the analytics question inside the brief", () => {
     expect(localStorage.getItem("mindmake_consent")).toBe("essential");
     expect(line).toHaveAttribute("data-answered", "true");
     expect(document.querySelector(".mm-cookie-notice")).toBeNull();
+  });
+
+  it("is not asked on the private judgement audit, where no tag ever loads (M6)", () => {
+    window.mmPrivateAuditDocument = true;
+    try {
+      render(<LeadBrief open onClose={() => undefined} route="brain" />);
+      expect(screen.queryByText("Can we use analytics cookies on your visit?")).toBeNull();
+      expect(localStorage.getItem("mindmake_consent")).toBeNull();
+    } finally {
+      delete window.mmPrivateAuditDocument;
+    }
   });
 
   it("is not asked again once a choice is stored", () => {

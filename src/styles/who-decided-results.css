@@ -46,6 +46,9 @@
 .wd-disclosure > p, .wd-disclosure figure { margin: 0 0 18px; max-width: 70ch; }
 .wd-disclosure blockquote { margin: 0; color: var(--wd-muted); font: 400 1rem/1.45 "Archivo Variable", sans-serif; }
 .wd-disclosure figcaption a { display: inline-block; padding-block: 8px; color: var(--wd-mint); font-size: .9rem; text-underline-offset: 3px; }
+/* The Read line under the close (M7): the same quiet mint link as the research sources. */
+.wd-brief-offer .wd-read-line { flex-basis: 100%; margin: 0; }
+.wd-brief-offer .wd-read-line a { display: inline-block; padding-block: 8px; color: var(--wd-mint); text-underline-offset: 3px; }
 .wd-reading-list { margin: 0; padding: 0 0 12px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
 .wd-reading-list li { border-left: 1px solid var(--wd-line-strong); padding: 6px 12px; }
 .wd-reading-list h3 { margin: 0 0 4px; font: 600 1rem/1.4 "Archivo Variable", sans-serif; }

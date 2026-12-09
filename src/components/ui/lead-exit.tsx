@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, X } from "lucide-react";
+import { READ_LINE_LABEL, readLineHref, useReadLine } from "@/lib/publicationGate";
 import "@/styles/lead-exit.css";
 
 /* The two ways in (Krish, 2026-11-19): the free judgement audit and the $59 brain modules.
@@ -102,8 +103,18 @@ export function useExitIntent(enabled = true, homepage = false) {
   return [open, setOpen] as const;
 }
 
-/** "Before you go": a centred dialog on a desktop, a sheet from the bottom on a phone. */
-export function LeadExit({ offers, enabled = true, homepage = false }: { offers: Offer[]; enabled?: boolean; homepage?: boolean }) {
+/** The Read line under the cards (M7): a quiet link in the dismissal's own
+    style, shown only while Brain Food is sending. */
+function ReadLine({ onGo }: { onGo: () => void }) {
+  if (!useReadLine()) return null;
+  return <a className="lx-dismiss" href={readLineHref("exit")} target="_blank" rel="noreferrer" onClick={onGo}>
+    {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
+  </a>;
+}
+
+/** "Before you go": a centred dialog on a desktop, a sheet from the bottom on a phone.
+    `read` adds the Read line; the site-wide sheet carries it, the audit's own does not. */
+export function LeadExit({ offers, enabled = true, homepage = false, read = false }: { offers: Offer[]; enabled?: boolean; homepage?: boolean; read?: boolean }) {
   const [open, setOpen] = useExitIntent(enabled, homepage);
   const previousFocus = useRef<HTMLElement | null>(null);
   return <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -122,6 +133,7 @@ export function LeadExit({ offers, enabled = true, homepage = false }: { offers:
       <Dialog.Title className="lx-heading">Before you go</Dialog.Title>
       <Dialog.Close className="lx-close" aria-label="Close"><X aria-hidden="true" /></Dialog.Close>
       <div className={`lx-cards lx-count-${offers.length}`}>{offers.map(offer => <LeadCard key={offer} offer={offer} onGo={() => setOpen(false)} />)}</div>
+      {read && <ReadLine onGo={() => setOpen(false)} />}
       <Dialog.Close className="lx-dismiss">No thanks</Dialog.Close>
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>;
@@ -132,5 +144,5 @@ export function LeadExit({ offers, enabled = true, homepage = false }: { offers:
    pages carry no offer. */
 const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|l)(?:\/|$)/;
 export function SiteExit({ pathname }: { pathname: string }) {
-  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} />;
+  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
 }

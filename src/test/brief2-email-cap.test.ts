@@ -178,7 +178,10 @@ describe("the follow-up sender", () => {
   });
 
   it("keys each send on its row, so a rerun cannot duplicate", () => {
-    expect(source).toContain("idempotencyKey: `mindmake-follow-up/${row.id}`");
+    /* M7: the key is built with the email in send-follow-ups/core.ts, from
+       the row id alone, and the sender passes it through unchanged. */
+    expect(read("supabase/functions/send-follow-ups/core.ts")).toContain("idempotencyKey: `mindmake-follow-up/${row.id}`");
+    expect(source).toContain("idempotencyKey: email.idempotencyKey");
   });
 
   it("gives up rather than retrying forever", () => {

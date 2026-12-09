@@ -245,8 +245,11 @@ describe("the three-second gate", () => {
   /* Vocabulary a non-technical scroller should never have to decode. Prose
      only: these words are legitimate in code, so the scan reads visible copy. */
   const BANNED_WORDS = [
-    /* Ruling (Krish, 2026-11-25): "AI chief of staff" is retired everywhere. A
-       human chief of staff, a real job title in an organisation chart, stays. */
+    /* Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's
+       Talk door, reversing the 25 Nov retirement. A surface names the door only
+       through DOOR_NAME in src/lib/offer.ts, so the words are never written by
+       hand in public copy (src/test/one-offer.test.ts holds the rest). A human
+       chief of staff, a real job title in an organisation chart, stays. */
     "ai chief of staff", "ingest", "orchestrate", "agentic", "harness", "semantic",
   ];
 
@@ -607,7 +610,11 @@ describe("the conversion contract", () => {
        publication stays in the masthead and the footer's own subscribe. */
     expect(shell).toContain("PRIMARY_ROUTES");
     expect(links).not.toMatch(/label: "Media", href: PUBLICATION_URL/);
-    expect(read("src/components/mindmake/LeadBrief.tsx")).toContain("SUBSCRIBE_LABEL");
+    /* The brief's success step carries the Read line instead (M7), only
+       while Brain Food is sending, with the door and surface it counts. */
+    const brief = read("src/components/mindmake/LeadBrief.tsx");
+    expect(brief).toContain("READ_LINE_LABEL");
+    expect(brief).toContain('readLineHref("brief-success")');
   });
 });
 

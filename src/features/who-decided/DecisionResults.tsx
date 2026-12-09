@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
 import { FACTS, LEVELS, THESIS, type DecisionRead } from "./audit";
 import { CompoundingExample } from "./CompoundingExample";
+import { ANSWERS_STAY, BRING_BUTTON, BRING_WITH, BRING_WITHOUT, type AuditHandoff } from "./handoff";
+import { READ_LINE_LABEL, readLineHref } from "@/lib/publicationGate";
 
 const chapters = ["Your decision", "Your AI brain", "What compounds"] as const;
 
@@ -43,9 +45,41 @@ type Props = {
   heading: RefObject<HTMLHeadingElement>;
   onRevise: () => void;
   onClear: () => void;
+  /** M6, while its switch is on: the close brings the reader's decision to
+      us instead of starting a fresh brief. Absent, the locked close stands. */
+  bring?: { handoff: AuditHandoff; decision: string | null; onBrief: () => void } | null;
+  /** M7: the Read line under the close, decided by the page (its switch and
+      whether Brain Food is sending). Absent, the close is unchanged. */
+  readLine?: boolean;
 };
 
-export function DecisionResults({ read, heading, onRevise, onClear }: Props) {
+/** "Make Your Mind Up: Brain Food, free", with the door and surface it counts. */
+function ReadLine() {
+  return <p className="wd-read-line"><a href={readLineHref("audit")} target="_blank" rel="noreferrer">
+    {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
+  </a></p>;
+}
+
+/** The locked close, or the M6 close that brings the reader's decision. */
+function Close({ bring, readLine }: { bring: Props["bring"]; readLine?: boolean }) {
+  if (!bring) return <div className="wd-brief-offer">
+    <p>Build your AI brain around a decision you make often. Your brief starts fresh and your audit answers stay here.</p>
+    <a className="wd-next" data-mm-primary data-mm-native href="/?start=1">Start your brief <ArrowRight size={19} aria-hidden="true" /></a>
+    {readLine && <ReadLine />}
+  </div>;
+  const { handoff, decision, onBrief } = bring;
+  const label = <>{BRING_BUTTON} <ArrowRight size={19} aria-hidden="true" /></>;
+  return <div className="wd-brief-offer">
+    {decision && <p className="wd-decision-named">“{decision}”</p>}
+    <p>{decision ? BRING_WITH : BRING_WITHOUT} {ANSWERS_STAY}</p>
+    {handoff.kind === "brief"
+      ? <button type="button" className="wd-next" data-mm-primary onClick={onBrief}>{label}</button>
+      : <a className="wd-next" data-mm-primary data-mm-native href={handoff.href}>{label}</a>}
+    {readLine && <ReadLine />}
+  </div>;
+}
+
+export function DecisionResults({ read, heading, onRevise, onClear, bring, readLine }: Props) {
   const [chapter, setChapter] = useState(0);
   const [rate, setRate] = useState(10);
   const [weeks, setWeeks] = useState(13);
@@ -112,10 +146,7 @@ export function DecisionResults({ read, heading, onRevise, onClear }: Props) {
         ? <button className="wd-next" type="button" onClick={() => go(chapter + 1)}>
             {chapter === 0 ? "Turn this into an AI brain rule" : "See how the gains add up"} <ArrowRight size={19} aria-hidden="true" />
           </button>
-        : <div className="wd-brief-offer">
-            <p>Build your AI brain around a decision you make often. Your brief starts fresh and your audit answers stay here.</p>
-            <a className="wd-next" data-mm-primary data-mm-native href="/?start=1">Start your brief <ArrowRight size={19} aria-hidden="true" /></a>
-          </div>}
+        : <Close bring={bring} readLine={readLine} />}
       {chapter > 0 && <button type="button" className="wd-previous" onClick={() => go(chapter - 1)}>
         <ArrowLeft size={15} aria-hidden="true" /> Back to {chapter === 2 ? "your AI brain" : "your decision"}
       </button>}

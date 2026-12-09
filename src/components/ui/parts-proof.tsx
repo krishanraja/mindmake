@@ -95,7 +95,7 @@ const ENGINE = [
 export function PartsEngine() {
   return <>
     <ol className="kit-engine">{ENGINE.map(([title, text], i) => <li key={title}><span className="kit-label">0{i + 1}</span><strong>{title}</strong><p>{text}</p></li>)}</ol>
-    <p className="kit-engine-proof">No AI model sits inside the checks: the brain module does the checking, and Claude reads the result. Before this release, every brain module passed 289 automated tests and 355 simulated edge cases, from damaged PDFs to edited histories.</p>
+    <p className="kit-engine-proof">No AI model sits inside the checks: the brain module does the checking, and Claude reads the result. Before this release, the brain modules passed all 146 of their automated tests.</p>
   </>;
 }
 

@@ -160,3 +160,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .wd-q, .wd-min { animation: none; } .wd-q-bar i { transition: none; } }
 .wd-q .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* M6, while AUDIT_HANDOFF_ON is on (src/features/who-decided/handoff.ts): the
+   intro's one field, in the note panel's type, and the decision named again at
+   the close. Nothing here shows while the switch is off. */
+.wd-decision { display: grid; gap: 8px; width: 100%; max-width: 36rem; }
+.wd-decision label { font: 400 .95rem/1.4 "Archivo Variable", sans-serif; color: var(--wd-paper); }
+.wd-decision input { box-sizing: border-box; width: 100%; min-height: 48px; background: var(--wd-paper); color: #0a100d; padding: 12px; border: 0; border-radius: 0; font: 400 1rem/1.5 "Archivo Variable", sans-serif; }
+.wd-decision small { font: 400 .85rem/1.4 "Archivo Variable", sans-serif; color: var(--wd-muted); }
+.wd-audit .wd-brief-offer p.wd-decision-named { flex-basis: 100%; max-width: none; margin: 0; font: 400 1.15rem/1.4 "Newsreader Variable", serif; color: var(--wd-paper); }

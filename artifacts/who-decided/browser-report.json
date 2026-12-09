@@ -1,0 +1,23 @@
+{
+  "observations": [
+    {
+      "width": 390,
+      "height": 844,
+      "status": "pass",
+      "coverage": "six answers, three results, keyboard, copy feedback, bounded growth, research, brief, focus, targets, privacy, reload, large text"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "status": "pass",
+      "coverage": "six answers, three results, keyboard, copy feedback, bounded growth, research, brief, focus, targets, privacy, reload, large text"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "status": "pass",
+      "coverage": "six answers, three results, keyboard, copy feedback, bounded growth, research, brief, focus, targets, privacy, reload, large text"
+    }
+  ],
+  "physicalDevices": "not_run"
+}

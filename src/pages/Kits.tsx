@@ -10,6 +10,8 @@ import { ModuleCatalogue } from "@/components/mindmake/ModuleCatalogue";
 import { SquareGrid } from "@/components/ui/square-grid";
 import { ClaudeCheck, ClaudeOnlyBadge, ClaudeMark } from "@/components/ui/claude-only";
 import { CONTACT_EMAIL } from "@/lib/publicLinks";
+import { PUBLICATION_CADENCE } from "@/lib/offer";
+import { useReadLine } from "@/lib/publicationGate";
 import { BuiltBy, DecisionMath, ExitOverlay, Stories } from "@/components/ui/parts-proof";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@/styles/mindmake.css";
@@ -66,6 +68,9 @@ function Buy({ kit, code }: { kit: Kit; code?: string }) {
 
 /** The confirmation a buyer lands on after paying: sincere, and exact about what happens next. */
 function Thanks({ kit, member }: { kit: Kit; member: boolean }) {
+  /* The cadence is a promise of a weekly email, so it shows only while Brain
+     Food is really sending (src/lib/publicationGate.ts, M7). */
+  const sending = useReadLine();
   useEffect(() => { document.getElementById("kit-thanks")?.focus({ preventScroll: false }); }, []);
   return <section className="kit-thanks" id="kit-thanks" tabIndex={-1} aria-labelledby="kit-thanks-title">
     <div className="kit-thanks-card">
@@ -79,7 +84,7 @@ function Thanks({ kit, member }: { kit: Kit; member: boolean }) {
         <li><span>02</span><div><strong>Press Download your brain module.</strong> The file saves as <code>.mcpb</code>.</div></li>
         <li><span>03</span><div><strong>Open it.</strong> <ClaudeMark size={18} /> Claude Desktop starts and asks you to press Install. Then it is in Claude.</div></li>
       </ol>
-      {!member && <aside className="kit-thanks-media"><p className="kit-label">FREE · THREE PIECES A WEEK</p><strong>Read makeyourmindup, our media channel.</strong><span>What is changing in AI, and what to do about it, for leaders who make the call.</span><a className="kit-button" href="https://makeyourmindup.ai" target="_blank" rel="noreferrer">Subscribe free <ArrowRight size={18} aria-hidden="true" /></a></aside>}
+      {!member && <aside className="kit-thanks-media"><p className="kit-label">FREE{sending && <> · {PUBLICATION_CADENCE}</>}</p><strong>Read makeyourmindup, our media channel.</strong><span>What is changing in AI, and what to do about it, for leaders who make the call.</span><a className="kit-button" href="https://makeyourmindup.ai" target="_blank" rel="noreferrer">Subscribe free <ArrowRight size={18} aria-hidden="true" /></a></aside>}
       </div>
       <p className="kit-thanks-note">We will check in with you once, personally, and never send you marketing. Full refund within 14 days.</p>
     </div>

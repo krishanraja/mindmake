@@ -78,7 +78,10 @@ section supersedes them.
   restored in PR #343), after the footer on a desktop (Krish, 25 November
   2026).
 - Retired in public copy: "Promote your AI from intern to chief of staff.",
-  "Build your AI revenue engine" and "AI chief of staff".
+  "Build your AI revenue engine" and "AI chief of staff" as a description of
+  what AI or Mindmake does. Since 8 December 2026 "AI Chief of Staff" is the
+  name of Mindmake's Talk door (Ruling, Krish, 2026-12-08), written only through
+  `DOOR_NAME` in `src/lib/offer.ts` (01_CANON.md, "Current public contract").
 - Under review and not yet live: a Vision/Craft discovery concept awaiting Krish's
   approval.
 

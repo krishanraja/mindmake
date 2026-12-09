@@ -52,7 +52,7 @@ and knows nothing about them. So they get faster at drafting and no better at
 deciding, and the work drifts to tools and advisers while their own
 understanding stands still.
 
-**Who it helps.** Write for the people who shape creative work, culture and sport. Media comes first. Address the people who make the calls first and the people who make the work second. Music is outside v1.
+**Who it helps.** One buyer, the same on all three doors, set out under "Who this is for" below (Ruling, Krish, 2026-12-08). Write for the people who shape creative work, culture and sport. Media comes first. Address the people who make the calls first and the people who make the work second. Music is outside v1.
 
 **What they get.** One door, and what it leads to. Since 28 November 2026
 (Krish) the business is the outcome of an AI brain, not a second product:
@@ -181,9 +181,11 @@ otherwise makes us look small. We name the distinction and let the reader judge.
 
 ## Who this is for
 
-A publisher, commissioning editor, creative producer or studio owner who can move a decision on their own and has a distinctive body of work to draw on.
+A commercial or operating leader who can move a decision on their own and owes the board an AI position, in a media, entertainment, sport or creative business.
 
-Start with media, then entertainment, sport, arts and creative businesses. A commissioning lead can bring the decisions behind a season of work. A maker can bring the standards they use to decide what is ready to publish.
+Ruling (Krish, 2026-12-08): one buyer on all three doors, the commercial or operating leader of a media, entertainment, sport or creative business who owes the board an AI position; Brain Food readers may stay broader.
+
+This is the payer, and it is the same buyer on all three doors: makeyourmindup, CTRL and Mindmake. Readers of the publication may be broader, and makers often read it first, but every save sheet, hand-off and upsell line is written to this buyer. Start with media, then entertainment, sport, arts and creative businesses. Code reads this line from `src/lib/offer.ts` (`BUYER_LINE`), and `src/test/one-offer.test.ts` holds the two together.
 
 **Write for ambition as much as for pressure.** Do not write only for businesses
 in decline. The chance to build something stronger is as real a reason to start
@@ -194,6 +196,8 @@ as the fear of falling behind.
 ## What we sell
 
 The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit we use with you inside the 30-day Sprint; clients do not sign up for it or use it on their own. The price is agreed privately.
+
+Mindmake's Talk door, where a leader brings the one call they cannot get wrong, is named **AI Chief of Staff**. Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement. The name is the door; what a buyer pays for is one of the offers above.
 
 One door describes what a reader can build, and the business is what it leads
 to (the three business cards on the homepage, no page of their own).

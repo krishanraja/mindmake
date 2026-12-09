@@ -11,7 +11,7 @@ import {
   TALK_LINK_ON,
   TALK_PATH,
 } from "@/lib/offer";
-import { AI_BRAIN_ARRIVAL } from "@/lib/arrival";
+import { AI_BRAIN_ARRIVAL, aiBrainArrivalOf } from "@/lib/arrival";
 import { START_LABEL } from "@/lib/publicLinks";
 import { getUseCase } from "@/data/useCases";
 import { quoteById } from "@/data/testimonials";
@@ -89,6 +89,20 @@ describe("every brief opened on /ai-brain says where it came from", () => {
     fireEvent.click(within(hero).getByRole("button", { name: START_LABEL }));
     expect(JSON.parse(getByTestId("lead-brief").getAttribute("data-arrival")!)).toEqual({ from: "mm", src: "ai-brain" });
     expect(getByTestId("lead-brief")).toHaveAttribute("data-route", "brain");
+  });
+
+  it("keeps the door the address names, and labels only a plain visit ai-brain", () => {
+    expect(aiBrainArrivalOf("")).toEqual(AI_BRAIN_ARRIVAL);
+    expect(aiBrainArrivalOf("?from=linkedin")).toEqual(AI_BRAIN_ARRIVAL);
+    expect(aiBrainArrivalOf("?from=ask&a=ask_x1y2")).toEqual({ from: "ask", ref: "ask_x1y2" });
+    expect(aiBrainArrivalOf("?from=ctrl&src=call&decision=dec_abcd")).toEqual({ from: "ctrl", ref: "dec_abcd", src: "call" });
+    expect(aiBrainArrivalOf("?from=mm")).toEqual(AI_BRAIN_ARRIVAL);
+    expect(aiBrainArrivalOf("?from=mm&src=audit")).toEqual({ from: "mm", src: "audit" });
+
+    const { container, getByTestId } = render(<MemoryRouter initialEntries={["/ai-brain?from=ask&a=ask_x1y2"]}><AiBrain /></MemoryRouter>);
+    const hero = container.querySelector<HTMLElement>(".product-hero")!;
+    fireEvent.click(within(hero).getByRole("button", { name: START_LABEL }));
+    expect(JSON.parse(getByTestId("lead-brief").getAttribute("data-arrival")!)).toEqual({ from: "ask", ref: "ask_x1y2" });
   });
 
   it("hands the brief the same from the close", () => {

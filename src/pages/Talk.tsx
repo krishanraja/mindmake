@@ -5,14 +5,12 @@ import { LeadBrief } from "@/components/mindmake/LeadBrief";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
 import { TalkDirect } from "@/components/mindmake/HumanHandoff";
 import { CALL_RECORD_ACTION, buildCallRecordHtml } from "@/data/callRecordSample";
-import { situationOf } from "@/data/useCases";
 import { track } from "@/lib/analytics";
 import { briefArrivalOf, parseTalkArrival } from "@/lib/arrival";
-import { talkRows } from "@/lib/talk";
+import { callsHeading, talkRows } from "@/lib/talk";
 import {
   CLIENT_KEEPS,
   CLIENT_KEEPS_TITLE,
-  DECISION_IDS,
   DOOR_NAME,
   FEE_LINE,
   FIRST_STEP_LINE,
@@ -26,6 +24,9 @@ import {
 import { START_LABEL } from "@/lib/publicLinks";
 import { TALK_DIRECT_ACTION } from "@/content/handoff";
 import "@/styles/mindmake.css";
+
+/** The words on each call's story button, as M3 wrote them. */
+const TALK_STORY_ACTION = "Read the story";
 
 /**
  * The Talk door: where a leader brings the one call they cannot get wrong.
@@ -66,7 +67,25 @@ export default function Talk() {
   const [directOpen, setDirectOpen] = useState(false);
   const directRef = useRef<HTMLDivElement>(null);
   const rows = useMemo(talkRows, []);
-  const calls = situationOf(DECISION_IDS[0]).label;
+  const calls = callsHeading();
+  /* A call's whole story opens in a sheet, as every story on the site does
+     (CLAUDE.md, "Stories never pin"), so pressing it never changes the size of
+     the section it sits in. */
+  const [storyId, setStoryId] = useState<string | null>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const story = rows.find((row) => row.id === storyId);
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    if (story && !sheet.open) {
+      if (typeof sheet.showModal === "function") sheet.showModal();
+      else sheet.setAttribute("open", "");
+    }
+    if (!story && sheet.open) {
+      if (typeof sheet.close === "function") sheet.close();
+      else sheet.removeAttribute("open");
+    }
+  }, [story]);
 
   /* One arrival, one event: the door and its surface, never a ref. The refs
      go only where a person reads them, the brief or the direct form. */
@@ -107,19 +126,18 @@ export default function Talk() {
             </div>
           </section>
           <section>
-            <h2>{calls}</h2>
+            {calls ? <h2>{calls}</h2> : <div aria-hidden="true" />}
             <div>
               {rows.map(({ id, entry, quote }) => (
                 <div key={id} data-talk-call={id}>
                   <h3>{entry.heading}</h3>
                   <p>&ldquo;{quote.text}&rdquo;</p>
                   <p><small>{quote.name ? `${quote.name}, ${quote.role}` : quote.role}</small></p>
-                  <details>
-                    <summary>Read the story</summary>
-                    <p>{entry.startingPoint}</p>
-                    <p>{entry.whatWeDid}</p>
-                    <p>{entry.outcome}</p>
-                  </details>
+                  <p>
+                    <button className="mm-talk-story-open" type="button" data-talk-story={id} onClick={() => setStoryId(id)}>
+                      {TALK_STORY_ACTION}
+                    </button>
+                  </p>
                 </div>
               ))}
             </div>
@@ -131,6 +149,23 @@ export default function Talk() {
             </section>
           )}
         </div>
+
+        <dialog
+          ref={sheetRef}
+          className="mm-talk-sheet"
+          aria-label={story?.entry.heading ?? TALK_STORY_ACTION}
+          onClose={() => setStoryId(null)}
+        >
+          <button className="mm-talk-sheet-close" type="button" aria-label="Close" onClick={() => setStoryId(null)}>×</button>
+          {story && (
+            <div data-talk-story-body={story.id}>
+              <h2>{story.entry.heading}</h2>
+              <p>{story.entry.startingPoint}</p>
+              <p>{story.entry.whatWeDid}</p>
+              <p>{story.entry.outcome}</p>
+            </div>
+          )}
+        </dialog>
 
         <div className="mm-container mm-talk-actions">
           <button className="mm-button mm-button-quiet" type="button" onClick={openCallRecord}>

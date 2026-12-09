@@ -6,7 +6,7 @@
 import type { Details } from "@/components/mindmake/journeys/DetailsJourney";
 import { TALK_DIRECT_REASON, type TalkWhenId } from "@/content/handoff";
 import { quoteById } from "@/data/testimonials";
-import { getUseCase } from "@/data/useCases";
+import { getUseCase, situationOf } from "@/data/useCases";
 import type { TalkArrival } from "@/lib/arrival";
 import { DECISION_IDS, TALK_CALL_RETENTION_DAYS, TALK_PRIMARY_MODE } from "@/lib/offer";
 
@@ -18,6 +18,17 @@ export const talkRows = () => DECISION_IDS.map((id) => {
   const quote = quoteById(quoteId);
   return { id, entry, quote: { text: quote.excerpt, role: quote.role, name: quote.name } };
 });
+
+/**
+ * The heading over the three calls: a situation's own label, but only when all
+ * three calls sit in it. They do not today (C-18 is in "back", the other two
+ * in the big-call situation), so no ruled words cover all three and the
+ * calls stand without a heading until one is ruled. Pure.
+ */
+export const callsHeading = (): string | null => {
+  const labels = new Set(DECISION_IDS.map((id) => situationOf(id).label));
+  return labels.size === 1 ? [...labels][0] : null;
+};
 
 /** The company and the call: one line each, at the edge function's limits. */
 export const TALK_COMPANY_MAX = 120;

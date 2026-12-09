@@ -1,20 +1,21 @@
 import { buildMindmakeDocumentHtml, escapeHtml } from "@/components/mindmake/privateBriefHtml";
-import { getUseCase, type UseCaseId } from "@/data/useCases";
+import type { UseCaseId } from "@/data/useCases";
 
 /**
  * What a call record looks like, for the Talk page's "See what a call record
  * looks like".
  *
  * It is an illustration, and it says so on every part. No client's record is
- * shown here: a real one belongs to the leader it was written with. The one
- * part that is not illustrative is a published story from src/data/useCases.ts,
- * quoted word for word and named as such, so a reader can see a real call of
- * the same kind without it being dressed up as a record it never was.
+ * shown here: a real one belongs to the leader it was written with. Its call is
+ * one no published story makes, so a reader cannot take it for a real client's
+ * record with reasons added: an earlier draft restated C-15's build-or-partner
+ * call beside a link to C-15, and read as that client's record.
  *
- * src/test/call-record-sample.test.ts holds the rule: every section either
- * traces to a field of a use case, exactly, or carries the illustrative label.
- * Swapping in a real client's call (one that has been cleared) means a new source
- * kind and its own consent, never relabelling this one.
+ * src/test/call-record-sample.test.ts holds the rules: every section either
+ * traces to a field of a use case, exactly, or carries the illustrative label,
+ * and no illustrative section shares the key words of a published story.
+ * Swapping in a real client's call (one that has been cleared under R-02) means
+ * a "record" source and its own consent, never relabelling this one.
  */
 
 export const CALL_RECORD_HEADING = "Illustrative example, not a client";
@@ -37,41 +38,37 @@ export interface CallRecordSection {
 
 const illustrative: CallRecordSource = { kind: "illustrative" };
 
-/** The published story the record points at: the build-or-partner call. */
-const ON_RECORD: UseCaseId = "C-15";
-
 export const CALL_RECORD_SECTIONS: readonly CallRecordSection[] = [
-  { title: "The call", body: "Build it ourselves, or partner?", source: illustrative },
+  { title: "The call", body: "Let AI draft the first answer to every customer, or keep people writing them?", source: illustrative },
   {
     title: "Why it cannot wait",
-    body: "The board wants a position this quarter, and the team has argued both sides for months.",
+    body: "Answers to customers are falling behind, and the team is split on whether AI drafts would help or hurt.",
     source: illustrative,
   },
   {
     title: "The options",
-    body: ["Build it in-house.", "Partner now.", "Partner now, and set a date to look at building again."],
+    body: [
+      "Keep people writing every answer.",
+      "Let AI draft every answer, with a person checking each one before it goes.",
+      "Let AI draft the simple answers only, and keep people on the rest.",
+    ],
     source: illustrative,
   },
   {
     title: "What was decided, and why",
-    body: "Partner now. The data is not yet strong enough to build on, and waiting costs more than the partner does.",
+    body: "AI drafts the simple answers, and a person checks each one before it goes. The hard answers stay with people, because that is where customers judge the business.",
     source: illustrative,
   },
   { title: "Who owns it", body: "The leader who brought the call, with one named person on their team.", source: illustrative },
   {
     title: "What would change it",
-    body: "If the partner cannot work with the business's data on the business's terms, the call opens again.",
+    body: "If customers start to notice the drafts, or the checks stop catching mistakes, the call opens again.",
     source: illustrative,
   },
   {
     title: "When it is looked at again",
     body: "A fixed date, written on the record, so nobody has to remember to reopen it.",
     source: illustrative,
-  },
-  {
-    title: "A real call like this, on the record",
-    body: getUseCase(ON_RECORD).heading,
-    source: { kind: "record", useCase: ON_RECORD, field: "heading" },
   },
 ];
 

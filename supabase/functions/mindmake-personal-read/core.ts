@@ -842,6 +842,20 @@ const isHandoffReason = (value: unknown): value is HandoffReason =>
 
 export const TALK_REASON = "ask-direct";
 
+/**
+ * Whether this function accepts a direct Talk request at all.
+ *
+ * The page's switch (TALK_PRIMARY_MODE in src/lib/offer.ts) only decides what a
+ * visitor is shown; anyone can still POST reason ask-direct. Until Krish rules
+ * the conversion path and the call's retention (RULINGS.conversionPath and
+ * RULINGS.callTextRetention), and migration 20261210120000 is applied, the
+ * server refuses it as an unknown reason, so no call text is stored, no notice
+ * is sent and no request reaches the lead inbox. It flips with the page's
+ * switch and never before: src/test/talk-request.test.tsx holds the two
+ * together.
+ */
+export const TALK_DIRECT_ON: boolean = false;
+
 /** When the call has to be made: an allowlist, the page's chips, never free text. */
 export const TALK_WHEN_IDS = ["this-week", "this-month", "this-quarter", "no-date"] as const;
 export type TalkWhen = typeof TALK_WHEN_IDS[number];
@@ -937,11 +951,14 @@ function readTalk(raw: Record<string, unknown>): TalkDetails {
  * pages that never ask those two questions, and an optional field that four
  * callers cannot fill is a field that stops meaning anything.
  */
-export function parseHandoff(body: unknown): HandoffRequest {
+export function parseHandoff(body: unknown, talkDirectOn: boolean = TALK_DIRECT_ON): HandoffRequest {
   if (!body || typeof body !== "object") throw new InvalidRequestError("body");
   const raw = body as Record<string, unknown>;
 
   const direct = raw.reason === TALK_REASON;
+  /* Off, a direct request is exactly what it was before this reason existed:
+     an unknown reason (TALK_DIRECT_ON above). */
+  if (direct && !talkDirectOn) throw new InvalidRequestError("reason");
   const allowed = new Set(["action", "reason", "first_name", "last_name", "division", "email"]);
   if (direct) {
     for (const key of ["company", "call_text", "call_when", "from_source", "from_surface", "ask_ref", "decision_ref"]) allowed.add(key);

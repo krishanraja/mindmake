@@ -37,6 +37,7 @@ import {
   renderHandoffNotice,
   renderPersonalRead,
   talkRefOf,
+  TALK_REASON,
   type PersonalReadRequest,
   type Profile,
 } from "./core.ts";
@@ -300,12 +301,17 @@ async function handleHandoff(
   allowed: string,
 ): Promise<Response> {
   const since = new Date(Date.now() - HANDOFF_NOTICE_WINDOW_MS).toISOString();
-  const { count, error: countError } = await supabase
+  /* A direct Talk request is counted only against earlier direct requests: a
+     dead end an hour before must not swallow the notice that carries the call
+     and its talk_ref, the only way the operator sees the payment line. */
+  const prior = supabase
     .from("mindmake_personal_reads")
     .select("id", { count: "exact", head: true })
     .eq("email", parsed.email)
-    .not("handoff_reason", "is", null)
     .gt("created_at", since);
+  const { count, error: countError } = parsed.reason === TALK_REASON
+    ? await prior.eq("handoff_reason", TALK_REASON)
+    : await prior.not("handoff_reason", "is", null);
   if (countError) console.error("[mindmake-personal-read] handoff count", countError.message);
   const alreadyToldToday = (count ?? 0) > 0;
 

@@ -90,6 +90,9 @@ const STATES = {
     { name: "finder rail", setup: '[data-finder-tab="brief"]', controls: ".finder-panel.is-active [data-finder-next]", repeat: 8, frames: [".story-finder"] },
   ],
   "/new-age-leadership": [{ name: "finder", controls: "[data-finder-tab]", frames: [".story-finder"] }],
+  /* Unlisted, so only with --paths /talk and the route added to the built
+     sitemap for the run; each call's story opens in a sheet over the page. */
+  "/talk": [{ name: "stories", between: "Escape", controls: ".mm-talk-page [data-talk-story]", frames: [".mm-talk-page .mm-legal-sections"] }],
 };
 
 for (let i = 0; i < 100; i += 1) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 100)); }

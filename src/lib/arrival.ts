@@ -42,6 +42,18 @@ export function parseArrival(from: unknown, ref?: unknown, src?: unknown): LeadA
 }
 
 /**
+ * The arrival a brief opened on /ai-brain carries: the door its own address
+ * names when it names one (an ask or CTRL linking to /ai-brain keeps its door
+ * and its ref, by the brief's one-ref rule), else AI_BRAIN_ARRIVAL. A Mindmake
+ * door with no surface of its own is ai-brain. Pure.
+ */
+export function aiBrainArrivalOf(search: string | URLSearchParams): LeadArrival {
+  const named = briefArrivalOf(parseTalkArrival(search));
+  if (!named) return AI_BRAIN_ARRIVAL;
+  return named.from === "mm" && !named.src ? { ...named, src: AI_BRAIN_ARRIVAL.src } : named;
+}
+
+/**
  * What the Talk page (/talk) reads from its address: the door, its surface,
  * and up to two opaque refs, the ask_ref of Krish's personal ask (`a=`) and
  * the decision ref from CTRL (`decision=`). Anything of the wrong shape is

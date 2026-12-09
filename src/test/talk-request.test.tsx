@@ -8,7 +8,7 @@ import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery"
 import { TalkDirect } from "@/components/mindmake/HumanHandoff";
 import { HANDOFF_REASONS, TALK_DIRECT_ACTION, TALK_DIRECT_REASON, TALK_WHEN } from "@/content/handoff";
 import { CALL_RECORD_ACTION } from "@/data/callRecordSample";
-import { getUseCase } from "@/data/useCases";
+import { getUseCase, situationOf } from "@/data/useCases";
 import { briefArrivalOf, parseTalkArrival, type LeadArrival } from "@/lib/arrival";
 import {
   CLIENT_KEEPS,
@@ -25,13 +25,14 @@ import {
 } from "@/lib/offer";
 import { START_LABEL } from "@/lib/publicLinks";
 import TalkPage from "@/pages/Talk";
-import { TALK_CALL_MAX, TALK_COMPANY_MAX, talkDirectPrivacy, talkRequestBody, talkRows } from "@/lib/talk";
+import { TALK_CALL_MAX, TALK_COMPANY_MAX, callsHeading, talkDirectPrivacy, talkRequestBody, talkRows } from "@/lib/talk";
 import { staticPages } from "../../scripts/lib/pages.mjs";
 import {
   HANDOFF_REASONS as SERVER_REASONS,
   InvalidRequestError,
   TALK_CALL_MAX as SERVER_CALL_MAX,
   TALK_COMPANY_MAX as SERVER_COMPANY_MAX,
+  TALK_DIRECT_ON,
   TALK_REASON,
   TALK_WHEN_IDS,
   parseHandoff,
@@ -125,7 +126,7 @@ describe("the door a Talk visit came through", () => {
       { company: " Example  Studio ", call: "Build our own model, or partner?", when: "this-quarter" },
       parseTalkArrival(TALK_URL.split("?")[1]),
     );
-    const parsed = parseHandoff(body);
+    const parsed = parseHandoff(body, true);
     expect(parsed.reason).toBe(TALK_REASON);
     expect(parsed.talk).toEqual({
       company: "Example Studio",
@@ -144,31 +145,43 @@ describe("the direct request on the server", () => {
     action: "handoff", reason: "ask-direct", first_name: "Ana", last_name: "Rossi", division: "operations",
     email: "ana.rossi@example.com", company: "Example Studio", call_text: "Build or partner?", call_when: "this-week",
   };
+  /* The server's switch held on, as it will be once Krish rules. */
+  const on = (body: unknown) => parseHandoff(body, true);
+
+  it("refuses every direct request while the server's switch is off, whatever the page says", () => {
+    expect(TALK_DIRECT_ON).toBe(false);
+    expect(() => parseHandoff(direct)).toThrow(InvalidRequestError);
+    expect(() => parseHandoff(direct, false)).toThrow("reason");
+    expect(on(direct).reason).toBe(TALK_REASON);
+    /* A dead end is untouched by the switch. */
+    const { company: _c, call_text: _t, call_when: _w, ...person } = direct;
+    expect(parseHandoff({ ...person, reason: "read-failed" }).reason).toBe("read-failed");
+  });
 
   it("refuses a request missing its call, its when or its company, and an unknown when", () => {
     for (const key of ["call_text", "call_when", "company"] as const) {
       const rest: Record<string, string> = { ...direct };
       delete rest[key];
-      expect(() => parseHandoff(rest), key).toThrow(InvalidRequestError);
+      expect(() => on(rest), key).toThrow(InvalidRequestError);
     }
-    expect(() => parseHandoff({ ...direct, call_when: "someday" })).toThrow(InvalidRequestError);
-    expect(() => parseHandoff({ ...direct, call_text: "x".repeat(SERVER_CALL_MAX + 1) })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, call_when: "someday" })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, call_text: "x".repeat(SERVER_CALL_MAX + 1) })).toThrow(InvalidRequestError);
   });
 
   it("refuses a ref without its door, a ref of the wrong shape, and talk fields on a dead end", () => {
-    expect(() => parseHandoff({ ...direct, ask_ref: "ask_x1y2" })).toThrow(InvalidRequestError);
-    expect(() => parseHandoff({ ...direct, from_source: "ctrl", decision_ref: "has spaces" })).toThrow(InvalidRequestError);
-    expect(() => parseHandoff({ ...direct, from_source: "linkedin" })).toThrow(InvalidRequestError);
-    expect(() => parseHandoff({ ...direct, reason: "read-failed" })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, ask_ref: "ask_x1y2" })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, from_source: "ctrl", decision_ref: "has spaces" })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, from_source: "linkedin" })).toThrow(InvalidRequestError);
+    expect(() => on({ ...direct, reason: "read-failed" })).toThrow(InvalidRequestError);
   });
 
   it("keeps the call to one line", () => {
-    const parsed = parseHandoff({ ...direct, call_text: "  Build\nor\tpartner?  " });
+    const parsed = on({ ...direct, call_text: "  Build\nor\tpartner?  " });
     expect(parsed.talk?.call_text).toBe("Build or partner?");
   });
 
   it("tells the operator the call, the door and the payment ref, and sends the visitor nothing", async () => {
-    const parsed = parseHandoff({ ...direct, from_source: "ask", ask_ref: "ask_x1y2" });
+    const parsed = on({ ...direct, from_source: "ask", ask_ref: "ask_x1y2" });
     const ref = await personalTalkRefOf("0b6f3c2e-6a8d-4c1e-9f2a-1d2e3f4a5b6c");
     const notice = renderHandoffNotice(parsed, ref);
     expect(notice.subject).toBe("Asked to talk: Ana Rossi at Example Studio");
@@ -192,6 +205,13 @@ describe("the direct request on the server", () => {
     const id = "f7f8ce98-76a3-49a4-bf73-f96735d60589";
     expect(await personalTalkRefOf(id)).toBe(await briefTalkRefOf(id));
     expect(await personalTalkRefOf(id)).toBe("tr_a8e9970d921bcd19a1be");
+  });
+
+  it("counts a direct request's notice only against earlier direct requests", () => {
+    /* A dead end an hour before must not swallow the notice that carries the
+       call and its talk_ref (supabase/functions/mindmake-personal-read/index.ts). */
+    const handler = read("supabase/functions/mindmake-personal-read/index.ts");
+    expect(handler).toContain('parsed.reason === TALK_REASON\n    ? await prior.eq("handoff_reason", TALK_REASON)');
   });
 
   it("keeps the dead ends' list as it was, and the direct reason off it", () => {
@@ -232,7 +252,7 @@ describe("the direct form", () => {
 
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("That is with a person now."));
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    const parsed = parseHandoff(body);
+    const parsed = parseHandoff(body, true);
     expect(parsed.talk).toMatchObject({ from_source: "ctrl", decision_ref: "dec_abcd", ask_ref: "ask_x1y2", call_when: "this-quarter" });
   });
 });
@@ -240,6 +260,14 @@ describe("the direct form", () => {
 describe("the switches", () => {
   it("keeps the Talk door on the brief until the conversion path is ruled", () => {
     if (RULINGS.conversionPath === null) expect(TALK_PRIMARY_MODE).toBe("brief");
+  });
+
+  it("turns the server's direct switch on with the page's, and only after both rulings", () => {
+    expect(TALK_DIRECT_ON).toBe(TALK_PRIMARY_MODE === "direct");
+    if (TALK_DIRECT_ON) {
+      expect(RULINGS.conversionPath).not.toBeNull();
+      expect(RULINGS.callTextRetention).not.toBeNull();
+    }
   });
 
   it("cannot switch the direct form on before the call's retention is set", () => {
@@ -284,6 +312,14 @@ describe("the words on the page", () => {
     for (const row of rows) expect(row.entry.heading).toBe(getUseCase(row.id).heading);
   });
 
+  it("heads the three calls only with words that cover all three, never one call's situation", () => {
+    const heading = callsHeading();
+    if (heading !== null) for (const row of talkRows()) expect(situationOf(row.id).label).toBe(heading);
+    /* Today C-18 sits apart from C-15, so the calls carry no heading. */
+    expect(new Set(talkRows().map((row) => situationOf(row.id).label)).size).toBeGreaterThan(1);
+    expect(heading).toBeNull();
+  });
+
   it("draws the page with the door's name, the calls, the fee line and the brief as its one action", () => {
     const track = vi.fn();
     (window as { plausible?: unknown }).plausible = track;
@@ -300,6 +336,17 @@ describe("the words on the page", () => {
 
     expect(track).toHaveBeenCalledWith("talk_open", { props: { from: "ctrl", src: "call" } });
     expect(JSON.stringify(track.mock.calls)).not.toContain("dec_abcd");
+
+    /* A call's story opens in a sheet, never inline: the section keeps its size. */
+    const before = main.querySelector('[data-talk-call="C-15"]')?.textContent;
+    fireEvent.click(within(main).getAllByRole("button", { name: "Read the story" })[0]);
+    expect(main.querySelector('[data-talk-call="C-15"]')?.textContent).toBe(before);
+    expect(main.querySelector("details")).toBeNull();
+    const sheet = document.querySelector("dialog.mm-talk-sheet") as HTMLDialogElement;
+    expect(sheet.open).toBe(true);
+    expect(sheet.textContent).toContain(getUseCase("C-15").whatWeDid);
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+    expect(sheet.open).toBe(false);
 
     const primary = within(main).getByRole("button", { name: new RegExp(START_LABEL) });
     fireEvent.click(primary);
@@ -330,5 +377,26 @@ describe("unlisted until the ruling", () => {
        test asserts that link. */
     const allowed = new Set(["src/App.tsx", "src/entry-server.tsx", "src/lib/offer.ts", "src/test/talk-request.test.tsx", "src/test/who-decided.test.tsx"]);
     expect(hits.filter((file) => !allowed.has(file))).toEqual([]);
+  });
+
+  it("is linked through TALK_PATH only by the files that hold the link behind a ruling", () => {
+    /* A link built from the constant is invisible to the literal search above,
+       so every file that names it is listed here with the switch that holds it:
+       JourneyEnd behind TALK_LINK_ON (src/test/ai-brain-offer.test.tsx renders
+       both states), the audit's hand-off behind TALK_PRIMARY_MODE
+       (src/test/who-decided.test.tsx), and the page's own canonical. A new file
+       that names TALK_PATH fails here until it is held the same way. */
+    const users = execSync('git grep -l "TALK_PATH" -- src', { cwd: ROOT, encoding: "utf8" }).trim().split("\n").filter(Boolean);
+    const held = new Set([
+      "src/lib/offer.ts",
+      "src/pages/Talk.tsx",
+      "src/components/mindmake/JourneyEnd.tsx",
+      "src/features/who-decided/handoff.ts",
+      "src/test/ai-brain-offer.test.tsx",
+      "src/test/talk-request.test.tsx",
+    ]);
+    expect(users.filter((file) => !held.has(file))).toEqual([]);
+    expect(read("src/components/mindmake/JourneyEnd.tsx")).toMatch(/TALK_LINK_ON && <Link to=\{TALK_PATH\}/);
+    expect(read("src/features/who-decided/handoff.ts")).toContain("TALK_PRIMARY_MODE");
   });
 });

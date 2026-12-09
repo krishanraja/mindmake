@@ -1264,7 +1264,14 @@ html {
 .mm-talk-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 44px; }
 .mm-talk-page [data-talk-call] { display: grid; gap: 10px; }
 .mm-talk-page [data-talk-call] + [data-talk-call] { padding-top: 22px; border-top: 1px solid var(--mm-hair); }
-.mm-talk-page summary { cursor: pointer; color: var(--mm-mint); }
+.mm-talk-story-open { scroll-margin: calc(var(--mm-header-height) + 24px) 0 120px; padding: 0; border: 0; background: none; color: var(--mm-mint); font: inherit; cursor: pointer; text-underline-offset: 3px; }
+.mm-talk-story-open:hover, .mm-talk-story-open:focus-visible { text-decoration: underline; }
+/* A call's whole story: a sheet over the page, so the section never moves. */
+.mm-talk-sheet { width: min(720px, calc(100vw - 32px)); max-height: min(88svh, 820px); padding: 0; border: 1px solid var(--mm-hair); background: var(--mm-ink2); color: var(--mm-tx); overflow: auto; overscroll-behavior: contain; }
+.mm-talk-sheet::backdrop { background: rgba(3, 8, 6, .74); }
+.mm-talk-sheet-close { position: sticky; top: 0; float: right; width: 48px; height: 48px; border: 0; background: var(--mm-ink2); color: var(--mm-tx); font-size: 28px; line-height: 1; cursor: pointer; }
+.mm-talk-sheet [data-talk-story-body] { display: grid; gap: 15px; padding: 28px clamp(20px, 4vw, 44px) 36px; color: var(--mm-tx2); font-size: 16px; }
+.mm-talk-sheet h2 { margin: 0 44px 0 0; color: var(--mm-tx); font-size: clamp(20px, 2.2vw, 27px); }
 
 .mm-blog-page { padding: calc(var(--mm-header-height) + clamp(28px, 6vh, 72px)) 0 var(--mm-section); }
 .mm-blog-hero { padding-bottom: clamp(22px, 3vw, 36px); border-bottom: 1px solid var(--mm-hair); }

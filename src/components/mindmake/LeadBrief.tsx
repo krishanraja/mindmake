@@ -361,11 +361,35 @@ const readableText = (value: unknown): string => {
   return declarativeOnly(text);
 };
 
+/**
+ * The Read line on the brief's success step (M7): only while Brain Food is
+ * really sending, so the weekly email it promises is going out. It carries the
+ * door and surface makeyourmindup counts, from=mm&src=brief-success. A
+ * component of its own so the gate reads makeyourmindup.ai only once a brief
+ * has been confirmed, never when LeadBrief is mounted closed on a page.
+ */
+function BriefReadLine() {
+  if (!useReadLine()) return null;
+  return (
+    <div className="mm-success-subscribe">
+      <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
+      <a
+        className="mm-subscribe-cta"
+        href={readLineHref("brief-success")}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => track("substack_click", { source: "brief_success" })}
+      >
+        {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  );
+}
+
 export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey, arrival }: LeadBriefProps) {
   /* Opened without a door, the first thing to settle is which one. Given one,
      that question has an obvious answer and asking it would be furniture. */
   const [step, setStep] = useState<Step>("company");
-  const readLineShows = useReadLine();
   const [door, setDoor] = useState<BriefRoute>(doorFor(route));
   /* What this dialog collected itself. On /ai-gtm the page has already asked,
      and hands them in through `visitor`; opened cold from the homepage or the
@@ -1860,20 +1884,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
             {/* The Read line (M7): only while Brain Food is really sending,
                 so the weekly email it promises is going out. It carries the
                 door and surface makeyourmindup counts, from=mm&src=brief-success. */}
-            {readLineShows && (
-              <div className="mm-success-subscribe">
-                <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
-                <a
-                  className="mm-subscribe-cta"
-                  href={readLineHref("brief-success")}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => track("substack_click", { source: "brief_success" })}
-                >
-                  {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            )}
+            <BriefReadLine />
           </section>
         )}
       </div>

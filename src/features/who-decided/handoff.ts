@@ -29,8 +29,11 @@ export const AUDIT_READ_LINE_ON = false;
 export const DECISION_QUESTION = "Which decision are you measuring?";
 export const DECISION_HINT = "A few words is enough. It stays on this page.";
 export const DECISION_MAX = 160;
-export const BRING_WITH = "Bring this decision to us. Your brief starts from it, so the first rule of your AI brain is built around a call you really make.";
-export const BRING_WITHOUT = "Bring a decision you make often to us. Your brief starts from it, so the first rule of your AI brain is built around a call you really make.";
+/* The decision is shown beside the brief and never sent with it (the brief
+   has no field for free text, and sending it waits on Krish's privacy yes),
+   so these words claim nothing the brief does with it. */
+export const BRING_WITH = "Bring this decision to us. It sits beside your brief as its starting point.";
+export const BRING_WITHOUT = "Bring a decision you make often to us, and start your brief with it in mind.";
 export const BRING_BUTTON = "Bring this decision to us";
 export const ANSWERS_STAY = "Your six answers stay on this page.";
 

@@ -197,7 +197,7 @@ as the fear of falling behind.
 
 The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit we use with you inside the 30-day Sprint; clients do not sign up for it or use it on their own. The price is agreed privately.
 
-Mindmake's Talk door, where a leader brings the one call they cannot get wrong, is named **AI Chief of Staff** (Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement.) The name is the door; what a buyer pays for is one of the offers above.
+Mindmake's Talk door, where a leader brings the one call they cannot get wrong, is named **AI Chief of Staff**. Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement. The name is the door; what a buyer pays for is one of the offers above.
 
 One door describes what a reader can build, and the business is what it leads
 to (the three business cards on the homepage, no page of their own).

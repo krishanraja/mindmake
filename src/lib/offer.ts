@@ -17,6 +17,8 @@
  * when it writes offer.json.
  */
 
+import { PUBLICATION_CADENCE } from "../../supabase/functions/_shared/publication.ts";
+
 /**
  * The name of Mindmake's Talk door, the place a leader brings the one call they
  * cannot get wrong.
@@ -53,9 +55,11 @@ export const BUYER_LINE =
 
 /**
  * How often the publication arrives. Make Your Mind Up sends one email a week,
- * on Saturday. Any surface that states a cadence states this one.
+ * on Saturday. Any surface that states a cadence states this one. Its home is
+ * supabase/functions/_shared/publication.ts, so the emails the edge functions
+ * send and the site read the same words; it is re-exported here for surfaces.
  */
-export const PUBLICATION_CADENCE = "every Saturday";
+export { PUBLICATION_CADENCE };
 
 /**
  * The client records a Talk surface may show as decisions, by use-case id in
@@ -97,6 +101,10 @@ export const RULINGS = {
   firstSessionFee: null,
   firstSessionDeliverable: null,
   sprintCreditPublic: null,
+  /* Whether the buyer line may stand in the public offer.json. The canon keeps
+     the buyer archetype off every published surface (NOW.md, never_publish), so
+     the line stays out of publicOffer() until Krish says it may be public. */
+  buyerLinePublic: null,
 } as const satisfies Record<string, string | null>;
 
 /*
@@ -118,7 +126,9 @@ export function publicOffer() {
     offers: [...OFFER_NAMES],
     first_step_name: FIRST_STEP_NAME,
     sprint_name: SPRINT_NAME,
-    buyer_line: BUYER_LINE,
+    /* Null, never the line, until Krish rules it may be public. Kept as a key so
+       readers (CTRL's pinned copy) keep the same shape and read null. */
+    buyer_line: RULINGS.buyerLinePublic === null ? null : BUYER_LINE,
     publication_cadence: PUBLICATION_CADENCE,
     decision_ids: [...DECISION_IDS],
     payer_lead: PAYER_LEAD,
@@ -134,6 +144,7 @@ export function publicOffer() {
       first_session_fee: RULINGS.firstSessionFee,
       first_session_deliverable: RULINGS.firstSessionDeliverable,
       sprint_credit_public: RULINGS.sprintCreditPublic,
+      buyer_line_public: RULINGS.buyerLinePublic,
     },
   };
 }

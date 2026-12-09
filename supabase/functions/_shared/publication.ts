@@ -24,6 +24,13 @@ export const READ_SITE = "https://makeyourmindup.ai";
 /** The one public "Brain Food sent" value (makeyourmindup apps/cover, lib/sending.ts). */
 export const PUBLICATION_JSON_URL = `${READ_SITE}/.well-known/publication.json`;
 
+/**
+ * How often the publication arrives: Make Your Mind Up sends one email a week,
+ * on Saturday. The one home of the cadence; src/lib/offer.ts re-exports it for
+ * the site and offer.json.
+ */
+export const PUBLICATION_CADENCE = "every Saturday";
+
 /** The words of the line, the same on every surface. */
 export const READ_LINE_LABEL = "Make Your Mind Up: Brain Food, free";
 

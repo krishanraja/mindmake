@@ -26,6 +26,7 @@ import { offerJson } from "../../scripts/build-offer-json.mjs";
 
 const ROOT = resolve(__dirname, "../..");
 const OFFER_FILE = "src/lib/offer.ts";
+const CADENCE_HOME = "supabase/functions/_shared/publication.ts";
 
 const TEXT = /\.(tsx?|m?js|cjs|json|html|txt|md|xml|webmanifest)$/;
 const walk = (dir: string): string[] => {
@@ -45,6 +46,8 @@ const COPY_FILES = [
   ...walk("src").filter((path) => !path.startsWith("src/test/") && !/\.test\.tsx?$/.test(path)),
   ...walk("public"),
   ...walk("api"),
+  /* The emails a lead receives are written here, so they are copy too. */
+  ...walk("supabase/functions").filter((path) => !path.includes("/fixtures/")),
   "index.html",
   "scripts/generate-llms.mjs",
   "scripts/generate-sitemap.mjs",
@@ -79,11 +82,16 @@ describe("the offer's words have one home", () => {
     expect(hits(literal(SPRINT_NAME), handWritten).filter((path) => !allowed.has(path))).toEqual([]);
   });
 
-  it("states a cadence only through offer.ts", () => {
-    /* Static pages under public/ cannot import, so they may write the cadence,
-       but only this one. Code under src/ reads the constant. */
-    const src = handWritten.filter((path) => path.startsWith("src/"));
-    expect(hits(literal(PUBLICATION_CADENCE), src)).toEqual([]);
+  it("states a cadence only through its one home", () => {
+    /* The cadence lives in supabase/functions/_shared/publication.ts, which the
+       edge functions read and offer.ts re-exports. Static pages under public/
+       cannot import, so they may write the cadence, but only this one. Code
+       under src/ and the emails under supabase/functions read the constant. */
+    const code = handWritten.filter(
+      (path) =>
+        (path.startsWith("src/") || path.startsWith("supabase/functions/")) && path !== CADENCE_HOME,
+    );
+    expect(hits(literal(PUBLICATION_CADENCE), code)).toEqual([]);
     const STALE_CADENCE = /pieces a week|three pieces|twice a week|daily (email|newsletter|edition)|every (monday|tuesday|wednesday|thursday|friday|sunday)\b/i;
     expect(hits(STALE_CADENCE, COPY_FILES)).toEqual([]);
   });
@@ -167,6 +175,15 @@ describe("words that wait on Krish stay unset", () => {
     expect(REPLY_PROMISE === null).toBe(RULINGS.replyPromise === null);
   });
 
+  it("keeps the buyer line out of the public offer.json until Krish rules it may be public", () => {
+    /* The canon keeps the buyer archetype off every published surface
+       (NOW.md, never_publish), and offer.json goes live on mindmake.co the
+       moment main promotes. */
+    if (RULINGS.buyerLinePublic === null) {
+      expect(publicOffer().buyer_line).toBeNull();
+      expect(JSON.stringify(publicOffer())).not.toContain(BUYER_LINE);
+    }
+  });
 });
 
 describe("offer.json", () => {
@@ -179,4 +196,5 @@ describe("offer.json", () => {
     expect(json).not.toMatch(/\$\s?\d|\bfee\b|credited/i);
     expect(publicOffer().price).toBe("private");
   });
+
 });

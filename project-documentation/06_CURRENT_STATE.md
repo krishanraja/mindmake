@@ -171,11 +171,9 @@ detail and `01_CANON.md` the exact copy.
   unchanged. A phone reads the same homepage (2 December 2026): the
   entrance sheet from #358 left it, and the Vision and Creative Brain rooms
   (`/visionary`, `/creative`) stay live at their links with no link to them.
-  M7 (built 9 December 2026, not deployed): each room's session press now
-  leads to the brief, `/?start=1&from=mm&src=visionary` (or `creative`),
-  instead of a blank email. The rooms themselves stay, by the 2 December
-  ruling "accessible via their links until further notice"; retiring them
-  waits on Krish.
+  Their session presses still open an email to Krish; moving them to the
+  brief, or retiring the rooms, waits on Krish (the 2 December ruling keeps
+  them "accessible via their links until further notice").
 - Every homepage heading and every curtained card's claim sits in two fixed
   rows on every screen; the heading size scales down on narrow phones so the
   longest row fits (Krish, 2 December 2026).

@@ -9,7 +9,7 @@ import {
 } from "@/features/who-decided/handoff";
 import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery";
 import { TALK_PRIMARY_MODE } from "@/lib/offer";
-import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest } from "../../supabase/functions/submit-mindmake-brief/core";
+import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest, routeRead } from "../../supabase/functions/submit-mindmake-brief/core";
 import WhoDecided from "@/pages/WhoDecided";
 import { resetReadLine } from "@/lib/publicationGate";
 
@@ -245,6 +245,12 @@ describe("bringing the measured decision to us (M6, behind its switch)", () => {
     expect(JSON.parse(brief.getAttribute("data-arrival")!)).toEqual({ from: "mm", src: "audit" });
   });
 
+  it("claims nothing the brief does with the decision, which is shown beside it and never sent", () => {
+    for (const line of [BRING_WITH, BRING_WITHOUT]) {
+      expect(line).not.toMatch(/starts from it|built around|first rule|we will use|sent with/i);
+    }
+  });
+
   it("offers the same door when no decision was named, and forgets the decision with the answers", async () => {
     const audit = openAudit(true);
     finish(audit);
@@ -279,6 +285,9 @@ describe("bringing the measured decision to us (M6, behind its switch)", () => {
     if (parsed.action !== "request") throw new Error("Expected request action");
     expect(parsed.arrival).toEqual({ from: "mm", src: "audit" });
     expect(arrivalLine(parsed.arrival)).toBe("Another Mindmake page. Page: audit.");
+    /* The audit opens the brief with the brain door; the team's read names the audit. */
+    expect(routeRead("brain", parsed.arrival)).toMatch(/^They came from the free audit/);
+    expect(routeRead("brain", undefined)).toMatch(/^They came through Build Your AI Brain/);
     for (const src of ["Whether to renew", "audit?x=1", "a", "AUDIT"]) {
       expect(() => parseMindmakeBriefRequest({ ...request, arrival: { from: "mm", src } })).toThrow(BriefValidationError);
     }

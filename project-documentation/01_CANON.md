@@ -27,9 +27,9 @@ capability the business should still have when the work ends.
 
 ## Current public contract
 
-The public brand and wordmark are **mind/make**. The company is **Mindmake**. The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit we use with you inside the 30-day Sprint; clients do not sign up for it or use it on their own. The price is agreed privately. Mindmake's Talk door is named **AI Chief of Staff** (Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement.) The name is the door; what a buyer pays for is one of the two offers. Code writes it only through `DOOR_NAME` in `src/lib/offer.ts`.
+The public brand and wordmark are **mind/make**. The company is **Mindmake**. The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit we use with you inside the 30-day Sprint; clients do not sign up for it or use it on their own. The price is agreed privately. Mindmake's Talk door is named **AI Chief of Staff**. Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's Talk door, reversing the 25 Nov retirement. The name is the door; what a buyer pays for is one of the two offers. Code writes it only through `DOOR_NAME` in `src/lib/offer.ts`.
 
-The buyer is the same on all three doors. A commercial or operating leader who can move a decision on their own and owes the board an AI position, in a media, entertainment, sport or creative business. (Ruling (Krish, 2026-12-08): one buyer on all three doors, the commercial or operating leader of a media, entertainment, sport or creative business who owes the board an AI position; Brain Food readers may stay broader.) Write for the people who shape creative work, culture and sport. Media comes first. Address the people who make the calls first and the people who make the work second. Music is outside v1. Existing founder mentions stay where they are. Add none. Use real records and clearly labelled illustrative examples.
+The buyer is the same on all three doors. A commercial or operating leader who can move a decision on their own and owes the board an AI position, in a media, entertainment, sport or creative business. Ruling (Krish, 2026-12-08): one buyer on all three doors, the commercial or operating leader of a media, entertainment, sport or creative business who owes the board an AI position; Brain Food readers may stay broader. Write for the people who shape creative work, culture and sport. Media comes first. Address the people who make the calls first and the people who make the work second. Music is outside v1. Existing founder mentions stay where they are. Add none. Use real records and clearly labelled illustrative examples.
 
 ---
 
@@ -171,7 +171,7 @@ threatens the reader with becoming obsolete.
 
 **Buyer groups.** CRO, or whoever owns revenue. Head of operations, or COO. President. Founder.
 
-The groups follow the one buyer (Ruling, Krish, 2026-12-08), drawn from the roles in the proof records. Makers, creative directors and commissioning leads may read the publication; every ask and hand-off is written to these groups.
+The groups follow the one buyer (Ruling, Krish, 2026-12-08). Makers, creative directors and commissioning leads may read the publication; every ask and hand-off is written to these groups.
 
 **The gate.** They can decide what gets made, shared or sold.
 

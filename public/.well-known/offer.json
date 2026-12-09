@@ -8,7 +8,7 @@
   ],
   "first_step_name": "AI Immersion",
   "sprint_name": "30-day Sprint",
-  "buyer_line": "A commercial or operating leader who can move a decision on their own and owes the board an AI position, in a media, entertainment, sport or creative business.",
+  "buyer_line": null,
   "publication_cadence": "every Saturday",
   "decision_ids": [
     "C-15",
@@ -27,6 +27,7 @@
     "payer_lead": null,
     "first_session_fee": null,
     "first_session_deliverable": null,
-    "sprint_credit_public": null
+    "sprint_credit_public": null,
+    "buyer_line_public": null
   }
 }

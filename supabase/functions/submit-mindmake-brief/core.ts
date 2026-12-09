@@ -3,7 +3,7 @@
  * private brief. This module has no Deno or database dependency.
  */
 
-import type { ReadLine } from "../_shared/publication.ts";
+import { PUBLICATION_CADENCE, type ReadLine } from "../_shared/publication.ts";
 
 export const BODY_LIMIT_BYTES = 12 * 1024;
 export const CONSENT_WORDING_VERSION = "mindmake-publication-consent-v1";
@@ -857,7 +857,7 @@ const readLineHtml = (line: ReadLine): string =>
 const readLineText = (line: ReadLine): string[] => [line.label, `${READ_LINE_CADENCE} ${line.href}`];
 
 /** What the Read line says beneath its label in an email. */
-export const READ_LINE_CADENCE = "One email every Saturday:";
+export const READ_LINE_CADENCE = `One email ${PUBLICATION_CADENCE}:`;
 
 /** The visitor receives the server-owned brief they confirmed. `readLine` is
  *  the Read line, given only while Brain Food is sending. */
@@ -942,7 +942,11 @@ export interface FollowUpInput {
   readLine: ReadLine | null;
 }
 
-export const FOLLOW_UP_ASK = "Reply with the call you are weighing and we will answer it.";
+/* The ask promises nothing back. What a leader is promised after they write
+   in waits on Krish (REPLY_PROMISE in src/lib/offer.ts, still null); once he
+   rules, the promise is added here from that constant and
+   src/test/send-follow-ups.test.ts holds the two together. */
+export const FOLLOW_UP_ASK = "Reply with the call you are weighing.";
 export const FOLLOW_UP_LAST = "This is the last email we will send you.";
 export const FOLLOW_UP_GENERIC_SUBJECT = "Your read, two weeks on";
 
@@ -982,7 +986,12 @@ export function renderFollowUpEmail(input: FollowUpInput): ServerEmail & { perso
   return { subject, html: htmlDocument(subject, body, cover), text, personal };
 }
 
-const routeRead = (route: BriefEntryRoute): string => {
+export const routeRead = (route: BriefEntryRoute, arrival?: BriefArrival): string => {
+  /* The free audit opens the brief on its own page with the brain door, so
+     its surface, not the route, says where the leader really came from. */
+  if (arrival?.from === "mm" && arrival.src === "audit") {
+    return "They came from the free audit, Measure your AI judgement. Use their chosen pressure to decide where the work should begin.";
+  }
   if (route === "brain") {
     return "They came through Build Your AI Brain. Check whether the first proof should improve their judgement, memory or use of time.";
   }
@@ -1061,7 +1070,7 @@ export function renderOperatorEmail(brief: StoredBrief, talkRef: string | null =
     <p style="margin:0;"><b>AI carries.</b> ${esc(brief.recommendation.aiCarries)}</p>
     <p style="margin:12px 0 0;"><b>The leader keeps.</b> ${esc(brief.recommendation.humanKeeps)}</p>
     <p style="margin:12px 0 0;"><b>First proof.</b> ${esc(brief.recommendation.proofForThirtyDays)}</p>`)}
-  ${emailAside("Route read", `<p style="margin:0;">${esc(routeRead(brief.choices.entryRoute))}</p><p style="margin:6px 0 0;">Arrived from: ${esc(arrival)}</p>`)}
+  ${emailAside("Route read", `<p style="margin:0;">${esc(routeRead(brief.choices.entryRoute, brief.arrival))}</p><p style="margin:6px 0 0;">Arrived from: ${esc(arrival)}</p>`)}
   ${payment ? emailAside("If they pay", `<p style="margin:0;">${esc(payment)}</p>`) : ""}
   ${emailAside("Publication interest", `<p style="margin:0;">${esc(publicationChoice)}</p><p style="margin:6px 0 0;color:#5d6562;font-size:13px;">Wording: ${esc(brief.consent.wordingVersion)}</p>`, "#5d6562")}
   <div style="margin-top:26px;border:1px solid #0b756c;background:#fffdf8;padding:18px 20px;">${emailLabel("Reply only when useful")}<p style="margin:0;">Share a useful thought, a strong fit or a clear question worth testing. Do not chase the visitor.</p></div>`;
@@ -1093,7 +1102,7 @@ export function renderOperatorEmail(brief: StoredBrief, talkRef: string | null =
     `First proof: ${brief.recommendation.proofForThirtyDays}`,
     "",
     "ROUTE READ",
-    routeRead(brief.choices.entryRoute),
+    routeRead(brief.choices.entryRoute, brief.arrival),
     `Arrived from: ${arrival}`,
     "",
     ...(payment ? ["IF THEY PAY", payment, ""] : []),

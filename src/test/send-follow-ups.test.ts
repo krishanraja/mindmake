@@ -14,6 +14,7 @@ import {
 } from "../../supabase/functions/submit-mindmake-brief/core";
 import { followUpFor, parseDueRows } from "../../supabase/functions/send-follow-ups/core";
 import { readLineFor } from "../../supabase/functions/_shared/publication";
+import { REPLY_PROMISE, RULINGS } from "@/lib/offer";
 
 /**
  * M7: the day-14 email tells the truth. It names the company and the chosen
@@ -40,11 +41,27 @@ describe("the day-14 email", () => {
       renderFollowUpEmail({ companyName: "Example Studio", pressureId: "real-problem-still-unclear", readLine: null }),
       renderFollowUpEmail({ companyName: null, pressureId: null, readLine: null }),
     ]) {
-      expect(FOLLOW_UP_ASK).toBe("Reply with the call you are weighing and we will answer it.");
+      expect(FOLLOW_UP_ASK.startsWith("Reply with the call you are weighing.")).toBe(true);
       expect(email.text).toContain(FOLLOW_UP_ASK);
       expect(email.html).toContain(FOLLOW_UP_ASK);
       expect(email.text).toContain(FOLLOW_UP_LAST);
       expect(email.text.trim().endsWith("Mindmake")).toBe(true);
+    }
+  });
+
+  it("promises no reply until Krish rules on the reply promise", () => {
+    for (const email of [
+      renderFollowUpEmail({ companyName: "Example Studio", pressureId: "real-problem-still-unclear", readLine: OPEN }),
+      renderFollowUpEmail({ companyName: null, pressureId: null, readLine: OPEN }),
+    ]) {
+      const all = `${email.subject}\n${email.text}\n${email.html}`;
+      if (RULINGS.replyPromise === null) {
+        expect(REPLY_PROMISE).toBeNull();
+        expect(all).not.toMatch(/we will (answer|reply|respond|get back)|we'll (answer|reply|respond|get back)|within \d/i);
+      } else {
+        /* Once ruled, the promise is the ruled words, from offer.ts. */
+        expect(email.text).toContain(REPLY_PROMISE);
+      }
     }
   });
 

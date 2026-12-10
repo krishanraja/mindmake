@@ -32,22 +32,20 @@ export async function checkPartsInteractions(page, name, capture) {
   await trigger.press("Space"); await dialog.waitFor();
   await close.focus(); await close.press("Enter"); await dialog.waitFor({ state: "hidden" });
   if (name === "catalogue") {
-    const evidence = page.locator(".mc-example > details");
-    await evidence.locator(":scope > summary").press("Enter");
-    assert(await evidence.getByText("Conflicting figures").isVisible());
-    assert(await evidence.getByText("evidence/people.txt, line 1", { exact: true }).isVisible());
-    await evidence.locator(":scope > summary").press("Enter");
+    const sample = page.locator("details.mc-example");
+    await sample.locator(":scope > summary").press("Enter");
+    assert(await sample.locator(".parts-sample").isVisible(), "The full sample report opens from the opening");
+    await sample.locator(":scope > summary").press("Enter");
     const library = page.locator("#kit-catalogue");
-    assert(await library.getByText(/full refund within 14 days/).isVisible());
-    await library.getByRole("button", { name: "Set a price" }).press("Enter");
-    const rows = library.locator("details.mc-module");
-    assert.equal(await rows.count(), 2);
-    await rows.first().locator("summary").press("Enter");
-    const offer = rows.first().getByRole("link");
-    assert(await offer.isVisible());
-    assert.equal(await offer.getAttribute("href"), "/brain-modules/lowest-price");
-    await library.getByRole("button", { name: /^All/ }).press("Enter");
+    const rows = library.locator("article.mc-module");
     assert.equal(await rows.count(), 8);
+    const price = library.locator("#lowest-price");
+    assert.equal(await price.getByRole("link").getAttribute("href"), "/brain-modules/lowest-price");
+    const slider = library.locator("#mcs-discount");
+    await slider.focus(); await slider.fill("8");
+    assert(await library.getByText("Within your limit.").isVisible(), "The discount example answers as the slider moves");
+    await slider.fill("15");
+    assert(await library.getByText(/^Past your limit\./).isVisible());
   } else {
     const human = page.getByRole("button", { name: "What only you can judge" });
     assert.equal(await human.getAttribute("aria-expanded"), "true");

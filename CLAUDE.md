@@ -131,6 +131,17 @@ Do not mutate unrelated data, policies, domains, secrets or account access.
 Physical VoiceOver/TalkBack exception is release-specific, never a test pass.
 Current limits belong in 06_CURRENT_STATE.md.
 
+## Words in Krish's name
+
+This repository is outside the canon rollout (Krish, 2026-10-06), so the canon's
+Voice rule reaches it only through this pointer (Ruling, Krish, 2026-12-10). Words
+in Krish's name or first person, such as project-documentation/krishs-mission and
+anything he will send or say, meet krish-voice at the moments in ai-harness
+contract/templates/canon-block.md (Voice): read krish-voice live with Control
+Center get_skill before drafting, run check_voice on the right channel before he
+sees it, send his edits word for word to report_to_taste_engine, and stop if the
+read or the check fails. Site copy in Mindmake's own voice stays with 00 and 01.
+
 ## Documentation
 
 Current guides contain current policy, structure and verified state only.

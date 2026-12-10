@@ -66,14 +66,19 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     const catalogue = await read("src/components/mindmake/ModuleCatalogue.tsx");
     assert(page.includes('noindex />')); assert(page.includes('to="/measure-your-ai-judgement"'));
     assert(page.includes('<ModuleCatalogue catalogue={catalogue} memberSearch={memberSearch} />'));
-    assert(catalogue.includes('Before you put <em>your name on it.</em>'));
+    assert(catalogue.includes('Catch the costly mistake before anyone else sees it.'));
     assert(page.includes('title: "What only you can judge", content: <p>{kit.whoDecided}</p>'));
     assert(page.includes('title: "What it checks", content: <p>{kit.checks}</p>'));
     assert(!page.includes('kit.whoDecided ??'));
-    assert(catalogue.indexOf("software that checks your own files") > catalogue.indexOf("</h1>"));
-    assert(catalogue.includes("Buy once, then add it to Claude Desktop on a Mac or Windows computer in one click."));
-    assert(catalogue.includes("For <strong>Claude Desktop</strong> on Mac or Windows."));
-    assert(catalogue.includes('className="mc-buy" to={modulePath(boardSlug)}'));
+    assert(catalogue.indexOf("Point one at your own files") > catalogue.indexOf("</h1>"));
+    assert(catalogue.includes("Claude Desktop asks you to press Install."));
+    assert(catalogue.includes("For <strong>Claude Desktop</strong> on Mac or Windows. Full refund within 14 days."));
+    assert(catalogue.includes('className="mc-browse" to={modulePath(boardSlug)}'));
+    assert(!/\bchecks?\b(?= ·|<\/a>)|Add this check/.test(catalogue), "a brain module is never sold as a check (Krish, 10 December 2026)");
+    const scenes = await read("src/content/moduleScenes.ts");
+    const sceneSource = await read("src/components/mindmake/ModuleScenes.tsx");
+    for (const part of kits) { assert(scenes.includes(`slug: "${part.slug}"`), part.slug); assert(sceneSource.includes(`"${part.slug}":`), part.slug); }
+    assert(!/\u2014|AI transformation|AI literacy|innovation|capability building|leverage AI|unlock|game-changer|the future of work/i.test(scenes + sceneSource));
     assert(page.includes('kit.slug === "audit-a-decision" && <p className="kit-audit">Try it free first: <Link to="/measure-your-ai-judgement">Measure your AI judgement</Link> is the same six questions for one decision.</p>'));
     assert(!/\u2014|AI transformation|AI literacy|innovation|capability building|leverage AI|unlock|game-changer|the future of work/i.test(page + catalogue));
   }],

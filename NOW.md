@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-09
-head: 0d2d382b
+as_of: 2026-12-10
+head: 72f3d564
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-09)
+## Where it is right now (as of 2026-12-10)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -81,57 +81,45 @@ persistence, one due follow-up and a downloaded brief) is from 24 September
 2026; a code confirmed by a person since the 26 October function deploy is not
 yet recorded. That proof is not permission for additional sends.
 
-Wave 1 of the 8 December ecosystem plan is merged to main (#381, `0d2d382b`):
-`src/lib/offer.ts` is the one home for the Talk door's name (AI Chief of Staff),
-the offer names, the buyer line and the cadence, and `/.well-known/offer.json`
-is built from it with `buyer_line` null until Krish rules it public. The brief
-asks for the leader's name and part of the business and keeps the door they came
-from. The day-14 email names the lead's company and chosen pressure and no
-longer promises a price. Every switch is off (`AUDIT_HANDOFF_ON`,
-`AUDIT_READ_LINE_ON`, `TALK_PRIMARY_MODE` "brief"). Unverified here: whether the
-two migrations are applied and the edge functions deployed (see Waiting).
+Wave 1 of the 8 December ecosystem plan is merged (#381, `0d2d382b`):
+`src/lib/offer.ts` is the one home for the offer's words, and `/.well-known/offer.json`
+is built from it with `buyer_line` null until Krish rules it public. Unverified
+here: whether the migrations are applied and the edge functions deployed (see Waiting).
+
+M3 and M5 are merged (#382, `72f3d564`). `/talk` is an unlisted page (noindex,
+out of the sitemap, linked from no page) with the free first step, the Sprint,
+three calls with their stories and an illustrative call record; its one action
+opens the brief. Briefs opened on `/ai-brain` record `from=mm`, `src=ai-brain`.
+Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
+`TALK_LINK_ON`, `AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON`, `AUDIT_READ_LINE_ON`);
+`PAYER_LEAD`, `REPLY_PROMISE` and `TALK_CALL_RETENTION_DAYS` are null. Migration
+`20261210120000_mindmake_talk_requests.sql` is written, not applied.
 
 ## What changed recently
 
-- 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). The offer's words
-  now live in one constant, and `one-offer.test.ts` "was red on main (10 of 21)"
-  until a stale "289 automated tests and 355 simulated edge cases" claim, which
-  no release record shows (the record shows 146 tests), and the retired
-  publication names went. The day-14 email dropped "a fixed price agreed up
-  front". An independent review found nine defects, all fixed. "AI Chief of
-  Staff" returns as the Talk door's name (Ruling, Krish, 2026-12-08), and one
-  buyer now serves all three doors.
-- 2026-12-05: homepage sheets rise into place on a spring and the hero turns row by
-  row (#376). Then Krish, on his phone: "The hero text doesn't change within 3 sec
-  of page load, and the video doesn't play." The film gate refused any connection
-  Chrome labels "3g", which an LTE line at 350ms reports, so the hero film never
-  started on most phones (paused, readyState 0 for 9s on production). It now
-  refuses only data saver and 2G; the first turn comes 2s after mount, about 2.2s
-  after first paint (#377).
-- 2026-12-03: `aa-price-snapshot` was reading an Artificial Analysis endpoint and
-  field names no longer documented, so every stored price and score would have
-  been null; it now reads the current list and posts four series to Control
-  Center's trend store, with a backfill mode (max 10 days a request) and a new
-  `brief-pressure-counts` function (#372, #375). Suspected, not proven, as the
-  cause of the empty table: that Supabase project is not reachable from the
-  session's connector. Written, not deployed or applied.
-- 2026-12-02 to 12-03: one journey, homepage to `/ai-brain` to the brief or the
-  publication; "What AI is doing to your judgement."; the hero keeps one door.
-  Krish: "There should be literally only one journey possible for the user now."
-  (#362 to #371). Receipts: [history/LOG.md](project-documentation/history/LOG.md).
-- 2026-12-01: the two unlisted AI Brain rooms are link-only; the homepage exit
-  offer fires only on a sustained desktop mouse departure (#356 to #361).
+- 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind
+  its switch (#382). A review proved seven defects, all fixed, each with a test
+  that fails without its fix; the illustrative call record "makes a call no
+  published story makes". The strategist's Talk card is graded C.
+- 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). `one-offer.test.ts`
+  "was red on main (10 of 21)" over a stale "289 automated tests and 355
+  simulated edge cases" claim no release record shows (it shows 146 tests). The
+  day-14 email dropped "a fixed price agreed up front". A review found nine
+  defects, all fixed. "AI Chief of Staff" returns as the Talk door's name
+  (Ruling, Krish, 2026-12-08); one buyer now serves all three doors.
+- 2026-12-05: the hero film never started on most phones: the gate refused any
+  connection Chrome labels "3g", which an LTE line reports. Krish, on his phone:
+  "The hero text doesn't change within 3 sec of page load, and the video doesn't
+  play." It now refuses only data saver and 2G (#376, #377).
 
 ## What is next and what is waiting on Krish
 
 - Brain modules, 20 November: live and on sale at mindmake.co/brain-modules
-  ($59 one-off, eight modules, Claude Desktop only). `MAKEMYMINDUP` and
-  `MAKEMYMINDUP-FOREVER` are permanent member codes; membership is read live
+  ($59 one-off, eight modules, Claude Desktop only). Membership is read live
   from Stripe's Substack subscriptions with `kit_members` as override. Merged
   and deployed; not yet proven by a real card purchase, a clean-machine install
   or the Substack welcome emails. Held claims for new members need a manual
-  `kits-members` recheck. Detail: `now-notes/2026-11-20-brain-modules-live.md`.
-
+  `kits-members` recheck (note in git history under `now-notes/`).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The
   owner's exception covered the 24 September 2026 release only; every release
   since shipped without them.
@@ -143,21 +131,34 @@ two migrations are applied and the edge functions deployed (see Waiting).
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Closeout notes up to 9 December are folded here; earlier detail is in git
-  history under `now-notes/`.
-- Waiting on Krish (2026-12-09), each in his own words in
-  `now-notes/2026-12-08-ecosystem-wave1.md` (19 items): apply migrations
-  `20261208120000_mindmake_lead_inbound.sql` and
+- Waiting on Krish (2026-12-10), each as his own yes. Wave 1 (#381): apply
+  migrations `20261208120000_mindmake_lead_inbound.sql` and
   `20261209120000_follow_up_brief_ref.sql`; deploy `submit-mindmake-brief`,
-  `send-follow-ups`, `kits-webhook` and `kits-members`; rule the buyer line,
-  conversion path, reply promise, first-session terms and day-14 and audit
-  words; one brief confirmed on his phone; a rendered mock of the corroborated
-  company read and one name for the lead-brief deliverable
-  (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`).
+  `send-follow-ups`, `kits-webhook` and `kits-members` (the live brief function
+  rejects fields it does not know, so `submit-mindmake-brief` goes first); apply
+  Control Center migration `20261231243000_mindmake_leads.sql` and set its two
+  Mindmake settings; Stripe payment links set `talk_ref` or `ask_ref` metadata;
+  rule the buyer line (public or null in `offer.json`), buyer groups, reply
+  promise, payer lead, first-session fee, deliverable and Sprint credit, the
+  day-14 and audit words, the privacy sentence on the sales row, the Vision and
+  Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed
+  on his phone; Brain Food sending.
+- Also waiting, from M3 and M5: `/talk`'s words and the illustrative call record
+  as a material change; the `/ai-brain` first step and three calls
+  (`RULINGS.aiBrainOffer`); how many days a typed call is kept
+  (`TALK_CALL_RETENTION_DAYS`, needs a purge job calling
+  `private.mindmake_purge_talk_calls`); apply
+  `20261210120000_mindmake_talk_requests.sql` and deploy `mindmake-personal-read`
+  (safe before the rulings, it refuses direct requests while off); whether a
+  direct request must confirm its email with a code first; the conversion path
+  and whether the old buying routes redirect to `/talk` (turns on
+  `TALK_PRIMARY_MODE`, `TALK_DIRECT_ON`, `TALK_LINK_ON` together, needs the
+  retention, migration and email-code answers first); a heading over the three
+  calls; the first node's deliverable (`RULINGS.firstSessionDeliverable`).
 - Also waiting (2026-12-05): deploy `aa-price-snapshot` and
   `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
   once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
-- Next: Krish decides the wave 1 asks above; then Change 3, the brief names one
+- Next: Krish says yes or no to `/talk`'s words and the illustrative call record; then Change 3, the brief names one
   thing AI could carry in the reader's own week, shown rendered before it is
   built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 

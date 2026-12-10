@@ -5,6 +5,13 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-10: docs steward reconciliation
+
+- Re-stamped `NOW.md` to head `72f3d564`. Folded nine closeout notes of 8 and 9 December (wave 1, M3 the unlisted `/talk` page, M5 the `/ai-brain` offer behind its switch, the wave summary) into `NOW.md` and removed them; the originals stay in git history under `now-notes/`. The workflow's fold had not run, so the steward folded by hand.
+- rolled from NOW.md: 2026-12-03, `aa-price-snapshot` was reading an Artificial Analysis endpoint and field names no longer documented, so every stored price and score would have been null; it now reads the current list and posts four series to Control Center's trend store, with a backfill mode (max 10 days a request) and a new `brief-pressure-counts` function (#372, #375). Suspected, not proven, as the cause of the empty table: that Supabase project is not reachable from the session's connector. Written, not deployed or applied.
+- rolled from NOW.md: 2026-12-02 to 12-03, one journey, homepage to `/ai-brain` to the brief or the publication; "What AI is doing to your judgement."; the hero keeps one door. Krish: "There should be literally only one journey possible for the user now." (#362 to #371).
+- rolled from NOW.md: 2026-12-01, the two unlisted AI Brain rooms are link-only; the homepage exit offer fires only on a sustained desktop mouse departure (#356 to #361).
+
 ## 2026-12-09: docs steward reconciliation
 
 - Re-stamped `NOW.md` to head `0d2d382b`. Six closeout notes of 8 and 9 December (wave 1: M2 offer constant, door name, M4 lead inbound, M6 audit, M7 day-14 email and Read line, the wave summary) were still in `now-notes/` and are summarised in `NOW.md`; the notes stay in the tree for the fold.

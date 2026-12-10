@@ -298,7 +298,7 @@ Ruling (Krish, 2026-12-10): "it needs to be open ended and idea based, I dont wa
 
 I work alongside commercial and creative leaders as a kind of AI chief of staff. I look for the ambiguous problem underneath the AI question, usually somewhere in the data, and work on the root cause with you.
 
-The first conversation has no pitch and no deck. Bring whatever is on your mind about AI and your business, however half formed. I'll bring a couple of ideas from what I've seen work in media, sport and creative businesses, and we'll pull on whichever thread is most interesting. If at the end we both think there's something worth doing together, we work out what that looks like. If not, you've had an honest hour with someone who has sat in the CRO seat.
+The first conversation has no pitch and no deck. Bring whatever is on your mind about AI and your business, however half formed. I'll bring a couple of ideas from what I've seen work in media, sport and creative businesses, and we'll pull on whichever thread is most interesting. If at the end we both think there's something worth doing together, we work out what that looks like. If not, you've hopefully walked away with an idea or two.
 
 What it has turned into before:
 

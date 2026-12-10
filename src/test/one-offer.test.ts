@@ -5,6 +5,7 @@ import {
   BUYER_LINE,
   DOOR_NAME,
   FIRST_STEP_NAME,
+  OFFER_SPOKEN,
   PAYER_LEAD,
   PUBLICATION_CADENCE,
   REPLY_PROMISE,
@@ -141,6 +142,25 @@ describe("offer.ts agrees with the canon", () => {
     expect(contract).toContain(`Ruling (Krish, ${RULINGS.buyer})`);
     expect(contract).toContain(`**${FIRST_STEP_NAME}**`);
     expect(contract).toContain(`**${SPRINT_NAME}**`);
+  });
+
+  it("carries the spoken offer word for word under its ruling in 'The offer, as it is spoken'", () => {
+    const section = canon.split("### The offer, as it is spoken")[1]?.split("\n### ")[0] ?? "";
+    expect(section).toContain(`Ruling (Krish, ${RULINGS.offerSpoken})`);
+    const paragraphs = [
+      OFFER_SPOKEN.whoIAm,
+      OFFER_SPOKEN.firstConversation,
+      ...OFFER_SPOKEN.whatItBecame,
+      OFFER_SPOKEN.howWeStart,
+      OFFER_SPOKEN.whatIWontDo,
+    ];
+    for (const paragraph of paragraphs) expect(section).toContain(`\n\n${paragraph}\n`);
+  });
+
+  it("keeps the spoken offer out of the public offer.json", () => {
+    const json = JSON.stringify(publicOffer());
+    expect(json).not.toContain(OFFER_SPOKEN.whoIAm);
+    expect(json).not.toContain(OFFER_SPOKEN.howWeStart);
   });
 
   it("no longer retires the door name in the canon's banned framing", () => {

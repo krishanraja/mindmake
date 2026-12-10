@@ -87,6 +87,35 @@ export const CLIENT_KEEPS = [
   "A private CTRL-backed system that can keep improving.",
 ] as const;
 
+/**
+ * The offer as it is spoken, in Krish's approved words, paragraph by paragraph.
+ *
+ * Ruling (Krish, 2026-12-10): "it needs to be open ended and idea based, I dont
+ * want to hard pitch anyone, the outcome needs to be a mutual 'this could be a
+ * really interesting partnership' conversation where trust is built first".
+ *
+ * Copied word for word from 01_CANON.md ("The offer, as it is spoken");
+ * src/test/one-offer.test.ts fails when one stops being there. For
+ * conversations, notes and emails in his name. No page renders these yet and
+ * publicOffer() leaves them out: a public surface needs its own material
+ * review, and the sentence on the credit waits on RULINGS.sprintCreditPublic.
+ */
+export const OFFER_SPOKEN = {
+  whoIAm:
+    "I work alongside commercial and creative leaders as a kind of AI chief of staff. I look for the ambiguous problem underneath the AI question, usually somewhere in the data, and work on the root cause with you.",
+  firstConversation:
+    "The first conversation has no pitch and no deck. Bring whatever is on your mind about AI and your business, however half formed. I'll bring a couple of ideas from what I've seen work in media, sport and creative businesses, and we'll pull on whichever thread is most interesting. If at the end we both think there's something worth doing together, we work out what that looks like. If not, you've had an honest hour with someone who has sat in the CRO seat.",
+  whatItBecame: [
+    "A CRO had been refereeing build or partner for two quarters. We worked the logic in one room and it resolved in a day.",
+    "A publisher had fourteen AI suppliers on the calendar. We came out with three decisions the board could stand behind.",
+    "A head of strategy had AI landed on top of her day job. Eleven of fourteen tools stopped, and the budget stayed.",
+    "Some keep me on as their chief of staff, month by month.",
+  ],
+  howWeStart:
+    "If we both want to go on, we usually start with one working session on the thing we found, so you can see how I work on your real problem. If that's useful, we take a first month together, with the session credited, and take one thing all the way into use. After that it's month to month, for as long as it earns its place.",
+  whatIWontDo: "What I won't do: sell you tools, hand you a strategy deck, or loiter.",
+} as const;
+
 /** The Talk door's page. Unlisted, noindex and linked from nowhere until the
  *  conversion path is ruled (RULINGS.conversionPath). */
 export const TALK_PATH = "/talk";
@@ -128,6 +157,8 @@ export const TALK_PRIMARY_MODE: "brief" | "direct" = "brief";
 export const RULINGS = {
   doorName: "2026-12-08",
   buyer: "2026-12-08",
+  /* The offer as it is spoken (OFFER_SPOKEN), approved by Krish. */
+  offerSpoken: "2026-12-10",
   conversionPath: null,
   replyPromise: null,
   payerLead: null,

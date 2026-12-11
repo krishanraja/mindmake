@@ -122,6 +122,52 @@ describe("homepage exit invitation", () => {
     expect(invitation()).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["a wheel", () => fireEvent.wheel(window, { deltaY: -400 })],
+    ["a finger", () => fireEvent.touchMove(window)],
+  ] as const)("offers both routes when a reader scrolls back up by %s (Krish, 2026-12-11)", (_, byHand) => {
+    mount();
+    advance(8100);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(4000);
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("scrollY", 2450);
+    fireEvent.scroll(window);
+    advance(100);
+    byHand();
+    vi.stubGlobal("scrollY", 800);
+    fireEvent.scroll(window);
+    const sheet = screen.getByRole("dialog", { name: "Before you go" });
+    expect(within(sheet).getByRole("link", { name: /Measure your AI judgement/ })).toHaveAttribute("href", "/measure-your-ai-judgement");
+    expect(within(sheet).getByRole("link", { name: /Brain modules/ })).toHaveAttribute("href", "/brain-modules");
+  });
+
+  it("stays quiet on a hand scroll back before arming, above half the page, or straight after a click", () => {
+    mount();
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(4000);
+    vi.stubGlobal("innerHeight", 800);
+    const back = (from: number, to: number, before?: () => void) => {
+      vi.stubGlobal("scrollY", from);
+      fireEvent.scroll(window);
+      advance(600);
+      fireEvent.scroll(window);
+      advance(100);
+      fireEvent.wheel(window, { deltaY: -400 });
+      before?.();
+      vi.stubGlobal("scrollY", to);
+      fireEvent.scroll(window);
+    };
+    back(2450, 800);
+    expect(invitation()).not.toBeInTheDocument();
+    advance(8100);
+    cleanup();
+    mount();
+    advance(8100);
+    back(1400, 100);
+    expect(invitation()).not.toBeInTheDocument();
+    back(2450, 800, () => fireEvent.click(document.body));
+    expect(invitation()).not.toBeInTheDocument();
+  });
+
   it("ignores touch, pen, internal target changes, and a departure away from the top", () => {
     mount();
     advance(8100);

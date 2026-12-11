@@ -46,6 +46,10 @@ const sections = [
     title: "10. Contact",
     body: <><p>Questions can be sent to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p><p>Mindmaker LLC (United States)<br />Mindmaker Ltd (United Kingdom)<br />Mindmake<br />mindmake.co</p></>,
   },
+  {
+    title: "11. CTRL",
+    body: <><p>CTRL, at ctrl.mindmake.co, is Mindmake's Brain service. Access is by invitation for now, and the written agreement for a paid Sprint covers anything more.</p><p>What you put in your Brain stays yours. You give Mindmake permission to store and process it only to run CTRL for you.</p><p>Your Brain's reads, connections and suggestions are made with AI and can be wrong. Check them before you act on them: the decisions stay yours.</p><p>We may change, pause or end CTRL. You can download what you have saved, or delete your Brain and account, at any time in its settings.</p></>,
+  },
 ] as const;
 
 export default function Terms() {
@@ -58,7 +62,7 @@ export default function Terms() {
         <header className="mm-container mm-legal-hero">
           <h1>Terms and conditions.</h1>
           <p>The short version is simple: use the site lawfully, and agree the details of paid work in writing before it starts.</p>
-          <small>Last updated: 19 October 2026</small>
+          <small>Last updated: 11 December 2026</small>
         </header>
         <div className="mm-container mm-legal-sections">
           {sections.map((section) => <section key={section.title}><h2>{section.title}</h2><div>{section.body}</div></section>)}

@@ -62,7 +62,7 @@ for (const finding of contract.verifiedOpenFindings) {
 }
 
 // /answers itself redirects to /blog since 2026-09-25 (Krish); the answer pages stay.
-const requiredRoutes = ["/", "/ai-brain", "/ai-gtm", "/case-studies", "/new-age-leadership", "/blog", "/blog/:slug", "/answers/:slug", "/faq", "/contact", "/privacy", "/terms"];
+const requiredRoutes = ["/", "/ai-brain", "/new-age-leadership", "/blog", "/blog/:slug", "/answers/:slug", "/faq", "/contact", "/privacy", "/terms"];
 for (const route of requiredRoutes) requireCondition(contract.routeContinuity.mustPreserve.includes(route), `route continuity is missing ${route}`);
 // The publication moved to makeyourmindup.ai (Krish, 2026-09-26); every Media
 // and Subscribe link goes there (PUBLICATION_URL in src/lib/publicLinks.ts).
@@ -118,7 +118,7 @@ for (const requiredFixture of ["iframe assembly", "missing reverse scroll", "sta
 const rubricFailures = validateRubric(rubric);
 failures.push(...rubricFailures.map((failure) => `rubric v3: ${failure}`));
 const representativeAwardRoutes = [
-  "/", "/ai-brain", "/ai-gtm", "/case-studies", "/new-age-leadership", "/blog",
+  "/", "/ai-brain", "/new-age-leadership", "/blog",
   "/blog/the-execution-gap-why-ai-literate-leaders-ship-while-others-plan",
   "/answers/adtech-compete-ai-targeting-models-defensibility-audit", "/faq", "/contact", "/privacy", "/terms",
 ];
@@ -197,12 +197,14 @@ const currentDocumentationRequirements = [
   ["state", "quality/route-lock/approved-production-r14.json"],
   ["state", "prototypes/website-redesign-recovery/homepage-production-synthesis-r3/"],
   ["state", "scripts/qa/build-homepage-release.mjs"],
+  // 25 November 2026: three homepage sections and the six wishes replaced the
+  // S6 two-section homepage and the five situations.
   // S6 (Ruling, Krish, 2026-10-24): every page is three sections, and nothing
   // on the homepage pins. It supersedes r41's history and reach contract and
   // the homepage placement of the stories, which moved to /ai-brain.
-  ["state", "Between the opening and the footer the homepage carries two sections (S6, then Krish, 2026-11-11)"],
+  ["state", "Between the opening and the footer the homepage carries three sections (25 November 2026)"],
   ["state", "Nothing on the homepage pins"],
-  ["state", "The AI Brain stories are eighteen cards in five situations on /ai-brain, a chooser that never pins"],
+  ["state", "The stories are eighteen use cases and twelve labelled examples grouped by six wishes, and never pin"],
   ["state", "No swapping component changes size when a reader makes a choice"],
   ["state", "No wheel/touch cancellation"],
   ["state", "Every state stays reachable from its direct controls on reduced-motion and short screens"],
@@ -231,6 +233,8 @@ const obsoleteCurrentClaims = [
   "History retains four reversible states",
   "the homepage carries the R3 history chapter and then the three new-age leadership chapters (r41)",
   "fifteen cards in five situations",
+  "eighteen cards in five situations",
+  "the homepage carries two sections (S6, then Krish, 2026-11-11)",
 ];
 function validateCurrentDocumentation(documents) {
   const issues = [];

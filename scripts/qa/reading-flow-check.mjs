@@ -50,10 +50,11 @@ const PROFILES = [
   { name: "pixel7-landscape", options: { ...devices["Pixel 7 landscape"] }, phone: true },
   { name: "1440x900", options: { viewport: { width: 1440, height: 900 } }, phone: false },
 ];
-const ROUTES = ["/", "/ai-brain", "/ai-gtm"];
+const ROUTES = ["/", "/ai-brain"];
 /* Where each page's swipe deck is, and its controls. */
 const FINDER_DECK = { root: ".story-finder", cards: ".finder-panel.is-active .finder-card", at: ".finder-panel.is-active [data-finder-at]", next: ".finder-panel.is-active [data-finder-next]", tabs: "[data-finder-tab]" };
-const DECKS = { "/": { root: ".hs-proof-deck", cards: ".hs-proof-deck [data-hs-deck-track] > li", at: ".hs-proof-deck [data-hs-deck-at]", next: '.hs-proof-deck [data-hs-deck-step="1"]' }, "/ai-brain": FINDER_DECK, "/ai-gtm": FINDER_DECK };
+/* The homepage's results deck gave way to the ways cards on 2026-11-28; the cards are a rail, measured by qa:line-breaks. */
+const DECKS = { "/ai-brain": FINDER_DECK };
 
 /** The deck runs, keeps one height whatever is chosen, has solid cards, moves one card per arrow or sideways swipe, and ignores a vertical scroll. */
 async function checkDeck(page, context, where, deck, touch) {
@@ -65,26 +66,12 @@ async function checkDeck(page, context, where, deck, touch) {
   }, deck.root);
   if (state.missing || !state.live) { fail(where, "the swipe deck is not running"); return; }
   await page.waitForTimeout(500);
-  /* The deck's own laid-out height, read exactly. offsetHeight rounds to
-     whole pixels and which way it rounds follows where the deck sits on the
-     page, so a fraction of a pixel of movement above it read as a 1px change:
-     on 16 November 2026 /ai-gtm's deck measured 496, 495, 495 by offsetHeight
-     and 495.78 every time by its layout. The box from getBoundingClientRect
-     is no better: it carries the settle that eases a section back as it
-     leaves (src/lib/sectionSettle.ts), so it changes with the scroll. The
-     used height from the computed style carries neither. A real change of a
-     pixel still shows. */
   const heights = await page.evaluate(async ({ root, tabs, doors }) => {
-    const size = () => {
-      const style = getComputedStyle(document.querySelector(root));
-      const edges = style.boxSizing === "border-box" ? 0 : ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce((sum, key) => sum + parseFloat(style[key]), 0);
-      return Math.round((parseFloat(style.height) + edges) * 64) / 64;
-    };
-    const out = [size()];
+    const out = [document.querySelector(root).offsetHeight];
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     for (const door of doors ? [...document.querySelectorAll(doors)] : [null]) {
       if (door) { door.click(); await frame(); }
-      for (const tab of tabs ? [...document.querySelectorAll(tabs)].filter((t) => !t.hidden) : []) { tab.click(); await frame(); out.push(size()); }
+      for (const tab of tabs ? [...document.querySelectorAll(tabs)].filter((t) => !t.hidden) : []) { tab.click(); await frame(); out.push(document.querySelector(root).offsetHeight); }
     }
     if (doors) document.querySelector(doors)?.click();
     if (tabs) document.querySelector(tabs)?.click();
@@ -124,7 +111,7 @@ async function checkDeck(page, context, where, deck, touch) {
   if (still !== moved) fail(where, `a vertical scroll moved the deck from ${moved} to ${still}`);
   await cdp.detach();
 }
-const SECTIONS = { "/": ".hs-section", "/ai-brain": ".mm-locked-brain > .chapter[data-phase], .brain-close", "/ai-gtm": ".mm-gtm > [data-gtm-chapter]" };
+const SECTIONS = { "/": ".hs-section", "/ai-brain": ".product-page .product-section" };
 
 const failures = [];
 const fail = (where, message) => failures.push(`${where}: ${message}`);
@@ -287,42 +274,12 @@ for (const profile of PROFILES) {
       if (Math.abs(after - before) > 2) fail(where, `returning to the tab moved the page from ${before} to ${after}`);
 
       if (route === "/ai-brain") {
-        /* The connected Brain (2026-11-10) tours its ideas slowly while it is
-           on screen. Each idea must stay long enough to read, a reader's pick
-           holds the tour while its card is open, and closing the card lets it
-           carry on (owner, 2026-11-11: "It still keeps going, which is a good
-           thing"). There is no tour button. It used to turn every 3.6s and
-           replace the reading before anyone could read it (audit BRAIN-05). */
-        if (await page.locator(".brain-tour, #brainTourS2").count()) fail(where, "the Brain still shows a tour button");
-        const active = () => page.evaluate(() => document.querySelector(".meaning-node-s2.is-active")?.dataset.id);
-        await page.evaluate(() => document.querySelector("#meaningFieldS2")?.scrollIntoView({ block: "center" }));
-        const first = await active();
-        await page.waitForTimeout(5000);
-        const later = await active();
-        if (first !== later) fail(where, `the Brain moved from ${first} to ${later} within 5s, too soon to read`);
-        const picked = await page.evaluate(() => {
-          const node = [...document.querySelectorAll(".meaning-node-s2:not(.is-active)")].at(-1);
-          node?.click();
-          return node?.dataset.id;
-        });
-        await page.waitForTimeout(7600);
-        const held = await active();
-        if (picked && held !== picked) fail(where, `the Brain's tour moved on while the card for ${picked} was open (now ${held})`);
-        await page.keyboard.press("Escape");
-        if (!reduced && picked) {
-          /* Closed, the tour carries on after a full stay on the idea shown. */
-          let resumed = false;
-          for (let i = 0; i < 20 && !resumed; i += 1) { await page.waitForTimeout(500); resumed = (await active()) !== picked; }
-          if (!resumed) fail(where, `the Brain's tour did not carry on within 10s of closing the card for ${picked}`);
+        const parts = page.locator(".brain-field button");
+        if (await parts.count() !== 6) fail(where, "the six parts of the Brain are missing");
+        for (const part of await parts.all()) {
+          await part.click();
+          if (await part.getAttribute("aria-pressed") !== "true") fail(where, "the chosen part did not open");
         }
-        const stacked = await page.evaluate(() => {
-          /* The panel after the goals: the living record until 11 November
-             2026, the chief of staff since (#how-you-think). */
-          const memory = document.querySelector("#memory")?.getBoundingClientRect();
-          const record = document.querySelector("#memory + .pair-panel")?.getBoundingClientRect();
-          return memory && record ? record.top >= memory.bottom - 1 : false;
-        });
-        if (!stacked) fail(where, "the goals panel and the one after it are not one after the other");
       }
 
       /* The floating button never sits on a link, a control or a picture. */
@@ -347,31 +304,11 @@ for (const profile of PROFILES) {
       /* The swipe deck, on every screen (owner, 2026-11-10: "Same style and
          movement on desktop"): the stories on /ai-brain and /ai-gtm, the
          homepage's results. */
+      if (route !== "/") await page.locator(".product-actions .mm-button").click();
       if (DECKS[route]) await checkDeck(page, context, where, DECKS[route], profile.phone);
     }
     await context.close();
   }
-}
-
-/* /case-studies (since 15 November 2026) is the use-case finder rather than
-   the swipe deck: the reader moves through the cards with its pager, and the
-   finder must be running and move forward when asked. */
-for (const profile of PROFILES) {
-  const context = await browser.newContext({ ...profile.options });
-  await context.addInitScript(() => { try { localStorage.setItem("mindmake_consent", "declined"); } catch {} });
-  const page = await context.newPage();
-  await page.goto(BASE + "/case-studies", { waitUntil: "networkidle" });
-  const where = `${profile.name} /case-studies`;
-  const count = () => page.locator(".uc-pager p, .uc-pager span").first().textContent().catch(() => null);
-  const before = await count();
-  const next = page.locator('.uc-pager button[aria-label="Next use cases"]');
-  if (!before || !(await next.count())) fail(where, "the use-case finder is not running");
-  else {
-    await next.click();
-    await page.waitForTimeout(400);
-    if ((await count()) === before) fail(where, "the use-case pager did not move forward");
-  }
-  await context.close();
 }
 
 /* Negative control for the blank screen: an empty screen must count as

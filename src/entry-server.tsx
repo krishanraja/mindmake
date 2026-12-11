@@ -4,9 +4,8 @@ import { renderToString } from "react-dom/server";
 import { Route, Routes } from "react-router-dom";
 import { StaticRouter } from "react-router-dom/server";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { CookieConsent } from "@/components/CookieConsent";
 import { SEOCollector, type SEOProps } from "@/lib/seoCollector";
-import { PageLoading, ScrollToLocation } from "@/App";
+import { PageLoading, RouteConsent, ScrollToLocation } from "@/App";
 import { RouteTransitions } from "@/components/RouteTransitions";
 import { LineBreaks } from "@/components/LineBreaks";
 
@@ -17,10 +16,9 @@ import { LineBreaks } from "@/components/LineBreaks";
    exactly as they are, so nothing about the shipped bundle changes shape. */
 import Index from "./pages/Index";
 import AiBrain from "./pages/AiBrainLocked";
-import AiGtm from "./pages/AiGtm";
-import CaseStudies from "./pages/CaseStudies";
 import NewAgeLeadership from "./pages/NewAgeLeadership";
 import Blog from "./pages/Blog";
+import Toolkit from "./pages/Toolkit";
 import BlogPost from "./pages/BlogPost";
 import Questions from "./pages/Library";
 import About from "./pages/About";
@@ -30,6 +28,10 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Alumni from "./pages/Alumni";
 import DtdFeedback from "./pages/DtdFeedback";
+import Kits from "./pages/Kits";
+import KitDownload from "./pages/KitDownload";
+import WhoDecided from "./pages/WhoDecided";
+import Talk from "./pages/Talk";
 
 /**
  * The pages, rendered to HTML at build time.
@@ -60,10 +62,14 @@ function SiteRoutes() {
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/ai-brain" element={<AiBrain />} />
-      <Route path="/ai-gtm" element={<AiGtm />} />
-      <Route path="/case-studies" element={<CaseStudies />} />
+      <Route path="/measure-your-ai-judgement" element={<WhoDecided />} />
+      <Route path="/brain-modules" element={<Kits />} />
+      <Route path="/brain-modules/download" element={<KitDownload />} />
+      <Route path="/kits/download" element={<KitDownload />} />
+      <Route path="/brain-modules/:slug" element={<Kits />} />
       <Route path="/new-age-leadership" element={<NewAgeLeadership />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/2-minute-ai-upgrade-toolkit" element={<Toolkit />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/faq" element={<Questions />} />
       <Route path="/about" element={<About />} />
@@ -75,6 +81,7 @@ function SiteRoutes() {
       <Route path="/terms" element={<Terms />} />
       <Route path="/alumni" element={<Alumni />} />
       <Route path="/feedback/dtd" element={<DtdFeedback />} />
+      <Route path="/talk" element={<Talk />} />
     </Routes>
   );
 }
@@ -115,13 +122,14 @@ export function renderWithMetadata(path: string): { body: string; metadata: SEOP
             rather than a page. */}
         <ScrollToLocation />
         <RouteTransitions />
-        <LineBreaks />
         <ErrorBoundary>
           <Suspense fallback={<PageLoading />}>
             <SiteRoutes />
+            {/* Inside the boundary, as in src/App.tsx (2026-11-28). */}
+            <LineBreaks />
           </Suspense>
         </ErrorBoundary>
-        <CookieConsent />
+        <RouteConsent />
       </StaticRouter>
     </QueryClientProvider>
     </SEOCollector.Provider>,

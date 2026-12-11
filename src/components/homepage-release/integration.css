@@ -3,6 +3,7 @@
 .mm-homepage-release :where(h1, h2, h3, h4) { color: inherit; letter-spacing: normal; }
 .mm-homepage-release :where(small) { line-height: normal; }
 body.mm-homepage-active { margin: 0; }
+.mm-homepage-release .r3-footer { padding-bottom: var(--mm-cookie-reserve, 0px); }
 .mm-homepage-release .r3-navigation .menu-surface { bottom: var(--mm-cookie-reserve, 0px) !important; }
 .mm-homepage-release .r3-history { padding-bottom: var(--mm-cookie-reserve, 0px); }
 .mm-homepage-release .r3-history > .r3-variant {
@@ -66,11 +67,15 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-opening .route-doors a,
 .mm-homepage-release .r3-opening .shared-proof,
 .mm-homepage-release .r3-navigation .start-action,
-.mm-homepage-release .r3-navigation .secondary-routes a { font-family: var(--r3-sans); }
+.mm-homepage-release .r3-navigation .secondary-routes a,
+.mm-homepage-release .r3-footer .footer-routes a,
+.mm-homepage-release .r3-footer .legal a,
+.mm-homepage-release .r3-footer .site-footer small { font-family: var(--r3-sans); }
 .mm-homepage-release .r3-opening .hero-copy :is(h1, h2),
 .mm-homepage-release .r3-opening .menu-control,
 .mm-homepage-release .r3-navigation .menu-control,
-.mm-homepage-release .r3-navigation .primary-routes a { font-family: var(--r3-serif); }
+.mm-homepage-release .r3-navigation .primary-routes a,
+.mm-homepage-release .r3-footer .footer-statement { font-family: var(--r3-serif); }
 
 /* The menu's start action. `min-height: 6.2cqi` is 89px at 1440 against an
    18px line, the block padding is zero, and the arrow is floated, which takes
@@ -88,7 +93,74 @@ body.mm-homepage-active { margin: 0; }
 }
 .mm-homepage-release .r3-navigation .start-action span { float: none; }
 
+/* The footer. `gap: 5cqi` is shorthand, so it sets the row gap too: the rail
+   layout resolves to three rows (brand and routes, then legal, then the
+   copyright, both spanning), which is 144px of empty gap at 1440 and 256px at
+   2560. Only the vertical measures and the type change here. The inline
+   padding stays at its authored 4.4cqi, because the masthead uses the same
+   number and the two brands have to sit on the same edge. */
+.mm-homepage-release .r3-footer .site-footer {
+  align-content: start;
+  row-gap: clamp(18px, 2vw, 28px);
+  padding-block: clamp(26px, 2.2vw, 34px);
+}
+.mm-homepage-release .r3-footer .brand { width: clamp(128px, 12.5vw, 190px); }
+.mm-homepage-release .r3-footer .footer-statement {
+  margin-top: clamp(10px, 0.9vw, 14px);
+  font-size: clamp(14px, 1.15vw, 18px);
+}
+.mm-homepage-release .r3-footer .footer-routes a { font-size: clamp(13px, 1.1vw, 17px); }
+/* The footer's ten routes (Home and About us joined the eight on
+   2026-09-25) no longer fit one line at 1440, and a wrapping row left the
+   last route alone. Since 2026-11-28 the rail is five routes and the way
+   in, six: two even rows of three keep every row full at every desktop
+   width; the type stays at the size the one-line rail used. */
+@media (min-width: 701px) {
+  .mm-homepage-release .r3-footer .preview-desktop .site-footer .footer-routes {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: clamp(8px, 0.8vw, 14px) clamp(16px, 1.6vw, 30px);
+  }
+  .mm-homepage-release .r3-footer .preview-desktop .footer-routes a {
+    font-size: clamp(11px, 0.95vw, 16px);
+    white-space: nowrap;
+  }
+}
+.mm-homepage-release .r3-footer .legal a { font-size: clamp(11px, 0.9vw, 14px); }
+.mm-homepage-release .r3-footer .site-footer small { font-size: clamp(10px, 0.7vw, 12px); }
+
 @media (max-width: 700px) {
+  /* The phone footer is a flex column whose every measure is a percentage of a
+     390-to-700px viewport, so it grows by three quarters across that range.
+     These hold the 390px rendering across it. */
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer {
+    gap: clamp(18px, 5vw, 26px);
+    padding-block: clamp(26px, 7vw, 38px);
+    /* The phone footer carries no route list from 25 September 2026 (Krish:
+       the menu is a tap away and the list only took up space), so the
+       authored 120cqi floor would leave the space the list used to fill. */
+    min-height: 0;
+  }
+  .mm-homepage-release .r3-footer .preview-mobile .brand { width: clamp(128px, 36vw, 170px); }
+  .mm-homepage-release .r3-footer .preview-mobile .footer-statement {
+    margin-top: clamp(16px, 5vw, 24px);
+    font-size: clamp(15px, 4vw, 18px);
+  }
+  /* Ten uneven links fell 3+3+3+1 on a phone and left the start route alone.
+     Two even columns keep every row paired, as the shell footer does. */
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer .footer-routes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 3vw, 16px) clamp(12px, 4vw, 20px);
+  }
+  .mm-homepage-release .r3-footer .preview-mobile .footer-routes a,
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer[data-structure-mobile="compact"] .footer-routes a {
+    font-size: clamp(13px, 3.6vw, 17px);
+    white-space: nowrap;
+  }
+  .mm-homepage-release .r3-footer .preview-mobile .legal a { font-size: clamp(13px, 3.4vw, 15px); }
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer small { font-size: clamp(11px, 2.8vw, 13px); }
   .mm-homepage-release .r3-navigation .preview-mobile .start-action {
     min-height: clamp(52px, 13.4vw, 60px);
     padding-inline: clamp(16px, 4vw, 22px);
@@ -149,6 +221,11 @@ body.mm-homepage-active { margin: 0; }
    circuit (the riser at the press and the line across the glass) is on screen
    (Krish, 2026-09-26). Desktop keeps the whole frame. */
 .mm-homepage-release .r3-opening .preview-mobile .hero-stage video { object-position: 55% center; }
+/* An underlined phrase never breaks, so its stroke is always one line. */
+.mm-homepage-release .hs-title .hs-ul { white-space: nowrap; }
+/* Under reduced motion the film's poster stands in its place (homepageSections.ts). */
+.mm-homepage-release .r3-opening .hero-stage .hs-film-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.mm-homepage-release .r3-opening .preview-mobile .hero-stage .hs-film-still { object-position: 55% center; }
 
 /* The hero doors are links to their pages now (Krish, 2026-09-25). They keep
    the approved door composition; only a link's own defaults are undone. */
@@ -175,6 +252,22 @@ body.mm-homepage-active { margin: 0; }
   white-space: nowrap;
 }
 
+/* The footer's one quiet way to stay close. */
+.mm-homepage-release .r3-footer .mm-subscribe-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  width: max-content;
+  margin-top: clamp(12px, 1vw, 16px);
+  padding: 0.7em 1em;
+  color: #9df0c8;
+  border: 1px solid rgba(157, 240, 200, 0.45);
+  font: 600 11px/1 var(--r3-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.mm-homepage-release .r3-footer .mm-subscribe-cta:hover { background: rgba(157, 240, 200, 0.08); }
 
 /* ---------------------------------------------------------------------------
    Phone opening, 2026-09-25 (Krish): "the content is shoved into the top half
@@ -208,7 +301,7 @@ body.mm-homepage-active { margin: 0; }
    A computed-style audit of every word against /ai-brain found the delivered
    R3 speaking a second system: a tracked Archivo lede, door labels and proof
    line, Archivo capitals for the history dates, an Archivo heading in the
-   history bridge, Archivo 500 for the receipt, faux-bold
+   history bridge, Archivo 500 for the footer routes and the receipt, faux-bold
    mono, and a bold "Menu". These rules put each of those words in the role
    /ai-brain gives it:
 
@@ -217,8 +310,7 @@ body.mm-homepage-active { margin: 0; }
    - Newsreader for every heading, including the bridge and the door titles.
    - IBM Plex Mono 400 for labels, numbers and dates, in capitals.
    - Archivo 700 in sentence case for the one primary action.
-   - The menu word and Subscribe action as the shell sets them. The footer is
-     the shared MindmakeFooter since 16 November 2026.
+   - The footer, menu word and Subscribe action as the shell footer sets them.
 
    The words, their order and the composition are unchanged; only face, weight,
    tracking and the reading size move. --------------------------------------- */
@@ -314,6 +406,31 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-route .receipt h3 { font-size: max(16px, 1.15cqi); }
 .mm-homepage-release .r3-route .receipt header p { font-size: max(9px, .62cqi); }
 
+/* The footer, as the shell footer sets it on every other page: Plex Mono 400
+   at 11px, the copyright a half step smaller. The earlier 13px to 17px sizes
+   were drawn for Archivo; mono at that size no longer fits two columns on a
+   phone. The selectors repeat the ones that set those sizes, so they win. */
+.mm-homepage-release .r3-footer :is(.footer-routes a, .legal a, .site-footer small) {
+  font-family: var(--r3-mono);
+  font-weight: 400;
+  letter-spacing: .06em;
+}
+.mm-homepage-release .r3-footer .footer-routes a,
+.mm-homepage-release .r3-footer .legal a { font-size: 11px; }
+.mm-homepage-release .r3-footer .site-footer small { font-size: 10.5px; letter-spacing: .05em; }
+/* The registered companies beside the copyright, as the shell footer sets
+   them: each sentence holds together (Krish, 2026-10-19). */
+.mm-homepage-release .r3-footer .mm-entity-note > span { white-space: nowrap; }
+@media (min-width: 701px) {
+  .mm-homepage-release .r3-footer .preview-desktop .footer-routes a { font-size: 11px; }
+}
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-footer .preview-mobile .footer-routes a,
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer[data-structure-mobile="compact"] .footer-routes a,
+  .mm-homepage-release .r3-footer .preview-mobile .legal a { font-size: 11px; }
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer small { font-size: 10.5px; }
+}
+.mm-homepage-release .r3-footer .mm-subscribe-cta,
 .mm-homepage-release .mm-route-badged::before { font-family: var(--r3-mono); }
 
 /* ---------------------------------------------------------------------------
@@ -488,6 +605,14 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .mm-home-leadership .capability-core i { top: 45%; }
 }
 
+/* The footer's last rows (Krish, 2026-09-26): Privacy and Terms read as two
+   links, each a full tap target with clear air between them, and the
+   copyright sits on the shared left edge rather than alone in the corner. */
+.mm-homepage-release .r3-footer .site-footer .legal { column-gap: 28px; row-gap: 0; }
+.mm-homepage-release .r3-footer .site-footer .legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.mm-homepage-release .r3-footer .site-footer > small { justify-self: start; text-align: left; }
+.mm-homepage-release .r3-footer .preview-mobile .site-footer > small { align-self: flex-start; }
+
 /* The bridge opens the history chapter (Krish, 2026-09-26: "not impactful
    enough ... looks too much like the text below it"). Its headline was set
    smaller than the era questions under it and its lede was the questions'
@@ -515,23 +640,33 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-history .bridge .mm-bridge-payoff { margin-top: .3em; font-size: 1.15em; }
 }
 
-/* "your" in the hero headline (Krish, 2026-09-26): a mint underline drawn in
-   left to right once the headline has arrived. A background line rather than
-   text-decoration, so it can be drawn and keeps its weight at every size;
-   reduced motion and no-script readers get it already drawn. */
-/* The underline is drawn by hand (Krish, 2026-11-04: "a bit more hand drawn
-   instead of the current precise straight underlines"): one wavering stroke
-   that lifts at its end, from the content engine's scribble geometry
-   (src/lib/scribble.ts), in three variants so the six headlines are not
-   stamped alike. It lies at its full shape under the word and a pen draws
-   it: revealed left to right, never stretched out from the left (Krish,
-   2026-11-04: "expand weirdly out from the left, as opposed to looking like
-   they're being drawn in real time"). */
+/* The footer holds still and keeps every route on screen (2026-09-26): R3's
+   review-only scroll preview made its contents bob 5px and fade forever, and
+   between 701 and 1180px the five-column rail ran past the right edge. */
+.mm-homepage-release .r3-footer .site-footer > * { animation: none; }
+@media (min-width: 701px) and (max-width: 1180px) {
+  .mm-homepage-release .r3-footer .preview-desktop .site-footer .footer-routes { grid-template-columns: repeat(3, auto); }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .mm-homepage-release .r3-footer .preview-desktop .site-footer .footer-routes { grid-column: 1 / -1; }
+}
+/* On 391 to 700px phones the footer sat in a centred 390px frame, off the
+   masthead's gutter; it fills the width as the route chapter does. */
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-footer > .r3-variant.preview-mobile { width: 100%; margin-inline: 0; }
+}
+
+/* The hand-drawn accent stays still as the headline changes. */
+/* The hero's pen stroke under "your", shared with "you" in "Ways an AI
+   brain can level you up." (Krish, 2026-11-28: "a natural underline, similar
+   to the rest on the site"). */
+.mm-homepage-release .hs-title .hs-ul,
 .mm-homepage-release .r3-opening h1 .mm-hero-your {
   --hero-ul: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M2.0 16.6 C4.0 16.4 10.2 15.8 14.3 15.3 C18.3 14.8 22.4 14.1 26.5 13.7 C30.6 13.4 34.7 13.3 38.8 13.3 C42.8 13.3 46.9 13.8 51.0 14.0 C55.1 14.1 59.2 14.2 63.3 14.3 C67.3 14.5 71.4 14.8 75.5 14.9 C79.6 15.0 83.7 15.2 87.8 15.1 C91.8 14.9 95.9 14.4 100.0 14.1 C104.1 13.8 108.2 13.6 112.3 13.4 C116.3 13.1 120.4 12.8 124.5 12.7 C128.6 12.6 132.7 12.9 136.8 12.7 C140.8 12.6 144.9 12.1 149.0 11.9 C153.1 11.8 157.2 12.1 161.3 11.9 C165.3 11.7 169.4 11.1 173.5 10.9 C177.6 10.7 181.7 10.9 185.8 10.7 C189.8 10.5 196.0 10.0 198.0 9.9' fill='none' stroke='%239df0c8' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   position: relative;
   padding-bottom: .1em;
 }
+.mm-homepage-release .hs-title .hs-ul::after,
 .mm-homepage-release .r3-opening h1 .mm-hero-your::after {
   content: "";
   position: absolute;
@@ -544,56 +679,37 @@ body.mm-homepage-active { margin: 0; }
 }
 .mm-homepage-release .r3-opening h1 .mm-hero-your[data-ul="1"] { --hero-ul: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M2.0 15.7 C4.0 15.9 10.2 16.8 14.3 16.9 C18.3 17.0 22.4 16.8 26.5 16.5 C30.6 16.2 34.7 15.7 38.8 15.1 C42.8 14.4 46.9 13.2 51.0 12.7 C55.1 12.2 59.2 12.0 63.3 12.1 C67.3 12.2 71.4 12.9 75.5 13.4 C79.6 13.8 83.7 14.4 87.8 14.8 C91.8 15.3 95.9 16.1 100.0 16.2 C104.1 16.2 108.2 15.6 112.3 15.3 C116.3 14.9 120.4 14.4 124.5 13.8 C128.6 13.2 132.7 12.4 136.8 11.8 C140.8 11.3 144.9 10.8 149.0 10.6 C153.1 10.4 157.2 10.5 161.3 10.6 C165.3 10.8 169.4 11.4 173.5 11.6 C177.6 11.7 181.7 11.8 185.8 11.6 C189.8 11.4 196.0 10.7 198.0 10.5' fill='none' stroke='%239df0c8' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
 .mm-homepage-release .r3-opening h1 .mm-hero-your[data-ul="2"] { --hero-ul: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M2.0 17.1 C4.0 17.2 10.2 17.6 14.3 17.3 C18.3 17.0 22.4 15.8 26.5 15.3 C30.6 14.7 34.7 14.3 38.8 13.8 C42.8 13.3 46.9 12.1 51.0 12.0 C55.1 11.9 59.2 12.8 63.3 13.2 C67.3 13.6 71.4 13.9 75.5 14.3 C79.6 14.6 83.7 15.3 87.8 15.5 C91.8 15.7 95.9 15.8 100.0 15.5 C104.1 15.2 108.2 14.4 112.3 13.9 C116.3 13.5 120.4 13.1 124.5 12.8 C128.6 12.4 132.7 12.0 136.8 11.8 C140.8 11.5 144.9 11.2 149.0 11.2 C153.1 11.2 157.2 11.5 161.3 11.6 C165.3 11.7 169.4 11.9 173.5 11.8 C177.6 11.7 181.7 11.1 185.8 10.9 C189.8 10.6 196.0 10.3 198.0 10.2' fill='none' stroke='%239df0c8' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-@media (prefers-reduced-motion: no-preference) {
-  .mm-homepage-release .r3-opening h1 .mm-hero-your::after { animation: mm-hero-your-draw .45s cubic-bezier(.4, .1, .5, .95) 1.9s both; }
-}
-@keyframes mm-hero-your-draw {
-  from { clip-path: inset(-50% 100% -50% 0); }
-  to { clip-path: inset(-50% 0 -50% 0); }
-}
-
-/* The hero headline (Krish, 2026-09-27): three fixed lines, the same for
-   every headline it turns to (heroRotation.ts), so the block keeps one shape
-   as they rotate and nothing under it moves. The rows never wrap; the heading
-   takes the column's width, and the approved size fits the longest row from
-   320 to 1920 wide (the script steps it down only if one would overrun). A
-   line leaves by pulling its underline back and lifting away; the next rises
-   in and draws its own underline once settled. */
 .mm-homepage-release .r3-opening h1 { max-width: none; }
 .mm-homepage-release .r3-opening h1 :is(.mm-hero-line, .mm-hero-row) { display: block; }
 .mm-homepage-release .r3-opening h1 .mm-hero-row { white-space: nowrap; }
 .mm-homepage-release .r3-opening h1 .mm-hero-probe { position: absolute; visibility: hidden; pointer-events: none; }
-/* The turn crosses two lines rather than swapping one: the outgoing copy sits
-   over the incoming line and each row lifts away a beat after the one above,
-   while the next line's rows rise in beneath it on the same stagger. Long,
-   soft easing both ways; only opacity and transform move, so it stays on the
-   compositor on a phone. The incoming underline draws once its rows settle. */
 .mm-homepage-release .r3-opening h1 { position: relative; }
 .mm-homepage-release .r3-opening h1 .mm-hero-outgoing { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+/* The turn moves rather than blinks (Krish, 2026-12-05: "animate in a bit
+   more nicely than just appearing"). Row by row, the outgoing headline lifts
+   away while the incoming one rises in under it on the homepage's spring
+   (--hs-spring, homepageSections.css), each row a beat after the one above,
+   and the pen stroke under "your" is drawn once its row has landed. Only
+   translate and opacity move, so the block keeps its one shape and nothing
+   under it shifts. The ghost is removed at 800ms (CROSS, heroRotation.ts);
+   its last row has finished by 590ms. */
 @media (prefers-reduced-motion: no-preference) {
   .mm-homepage-release .r3-opening h1 .mm-hero-outgoing .mm-hero-row {
-    animation: mm-hero-row-out .5s cubic-bezier(.25, .6, .3, 1) calc(var(--row, 0) * 45ms) both;
-  }
-  .mm-homepage-release .r3-opening h1 .mm-hero-outgoing .mm-hero-your::after {
-    animation: mm-hero-your-undraw .35s cubic-bezier(.25, .6, .3, 1) both;
+    animation: mm-hero-row-out 450ms cubic-bezier(.55, 0, .75, .2) calc(var(--row, 0) * 70ms) both;
   }
   .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering .mm-hero-row {
-    animation: mm-hero-row-in 1s cubic-bezier(.16, 1, .3, 1) calc(420ms + var(--row, 0) * 90ms) both;
+    animation:
+      mm-hero-row-fade 420ms var(--journey-ease) calc(160ms + var(--row, 0) * 90ms) both,
+      mm-hero-row-in 820ms var(--hs-spring) calc(160ms + var(--row, 0) * 90ms) both;
   }
-  .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering .mm-hero-your::after { animation-delay: 2.2s; animation-duration: .5s; }
+  .mm-homepage-release .r3-opening h1 .mm-hero-line.is-entering .mm-hero-your::after {
+    animation: mm-hero-ul-draw 520ms cubic-bezier(.65, 0, .35, 1) calc(520ms + var(--row, 0) * 90ms) both;
+  }
 }
-@keyframes mm-hero-your-undraw {
-  from { clip-path: inset(-50% 0 -50% 0); }
-  to { clip-path: inset(-50% 0 -50% 100%); }
-}
-@keyframes mm-hero-row-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(-.24em); }
-}
-@keyframes mm-hero-row-in {
-  from { opacity: 0; transform: translateY(.42em); }
-  to { opacity: 1; transform: none; }
-}
+@keyframes mm-hero-row-out { to { opacity: 0; translate: 0 -.32em; } }
+@keyframes mm-hero-row-fade { from { opacity: 0; } }
+@keyframes mm-hero-row-in { from { translate: 0 .5em; } }
+@keyframes mm-hero-ul-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* On a phone the three-line headline left a third of the screen empty between
    the lede and the doors (Krish, 2026-09-27: "close the gap on mobile"). The
    headline and lede now settle just above the doors, at the spacing they kept
@@ -604,14 +720,40 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-opening .preview-mobile .route-doors { margin-top: clamp(32px, 8svh, 72px); }
 }
 
-/* A menu label too long for a phone can carry a tail that hides below 768px,
-   where the menu's type grows with the screen. None does today: the
-   revenue page's "Build your AI revenue engine" used it until every link
-   became "Build your AI business" (Krish, 2026-11-10). */
+.mm-homepage-release .r3-navigation .primary-routes .mm-route-label-short { display: none; }
 @media (max-width: 767px) {
-  .mm-homepage-release .r3-navigation .primary-routes .mm-route-tail { display: none; }
+  .mm-homepage-release .r3-navigation .primary-routes .mm-route-label-full { display: none; }
+  .mm-homepage-release .r3-navigation .primary-routes .mm-route-label-short { display: inline; }
 }
 
 /* The page the reader is on, in the approved menu's rule style (audit CRIT-07). */
 .mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"] { padding-left: clamp(12px, 1.1vw, 20px); color: var(--mint, #9df0c8); }
 .mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"]::before { content: ""; position: absolute; left: 0; width: 1px; height: 55%; background: var(--mint, #9df0c8); }
+
+/* Since 2026-12-02 a phone reads the same homepage as a desktop (Krish:
+   "Mobile needs to be a mobile first consideration always"); the phone's
+   entrance sheet left the homepage, and its Vision and Creative rooms keep
+   their own links. */
+
+@media (max-width: 767px) {
+  .mm-ms-footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  body:has(.mm-mobile-entrance):not(:has(#site :target)) .mm-cookie-notice {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 12px 16px calc(82px + env(safe-area-inset-bottom, 0px));
+    color: #2c3028;
+    background: #f6f3e9;
+    border: 0;
+    border-top: 1px solid #c7c8b9;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  body:has(.mm-mobile-entrance):not(:has(#site :target)) .mm-cookie-notice a {
+    color: inherit;
+  }
+}

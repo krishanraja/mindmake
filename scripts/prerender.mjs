@@ -3,6 +3,7 @@ import { dirname, resolve } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { loadBlogPosts } from "./lib/blog-posts-loader.mjs";
 import { loadAnswers } from "./lib/answers-loader.mjs";
+import { builtKits, readyKitPages } from "./lib/kits-build.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(here, "..");
@@ -29,10 +30,19 @@ const template = readFileSync(resolve(distDir, "index.html"), "utf8").replace(
    preloads nothing is the failure mode this exists to remove. `crossorigin` is
    load-bearing, because a font fetch is anonymous CORS and a preload without
    it is a second download of the same file. */
-const stylesheetHref = (template.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"/) ?? [])[1];
-if (!stylesheetHref) {
-  throw new Error("dist/index.html carries no stylesheet link, so the font files cannot be found.");
+const viteManifestPath = resolve(distDir, ".vite/manifest.json");
+if (!existsSync(viteManifestPath)) {
+  throw new Error("dist/.vite/manifest.json is missing. `build.manifest` must stay on in vite.config.ts.");
 }
+const viteManifest = JSON.parse(readFileSync(viteManifestPath, "utf8"));
+const entryStylesheets = new Set(viteManifest["index.html"]?.css ?? []);
+// A route may also link a small, media-specific public stylesheet. Use the
+// Vite entry from the manifest for both the font lookup and insertion order.
+const entryStylesheetTag = [...template.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)]
+  .map(([tag]) => tag)
+  .find(tag => [...entryStylesheets].some(file => tag.includes('href="/' + file + '"')));
+if (!entryStylesheetTag) throw new Error("The Vite entry stylesheet is missing from dist/index.html.");
+const stylesheetHref = entryStylesheetTag.match(/href="([^"]+)"/)[1];
 const stylesheet = readFileSync(resolve(distDir, `.${stylesheetHref}`), "utf8");
 const LATIN_FACE = /url\((["']?)([^)"']*(?:(?:archivo|newsreader|source-serif-4)-latin-wght-normal|ibm-plex-mono-latin-400-normal)[^)"']*\.woff2)\1\)/g;
 const fontFiles = [...new Set([...stylesheet.matchAll(LATIN_FACE)].map((match) => match[2]))];
@@ -61,24 +71,19 @@ const shell = template.replace("</style>", `</style>\n    ${fontPreloads}`);
    after the entry's, which is the order the runtime would have produced, so a
    rule that wins a tie today still wins it. Anything already in the entry
    sheet is skipped rather than linked twice. */
-const viteManifestPath = resolve(distDir, ".vite/manifest.json");
-if (!existsSync(viteManifestPath)) {
-  throw new Error("dist/.vite/manifest.json is missing. `build.manifest` must stay on in vite.config.ts.");
-}
-const viteManifest = JSON.parse(readFileSync(viteManifestPath, "utf8"));
-const entryStylesheets = new Set(viteManifest["index.html"]?.css ?? []);
-const entryStylesheetTag = template.match(/<link rel="stylesheet"[^>]*>/)[0];
 
 /* The lazy module behind each indexed route, from the route table in
    src/App.tsx. A route added there and indexed but not named here would lose
    its styling silently, so `moduleFor` throws instead of returning nothing. */
 const staticRouteModules = {
+  ...Object.fromEntries(readyKitPages.map(page => [page.path, "src/pages/Kits.tsx"])),
+  "/brain-modules": "src/pages/Kits.tsx",
+  "/brain-modules/download": "src/pages/KitDownload.tsx",
   "/": null,
   "/ai-brain": "src/pages/AiBrainLocked.tsx",
-  "/ai-gtm": "src/pages/AiGtm.tsx",
-  "/case-studies": "src/pages/CaseStudies.tsx",
   "/new-age-leadership": "src/pages/NewAgeLeadership.tsx",
   "/blog": "src/pages/Blog.tsx",
+  "/2-minute-ai-upgrade-toolkit": "src/pages/Toolkit.tsx",
   "/faq": "src/pages/Library.tsx",
   "/about": "src/pages/About.tsx",
   "/contact": "src/pages/Contact.tsx",
@@ -86,6 +91,8 @@ const staticRouteModules = {
   "/terms": "src/pages/Terms.tsx",
   "/feedback/dtd": "src/pages/DtdFeedback.tsx",
   "/alumni": "src/pages/Alumni.tsx",
+  "/measure-your-ai-judgement": "src/pages/WhoDecided.tsx",
+  "/talk": "src/pages/Talk.tsx",
 };
 const unmappedStaticRoutes = staticPages.map((page) => page.path).filter((path) => !(path in staticRouteModules));
 if (unmappedStaticRoutes.length) {
@@ -96,6 +103,7 @@ if (unmappedStaticRoutes.length) {
 }
 const moduleFor = (path) => {
   if (path in staticRouteModules) return staticRouteModules[path];
+  if (path.startsWith("/brain-modules/")) return "src/pages/Kits.tsx";
   if (path.startsWith("/blog/")) return "src/pages/BlogPost.tsx";
   if (path.startsWith("/answers/")) return "src/pages/Answer.tsx";
   throw new Error(`scripts/prerender.mjs has no route module for ${path}.`);
@@ -173,7 +181,9 @@ const pages = [...staticPages, ...articlePages, ...answerPages];
    first paint is the page itself. Without this the host served them the
    prerendered homepage, which painted the homepage, hydrated on the wrong
    route and then swapped (reported on /feedback/dtd, 2026-11-02). */
-const unlistedPages = [{ path: "/feedback/dtd" }, { path: "/alumni" }];
+const unlistedPages = [{ path: "/feedback/dtd" }, { path: "/alumni" }, { path: "/measure-your-ai-judgement" }, { path: "/talk" }, { path: "/brain-modules/download" },
+  { path: "/brain-modules" }, ...builtKits.map(kit => ({ path: `/brain-modules/${kit.slug}` })),
+];
 
 /* The built server bundle. `npm run build` builds it immediately before this
    script runs; a stale one would silently prerender the previous commit's

@@ -43,12 +43,15 @@ describe("what can send mail", () => {
       // The results email, its verification code and the operator's digest.
       "supabase/functions/submit-mindmake-brief/index.ts",
       // The personal read's results email.
+      "supabase/functions/_shared/kits/handler.ts",
       "supabase/functions/mindmake-personal-read/index.ts",
       // The one day-14 follow-up.
       "supabase/functions/send-follow-ups/index.ts",
       // The DoThinkDo staff feedback form: to the operator only, never a
       // visitor, so it does not touch the two-email cap (Krish, 2026-11-02).
       "supabase/functions/submit-dtd-feedback/index.ts",
+      // The part's download link to the buyer who paid for it: a receipt the
+      // buyer asked for, not outreach (Ruling, Krish, 2026-11-18: parts live for sale).
     ].sort());
   });
 
@@ -175,7 +178,10 @@ describe("the follow-up sender", () => {
   });
 
   it("keys each send on its row, so a rerun cannot duplicate", () => {
-    expect(source).toContain("idempotencyKey: `mindmake-follow-up/${row.id}`");
+    /* M7: the key is built with the email in send-follow-ups/core.ts, from
+       the row id alone, and the sender passes it through unchanged. */
+    expect(read("supabase/functions/send-follow-ups/core.ts")).toContain("idempotencyKey: `mindmake-follow-up/${row.id}`");
+    expect(source).toContain("idempotencyKey: email.idempotencyKey");
   });
 
   it("gives up rather than retrying forever", () => {

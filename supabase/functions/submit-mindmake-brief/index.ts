@@ -11,6 +11,7 @@ import { assembleDossier } from "../_shared/enrich/orchestrate.ts";
 import type { Dossier } from "../_shared/enrich/types.ts";
 import { sendResendEmail, toBase64 } from "../_shared/http/resend.ts";
 import { verifyTailoredChoice } from "../_shared/lead/choiceSignature.ts";
+import { readLineFor, readLineOpen, readPublication } from "../_shared/publication.ts";
 import {
   BODY_LIMIT_BYTES,
   BriefValidationError,
@@ -24,6 +25,7 @@ import {
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
+  talkRefOf,
   verificationRequiredResponse,
   type DeliveryKind,
   type DeliveryState,
@@ -61,6 +63,17 @@ interface BriefRow {
   entry_route: MindmakeBriefRequestActionV2["choices"]["entryRoute"];
   utm_source: string | null;
   utm_medium: "referral" | null;
+  /* Migration 20261208120000: who the brief is for, the door it came from and
+     its payment ref. Null on rows made before it (or before the browser sent
+     them); undefined until the migration is applied. */
+  first_name?: string | null;
+  last_name?: string | null;
+  division?: string | null;
+  from_source?: string | null;
+  from_ref?: string | null;
+  /* The surface of that door (src=, such as audit). */
+  from_surface?: string | null;
+  talk_ref?: string | null;
   publication_requested: boolean;
   consent_wording_version: MindmakeBriefRequestActionV2["consent"]["wordingVersion"];
   company_research: StoredCompanyResearch | null;
@@ -382,6 +395,16 @@ function storedBriefFromRow(row: BriefRow, tailoredLabel?: string): StoredBrief 
       wordingVersion: row.consent_wording_version,
     },
     website: "",
+    ...(row.first_name && row.last_name && row.division
+      ? { leader: { firstName: row.first_name, lastName: row.last_name, division: row.division } }
+      : {}),
+    ...(row.from_source
+      ? { arrival: {
+        from: row.from_source,
+        ...(row.from_ref ? { ref: row.from_ref } : {}),
+        ...(row.from_surface ? { src: row.from_surface } : {}),
+      } }
+      : {}),
   });
   if (reconstructed.action !== "request") throw new StorageError();
   return createStoredBrief(reconstructed, row.company_research, tailoredLabel);
@@ -475,7 +498,10 @@ async function deliverBrief(
   try {
     const idempotencyKey = await deliveryIdempotencyKey(kind, row.request_id);
     if (kind === "visitor") {
-      const email = renderVisitorEmail(brief);
+      /* The Read line (M7), only while Brain Food is sending. A slow or
+         failed read leaves it out; it never holds the brief back. */
+      const readLine = readLineFor("brief-email", readLineOpen(await readPublication(), Date.now()));
+      const email = renderVisitorEmail(brief, readLine);
       result = await sendResendEmail({
         from: config.from,
         to: [row.email],
@@ -489,7 +515,7 @@ async function deliverBrief(
         }],
       }, { label: "mindmake-brief:visitor", idempotencyKey });
     } else {
-      const email = renderOperatorEmail(brief);
+      const email = renderOperatorEmail(brief, row.talk_ref ?? await talkRefOf(row.request_id));
       result = await sendResendEmail({
         from: config.from,
         to: [config.operatorEmail],
@@ -517,12 +543,20 @@ const FOLLOW_UP_DAYS = 14;
  * returning visitor cannot stack a second follow-up, which is what keeps the
  * two-email cap true rather than merely stated.
  */
-async function queueFollowUp(admin: AdminClient, email: string): Promise<void> {
+async function queueFollowUp(admin: AdminClient, email: string, briefId: string): Promise<void> {
   try {
     const sendAfter = new Date(Date.now() + FOLLOW_UP_DAYS * 864e5).toISOString();
-    const { error } = await admin
+    /* M7: the row points at its brief (migration 20261209120000), so the
+       day-14 email can name the company and the pressure. Before that
+       migration is applied the column is missing, and the row is queued
+       without it rather than not at all. */
+    const row = { email, source: "brief", send_after: sendAfter };
+    let { error } = await admin
       .from("follow_up_queue")
-      .upsert({ email, source: "brief", send_after: sendAfter }, { onConflict: "email,source" });
+      .upsert({ ...row, brief_request_id: briefId }, { onConflict: "email,source" });
+    if (error && /brief_request_id/.test(error.message)) {
+      ({ error } = await admin.from("follow_up_queue").upsert(row, { onConflict: "email,source" }));
+    }
     if (error) console.error(`[mindmake-brief] follow-up queue failed: ${error.message}`);
   } catch (error) {
     console.error(`[mindmake-brief] follow-up queue threw: ${(error as Error).message}`);
@@ -541,7 +575,7 @@ async function deliverConfirmedBrief(
     deliverBrief(admin, row, "operator", brief, config),
   ]);
   const finished = requireRow(await callRpc(admin, "get", { row_id: row.id }));
-  if (finished.visitor_delivery === "queued") await queueFollowUp(admin, finished.email);
+  if (finished.visitor_delivery === "queued") await queueFollowUp(admin, finished.email, finished.id);
   return finished;
 }
 
@@ -648,6 +682,17 @@ async function handleRequestAction(
        null when the visit came from none. */
     utm_source: parsed.placement?.source ?? null,
     utm_medium: parsed.placement?.medium ?? null,
+    /* Who the brief is for and the door it came through (M4), already held
+       to their allowlists by the parser; null when the browser sent none.
+       The talk ref is what a payment link carries so Control Center can read
+       "paid" from Stripe; it is derived from the request id and names nobody. */
+    first_name: parsed.leader?.firstName ?? null,
+    last_name: parsed.leader?.lastName ?? null,
+    division: parsed.leader?.division ?? null,
+    from_source: parsed.arrival?.from ?? null,
+    from_ref: parsed.arrival?.ref ?? null,
+    from_surface: parsed.arrival?.src ?? null,
+    talk_ref: await talkRefOf(parsed.requestId),
     publication_requested: parsed.consent.publicationRequested,
     consent_wording_version: parsed.consent.wordingVersion,
     rate_limit_ip_hash: ipHash,

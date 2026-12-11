@@ -2,9 +2,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { kitsPreview } from "./scripts/lib/kits-build.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  define: {
+    __KITS_PREVIEW__: JSON.stringify(kitsPreview(process.env, mode)),
+  },
   server: {
     allowedHosts: [".vercel.run"],
     host: "::",
@@ -40,6 +44,9 @@ export default defineConfig(({ mode }) => ({
   test: {
     globals: true,
     environment: "jsdom",
+    // The revisualised /ai-brain is heavier to render under jsdom; under a
+    // parallel run a few route tests that mount it pass five seconds.
+    testTimeout: 15000,
     setupFiles: "./src/test/setup.ts",
     // Vitest's default glob swept up the Deno tests that live beside the edge
     // functions. Those import from https: URLs, which the Node ESM loader

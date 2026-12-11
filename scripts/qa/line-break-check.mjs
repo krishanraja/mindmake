@@ -73,36 +73,26 @@ const STATES = {
   "/": [
     { name: "eras", controls: "[data-hs-era]", frames: [".hs-eras"] },
     { name: "era rail", setup: '.hs-problem [data-hs-rail-go="0"]', controls: '.hs-problem [data-hs-rail-step="1"]', repeat: 6, ifOverflows: ".hs-problem [data-hs-rail-track]", frames: [".hs-problem .hs-rail"] },
-    /* The results as the stories' swipe deck, on every screen (2026-11-10). */
-    { name: "results deck", controls: '.hs-proof-deck [data-hs-deck-step="1"]', repeat: 4, frames: [".hs-proof-deck"] },
-  ],
-  /* The use cases (owner review, 2026-11-15): every story in its sheet, every
-     page of cards, every way of narrowing them, and every quote. A phone
-     shows one card a page and narrows with two selects, so there the
-     narrowing sweep presses the one toggle it shows. */
-  "/case-studies": [
-    { name: "stories", setup: ".uc-card:not(.is-away) .uc-card-link", controls: '.uc-sheet [aria-label="Next use case"]', repeat: 18, frames: [".uc-sheet"] },
-    { name: "cards", setup: ".uc-sheet-close", controls: '.uc-pager [aria-label="Next use cases"]', repeat: 18, frames: [".uc-finder", ".uc-box"] },
-    { name: "narrowing", controls: ".uc-where button, .uc-roles button, .uc-toggle", frames: [".uc-finder", ".uc-box"] },
-    { name: "quotes", controls: '.uc-quotes-nav [aria-label="Next quote"]', repeat: 18, frames: [".uc-words"] },
+    // Krish, 2026-12-02: each curtain lifts over its card on a tap, the card never changing size.
+    { name: "curtains", controls: "[data-hs-trap]", frames: [".hs-traps-track", ".hs-traps"] },
+    { name: "curtain rail", setup: '.hs-traps [data-hs-rail-go="0"]', controls: '.hs-traps [data-hs-rail-step="1"]', repeat: 8, ifOverflows: ".hs-traps [data-hs-rail-track]", frames: [".hs-traps .hs-rail"] },
+    // Krish, 2026-11-28: the ways cards turn over in place, never changing size, and the rail moves card by card.
+    { name: "ways cards", controls: ".hs-ways .vs-tilt-card-toggle", frames: [".hs-ways-track", ".hs-ways"] },
+    { name: "ways rail", setup: '.hs-ways [data-hs-rail-go="0"]', controls: '.hs-ways [data-hs-rail-step="1"]', repeat: 12, ifOverflows: ".hs-ways [data-hs-rail-track]", frames: [".hs-ways .hs-rail"] },
+    // The client quotes, moved here from /case-studies: every quote shares one cell.
+    { name: "quotes", controls: '.hs-words [data-hs-words-step="1"]', repeat: 18, frames: [".hs-words-stack", ".hs-words"] },
   ],
   "/ai-brain": [
-    { name: "beats", controls: ".beats [data-beat-go], .beats [data-beat-step]", frames: [".beat-copies", ".beat-instruments"] },
-    /* Every idea of the connected Brain (S9 stage 3, 2026-11-10): its card
-       floats over the picture, so the section must not change size, and the
-       card's words are measured like the rest of the page. */
-    { name: "ideas", controls: "#meaningFieldS2 .meaning-node-s2", between: "Escape", frames: ["#inside"] },
-    { name: "finder", controls: ".brain-finder [data-finder-tab]", frames: [".brain-finder .story-finder"] },
-    { name: "finder rail", setup: '.brain-finder [data-finder-tab="change"]', controls: ".brain-finder .finder-panel.is-active [data-finder-next]", repeat: 8, frames: [".brain-finder .story-finder"] },
-  ],
-  "/ai-gtm": [
-    { name: "starting point", controls: ".gtm-door", frames: [".lever-steps"] },
-    /* The seats sit behind "See every role" (2026-11-04); open it, then press
-       every switch and seat as before. */
-    { name: "team", setup: ".team-roles:not([open]) > summary", controls: ".gtm-view-switch button", frames: [".gtm-team-body"] },
-    { name: "seat", setup: ".team-roles:not([open]) > summary", controls: ".role-cell:not(:disabled)", frames: [".gtm-team-body"] },
+    { name: "parts", controls: ".brain-field button", frames: [".brain-inside", ".brain-answer"] },
+    { name: "truths", controls: ".brain-truths button", frames: [".brain-inside", ".brain-truths"] },
+    // Ruling (Krish, 2026-11-25): story exploration is the secondary action inside the Sprint.
+    { name: "finder", setup: ".product-story-link", controls: ".brain-finder [data-finder-tab]", frames: [".story-finder"] },
+    { name: "finder rail", setup: '[data-finder-tab="brief"]', controls: ".finder-panel.is-active [data-finder-next]", repeat: 8, frames: [".story-finder"] },
   ],
   "/new-age-leadership": [{ name: "finder", controls: "[data-finder-tab]", frames: [".story-finder"] }],
+  /* Unlisted, so only with --paths /talk and the route added to the built
+     sitemap for the run; each call's story opens in a sheet over the page. */
+  "/talk": [{ name: "stories", between: "Escape", controls: ".mm-talk-page [data-talk-story]", frames: [".mm-talk-page .mm-legal-sections"] }],
 };
 
 for (let i = 0; i < 100; i += 1) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 100)); }

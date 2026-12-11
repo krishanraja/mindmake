@@ -37,11 +37,29 @@ describe("CookieConsent", () => {
     expect(document.documentElement).not.toHaveClass("mm-cookie-visible");
   });
 
+  it("offers the choice at the reachable end of a short phone sheet", () => {
+    const { container } = render(<><div className="mm-ms-home" /><CookieConsent /></>);
+    vi.spyOn(container.firstElementChild!, "getClientRects").mockReturnValue(
+      [new DOMRect(0, 0, 390, 1000)] as unknown as DOMRectList
+    );
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(window.innerHeight + 270);
+    act(() => {
+      window.scrollY = 100;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.queryByRole("button", { name: "Decline" })).not.toBeInTheDocument();
+    act(() => {
+      window.scrollY = 270;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
+  });
+
   it("shows banner once the visitor scrolls, when no consent stored", () => {
     render(<CookieConsent />);
     leaveFirstScreen();
     expect(screen.getByText("Allow")).toBeInTheDocument();
-    expect(document.documentElement).toHaveClass("mm-cookie-visible");
+    expect(screen.getByRole("region", { name: "Privacy notice" })).toContainElement(screen.getByText("Allow"));
   });
 
   it("shows banner immediately when the page is already scrolled", () => {
@@ -215,11 +233,11 @@ describe("CookieConsent", () => {
  * - `white-space: nowrap; text-wrap: initial` in one rule, where the second
  *   declaration is the first shorthand's own longhand reset to `wrap`.
  *
- * `npm run qa:chrome` measures the rendered result at eight screen sizes and
+ * `npm run qa:chrome` measures the rendered result at nine screen sizes and
  * two text scales. These hold the rules that produce it.
  */
 describe("the privacy strip's rules", () => {
-  const css = readFileSync(resolve(__dirname, "../styles/mindmake.css"), "utf8");
+  const css = readFileSync(resolve(__dirname, "../styles/mindmake.css"), "utf8").replaceAll("\r\n", "\n");
   const instruments = readFileSync(resolve(__dirname, "../styles/mindmake-instruments.css"), "utf8");
   const block = (selector: string) => {
     const at = css.indexOf(selector);
@@ -241,10 +259,7 @@ describe("the privacy strip's rules", () => {
   });
 
   /** The one media block that makes the strip full width, and nothing after it. */
-  const phoneStrip = (() => {
-    const at = css.indexOf("@media (max-width: 767px)", css.indexOf(".mm-cookie-notice {"));
-    return css.slice(at, css.indexOf("\n}\n", at));
-  })();
+  const phoneStrip = block("@media (max-width: 767px) {\n  .mm-cookie-notice {");
 
   it("keeps the label on one line and lets the row wrap instead", () => {
     expect(block(".mm-cookie-notice button {")).toContain("white-space: nowrap");
@@ -256,13 +271,16 @@ describe("the privacy strip's rules", () => {
   });
 
   it("sits apart from the action bar and never stacks on it", () => {
-    /* Ruling (2026-10-24): the bar stacked on the notice made the foot of
-       /ai-brain four competing controls. On a phone the notice docks under
-       the masthead, so the bottom edge is the bar's alone; on a laptop it is a
-       card on the left, in the bar's band, while the button is on the right. */
+    expect(block(".mm-cookie-notice {")).toContain("position: static");
+    expect(block(".mm-cookie-notice {")).toContain("--mm-bar-reserve");
+    // Ruling (Krish, 2026-10-24): dock the phone notice under the masthead.
+    expect(block("@media (max-width: 767px),")).toContain("position: fixed");
     expect(phoneStrip).toContain("inset: calc(var(--mm-header-bar, 66px) + var(--mm-safe-top)) 0 auto 0");
-    expect(phoneStrip).not.toContain("calc(76px");
-    expect(block(".mm-cookie-notice {")).toContain("inset: auto auto calc(14px + var(--mm-safe-bottom)) var(--mm-gutter)");
+    const landscape = block("@media(max-height:520px) and (orientation:landscape){\n  .mm-cookie-notice{");
+    expect(landscape).toContain("inset:calc(var(--mm-header-bar, 66px) + 8px + var(--mm-safe-top)) 8px auto auto");
+    const choices = block(".mm-cookie-notice .mm-button-small {");
+    expect(choices).toContain("min-width: 44px");
+    expect(choices).toContain("min-height: 44px");
     /* The bar's rules live in mindmake.css, beside --mm-bar-reserve and the
        .mm-footer rule that reads it, never in the instruments stylesheet that
        only /case-studies imports. It sits on the bottom edge itself and reads

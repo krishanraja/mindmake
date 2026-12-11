@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite",
     "review:website-recovery": "vite --host 127.0.0.1 --port 4198 --strictPort",
-    "build": "npm run qa:docs && node scripts/qa/build-homepage-release.mjs --check && npm run qa:approved-routes && npm run qa:homepage-handoff && npm run qa:material-review:self-test && npm run typecheck && node scripts/fetch-latest-issue.mjs && vite build && npm run build:ssr && node scripts/generate-sitemap.mjs && node scripts/generate-llms.mjs && node scripts/generate-answers-feed.mjs && node scripts/prerender.mjs",
+    "build": "npm run qa:docs && node scripts/qa/build-homepage-release.mjs --check && npm run qa:approved-routes && npm run qa:homepage-handoff && npm run qa:material-review:self-test && npm run typecheck && node scripts/fetch-latest-issue.mjs && node scripts/fetch-publication.mjs && node scripts/build-offer-json.mjs && vite build && npm run build:ssr && node scripts/generate-sitemap.mjs && node scripts/generate-llms.mjs && node scripts/generate-answers-feed.mjs && node scripts/prerender.mjs",
+    "qa:offer": "node scripts/build-offer-json.mjs --check && vitest run src/test/one-offer.test.ts",
     "qa:docs": "node scripts/qa/current-documentation-check.mjs && node scripts/qa/website-restart-contract-check.mjs",
     "qa:discoverability": "node scripts/qa/discoverability-check.mjs",
     "build:vite": "vite build",
@@ -19,6 +20,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
+    "test:kits": "node --experimental-transform-types scripts/qa/kits-unit.mts",
+    "build:kits-preview": "node scripts/build-kits-preview.mjs",
+    "qa:kits:production": "node scripts/qa/kits-production-check.mjs",
+    "qa:kits:capture": "node scripts/qa/kits-capture.mjs",
     "test:watch": "vitest",
     "qa:alive": "node scripts/qa/aliveness-check.mjs --width 1440 && node scripts/qa/aliveness-check.mjs --width 390",
     "preview": "vite preview",
@@ -88,7 +93,11 @@
     "qa:approved-routes:update": "node scripts/qa/approved-route-lock-update.mjs",
     "qa:locked-routes": "node scripts/qa/locked-route-regression-audit.mjs",
     "qa:responsive-system-r4": "node scripts/qa/responsive-system-r4-check.mjs",
-    "qa:route-lock": "npm run qa:approved-routes && npm run qa:approved-routes:self-test && npm run qa:plain-language && npm run qa:locked-routes && node scripts/qa/route-lock-production-check.mjs"
+    "qa:route-lock": "npm run qa:approved-routes && npm run qa:approved-routes:self-test && npm run qa:plain-language && npm run qa:locked-routes && node scripts/qa/route-lock-production-check.mjs",
+    "test:parts": "node --experimental-transform-types scripts/qa/kits-unit.mts && node scripts/qa/parts-ui-tests.mjs",
+    "build:parts-preview": "node scripts/build-kits-preview.mjs",
+    "qa:parts:production": "node scripts/qa/kits-production-check.mjs",
+    "qa:parts:capture": "node scripts/qa/kits-capture.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
@@ -100,6 +109,7 @@
     "@rollup/wasm-node": "^4.54.0",
     "@supabase/supabase-js": "^2.84.0",
     "@tanstack/react-query": "^5.83.0",
+    "@types/three": "0.170.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.24",
@@ -112,6 +122,7 @@
     "reactflow": "^11.11.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
+    "three": "0.170.0",
     "vaul": "^0.9.9"
   },
   "devDependencies": {
@@ -121,8 +132,8 @@
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
-    "ajv": "^8.17.1",
     "@vitejs/plugin-react": "^5.1.2",
+    "ajv": "^8.17.1",
     "autoprefixer": "^10.4.21",
     "canvas": "^3.2.2",
     "esbuild": "^0.25.12",

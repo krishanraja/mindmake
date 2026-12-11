@@ -45,8 +45,32 @@
   /* The shadow falls only upwards, onto the section it lies over. */
   box-shadow: 0 -24px 40px -16px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(157, 240, 200, .18);
 }
+/* Each sheet arrives rather than being carried up by the page (Krish,
+   2026-12-05: "As each section comes into view it should move into view
+   elastically rather than just be there"). A sheet still below the screen
+   when the page mounts waits a little lower than its place; as its edge comes
+   into view it rises into position on a spring that overshoots once and
+   settles (mountSheets, homepageSections.ts, on revealOnArrival). Only translate moves, so
+   nothing is hidden or resized, the settle's scale composes with it, and a
+   page without script, a sheet already on screen and a reader who asked for
+   stillness all see every sheet in place. */
+.mm-homepage-release {
+  /* A damped spring: about 12% past the mark, back, and still. */
+  --hs-spring: cubic-bezier(.3, 1.4, .5, 1);
+  --hs-sheet-rise: clamp(56px, 9vh, 96px);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .mm-homepage-release {
+    --hs-spring: linear(0, .076, .253, .47, .68, .858, .989, 1.073, 1.116, 1.126, 1.115, 1.092, 1.064, 1.038, 1.016, 1, .99, .985, .984, .986, .989, .992, .995, .998, 1);
+  }
+}
+.mm-homepage-release .hs-section[data-hs-sheet][data-reveal] { opacity: 1; transform: none; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="pending"] { translate: 0 var(--hs-sheet-rise); }
+  .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="shown"] { transition: translate 900ms var(--hs-spring); }
+}
 .mm-homepage-release .hs-problem { --hs-ground: #0b1812; --hs-rail-ground: var(--hs-ground); z-index: 1; background: var(--hs-ground); }
-.mm-homepage-release .hs-get { --hs-ground: #11291f; --hs-rail-ground: var(--hs-ground); z-index: 2; background: var(--hs-ground); }
+
 /* The section a sheet lies over keeps the lapped strip clear of its words. */
 .mm-homepage-release .hs-problem .hs-inner { padding-bottom: var(--hs-sheet-lap); }
 /* The opening's own divider (R3's 1px rule along every section's foot, at
@@ -356,97 +380,26 @@
 .mm-homepage-release .hs-acts span { font: 400 clamp(16px, 1.3vw, 19px) / 1.35 var(--r3-serif); }
 
 /* 3. What you get: three results whose parts line up across the row. */
-.mm-homepage-release .hs-proof {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  column-gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mm-homepage-release .hs-proof > li {
-  --hs-band: 150px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  grid-row: span 3;
-  display: grid;
-  grid-template-rows: subgrid;
-  row-gap: 14px;
-  min-width: 0;
-  margin-bottom: 12px;
-  padding: var(--hs-band) 20px 20px;
-  border: 1px solid var(--hs-line);
-  background: var(--hs-ink-2);
-}
-.mm-homepage-release .hs-proof > li::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(13, 28, 22, .3) 0, rgba(13, 28, 22, .45) calc(var(--hs-band) - 60px), rgba(13, 28, 22, .9) calc(var(--hs-band) - 6px), rgba(13, 28, 22, .93) 100%);
-}
-.mm-homepage-release .hs-proof-story {
-  margin: 0;
-  font: 400 clamp(19px, 1.6vw, 23px) / 1.3 var(--r3-serif);
-}
-.mm-homepage-release blockquote.hs-proof-story { font-style: normal; }
-.mm-homepage-release .hs-proof-outcome {
-  margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--hs-line);
-  color: var(--hs-mint);
-  font: 400 16px / 1.45 var(--r3-serif);
-}
-.mm-homepage-release .hs-proof-who {
-  margin: 0;
-  color: var(--hs-cream-3);
-  font: 400 12px / 1.4 var(--r3-mono);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-.mm-homepage-release .hs-proof-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
-.mm-homepage-release .hs-proof-links a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--hs-cream);
-  font: 400 12px / 1 var(--r3-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: rgba(234, 223, 200, .4);
-}
-.mm-homepage-release .hs-proof-links a:hover { text-decoration-color: currentColor; }
+
+
+
+
+
+
+
+
+
+
 
 /* A few voices under the results, one at a time, and the way to all of them.
    One quiet line on a hairline: the quote in the serif, who said it in the
    mono, the link at the end. Every voice shares one cell, so the line is the
    height of the longest and a turn moves nothing (homepageSections.ts). */
-.mm-homepage-release .hs-voices {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 32px;
-  padding-top: 14px;
-  border-top: 1px solid var(--hs-line);
-}
-.mm-homepage-release .hs-voices-stack { display: grid; margin: 0; padding: 0; list-style: none; }
-.mm-homepage-release .hs-voices-stack > li {
-  grid-area: 1 / 1;
-  align-self: center;
-  min-width: 0;
-  color: var(--hs-cream-2);
-  font: 400 clamp(17px, 1.35vw, 20px) / 1.4 var(--r3-serif);
-  text-wrap: balance;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .6s ease, visibility 0s linear .6s;
-}
-.mm-homepage-release .hs-voices-stack > li.is-on { opacity: 1; visibility: visible; transition: opacity .6s ease .3s, visibility 0s; }
-.mm-homepage-release .hs-voices q { color: var(--hs-cream); quotes: "\201C" "\201D"; }
+
+
+
+
+
 .mm-homepage-release .hs-voices-who {
   display: inline-block;
   margin-left: 10px;
@@ -455,54 +408,69 @@
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-.mm-homepage-release .hs-voices-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  color: var(--hs-mint);
-  font: 400 12px / 1 var(--r3-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: rgba(159, 241, 201, .4);
-  white-space: nowrap;
-}
-.mm-homepage-release .hs-voices-link:hover { text-decoration-color: currentColor; }
-.mm-homepage-release .hs-voices-link:focus-visible { outline: 2px solid var(--hs-mint); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  .mm-homepage-release .hs-voices-stack > li { transition: none; }
-}
+
+
+
+
 @media (max-width: 760px) {
-  .mm-homepage-release .hs-voices { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-top: 10px; }
-  .mm-homepage-release .hs-voices-stack > li { font-size: 15.5px; }
+  
+  
   .mm-homepage-release .hs-voices-who { display: block; margin: 4px 0 0; font-size: 10.5px; }
-  .mm-homepage-release .hs-voices-link { min-height: 40px; }
+  
 }
 
-/* The way in, in the hero and at the end. */
-.mm-homepage-release .hs-start { display: grid; justify-items: start; gap: 8px; }
-.mm-homepage-release .r3-opening .hs-start { margin-top: 16px; }
-.mm-homepage-release .hs-start-button {
+/* The hero's one way in is its door (Krish, 2026-12-03: "two buttons at the
+   top ... do exactly the same thing"): the approved door, its words and its
+   place unchanged, filled in mint so it reads as the action it is. */
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] {
+  border-color: #9df0c8;
+  background: #9df0c8;
+  color: #06110d;
+  transition: background-color .12s ease, box-shadow .12s ease;
+}
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] :is(span, small) { color: rgba(6, 17, 13, .74); }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] strong { color: #06110d; }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"] i { color: #06110d; }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"]:hover { border-color: #b6f5d6; background: #b6f5d6; box-shadow: 0 0 0 4px rgba(157, 240, 200, .18); }
+.mm-homepage-release .r3-opening .route-doors a[data-route-choice="brain"]:focus-visible { outline-color: #eadfc8; }
+/* The way to /ai-brain in the masthead, beside the menu: it takes its room
+   whether shown or not, so nothing in the masthead moves when it appears
+   (homepageSections.ts shows it once the door has scrolled away). */
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain {
   display: inline-flex;
-  min-height: 54px;
   align-items: center;
-  gap: 10px;
-  padding: 0 24px;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0 18px 0 auto;
+  padding: 0 14px;
   border: 1px solid #9df0c8;
   border-radius: 2px;
   background: #9df0c8;
   color: #06110d;
-  font: 700 15px / 1.1 var(--r3-sans);
+  font: 700 13px / 1 var(--r3-sans);
   letter-spacing: -.01em;
-  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
-  transition: background-color .1s ease, box-shadow .1s ease;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear 0s, background-color .12s ease;
 }
-.mm-homepage-release .hs-start-button:hover { background: #b6f5d6; box-shadow: 0 0 0 4px rgba(157, 240, 200, .18); }
-.mm-homepage-release .hs-start-button:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
-.mm-homepage-release .hs-start-note { color: rgba(234, 223, 200, .72); font: 400 14px / 1.4 var(--r3-serif); }
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:hover { background: #b6f5d6; }
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
+@media (scripting: enabled) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain:not([data-hs-mast="on"]) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, -4px, 0);
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+}
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { min-height: 34px; margin-right: 14px; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { transform: none !important; }
+}
 /* The publication, one quiet line at the foot of the hero. */
 .mm-homepage-release .hs-issue {
   display: flex;
@@ -575,9 +543,47 @@
 .mm-homepage-release .hs-subscribe:hover { border-color: #9df0c8; background: rgba(157, 240, 200, .1); }
 .mm-homepage-release .hs-subscribe:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
 
+/* "Prefer to ...?", the nudge from /ai-brain (CompareNudge.tsx; its look is
+   mindmake-compare.css), in one of its two places (homepageSections.ts).
+   Index.tsx fills the one HOME_COMPARE_IN_HERO picks; the other stays empty
+   and takes no room. */
+.mm-homepage-release .hs-compare { display: none; }
+.mm-homepage-release .hs-compare.mm-site { min-width: 0; background: none; line-height: 1.25; }
+/* On /ai-brain it rides the seam above its section; here each place sets it. */
+.mm-homepage-release .hs-compare .mm-compare-float { top: 0; display: flex; margin-bottom: 0; }
+/* It arrives with the page's start, so it fades in where it already sits. */
+@media (prefers-reduced-motion: no-preference) {
+  .mm-homepage-release .hs-compare .mm-compare-float { animation: hs-compare-in .6s ease-out .25s both; }
+}
+@keyframes hs-compare-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* A wide screen: over the film, right of the copy, its right edge on the
+   masthead's, its foot level with the way in's publication rule. Kept clear
+   of the sheet that laps the hero's foot. */
+@media (min-width: 1180px) {
+  .mm-homepage-release .preview-desktop .hs-compare[data-hs-compare="hero"] {
+    position: absolute;
+    left: 100%;
+    bottom: calc(28px + clamp(40px, 9vh, 110px));
+    display: flex;
+    justify-content: flex-end;
+    width: calc(100cqi - 100%);
+    padding-right: 4.4cqi;
+  }
+}
+/* A phone or a narrower screen: the first thing on the first sheet, its
+   height held before the page starts (the orb and its float, as
+   mindmake-compare.css sizes them), so the sheet never moves. */
+@media not (min-width: 1180px) {
+  .mm-homepage-release .hs-compare[data-hs-compare="sheet"] { display: block; min-height: calc(84px + 22px); }
+}
+@media (max-width: 600px) {
+  .mm-homepage-release .hs-compare[data-hs-compare="sheet"] { min-height: calc(68px + 22px); }
+}
+
 /* Phones and tablets: their own composition. */
 @media (max-width: 760px) {
-  .mm-homepage-release .hs-proof { grid-template-columns: minmax(0, 1fr); }
+  
 
   .mm-homepage-release .hs-era { padding: 14px; }
   .mm-homepage-release .hs-era-q { font-size: 18px; }
@@ -598,7 +604,7 @@
   .mm-homepage-release .hs-rail-nav { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mm-homepage-release :is(.hs-era, .hs-era-q, .hs-era-a, .hs-era-mark::before, .hs-era-mark::after, .hs-start-button, .hs-rail-stops::after) { transition: none; }
+  .mm-homepage-release :is(.hs-era, .hs-era-q, .hs-era-a, .hs-era-mark::before, .hs-era-mark::after, .hs-rail-stops::after) { transition: none; }
 }
 
 /* One section, one screen (Krish, 2026-11-04: "every section needs to fit on
@@ -617,18 +623,12 @@
 .mm-homepage-release .hs-close { max-width: 46ch; margin: 0; font-size: clamp(19px, min(1.6vw, 3vh), 26px); text-wrap: pretty; }
 .mm-homepage-release .hs-era { min-height: clamp(260px, 38vh, 360px); }
 .mm-homepage-release .hs-rail { gap: 12px; }
-.mm-homepage-release .hs-proof > li { --hs-band: clamp(84px, 13vh, 130px); }
-.mm-homepage-release .hs-get .hs-proof-links { align-items: center; }
+
+
 
 /* The close on a desktop: the heading and its line on the left, the orb's
    question beside them, then the results and the band across the width. */
-@media (min-width: 1024px) {
-  .mm-homepage-release .hs-get .hs-inner { grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 88px); align-items: start; }
-  .mm-homepage-release .hs-get .hs-inner > * { grid-column: 1 / -1; }
-  .mm-homepage-release .hs-get .hs-inner > .hs-title,
-  .mm-homepage-release .hs-get .hs-inner > .hs-lede { grid-column: 1; }
-  .mm-homepage-release .hs-get .hs-inner > .hs-choose { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-}
+
 
 /* No section taller than the screen below the masthead on a desktop (Krish,
    2026-11-06: "no section should be bigger than a desktop screen on desktop.
@@ -642,31 +642,19 @@
   .mm-homepage-release .hs-inner { gap: clamp(10px, 2vh, 22px); }
   .mm-homepage-release .hs-title { max-width: none; font-size: clamp(30px, min(3.4vw, 6vh), 58px); }
   .mm-homepage-release .hs-era { --hs-band: clamp(72px, 16vh, 150px); min-height: 0; }
-  .mm-homepage-release .hs-proof > li { --hs-band: clamp(56px, 11vh, 130px); }
+  
   .mm-homepage-release .hs-how-figure .hs-card-img { max-height: calc(100svh - var(--masthead) - 2 * clamp(24px, 4.5vh, 64px)); }
   /* The opening's way in and publication line close up on a short screen,
      so at 1536x730 the subscribe line no longer falls below the fold. */
-  .mm-homepage-release .r3-opening .hs-start { margin-top: clamp(6px, 1.4vh, 16px); }
   .mm-homepage-release .hs-issue { margin-top: clamp(8px, 1.6vh, 20px); padding-top: clamp(8px, 1.4vh, 14px); }
 }
 
 /* A phone: the three results swipe in one row, like the eras, and the
    organisation drops each role's small print so it reads in one glance. */
 @media (max-width: 760px) {
-  .mm-homepage-release .hs-proof {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(84%, 340px);
-    margin: 0 calc(var(--hs-edge) * -1);
-    padding: 0 var(--hs-edge);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: var(--hs-edge);
-    scrollbar-width: none;
-  }
-  .mm-homepage-release .hs-proof > li { scroll-snap-align: start; margin-bottom: 0; }
-  .mm-homepage-release .hs-proof::-webkit-scrollbar { display: none; }
+  
+  
+  
   .mm-homepage-release .hs-how .hs-org .org-cell { min-height: 0; padding: 8px 10px; }
   .mm-homepage-release .hs-how .hs-org .org-cell span { display: none; }
   .mm-homepage-release .hs-how .hs-org .instrument-label { display: none; }
@@ -677,7 +665,7 @@
   .mm-homepage-release .hs-acts .hs-card-img { position: absolute; width: 100%; height: 100%; }
   .mm-homepage-release .hs-acts span { display: none; }
   .mm-homepage-release .hs-era { min-height: 250px; }
-  .mm-homepage-release .hs-proof-links { gap: 0 20px; }
+  
 }
 @media (max-width: 760px) {
   .mm-homepage-release .hs-section { padding: 24px var(--hs-edge) 28px; }
@@ -688,11 +676,11 @@
   .mm-homepage-release .hs-era { min-height: 214px; }
   .mm-homepage-release .hs-era-q { font-size: 17px; }
   .mm-homepage-release .hs-rail-stops button { font-size: 11px; letter-spacing: .03em; }
-  .mm-homepage-release .hs-proof > li { --hs-band: 64px; padding: var(--hs-band) 16px 16px; row-gap: 10px; }
-  .mm-homepage-release .hs-proof-story { font-size: 18px; }
+  
+  
   .mm-homepage-release .hs-carries { gap: 2px 16px; font-size: 14px; line-height: 1.35; }
   .mm-homepage-release .hs-acts > li { min-height: 72px; }
-  .mm-homepage-release .hs-get .hs-inner > .hs-start { margin-top: 2px; }
+  
 }
 @media (max-width: 380px) {
   .mm-homepage-release .hs-section { padding-block: 18px 22px; }
@@ -705,8 +693,8 @@
   .mm-homepage-release .hs-carries { display: grid; gap: 8px; }
   .mm-homepage-release .hs-carries span { display: grid; gap: 2px; }
   .mm-homepage-release .hs-carries b { margin: 0; }
-  .mm-homepage-release .hs-proof-links { gap: 0 24px; }
-  .mm-homepage-release .hs-proof-links a { min-height: 40px; }
+  
+  
 }
 @media (max-width: 700px) {
   .mm-homepage-release .hs-section { --hs-edge: 5.13vw; }
@@ -755,6 +743,24 @@
 @media (max-width: 700px) {
   .mm-homepage-release .r3-opening .hs-issue { margin-top: 14px; padding-top: 0; border-top: 0; }
   .mm-homepage-release .r3-opening .hs-issue-subscribe { display: none; }
+  /* A dark wash behind the line so the words stay legible over the bright photo. */
+  /* The wash reaches 12px past the text on each side, drawn behind it, so the
+     line itself stays on the wordmark's edge (qa:logo-alignment). */
+  .mm-homepage-release .r3-opening .hs-issue {
+    position: relative;
+    isolation: isolate;
+    padding: 10px 0;
+    text-shadow: 0 1px 3px rgba(6, 17, 13, .9);
+  }
+  .mm-homepage-release .r3-opening .hs-issue::before {
+    content: "";
+    position: absolute;
+    inset: 0 -12px;
+    z-index: -1;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(6, 17, 13, .78), rgba(6, 17, 13, .5));
+    pointer-events: none;
+  }
   .mm-homepage-release .r3-opening .hs-issue-title {
     display: -webkit-box;
     overflow: hidden;
@@ -762,16 +768,6 @@
     -webkit-line-clamp: 2;
     font-size: 15px;
   }
-}
-
-/* The foot of the opening on a phone clears the first sheet by a full breath
-   (Krish, 2026-11-16: "The content in this screenshot is so cramped"). The
-   sheet laps 22px over the opening, whose own padding was 28px, so the
-   publication line sat 6px from the sheet's edge. It now sits a lap and 40px
-   above it, and stands a little further from the way in. */
-@media (max-width: 700px) {
-  .mm-homepage-release .r3-opening .preview-mobile .hero-copy { padding-bottom: calc(22px + 40px); }
-  .mm-homepage-release .r3-opening .hs-issue { margin-top: 22px; }
 }
 
 /* The chief of staff section (Krish, 2026-11-04, mock approved): one picture,
@@ -808,158 +804,31 @@
    wait out of sight; one cell, so the deck is one height for every result.
    Only the class the script adds turns it on: without script the three stay
    a row, and on a phone a row to swipe. */
-.mm-homepage-release .hs-deck-nav { display: none; }
-.mm-homepage-release .hs-proof-deck.is-deck { width: 100%; max-width: 520px; }
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof {
-  --peek: 14px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto;
-  grid-auto-flow: row;
-  margin: 0;
-  padding: calc(var(--peek) * 2) 0 0;
-  overflow: hidden;
-  scroll-snap-type: none;
-  overscroll-behavior-x: auto;
-  touch-action: pan-y;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li {
-  grid-area: 1 / 1;
-  grid-template-rows: auto auto 1fr;
-  align-content: start;
-  width: 100%;
-  margin: 0;
-  transform-origin: 50% 0;
-  transition: transform .42s cubic-bezier(.22, .8, .2, 1), translate .2s ease, visibility 0s linear .42s;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="current"] {
-  transform: none;
-  visibility: inherit;
-  transition: transform .42s cubic-bezier(.22, .8, .2, 1), translate .2s ease, visibility 0s;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"] {
-  transform: translateY(calc(var(--depth) * var(--peek) * -1)) scale(calc(1 - var(--depth) * .045));
-  visibility: inherit;
-  transition: transform .42s cubic-bezier(.22, .8, .2, 1), visibility 0s;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: #050c09;
-  opacity: calc(var(--depth) * .32);
-  pointer-events: none;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"][style*="--depth: 3"] { visibility: hidden; }
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="next"] { transform: translateX(108%); visibility: hidden; }
+
+
+
+
+
 /* The same card as the stories' deck (new-age-leadership-r5.css, the finder
    face): the scene in a band at the top that fades into the card, a brass
    rule round it, the story large and the outcome in mint after an arrow. */
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li {
-  --hs-band: clamp(150px, 13vw, 200px);
-  row-gap: 12px;
-  padding: var(--hs-band) 0 22px;
-  border: 1px solid rgba(178, 138, 72, .5);
-  background: #0a1712;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li::before {
-  background: linear-gradient(180deg, rgba(8, 20, 15, .12) 0, rgba(8, 20, 15, .4) calc(var(--hs-band) - 70px), rgba(8, 20, 15, .9) calc(var(--hs-band) - 8px), rgba(8, 20, 15, .94) 100%);
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li > .hs-card-img {
-  inset: 0 0 auto;
-  height: calc(var(--hs-band) + 90px);
-  object-position: 50% 72%;
-  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
-  mask-image: linear-gradient(180deg, #000 60%, transparent);
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof-story {
-  padding: 0 18px;
-  font: 400 clamp(22px, 1.9vw, 28px) / 1.1 var(--r3-serif);
-  letter-spacing: -.01em;
-  text-wrap: pretty;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof-outcome {
-  position: relative;
-  padding: 0 18px 0 42px;
-  border-top: 0;
-  font: 400 clamp(16px, 1.25vw, 18px) / 1.38 var(--r3-serif);
-  text-wrap: pretty;
-}
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof-outcome::before { content: "→" / ""; position: absolute; left: 18px; }
-.mm-homepage-release .hs-proof-deck.is-deck .hs-proof-who { padding: 0 18px; }
-/* The story deck's own controls: back, where the reader is, and on. */
-.mm-homepage-release .hs-proof-deck.is-deck .hs-deck-nav { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
-.mm-homepage-release .hs-deck-nav p { margin: 0; color: var(--hs-cream); font: 500 13px/1 var(--r3-mono, "IBM Plex Mono", monospace); letter-spacing: .06em; }
-.mm-homepage-release .hs-deck-nav button {
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(234, 223, 200, .24);
-  background: transparent;
-  color: var(--hs-cream);
-  font: 18px / 1 var(--r3-sans, Archivo, Arial, sans-serif);
-  cursor: pointer;
-}
-.mm-homepage-release .hs-deck-nav button[disabled] { opacity: .35; cursor: default; }
-.mm-homepage-release .hs-deck-nav button:focus-visible { outline: 2px solid var(--hs-mint); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .mm-homepage-release .hs-deck-nav button:not([disabled]):hover { border-color: var(--hs-mint); color: var(--hs-mint); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li { transition: none; }
-}
 
-/* On a wide screen the results to come fan out to the right of the current
-   one, as the story deck does (mindmake-deck.css; owner, 2026-11-11: "more
-   spread out and visible throughout the section"): each a step smaller and
-   darker, pressed to come to the front; the ones read slide away left. */
-@media (min-width: 761px) {
-  .mm-homepage-release .hs-proof-deck.is-deck { max-width: none; }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof { padding-top: 0; justify-items: start; }
-  /* Bigger cards, and the fan reaches the section's far edge (owner,
-     2026-11-11: "use the full width of the section on desktop"). */
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li {
-    width: clamp(360px, 44%, 680px);
-    transform-origin: 0 50%;
-    transition: transform .42s cubic-bezier(.22, .8, .2, 1), opacity .42s ease, translate .2s ease, visibility 0s linear .42s;
-  }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="current"] {
-    opacity: 1;
-    transition: transform .42s cubic-bezier(.22, .8, .2, 1), opacity .42s ease, translate .2s ease, visibility 0s;
-  }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="next"] {
-    transform: translateX(calc(var(--ahead) * var(--fan-step, 0px))) scale(calc(1 - var(--ahead) * .06));
-    visibility: inherit;
-    cursor: pointer;
-    transition: transform .42s cubic-bezier(.22, .8, .2, 1), opacity .42s ease, visibility 0s;
-  }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="next"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: #050c09;
-    opacity: calc(var(--ahead) * .22);
-    pointer-events: none;
-    transition: opacity .25s ease;
-  }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="next"][style*="--ahead: 4"] { visibility: hidden; }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"],
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"][style*="--depth: 3"] {
-    transform: translateX(-6%) scale(.94);
-    opacity: 0;
-    visibility: hidden;
-    transition: transform .42s cubic-bezier(.22, .8, .2, 1), opacity .3s ease, visibility 0s linear .42s;
-  }
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="past"]::after { content: none; }
-}
-@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck="next"]:hover::after { opacity: calc(var(--ahead) * .12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li,
-  .mm-homepage-release .hs-proof-deck.is-deck .hs-proof > li[data-deck] { transition: none; }
-}
+
+
+
+
+
+
+/* The story deck's own controls: back, where the reader is, and on. */
+
+
+
+
+
+
+
+
+
 
 /* ---------- Where to start: a floating piece of the living Brain ---------- */
 .mm-homepage-release .hs-choose { --orb: 84px; display: flex; align-items: center; gap: 16px; }
@@ -1018,16 +887,290 @@
 .mm-homepage-release .hs-choose-door:hover { border-color: var(--hs-mint); background: rgba(159, 241, 201, .08); }
 .mm-homepage-release .hs-choose-door:focus-visible { outline: 2px solid var(--hs-mint); outline-offset: 3px; }
 /* The band is only about exploring what leaders built. */
-.mm-homepage-release .hs-voices-link.hs-explore {
-  padding: 0 18px;
-  border: 1px solid rgba(159, 241, 201, .55);
-  border-radius: 2px;
-  text-decoration: none;
-}
-.mm-homepage-release .hs-voices-link.hs-explore:hover { background: rgba(159, 241, 201, .08); border-color: var(--hs-mint); }
+
+
 @media (max-width: 760px) {
   .mm-homepage-release .hs-choose { --orb: 64px; gap: 12px; align-items: flex-start; }
   .mm-homepage-release .hs-choose-bubble::before { top: 34px; }
   .mm-homepage-release .hs-choose-doors { display: grid; }
   .mm-homepage-release .hs-choose-door { min-height: 48px; }
+}
+
+/* 2. Ways an AI brain can level you up (Krish, 2026-11-28): one rail of
+   cards that tilt and turn over (src/lib/tiltCard.ts, vs-tilt-card.css),
+   following the eras' carousel: edge to edge, a card snapped to the start, the
+   next one showing, arrows and the parts of the brain as its stops. */
+.mm-homepage-release .hs-ways { --hs-ground: #11291f; --hs-rail-ground: var(--hs-ground); z-index: 3; background: var(--hs-ground); }
+.mm-homepage-release .hs-ways .hs-inner { padding-bottom: var(--hs-sheet-lap); }
+.mm-homepage-release .hs-ways-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  gap: clamp(14px, 1.6vw, 22px);
+  margin: 0 calc(var(--hs-edge) * -1);
+  /* Room for the lift and the cast shadow, so the rail never clips a card. */
+  padding: 10px var(--hs-edge) 34px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--hs-edge);
+  scrollbar-width: none;
+}
+.mm-homepage-release .hs-ways-track::-webkit-scrollbar { display: none; }
+.mm-homepage-release .hs-ways-track > li { scroll-snap-align: start; }
+/* In a rail the page may pan both ways, so a sideways swipe moves the rail. */
+.mm-homepage-release .hs-ways .vs-tilt-card { touch-action: pan-x pan-y; }
+.mm-homepage-release .hs-ways .hs-rail { gap: 0; }
+@media (max-width: 760px) {
+  .mm-homepage-release .hs-ways .vs-tilt-card { --vs-tilt-card-w: min(72vw, 280px); }
+}
+
+/* 1b. What AI without a brain will do to your judgement (Krish, 2026-12-02; title 2026-12-03): five cards on
+   paper, halfway between the dark eras above and the bright ways cards
+   below. Each sits behind an ink curtain carrying its claim (the vividsites
+   Counter Curtain, adapted from a preloader to a card): the claim fills
+   with mint from its foot as the card arrives, and a tap lifts
+   the curtain on a spring, its leading edge bowing with its speed, to show
+   what the claim costs you. The curtain moves over the card and never
+   changes its size. */
+.mm-homepage-release .hs-traps {
+  --hs-ground: var(--hs-paper);
+  --hs-rail-ground: var(--hs-ground);
+  z-index: 2;
+  background: var(--hs-ground);
+  color: var(--hs-paper-ink);
+}
+.mm-homepage-release .hs-traps .hs-inner { padding-bottom: var(--hs-sheet-lap); }
+/* The carousel's controls in paper ink, on the paper. */
+.mm-homepage-release .hs-traps .hs-rail-nav {
+  --hs-rail-ink: var(--hs-paper-ink);
+  --hs-rail-dim: rgba(19, 34, 26, .5);
+  --hs-rail-lit: var(--hs-mint-d);
+}
+.mm-homepage-release .hs-traps-track { grid-auto-columns: min(80%, 256px); gap: 12px; }
+.mm-homepage-release .hs-traps-track > li { display: grid; min-width: 0; }
+/* The card and its curtain share one grid, row for row and to the pixel:
+   room above, then the claim in a box two lines tall whose last line sits
+   on the same baseline on every card, then the foot (what the claim costs
+   you on the card, the hint on the curtain) behind the same rule. Lifting
+   changes what is shown, never where anything sits (Krish, 2026-12-02:
+   "Elements are not horizontally stable across cards"). */
+.mm-homepage-release .hs-trap,
+.mm-homepage-release .hs-trap-panel {
+  --hs-claim-size: 22px;
+  --hs-foot-size: 17px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) calc(var(--hs-claim-size) * 1.15 * 2) calc(var(--hs-foot-size) * 1.4 * 2 + 13px);
+  gap: 14px;
+  padding: 18px;
+}
+.mm-homepage-release .hs-trap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  height: 340px;
+  border: 1px solid rgba(19, 34, 26, .18);
+  border-radius: 6px;
+  background: var(--hs-ink-2);
+  color: var(--hs-cream);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mm-homepage-release .hs-trap:hover { border-color: var(--hs-mint-d); }
+}
+.mm-homepage-release .hs-trap:focus-visible { outline: 2px solid var(--hs-mint-d); outline-offset: 3px; }
+/* The claim's picture, revealed by the lift: clear above the words, under an
+   ink wash where they stand (never thinner than 90% behind any line, as on
+   the eras), so the words keep their contrast whatever the picture holds. */
+.mm-homepage-release .hs-trap-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mm-homepage-release .hs-trap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(13, 28, 22, 0) 0, rgba(13, 28, 22, .12) 34%, rgba(13, 28, 22, .9) 52%, rgba(13, 28, 22, .94) 100%);
+}
+.mm-homepage-release .hs-trap-claim {
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  font: 400 var(--hs-claim-size) / 1.15 var(--r3-serif);
+  letter-spacing: -.015em;
+}
+.mm-homepage-release .hs-trap-cost,
+.mm-homepage-release .hs-trap-hint {
+  grid-row: 3;
+  padding-top: 12px;
+  border-top: 1px solid rgba(234, 223, 200, .16);
+}
+.mm-homepage-release .hs-trap-cost {
+  color: var(--hs-cream-2);
+  font: 400 var(--hs-foot-size) / 1.4 var(--r3-serif);
+}
+.mm-homepage-release .hs-trap-curtain { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.mm-homepage-release .hs-trap-panel {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* The curtain lets its picture show through, dimmed, so a card is never a
+     blank slab while it waits to lift (Krish, 2026-12-03: "a fairly bland
+     card"): clear enough above the words to read the scene, solid from just
+     above the claim down, so nothing of the card's own words shows through. */
+  background: linear-gradient(180deg, rgba(13, 28, 22, .74) 0, rgba(13, 28, 22, .8) 40%, var(--hs-ink-2) 54%, var(--hs-ink-2) 100%);
+  color: var(--hs-cream);
+  /* A damped spring sampled into linear(): it overshoots the top, dips back a
+     little and settles, played by the compositor. */
+  transition: transform .76s linear(0, .16, .502, .851, 1.101, 1.219, 1.225, 1.162, 1.077, 1.004, .96, .945, .953, .971, .991, 1.005, 1.012, 1.012, 1.009, 1.005, 1, .998, .997, .997, 1), opacity .26s ease-out;
+}
+/* The bowed edge: a band of curtain below its moving edge that swells and
+   settles as it lifts (scaleY, played by the browser's animation engine). */
+.mm-homepage-release .hs-trap-bow {
+  position: absolute;
+  top: 100%;
+  left: -10%;
+  right: -10%;
+  height: 16%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: var(--hs-ink-2);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.mm-homepage-release .hs-trap[data-bow="a"] .hs-trap-bow { animation: hs-bow-a .64s ease-out; }
+.mm-homepage-release .hs-trap[data-bow="b"] .hs-trap-bow { animation: hs-bow-b .64s ease-out; }
+@keyframes hs-bow-a { 30% { transform: scaleY(1); } }
+@keyframes hs-bow-b { 30% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap-panel { transition: opacity .26s ease-out; }
+  .mm-homepage-release .hs-trap .hs-trap-bow { animation: none; }
+}
+/* The claim fills with ink from its foot as the card arrives: the counter
+   curtain's fill, on the words. The faint claim stays put; a mint copy of it
+   rises inside a window that rises with it, transform only, so nothing is
+   re-styled or re-laid out while the page scrolls. */
+.mm-homepage-release .hs-trap-ink { position: relative; display: block; color: rgba(234, 223, 200, .28); }
+.mm-homepage-release .hs-trap-wash { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, 100%, 0); }
+.mm-homepage-release .hs-trap-wash > span { display: block; color: var(--hs-mint); transform: translate3d(0, -100%, 0); }
+.mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
+.mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transform: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap.is-filled .hs-trap-wash,
+  .mm-homepage-release .hs-trap.is-filled .hs-trap-wash > span { transition: none; }
+}
+@media (scripting: none) {
+  .mm-homepage-release .hs-trap-wash { transform: none; }
+  .mm-homepage-release .hs-trap-wash > span { transform: none; }
+}
+.mm-homepage-release .hs-trap-hint {
+  color: var(--hs-cream-3);
+  font: 400 12px / 1.2 var(--r3-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+/* Without script the curtain cannot lift, so it is never drawn. */
+@media (scripting: none) {
+  .mm-homepage-release .hs-trap-curtain { display: none; }
+}
+@media (max-width: 760px) {
+  .mm-homepage-release .hs-trap,
+  .mm-homepage-release .hs-trap-panel { --hs-claim-size: 21px; --hs-foot-size: 16px; padding: 14px; }
+  .mm-homepage-release .hs-trap { height: 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-trap { transition: none; }
+}
+
+/* 3. The close (2026-12-02): the 30 days headline and its line, then one
+   quote in front, every quote in one cell so the box never changes size, then
+   the count and the attendees' businesses drifting past, then the way in.
+   The section also carries .hs-build (src/styles/journey.css), whose ground
+   and stacking it takes. */
+.mm-homepage-release .hs-words { --hs-ground: #0b1812; --hs-rail-ground: var(--hs-ground); z-index: 3; background: var(--hs-ground); }
+.mm-homepage-release .hs-words .hs-inner { padding-bottom: var(--hs-sheet-lap); }
+.mm-homepage-release .hs-words-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.mm-homepage-release .hs-words-nav { display: flex; align-items: center; gap: 8px; }
+.mm-homepage-release .hs-words-nav p { min-width: 7ch; margin: 0; text-align: center; color: var(--hs-cream); font: 400 12px / 1 var(--r3-mono); letter-spacing: .1em; text-transform: uppercase; }
+.mm-homepage-release .hs-words-nav button {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid var(--hs-line); border-radius: 3px; background: transparent; color: var(--hs-cream); font: 400 18px / 1 var(--r3-mono); cursor: pointer;
+}
+.mm-homepage-release .hs-words-nav button[disabled] { opacity: .35; cursor: default; }
+.mm-homepage-release .hs-words-nav button:focus-visible { outline: 2px solid var(--hs-mint); outline-offset: 3px; }
+@media (hover: hover) { .mm-homepage-release .hs-words-nav button:not([disabled]):hover { border-color: var(--hs-mint); color: var(--hs-mint); } }
+/* Without script every quote stands in a row to swipe, and the arrows go. */
+.mm-homepage-release .hs-words:not(.is-live) .hs-words-nav { visibility: hidden; }
+.mm-homepage-release .hs-words-stack {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 760px); gap: 14px;
+  margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.mm-homepage-release .hs-words.is-live .hs-words-stack { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; touch-action: pan-y; }
+.mm-homepage-release .hs-words-stack > li {
+  display: grid; align-content: space-between; gap: 18px; min-width: 0;
+  padding: clamp(22px, 3vw, 40px); border: 1px solid rgba(178, 138, 72, .5); border-radius: 6px; background: rgba(13, 28, 22, .55);
+  scroll-snap-align: start;
+}
+.mm-homepage-release .hs-words.is-live .hs-words-stack > li { grid-area: 1 / 1; max-width: 1080px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.mm-homepage-release .hs-words.is-live .hs-words-stack > li.is-on { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
+.mm-homepage-release .hs-words blockquote { margin: 0; }
+.mm-homepage-release .hs-words blockquote p { margin: 0; color: var(--hs-cream); font: 400 clamp(18px, 1.7vw, 26px) / 1.4 var(--r3-serif); text-wrap: pretty; }
+.mm-homepage-release .hs-words-who { margin: 0; color: var(--hs-cream-3); font: 400 11.5px / 1.4 var(--r3-mono); letter-spacing: .1em; text-transform: uppercase; }
+.mm-homepage-release .hs-words-who cite { font-style: normal; color: var(--hs-cream-2); }
+.mm-homepage-release .hs-count { margin: 0; color: var(--hs-cream-2); font: 400 clamp(17px, 1.4vw, 21px) / 1.35 var(--r3-serif); }
+.mm-homepage-release .hs-count-figure { display: inline-block; min-width: 2.6em; color: var(--hs-mint); font-size: 1.5em; line-height: 1; font-variant-numeric: tabular-nums; }
+.mm-homepage-release .hs-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mm-homepage-release .hs-logos {
+  --hs-logo-h: clamp(22px, 2.8vh, 28px);
+  overflow: hidden; border: 1px solid var(--hs-line); border-radius: 3px; background: var(--hs-ink-2);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.mm-homepage-release .hs-logos-track { display: flex; width: max-content; }
+.mm-homepage-release .hs-logos-track ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.mm-homepage-release .hs-logo-cell {
+  display: grid; place-items: center; flex: 0 0 clamp(140px, 14vw, 200px);
+  height: calc(var(--hs-logo-h) * 1.5 + clamp(20px, 3vw, 32px)); padding: 0 clamp(14px, 1.6vw, 22px); border-right: 1px solid var(--hs-line);
+}
+.mm-homepage-release .hs-logo-cell img { width: auto; max-width: 100%; height: var(--hs-logo-h); object-fit: contain; filter: brightness(0) invert(1); opacity: .62; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-homepage-release .hs-logos-track { animation: hs-logo-drift 64s linear infinite; }
+  .mm-homepage-release .hs-logos:hover .hs-logos-track { animation-play-state: paused; }
+}
+@keyframes hs-logo-drift { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mm-homepage-release .hs-logos { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .mm-homepage-release .hs-logos-copy { display: none !important; }
+  .mm-homepage-release .hs-words.is-live .hs-words-stack > li { transition: none; }
+}
+@media (max-width: 760px) {
+  .mm-homepage-release .hs-words-head { flex-wrap: wrap; gap: 10px; }
+  .mm-homepage-release .hs-words-head .hs-title { flex: 1 1 100%; }
+  .mm-homepage-release .hs-words-nav button { width: 44px; height: 44px; }
+  .mm-homepage-release .hs-words blockquote p { font-size: 17px; }
+}
+
+/* Every heading in fixed rows, the same on every screen (Krish, 2026-12-02:
+   "Visually headings should all occupy the same number of lines on all
+   devices"). A row never breaks; the size is the shared heading size until
+   the screen is too narrow for the longest row ("Every new technology asks
+   us", 11.4em of the house serif at this weight and spacing), then it scales
+   with the width so that row still fits. The card claims hold two rows the
+   same way, inside their card. */
+.mm-homepage-release .hs-row { display: block; white-space: nowrap; }
+.mm-homepage-release .hs-section h2.hs-title {
+  max-width: none;
+  font-size: min(var(--journey-heading), calc((100vw - 2 * var(--hs-edge)) / 11.6));
+  text-wrap: nowrap;
 }

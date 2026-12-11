@@ -12,8 +12,6 @@ const evidenceDir = "C:/Users/krish/.scratch/mindmake-full-route-continuity";
 const requiredRoutes = [
   "/",
   "/ai-brain",
-  "/ai-gtm",
-  "/case-studies",
   "/new-age-leadership",
   "/blog",
   "/faq",
@@ -244,7 +242,7 @@ async function verifyShell(page, label) {
         .find((link) => link.textContent.trim() === "Media")?.getAttribute("href"),
     };
   });
-  for (const href of ["/ai-brain", "/ai-gtm", "/case-studies", "/blog", "/faq"]) {
+  for (const href of ["/ai-brain", "/blog", "/faq"]) {
     fail(!shell.internal.includes(href), `${label}: menu is missing ${href}`);
   }
   fail(shell.media !== "https://makeyourmindup.ai", `${label}: Media points to ${shell.media}`);
@@ -258,32 +256,15 @@ async function verifyShell(page, label) {
   fail(!(await menu.evaluate((element) => element === document.activeElement)), `${label}: Escape did not restore menu focus`);
 }
 
-async function verifyCaseRecordAnchor(page, label) {
-  /* Since 15 November 2026 a result lives on its use case: an old proof-record
-     link opens that use case's story in the sheet (C-15 holds day-one), with
-     the address rewritten to the use case's own link. */
-  await page.goto(`${origin}/case-studies#record-day-one`, { waitUntil: "domcontentloaded" });
-  const sheet = page.locator("dialog.uc-sheet[open]");
-  await sheet.waitFor({ state: "visible", timeout: 5_000 }).catch(() => undefined);
-  const state = await page.evaluate(() => {
-    const dialog = document.querySelector("dialog.uc-sheet");
-    const heading = dialog?.querySelector("[id$='-h']");
-    return { open: Boolean(dialog?.hasAttribute("open")), heading: heading?.textContent ?? "", hash: location.hash };
-  });
-  fail(!state.open, `${label}: an old proof-record link did not open its story (${JSON.stringify(state)})`);
-  fail(!state.heading.startsWith("Two quarters of argument"), `${label}: #record-day-one opened the wrong story (${JSON.stringify(state)})`);
-  fail(state.hash !== "#c-15", `${label}: the old link was not rewritten to #c-15 (${JSON.stringify(state)})`);
-}
-
 async function verifyBrainNodeTargets(page, label) {
-  await page.goto(`${origin}/ai-brain#memory`, { waitUntil: "domcontentloaded" });
-  const field = page.locator("#meaningFieldS2");
+  await page.goto(`${origin}/ai-brain#inside`, { waitUntil: "domcontentloaded" });
+  const field = page.locator(".brain-field");
   await field.waitFor({ state: "visible" });
   await field.scrollIntoViewIfNeeded();
   await page.waitForTimeout(80);
-  const nodes = page.locator(".meaning-node-s2");
+  const nodes = page.locator(".brain-field button");
   const count = await nodes.count();
-  fail(count !== 20, `${label}: expected 20 selectable ideas, found ${count}`);
+  fail(count !== 6, `${label}: expected six selectable parts, found ${count}`);
 
   for (let index = 0; index < count; index += 1) {
     const node = nodes.nth(index);
@@ -419,9 +400,9 @@ async function verifyDesktopTextReflow(browser) {
     {
       route: "/ai-brain",
       targets: [
-        ".mm-locked-brain .opening-copy > h1",
-        ".mm-locked-brain .opening-copy > p",
-        ".mm-locked-brain .primary-link",
+        ".product-hero h1",
+        ".product-hero p",
+        ".product-hero .mm-button",
       ],
     },
   ];
@@ -535,49 +516,13 @@ async function verifyDesktopReflow(browser) {
 }
 
 async function verifyLockedSurfaceReflow(browser) {
-  const cases = [
-    {
-      route: "/ai-brain",
-      viewport: { width: 512, height: 384 },
-      container: ".memory",
-      targets: ["#memory-title"],
-      avoid: ".memory .instrument",
-    },
-    {
-      route: "/ai-brain",
-      viewport: { width: 720, height: 450 },
-      container: ".memory",
-      targets: ["#memory-title"],
-      avoid: ".memory .instrument",
-    },
-    {
-      route: "/ai-brain",
-      viewport: { width: 512, height: 384 },
-      container: ".correction",
-      targets: ["#correction-title"],
-      avoid: ".correction .instrument",
-    },
-    {
-      route: "/ai-brain",
-      viewport: { width: 720, height: 450 },
-      container: ".correction",
-      targets: ["#correction-title"],
-      avoid: ".correction .instrument",
-    },
-    {
-      route: "/ai-brain",
-      viewport: { width: 512, height: 384 },
-      container: ".correction-machine",
-      targets: [".memory-sheet-after p", ".machine-status"],
-    },
-    {
-      route: "/ai-gtm",
-      viewport: { width: 720, height: 450 },
-      // r47: the decision a seat creates sits on the panel beside the team.
-      container: ".decision-panel",
-      targets: [".decision-panel h3", ".decision-panel .gtm-decision-note"],
-    },
-  ];
+  const cases = [512, 720].flatMap(width => {
+    const viewport = { width, height: width === 512 ? 384 : 450 };
+    return [
+      { route: "/ai-brain", viewport, container: "#inside", targets: [".brain-inside h2", ".brain-answer h3", ".brain-answer p"], avoid: ".brain-field" },
+      { route: viewport, container: ".product-levers", targets: [".product-levers summary strong", ".product-levers summary span"] },
+    ];
+  });
 
   for (const testCase of cases) {
     const context = await browser.newContext({ viewport: testCase.viewport, hasTouch: false, reducedMotion: "reduce" });
@@ -687,10 +632,10 @@ async function verifyLeadershipInteraction(browser) {
   fail(await page.locator('[data-reach-panel="boundary"]').getAttribute("aria-hidden") !== "false", `${label}: work state does not restore`);
   /* The stories are a chooser (16 October 2026): a situation shows its own
      stories, and a story opens whole in a sheet. */
-  await page.locator('[data-finder-tab="team"]').click();
+  await page.locator('[data-finder-tab="brief"]').click();
   await page.waitForTimeout(250);
-  fail(await page.locator('[data-finder-panel="team"]').evaluate((node) => node.hidden) !== false, `${label}: AI Brain stories do not change situation`);
-  await page.locator('[data-finder-panel="team"] summary').first().click();
+  fail(await page.locator('[data-finder-panel="brief"]').evaluate((node) => node.classList.contains('is-active')) !== true, `${label}: AI Brain stories do not change situation`);
+  await page.locator('[data-finder-panel="brief"] summary').first().click();
   await page.waitForTimeout(250);
   fail(!(await page.locator("[data-finder-sheet]").evaluate((node) => node.open)), `${label}: an AI Brain story does not open`);
   await page.keyboard.press("Escape");
@@ -726,7 +671,6 @@ try {
         await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
         await verifyShell(page, `${engine} ${viewport.name} shared shell`);
         if (["landscape-844x390", "desktop-1440x900", "mobile-390x844"].includes(viewport.name)) {
-          await verifyCaseRecordAnchor(page, `${engine} ${viewport.name} case record anchor`);
         }
         if (["mobile-320x568", "mobile-390x844"].includes(viewport.name)) {
           await verifyBrainNodeTargets(page, `${engine} ${viewport.name} Brain idea targets`);

@@ -20,8 +20,16 @@ type FixtureQuote = (typeof fixture.quotes)[number];
    UX better and does not lose any meaning"), approved on the rendered preview
    the same day: "Happy With your recommendations". */
 const HEADING_RULINGS: Partial<Record<UseCaseId, { status: "pending" | "approved"; text: string }>> = {
+  // Ruling (Krish, 2026-11-25): stories overhaul
+  "C-16": { status: "approved", text: "Media advisers turned their expertise into an offer clients could buy." },
   "C-09": { status: "approved", text: "A head of operations is hands-on again, building systems from the best of what's new and proven, fitted to their exact work." },
   "C-10": { status: "approved", text: "Someone new to AI now talks their own dashboard into existence, anchored to their north star values." },
+};
+
+/* Attribution corrections Krish made after the export, keyed by quote id. */
+const ATTRIBUTION_RULINGS: Record<string, string> = {
+  // Krish, 2026-12-02: "Louisa Thrave should be changed to Louisa Garrett, and her title is CRO".
+  "Q-thrave": "Louisa Garrett, CRO, Media",
 };
 
 const EVIDENCE: Record<UseCase["evidence"], RegExp> = {
@@ -61,7 +69,7 @@ function quoteProblems(voice: Testimonial | undefined, source: FixtureQuote): st
   if (voice.full !== source.full) problems.push(`${source.id} full`);
   if (voice.excerpt !== source.excerpt) problems.push(`${source.id} excerpt`);
   if (voice.family !== source.relationship) problems.push(`${source.id} relationship`);
-  if (attribution(voice) !== source.attribution) problems.push(`${source.id} attribution`);
+  if (attribution(voice) !== (ATTRIBUTION_RULINGS[source.id] ?? source.attribution)) problems.push(`${source.id} attribution`);
   if ((voice.featured?.excerpt ?? null) !== source.featuredExcerpt) problems.push(`${source.id} featured excerpt`);
   if (JSON.stringify(voice.useCaseExcerpts ?? {}) !== JSON.stringify(source.useCaseExcerpts)) problems.push(`${source.id} use-case excerpts`);
   for (const part of [voice.excerpt, voice.featured?.excerpt, ...Object.values(voice.useCaseExcerpts ?? {})]) {
@@ -71,10 +79,10 @@ function quoteProblems(voice: Testimonial | undefined, source: FixtureQuote): st
 }
 
 describe("use cases and quotes match the content source", () => {
-  it("has eighteen use cases in the five groups, in order", () => {
+  it("has eighteen use cases in the six wishes, in order", () => {
     expect(useCases.map((entry) => entry.id)).toEqual(fixture.useCases.map((entry) => entry.id));
     expect(SITUATIONS.map((situation) => situation.label)).toEqual(fixture.groups.map((group) => group.label));
-    expect(SITUATIONS.map((situation) => (situation.door === "brain" ? "AI brain" : "AI business"))).toEqual(fixture.groups.map((group) => group.type));
+    expect(useCases.map((entry) => entry.door)).toEqual([...Array(11).fill("brain"), ...Array(7).fill("gtm")]);
     expect(SITUATIONS.map((situation) => [...situation.useCases])).toEqual(fixture.groups.map((group) => group.useCases));
   });
 
@@ -111,8 +119,11 @@ describe("use cases and quotes match the content source", () => {
     for (const entry of useCases) expect(`${entry.heading} ${entry.startingPoint}`, entry.id).toContain(entry.roleWords);
   });
 
-  it("keeps the two headings awaiting a ruling explicit, and every other heading exact", () => {
-    const differing = fixture.useCases.filter((source) => useCases.find((entry) => entry.id === source.id)!.heading !== source.heading).map((source) => source.id);
+  it("records each approved heading change and keeps every other heading exact", () => {
+    const differing = fixture.useCases.filter((source) => useCases.find((entry) => entry.id === source.id)!.heading !== (source.originalHeading ?? source.heading)).map((source) => source.id);
+    for (const source of fixture.useCases.filter((entry) => entry.originalHeading)) {
+      expect(HEADING_RULINGS[source.id as UseCaseId]).toEqual({ status: "approved", text: source.heading });
+    }
     expect(differing.sort()).toEqual(Object.keys(HEADING_RULINGS).sort());
   });
 
@@ -128,6 +139,9 @@ describe("use cases and quotes match the content source", () => {
     expect(quoteProblems({ ...gates, full: gates.full.replace("halt", "stop") }, sGates)).toContain("Q-gately full");
     expect(quoteProblems({ ...gates, excerpt: "not in the quote" }, sGates)).toContain("Q-gately part not in full");
     expect(quoteProblems(undefined, sGates)).toEqual(["Q-gately missing"]);
+    const louisa = testimonials.find((voice) => voice.id === "thrave")!;
+    const sLouisa = fixture.quotes.find((quote) => quote.id === "Q-thrave")!;
+    expect(quoteProblems({ ...louisa, name: "Louisa Thrave", role: "CEO, Media" }, sLouisa)).toEqual(["Q-thrave attribution"]);
   });
 });
 

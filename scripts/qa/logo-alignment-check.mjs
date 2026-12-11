@@ -67,6 +67,7 @@ const TOLERANCE = 1;
  * first one that is on the page and visible.
  */
 const LOGOS = [
+  ".mm-ms-mast .mm-ms-brand",
   ".mm-header .mm-brand",
   ".mm-homepage-release .r3-opening .site-masthead .brand",
   ".nal-page .masthead .brand",
@@ -81,11 +82,9 @@ const LOGOS = [
  */
 const SHARED = [
   "main .mm-container",
-  /* The one footer every page renders since 2026-11-16 (MindmakeFooter): its
-     brand, statement and the line under the rule share the masthead's edge. */
-  ".mm-footer .psf-brand .mm-brand",
-  ".mm-footer .psf-brand .psf-tag",
-  ".mm-footer .psf-copy",
+  ".mm-footer > .mm-container > *",
+  /* The footer drawn on the homepage's structure since 2026-09-26. */
+  ".mm-footer-brand > .mm-brand",
   /* The commercial block's own copy. Its film layer is full-bleed by design and
      its instrument is the other column, so neither is a left edge. */
   ".mm-decision-balance-offer > h2",
@@ -95,6 +94,9 @@ const SHARED = [
 ];
 const ANCHORS = {
   "/": [
+    ".mm-ms-home .mm-ms-intro > h2",
+    ".mm-ms-home .mm-ms-choices",
+    ".mm-ms-home .mm-ms-journal",
     ".r3-opening .hero-copy > h1",
     ".r3-opening .hero-copy > p",
     ".r3-opening .hero-copy > .route-doors",
@@ -107,6 +109,7 @@ const ANCHORS = {
     ".mm-home-leadership .reach-copy > .kicker",
     ".mm-home-leadership .work-intro > .kicker",
     ".mm-home-leadership .story-finder > .kicker",
+    ".r3-footer .site-footer > :first-child",
   ],
   /* The R5 hero's deck is inset against the film on purpose and its action is
      pinned to the right edge, so the kicker and the headline are the edge. */
@@ -128,8 +131,6 @@ const [posts, { answers, answerPath }] = await Promise.all([
 const ROUTES = [
   "/",
   "/ai-brain",
-  "/ai-gtm",
-  "/case-studies",
   "/new-age-leadership",
   "/blog",
   `/blog/${posts[0].slug}`,

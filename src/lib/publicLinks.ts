@@ -17,7 +17,7 @@ export const PUBLICATION_URL = "https://makeyourmindup.ai";
  * competes with START_LABEL, which is the way in for a reader who is ready.
  */
 export const SUBSCRIBE_URL = PUBLICATION_URL;
-export const SUBSCRIBE_LABEL = "Subscribe for free";
+export const SUBSCRIBE_LABEL = "Our media channel";
 export const START_PATH = "/?start=1";
 
 /**
@@ -74,19 +74,7 @@ export const CONTACT_EMAIL = "krish@mindmake.co";
 export const PRIMARY_ROUTES: ReadonlyArray<{ label: string; href: string; external?: boolean; badge?: string; short?: string }> = [
   { label: "Home", href: "/" },
   { label: "Build your AI brain", href: "/ai-brain" },
-  /* Every link to /ai-gtm reads "Build your AI business" (Krish, 2026-11-10),
-     the name the homepage's door already used; the page keeps its own title.
-     It fits one line on a phone, so it needs no short form. */
-  { label: "Build your AI business", href: "/ai-gtm" },
-  /* Plainer labels that say what the reader gets (Krish, 2026-09-25). Each
-     page's own title matches its label, so the click lands where it said. */
-  { label: "What you can do", href: "/case-studies" },
-  /* Quick AI tips (/answers) merged into this page on 2026-09-25 (Krish);
-     /answers now sends the reader here. */
-  { label: "Ideas you can use", href: "/blog" },
-  { label: "Questions we get asked", href: "/faq" },
-  { label: "About us", href: "/about" },
-  /* The label stays the approved "Media"; the badge beside it says what the
-     click gets you (Krish, 2026-09-25). */
-  { label: "Media", href: PUBLICATION_URL, external: true, badge: SUBSCRIBE_LABEL },
+  /* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media
+     Subscription / Lead Capture"). The toolkit, the questions and about us
+     keep their pages for search engines, with no menu link, as /blog does. */
 ];

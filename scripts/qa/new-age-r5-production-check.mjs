@@ -180,15 +180,12 @@ for (const engineName of asked) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    /* Measure the story with the privacy choice already answered. The notice
+       appears only after scrolling, so an opening-screen click never cleared it. */
+    await page.addInitScript(() => localStorage.setItem("mindmake_consent", "essential"));
     await page.goto(`${origin}/new-age-leadership`, { waitUntil: "domcontentloaded" });
     await page.locator("#hero-title").waitFor();
     await page.evaluate(() => document.fonts?.ready);
-    /* The privacy notice is answered before measuring. It is real chrome and
-       other gates check it where it belongs; here it would sit over the
-       sequence controls at the foot of the screen for part of every sweep and
-       change the page's height while it does. */
-    const consent = page.locator(".mm-cookie-notice button", { hasText: /got it/iu }).first();
-    if (await consent.count()) await consent.click().catch(() => undefined);
     await page.waitForTimeout(400);
 
     const opening = await page.evaluate(() => {
@@ -230,7 +227,7 @@ for (const engineName of asked) {
        the state changes. A phone used to hide it and draw a fixed word. */
     fail(!opening.motionShown || !/motion/iu.test(opening.motionLabel || ""), `${label}: the film control has no readable label (${opening.motionLabel})`);
 
-    /* The AI Brain stories: a chooser of five situations that never pins
+    /* The AI Brain stories: a chooser of six wishes that never pins
        (Krish, 16 October 2026: "Approved, ship it"), eighteen stories since
        Krish approved the advisory firm's card on 4 November 2026 ("yes,
        generate the expertise picture and add it"). The situations
@@ -250,7 +247,7 @@ for (const engineName of asked) {
       };
     });
     fail(!finder, `${label}: the AI Brain stories are missing`);
-    fail(finder && (!finder.live || finder.tabs !== 5 || finder.cards !== 18 || finder.shownPanels !== 1), `${label}: the AI Brain stories are not five situations of eighteen stories, one shown (${JSON.stringify(finder)})`);
+    fail(finder && (!finder.live || finder.tabs !== 6 || finder.cards !== 18 || finder.shownPanels !== 1), `${label}: the AI Brain stories are not six wishes covering eighteen stories, one shown (${JSON.stringify(finder)})`);
     fail(finder?.pinned, `${label}: the AI Brain stories pin`);
     const forward = await sweep(page, height, "forward");
     const reverse = await sweep(page, height, "reverse");

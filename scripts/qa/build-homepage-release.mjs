@@ -82,7 +82,7 @@ const cut = (text, from, to, replacement = '', label = from) => {
   if (start < 0 || end < 0 || text.indexOf(from, start + 1) >= 0) throw new Error(`Homepage adapter anchor not unique or missing: ${label}`);
   return text.slice(0, start) + replacement + text.slice(end);
 };
-const retiredChapters = /\.r3-(?:authority|dividend|history|route|footer)\b|\.r3-mode-switch\b|\[data-(?:stage|practice|benefit-prev|benefit-next)\]/;
+const retiredChapters = /\.r3-(?:authority|dividend|history|route)\b|\.r3-mode-switch\b|\[data-(?:stage|practice|benefit-prev|benefit-next)\]/;
 const homepageSections = '${homepageSectionsMarkup()}';
 const assets = new Map();
 const register = value => {
@@ -94,17 +94,10 @@ const register = value => {
 };
 let body = read('index.html').match(/<body>([\s\S]*?)<script src="\.\/script.js"><\/script>/)[1].trim();
 body = cut(body, '<section id="history"', '<section id="footer"', homepageSections, 'chapters between the opening and the footer');
-// An eighteenth (Krish, 2026-11-16: "make the footer way nicer on desktop and
-// minimalistic on mobile"): R3's footer is cut. Every page, the homepage
-// included, renders the one footer in src/components/mindmake/MindmakeFooter.tsx,
-// which src/pages/Index.tsx places after this markup with the same id. Its
-// words are R3's, so the footer corrections below (Subscribe, the statement's
-// break, the route rail and the entity note) now live in that component.
-body = cut(body, '<section id="footer"', '\n    </main>', '', 'R3 footer');
 // Every Media and "Subscribe for free" link lands on the publication's own
 // site (Krish, 2026-09-26).
 const media = 'https://makeyourmindup.ai';
-const subscribe = { href: media, label: 'Subscribe for free' };
+const subscribe = { href: media, label: 'Our media channel' };
 const doors = { brain: '/ai-brain', gtm: '/ai-gtm' };
 const heroFilm = {
   /* The poster at 1280 wide, 42 KB, where the full 1920 was 115 KB, and a 720p
@@ -119,6 +112,9 @@ body = body
   .replace(/<button type="button" data-route-choice="(brain|gtm)">([\s\S]*?)<\/button>/g, (_, route, inner) => `<a href="${doors[route]}" data-route-choice="${route}">${inner}</a>`)
   .replace(/(<nav class="primary-routes"[^>]*>[\s\S]*?)<a href="https:\/\/mindmakerlive\.substack\.com" target="_blank" rel="noreferrer">Media<\/a>/g, `$1<a href="${media}" target="_blank" rel="noreferrer" class="mm-route-badged" data-badge="${subscribe.label}">Media</a>`)
   .replace(/<a href="https:\/\/mindmakerlive\.substack\.com" target="_blank" rel="noreferrer">Media<\/a>/g, `<a href="${media}" target="_blank" rel="noreferrer">Media</a>`);
+// One journey (Krish, 2026-12-02: "Homepage > Brain page > Media Subscription
+// / Lead Capture"): the homepage carries no subscribe of its own, in the
+// masthead or the footer; the publication waits at the end of /ai-brain.
 // The phone's source takes the phone film, and no film fetches a byte until
 // the page has loaded (src/lib/filmGate.ts): the poster shows until then.
 body = body.replace(new RegExp(`(<source src=")${heroFilm.mp4.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(" type="video/mp4" media="\\(max-width: 700px\\)")`, 'g'), `$1${heroFilm.phoneMp4}$2`);
@@ -130,15 +126,37 @@ body = body.replace(new RegExp(`(<source src=")${heroFilm.mp4.replace(/[.*+?^${}
 // footer carries no route list at all ("we don't need all the links in the
 // bottom nav bar ... there's a mobile menu that is easily accessible"). The
 // desktop footer keeps its rail.
-const routeLabels = [['/case-studies', 'What you can do'], ['/blog', 'Ideas you can use'], ['/faq', 'Questions we get asked']];
+const routeLabels = [
+  ['/2-minute-ai-upgrade-toolkit', 'Your 2-minute AI upgrade toolkit', '2-minute AI toolkit'],
+  ['/faq', 'Questions we get asked'],
+];
 body = body.replace(/(<nav class="(?:primary|footer)-routes"[^>]*>)([\s\S]*?)(<\/nav>)/g, (_, open, inner, close) => {
-  let routes = inner;
-  for (const [href, label] of routeLabels) routes = routes.replace(new RegExp(`<a href="${href}">[^<]*</a>`), `<a href="${href}">${label}</a>`);
+  // The blog keeps its page for search engines, with no menu link; the toolkit takes its place (Krish, 2026-11-19).
+  let routes = inner.replace(/<a href="\/blog">/, '<a href="/2-minute-ai-upgrade-toolkit">');
+  for (const [href, label, short] of routeLabels) {
+    const text = short && open.includes('primary-routes')
+      ? `<span class="mm-route-label-full">${label}</span><span class="mm-route-label-short">${short}</span>`
+      : label;
+    routes = routes.replace(new RegExp(`<a href="${href}">[^<]*</a>`), `<a href="${href}">${text}</a>`);
+  }
   routes = routes.replace(/<a href="\/answers">[^<]*<\/a>/, '');
-  routes = routes.replace(/(<a href="https:\/\/makeyourmindup\.ai"[^>]*>Media<\/a>)/, '<a href="/about">About us</a>$1');
+  // /case-studies retired into the homepage's own ways and words, and /ai-gtm
+  // and Media left the menus (Krish, 2026-11-28): Home, Build your AI brain,
+  // the toolkit, Questions we get asked and About us.
+  routes = routes.replace(/<a href="\/case-studies">[^<]*<\/a>/, '');
+  routes = routes.replace(/<a href="\/ai-gtm">[^<]*<\/a>/, '');
+  routes = routes.replace(/<a href="https:\/\/makeyourmindup\.ai"[^>]*>Media<\/a>/, '');
+  // One journey (Krish, 2026-12-02): the menus carry Home and the AI brain
+  // only. The toolkit, the questions and about us keep their pages for search
+  // engines, with no menu link; the footer's own way in goes too.
+  routes = routes.replace(/<a href="\/(?:2-minute-ai-upgrade-toolkit|faq|about|start)">[\s\S]*?<\/a>/g, '');
   /* The homepage menu marks Home as the page the reader is on (audit CRIT-07). */
   return `${open}<a href="/"${open.includes('primary-routes') ? ' aria-current="page"' : ''}>Home</a>${routes}${close}`;
 });
+const phoneFooterRoutes = /(<div class="r3-variant preview-mobile"><footer class="site-footer"[^>]*>[\s\S]*?)<nav class="footer-routes"[^>]*>[\s\S]*?<\/nav>/;
+if (!phoneFooterRoutes.test(body)) throw new Error('Homepage adapter anchor missing: phone footer routes');
+body = body.replace(phoneFooterRoutes, '$1');
+body = body.replace(/<p class="footer-statement">Keep your edge as AI changes the market\.<\/p>/g, '<p class="footer-statement">Keep the final say<br>on your best work.</p>');
 // An eleventh (Krish, 2026-09-26): "your" in the headline is underlined, the
 // line drawn in as the page loads (integration.css draws it). A twelfth
 // (Krish, 2026-09-27): the headline is set in three fixed lines, as are the
@@ -147,7 +165,7 @@ body = body.replace(/(<nav class="(?:primary|footer)-routes"[^>]*>)([\s\S]*?)(<\
 // A thirteenth (Krish, 2026-10-15): the most impactful headline first. It is
 // the simplest form of what an AI brain does for a leader, and the h1; R3's
 // headline still turns, fifth, in heroRotation.ts.
-body = body.replace(/<h1>Build the human \+ AI business that augments your vision\.<\/h1>/g, '<h1><span class="mm-hero-line"><span class="mm-hero-row">Promote <span class="mm-hero-your">your</span> AI</span> <span class="mm-hero-row">from intern to</span> <span class="mm-hero-row">chief of staff.</span></span></h1>');
+body = body.replace(/<h1>Build the human \+ AI business that augments your vision\.<\/h1>/g, '<h1><span class="mm-hero-line"><span class="mm-hero-row">AI can copy almost</span> <span class="mm-hero-row">anything except</span> <span class="mm-hero-row"><span class="mm-hero-your">your</span> taste.</span></span></h1>');
 // A fourteenth (Krish, 2026-10-15): the second door is the AI revenue engine,
 // and the acronym GTM leaves public copy; the brain door names the idea you
 // have been sitting on. The /ai-gtm address is unchanged. Since 10 November
@@ -155,28 +173,40 @@ body = body.replace(/<h1>Build the human \+ AI business that augments your visio
 // AI business", the door's own name.
 body = body
   .replace(/<strong>AI GTM<\/strong>/g, '<strong>AI business</strong>')
-  .replace(/<small>Your judgement, taste, standards & vision, encoded\. <\/small>/g, '<small>A private AI that learns how you think.</small>')
-  .replace(/<small>The pricing, positioning and org structure you'll need\.<\/small>/g, "<small>The pricing, positioning and team you'll need.</small>")
+  .replace(/<small>Your judgement, taste, standards & vision, encoded\. <\/small>/g, '<small>Put your taste and judgement to work on your next call.</small>')
+  .replace(/<small>The pricing, positioning and org structure you'll need\.<\/small>/g, "<small>Make, share and earn from your work with AI.</small>")
   .replace(/>Build your AI GTM<\/a>/g, '>Build your AI business</a>');
 // A fifteenth (Krish, 2026-10-19: "Yes, add the footer note to Mindmake too"):
 // the copyright line names the registered companies, as the shell footer does
 // on every other page. Each sentence is held together so a phone breaks
 // between them, never inside one.
+const entityNote = '<span class="mm-entity-note"><span>Mindmake is a Mindmaker LLC company.</span> <span>Mindmaker Ltd in the UK.</span></span>';
+body = body.replace(/<small>(© \d{4} Mindmake\.)<\/small>/g, `<small>$1 ${entityNote}</small>`);
 // The hero lede, the doors' way in and the publication line (Ruling, Krish,
 // 2026-10-24). The lede speaks to every leader, not one industry; the button
 // opens the brief at the AI brain's door; the publication is one line under it
 // (homepageSections.ts writes both).
-body = body.replace(/<p class="hero-lede">For leaders in creative industries with high standards and curiosity required to drive the new era\.<\/p>/g, '<p class="hero-lede">The leaders who shape the next ten years will use AI to make themselves 10x better, and set the new pace.</p>');
-body = body.replace(/(<div class="route-doors" role="group" aria-label="Choose a Mindmake route">[\s\S]*?<\/div>)/g, '$1${heroStartMarkup()}');
+body = body.replace(/<p class="hero-lede">For leaders in creative industries with high standards and curiosity required to drive the new era\.<\/p>/g, '<p class="hero-lede">So we build your AI brain out of it, for the people who shape creative work, culture and sport.</p>');
+// A twenty-first (Krish, 2026-11-28): one door. /ai-gtm retired into the
+// homepage's ways cards; making, sharing and earning are what an AI brain
+// leads to, not a second product. The AI business door leaves the opening.
+body = body.replace(/<a href="\/ai-gtm" data-route-choice="gtm">[\s\S]*?<\/a>/g, '');
+// A twenty-second (Krish, 2026-12-03: "two buttons at the top ... do exactly
+// the same thing but there isn't really a continued path to the Brain page"):
+// the door is the hero's one way in (homepageSections.css fills it), and the
+// masthead carries the way to /ai-brain from the moment the door scrolls away
+// until the close's own button is in view (homepageSections.ts).
+body = body.replace(/(<header class="site-masthead">[\s\S]*?<\/a>\s*)(<button class="menu-control" type="button" aria-label="Open navigation">)/g, '$1${mastheadBrainMarkup()}$2');
 // A seventeenth (Krish, 2026-10-24: "add a subscribe button in the top nav bar
 // next to the hamburger"): the masthead's Subscribe sits before the menu
 // control at both sizes (homepageSections.ts writes it). The open
 // navigation's masthead keeps its Close alone; its menu carries the badge.
-body = body.replace(/(<button class="menu-control" type="button" aria-label="Open navigation">)/g, '${mastheadSubscribeMarkup()}$1');
+// Since 2026-12-02 (one journey) the masthead carries no subscribe.
 // The menu's and footer's way in say what the reader is building, as
 // START_LABEL in src/lib/publicLinks.ts does on every other page.
-body = body.replace(/(href="\/start">)Get your free AI brief/g, '$1Start building your AI brain');
-for (const [pattern, expected, label] of [[/data-route-choice="(?:brain|gtm)"/g, 4, 'hero door'], [/data-badge=/g, 2, 'Media badge'], [/\$\{mastheadSubscribeMarkup\(\)\}<button class="menu-control" type="button" aria-label="Open navigation">/g, 2, 'masthead subscribe'], [/<a href="https:\/\/makeyourmindup\.ai"[^>]*>Media<\/a>/g, 2, 'Media to the publication'], [/mm-subscribe-cta/g, 0, 'R3 footer subscribe (MindmakeFooter carries it)'], [/<button type="button" data-route-choice/g, 0, 'unconverted door'], [/archive-engine-hero-loop-r07/g, 2, 'hero film'], [/archive-engine-hero-poster-r07/g, 2, 'hero poster'], [/film-02-(?:loop|poster)/g, 0, 'retired route film'], [/<section id="(?:authority|leadership-dividend|route)"/g, 0, 'cut chapters'], [/\$\{homepageSectionsMarkup\(\)\}/g, 1, 'homepage sections'], [/\$\{heroStartMarkup\(\)\}/g, 2, 'hero way in'], [/<section id="footer"|footer-statement|site-footer/g, 0, 'R3 footer (MindmakeFooter renders after the markup)'], [/<span class="mm-hero-row">from intern to<\/span> <span class="mm-hero-row">chief of staff\.<\/span><\/span><\/h1>/g, 2, 'hero lines'], [/<strong>AI business<\/strong>/g, 2, 'revenue engine door'], [/<small>A private AI that learns how you think\.<\/small>/g, 2, 'brain door line'], [/<small>The pricing, positioning and team you'll need\.<\/small>/g, 2, 'revenue engine door line'], [/<a href="\/ai-gtm">Build your AI business<\/a>/g, 2, 'AI business menu routes'], [/AI revenue engine<\/a>/g, 0, 'the old name on a link'], [/GTM/g, 0, 'GTM acronym in public copy'], [/href="\/start">Start building your AI brain/g, 2, 'menu way in'], [/Get your free AI brief/g, 0, 'retired way in'], [/<p class="hero-lede">The leaders who shape the next ten years will use AI to make themselves 10x better, and set the new pace\.<\/p>/g, 2, 'hero lede'], [/<a href="\/" aria-current="page">Home<\/a>/g, 2, 'Home route, marked current in the menus'], [/<a href="\/">Home<\/a>/g, 0, 'unmarked Home route (only the R3 footer had one)'], [/<a href="\/about">About us<\/a>/g, 2, 'About route'], [/>(?:What you can do|Ideas you can use|Questions we get asked)<\/a>/g, 6, 'renamed routes'], [/<nav class="footer-routes"/g, 0, 'R3 footer rail'], [/<a href="\/answers">/g, 0, 'merged answers route'], [/Mindmaker/g, 0, 'entity note (MindmakeFooter carries it)'], [/>(?:Results|Thinking|Questions leaders ask|Before you start|Quick AI tips)<\/a>/g, 0, 'retired route labels']]) {
+// Since 2026-12-02 (one journey) the menu's way in leads to /ai-brain.
+body = body.replace(/href="\/start">Get your free AI brief/g, 'href="/ai-brain">Explore your AI brain');
+for (const [pattern, expected, label] of [[/data-route-choice="brain"/g, 2, 'hero door'], [/data-route-choice="gtm"/g, 0, 'retired AI business door'], [/data-badge=/g, 0, 'Media badge'], [/\$\{mastheadSubscribeMarkup\(\)\}/g, 0, 'no masthead subscribe'], [/<a href="https:\/\/makeyourmindup\.ai"[^>]*>Media<\/a>/g, 0, 'Media leaves the menus'], [/mm-subscribe-cta/g, 0, 'no footer subscribe'], [/<button type="button" data-route-choice/g, 0, 'unconverted door'], [/archive-engine-hero-loop-r07/g, 2, 'hero film'], [/archive-engine-hero-poster-r07/g, 2, 'hero poster'], [/film-02-(?:loop|poster)/g, 0, 'retired route film'], [/<section id="(?:authority|leadership-dividend|route)"/g, 0, 'cut chapters'], [/\$\{homepageSectionsMarkup\(\)\}/g, 1, 'homepage sections'], [/\$\{heroStartMarkup\(\)\}/g, 0, 'one way in from the hero'], [/\$\{mastheadBrainMarkup\(\)\}/g, 2, 'the masthead way to the AI brain'], [/Keep the final say<br>on your best work\./g, 2, 'footer statement break'], [/<span class="mm-hero-row">anything except<\/span> <span class="mm-hero-row"><span class="mm-hero-your">your<\/span> taste\.<\/span><\/span><\/h1>/g, 2, 'hero lines'], [/<strong>AI business<\/strong>/g, 0, 'revenue engine door'], [/<small>Put your taste and judgement to work on your next call\.<\/small>/g, 2, 'brain door line'], [/<small>Make, share and earn from your work with AI\.<\/small>/g, 0, 'revenue engine door line'], [/<a href="\/ai-gtm">/g, 0, 'retired AI business route'], [/AI revenue engine<\/a>/g, 0, 'the old name on a link'], [/GTM/g, 0, 'GTM acronym in public copy'], [/href="\/start"/g, 0, 'no brief from the homepage menus'], [/href="\/ai-brain">Explore your AI brain/g, 2, 'menu way in to the AI brain'], [/Get your free AI brief/g, 0, 'retired way in'], [/<p class="hero-lede">So we build your AI brain out of it, for the people who shape creative work, culture and sport\.<\/p>/g, 2, 'hero lede'], [/<a href="\/" aria-current="page">Home<\/a>/g, 2, 'Home route, marked current in the menus'], [/<a href="\/">Home<\/a>/g, 1, 'Home route in the footer'], [/<a href="\/about">About us<\/a>/g, 0, 'About leaves the menus'], [/>(?:Your 2-minute AI upgrade toolkit|Questions we get asked|2-minute AI toolkit<\/span>)<\/a>/g, 0, 'toolkit and questions leave the menus'], [/<a href="\/case-studies">/g, 0, 'retired case-studies route'], [/<nav class="footer-routes"/g, 1, 'desktop footer rail'], [/<a href="\/answers">/g, 0, 'merged answers route'], [/<small>© \d{4} Mindmake\. <span class="mm-entity-note"><span>Mindmake is a Mindmaker LLC company\.<\/span> <span>Mindmaker Ltd in the UK\.<\/span><\/span><\/small>/g, 2, 'footer entity note'], [/>(?:Results|Thinking|Questions leaders ask|Before you start|Quick AI tips)<\/a>/g, 0, 'retired route labels']]) {
   const found = (body.match(pattern) ?? []).length;
   if (found !== expected) throw new Error(`Authorised correction drifted: ${label} expected ${expected}, found ${found}`);
 }
@@ -185,7 +215,7 @@ let script = read('script.js');
 script = cut(script, '  const routeContent = {', '  const reveals = [...document.querySelectorAll(".r3-reveal")];', '', 'route, history and retired chapter runtime');
 script = cut(script, '    restartBenefitTimer();\n  });', null, '  });', 'retired benefit timer');
 script = cut(script, '  selectStory(0);\n  selectAuthority("work");\n  selectDividend("practice");\n  selectRoute("brain");\n', null, '  /* adapter: end */\n', 'chapter start');
-let runtime = script.replace(/^\(\(\) => \{/, 'export function mountHomepageRuntime(root, { onStart }) {').replace(/\}\)\(\);\s*$/, '}');
+let runtime = script.replace(/^\(\(\) => \{/, 'export function mountHomepageRuntime(root, { onStart, onNavigationChange }) {').replace(/\}\)\(\);\s*$/, '}');
 runtime = runtime.replace('  const root = document.documentElement;', lifecycle);
 runtime = runtime.replaceAll('document.querySelector', 'root.querySelector').replace('document.getElementById("site")', 'root.querySelector("#site")');
 runtime = runtime.replace(/\b(button|link|document|reducedMotion)\.addEventListener(?:\?\.)?\(/g, 'listen($1, ');
@@ -201,7 +231,7 @@ runtime = runtime.replace('    navigation.querySelector(`${variant} .menu-contro
       if (document.activeElement === target) return;
     }
     requestAnimationFrame(() => focusNavigationClose(version));`);
-runtime = runtime.replace('  const setNavigation = (open, opener = null) => {', '  const setNavigation = (open, opener = null) => {\n    const focusVersion = ++navigationFocusVersion;');
+runtime = runtime.replace('  const setNavigation = (open, opener = null) => {', '  const setNavigation = (open, opener = null) => {\n    const focusVersion = ++navigationFocusVersion;\n    onNavigationChange?.(open);');
 runtime = runtime.replace(/      requestAnimationFrame\(focusNavigationClose\);\r?\n      setTimeout\(focusNavigationClose, 60\);/, '      requestAnimationFrame(() => focusNavigationClose(focusVersion));');
 runtime = runtime.replace('const restoreNavigationFocus = () => navigationReturnFocus?.focus({ preventScroll: true });', 'const restoreNavigationFocus = () => { if (focusVersion === navigationFocusVersion && (document.activeElement === document.body || navigation.contains(document.activeElement))) navigationReturnFocus?.focus({ preventScroll: true }); };');
 runtime = runtime.replace('    video.play().catch(() => {});', '    if (!reducedMotion.matches) playWhenFilmsMayLoad(video, () => !reducedMotion.matches);');
@@ -215,12 +245,12 @@ runtime = cut(runtime, '  /* adapter: end */', null, `  const syncMotionMedia = 
 runtime = runtime.replace(/"(\.\.\/[^\"]+\.(?:mp4|webp))"/g, (_, value) => register(value));
 // The way in, in the hero and at the end, opens the brief at its door.
 runtime = cut(runtime, '  /* adapter: end */', null, `  root.querySelectorAll('[data-start-route]').forEach(button => listen(button, 'click', () => onStart(button.dataset.startRoute)));\n  root.querySelectorAll('a[href="/start"]').forEach(link => listen(link, 'click', event => { event.preventDefault(); setNavigation(false); onStart('home'); }));\n  /* adapter: end */`, 'start links');
-runtime = cut(runtime, '  /* adapter: end */', null, `  return {\n    destroy() {\n      abort.abort();\n      observers.forEach(observer => observer.disconnect());\n      timeouts.forEach(id => window.clearTimeout(id));\n      intervals.forEach(id => window.clearInterval(id));\n      frames.forEach(id => window.cancelAnimationFrame(id));\n      root.querySelectorAll('video').forEach(video => video.pause());\n      root.classList.remove('has-motion');\n      document.body.classList.remove('navigation-open');\n      site.removeAttribute('inert');\n    },\n  };`, 'lifecycle return');
+runtime = cut(runtime, '  /* adapter: end */', null, `  return {\n    openNavigation(opener) { setNavigation(true, opener); },\n    destroy() {\n      abort.abort();\n      observers.forEach(observer => observer.disconnect());\n      timeouts.forEach(id => window.clearTimeout(id));\n      intervals.forEach(id => window.clearInterval(id));\n      frames.forEach(id => window.cancelAnimationFrame(id));\n      root.querySelectorAll('video').forEach(video => video.pause());\n      root.classList.remove('has-motion');\n      document.body.classList.remove('navigation-open');\n      site.removeAttribute('inert');\n    },\n  };`, 'lifecycle return');
 const imports = [...assets.values()].map(({name, absolute}) => `import ${name} from ${JSON.stringify(path.relative(output, absolute).replaceAll('\\', '/'))};`).join('\n');
 const files = {
-  'markup.ts': `// Generated from the immutable accepted R3. Run node scripts/qa/build-homepage-release.mjs.\n${imports}\nimport { heroStartMarkup, homepageSectionsMarkup, mastheadSubscribeMarkup } from "@/components/homepage-release/homepageSections";\nexport const homepageMarkup = \`${markup}\`;\n`,
+  'markup.ts': `// Generated from the immutable accepted R3. Run node scripts/qa/build-homepage-release.mjs.\n${imports}\nimport { homepageSectionsMarkup, mastheadBrainMarkup } from "@/components/homepage-release/homepageSections";\nexport const homepageMarkup = \`${markup}\`;\n`,
   'runtime.js': `// Generated delivery adapter. Approved source remains unchanged.\n${imports}\nimport { playWhenFilmsMayLoad } from "@/lib/filmGate";\n${runtime}`,
-  'runtime.d.ts': `export interface HomepageRuntime {\n  destroy(): void;\n}\nexport function mountHomepageRuntime(root: HTMLElement, options: { onStart: (route: 'home' | 'brain' | 'gtm') => void }): HomepageRuntime;\n`,
+  'runtime.d.ts': `export interface HomepageRuntime {\n  openNavigation(opener: HTMLElement): void;\n  destroy(): void;\n}\nexport function mountHomepageRuntime(root: HTMLElement, options: { onStart: (route: 'home' | 'brain' | 'gtm') => void; onNavigationChange?: (open: boolean) => void }): HomepageRuntime;\n`,
 };
 for (const name of ['component-styles.css', 'page.css']) {
   const ast = postcss.parse(read(name));

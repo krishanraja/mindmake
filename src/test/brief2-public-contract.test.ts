@@ -32,7 +32,6 @@ const PUBLIC_SURFACES = [
   "src/App.tsx",
   "src/pages/Index.tsx",
   "src/pages/AiBrain.tsx",
-  "src/pages/AiGtm.tsx",
   /* r47 moved the page's markup into its chapters; the gates follow it. */
   "src/components/ai-gtm/Opening.tsx",
   "src/components/ai-gtm/Workaround.tsx",
@@ -43,9 +42,13 @@ const PUBLIC_SURFACES = [
   "src/components/ai-gtm/TeamChapter.tsx",
   "src/components/ai-gtm/ProofBand.tsx",
   "src/components/ai-gtm/Unbroken.tsx",
-  "src/pages/CaseStudies.tsx",
   "src/pages/Contact.tsx",
   "src/pages/Alumni.tsx",
+  /* The Talk door (M3, 8 December 2026): the practice speaking; the name
+     reaches it only inside the clients' own quotes, from testimonials.ts. */
+  "src/pages/Talk.tsx",
+  "src/data/callRecordSample.ts",
+  "src/lib/talk.ts",
   "src/pages/Library.tsx",
   "src/pages/About.tsx",
   "src/pages/NewAgeLeadership.tsx",
@@ -123,7 +126,6 @@ const MOTION_SURFACES = [
   "src/components/mindmake/MindmakeShell.tsx",
   "src/pages/Index.tsx",
   "src/pages/AiBrain.tsx",
-  "src/pages/AiGtm.tsx",
   "src/components/ai-gtm/Opening.tsx",
   "src/components/ai-gtm/Workaround.tsx",
   "src/components/ai-gtm/StepRail.tsx",
@@ -248,7 +250,12 @@ describe("the three-second gate", () => {
   /* Vocabulary a non-technical scroller should never have to decode. Prose
      only: these words are legitimate in code, so the scan reads visible copy. */
   const BANNED_WORDS = [
-    "ingest", "orchestrate", "agentic", "harness", "semantic",
+    /* Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's
+       Talk door, reversing the 25 Nov retirement. A surface names the door only
+       through DOOR_NAME in src/lib/offer.ts, so the words are never written by
+       hand in public copy (src/test/one-offer.test.ts holds the rest). A human
+       chief of staff, a real job title in an organisation chart, stays. */
+    "ai chief of staff", "ingest", "orchestrate", "agentic", "harness", "semantic",
   ];
 
   const visibleCopy = (source: string) => source
@@ -313,8 +320,7 @@ describe("the eyebrow ban", () => {
   const PAGES = [
     "src/pages/Index.tsx",
     "src/pages/AiBrain.tsx",
-    "src/pages/AiGtm.tsx",
-    "src/components/ai-gtm/Opening.tsx",
+      "src/components/ai-gtm/Opening.tsx",
     "src/components/ai-gtm/Workaround.tsx",
     "src/components/ai-gtm/StepRail.tsx",
     "src/components/ai-gtm/LeverChapter.tsx",
@@ -382,8 +388,7 @@ describe("the motion gate", () => {
     for (const [surface, source] of readAll([
       "src/pages/Index.tsx",
       "src/pages/AiBrain.tsx",
-      "src/pages/AiGtm.tsx",
-      "src/components/ai-gtm/Opening.tsx",
+          "src/components/ai-gtm/Opening.tsx",
       "src/components/ai-gtm/Workaround.tsx",
       "src/components/ai-gtm/StepRail.tsx",
       "src/components/ai-gtm/LeverChapter.tsx",
@@ -570,18 +575,10 @@ describe("the conversion contract", () => {
     const shell = read("src/components/mindmake/MindmakeShell.tsx");
     const links = read("src/lib/publicLinks.ts");
     expect(shell).toContain("PRIMARY_ROUTES.map");
-    for (const item of [
-      "Build your AI brain",
-      "Build your AI business",
-      "Home",
-      "What you can do",
-      "Ideas you can use",
-      "Questions we get asked",
-      "About us",
-      "Media",
-    ]) {
-      expect(links).toContain(item);
-    }
+    /* One journey (Krish, 2026-12-02): the menus carry Home and the AI
+       brain only. */
+    for (const item of ["Build your AI brain", "Home"]) expect(links).toContain(item);
+    for (const item of ["Your 2-minute AI upgrade toolkit", "Questions we get asked", "About us"]) expect(links).not.toContain(`label: "${item}"`);
   });
 
   it("keeps prices off every public surface", () => {
@@ -605,20 +602,24 @@ describe("the conversion contract", () => {
        step, each saying the same "Subscribe for free". */
     expect(`band exists: ${existsSync(resolve(process.cwd(), "src/components/mindmake/SubscribeBand.tsx"))}`)
       .toBe("band exists: false");
-    for (const page of ["src/pages/CaseStudies.tsx", "src/pages/AiGtm.tsx", "src/pages/AiBrainLocked.tsx", "src/pages/Index.tsx"]) {
+    for (const page of ["src/pages/AiBrainLocked.tsx", "src/pages/Index.tsx"]) {
       expect(read(page)).not.toContain("SubscribeBand");
     }
 
     const links = read("src/lib/publicLinks.ts");
     expect(links).toContain("https://makeyourmindup.ai");
-    expect(links).toContain('SUBSCRIBE_LABEL = "Subscribe for free"');
+    expect(links).toContain('SUBSCRIBE_LABEL = "Our media channel"');
     const shell = read("src/components/mindmake/MindmakeShell.tsx");
     expect(shell).toContain("SUBSCRIBE_URL");
-    /* Media reaches the shell footer through the shared route list, as it
-       does on the homepage's rail, rather than as a footer-only link. */
+    /* Media left the shared route list on 2026-11-28 (Krish); the
+       publication stays in the masthead and the footer's own subscribe. */
     expect(shell).toContain("PRIMARY_ROUTES");
-    expect(links).toMatch(/label: "Media", href: PUBLICATION_URL/);
-    expect(read("src/components/mindmake/LeadBrief.tsx")).toContain("SUBSCRIBE_LABEL");
+    expect(links).not.toMatch(/label: "Media", href: PUBLICATION_URL/);
+    /* The brief's success step carries the Read line instead (M7), only
+       while Brain Food is sending, with the door and surface it counts. */
+    const brief = read("src/components/mindmake/LeadBrief.tsx");
+    expect(brief).toContain("READ_LINE_LABEL");
+    expect(brief).toContain('readLineHref("brief-success")');
   });
 });
 
@@ -632,8 +633,8 @@ describe("the naming law", () => {
      the registered legal entities. They belong in the two legal pages, where
      the law wants the registrants named, and in the one footer note line
      beside the copyright, "Mindmake is a Mindmaker LLC company. Mindmaker Ltd
-     in the UK." (Krish, 2026-10-19), in the one footer every page renders
-     (MindmakeFooter, since 2026-11-16). The substack.com address is where the publication was
+     in the UK." (Krish, 2026-10-19), in the shell footer and the homepage's
+     generated footer. The substack.com address is where the publication was
      hosted. The contact mailbox is krish@mindmake.co (Krish, 2026-10-03);
      krish@themindmaker.ai redirects to it. */
   const LEGAL_ENTITY = /Mindmaker (LLC|Ltd)/g;
@@ -645,7 +646,8 @@ describe("the naming law", () => {
      still fails. */
   const FOOTER_NOTE = /<span>Mindmake is a Mindmaker LLC company\.<\/span> <span>Mindmaker Ltd in the UK\.<\/span>/g;
   const FOOTER_SURFACES = new Set([
-    "src/components/mindmake/MindmakeFooter.tsx",
+    "src/components/mindmake/MindmakeShell.tsx",
+    "src/components/homepage-release/markup.ts",
   ]);
   const NAMING_SURFACES = [...PUBLIC_SURFACES, "src/components/homepage-release/markup.ts"];
   const usesOlderName = (surface: string, source: string) => {
@@ -663,13 +665,10 @@ describe("the naming law", () => {
   });
 
   it("carries the footer note on every footer, and the entity names nowhere else", () => {
-    /* The note is in the one footer, which the shell and the homepage both
-       render (Krish, 2026-11-16), and in neither of them on its own. */
-    expect(read("src/components/mindmake/MindmakeFooter.tsx").match(FOOTER_NOTE)?.length).toBe(1);
-    expect(read("src/components/mindmake/MindmakeShell.tsx").match(FOOTER_NOTE)).toBeNull();
-    expect(read("src/components/homepage-release/markup.ts").match(FOOTER_NOTE)).toBeNull();
-    expect(read("src/components/mindmake/MindmakeShell.tsx")).toContain("<MindmakeFooter");
-    expect(read("src/pages/Index.tsx")).toContain("<MindmakeFooter");
+    /* The note is in both footers: the shell's, on every page but the
+       homepage, and the homepage's desktop and phone footers. */
+    expect(read("src/components/mindmake/MindmakeShell.tsx").match(FOOTER_NOTE)?.length).toBe(1);
+    expect(read("src/components/homepage-release/markup.ts").match(FOOTER_NOTE)?.length).toBe(2);
     /* Negative controls: the allowance is for those surfaces and that exact
        line. The entity name on /about fails; so does the footer naming it any
        other way; so does the note's sentence on a page that is not a footer. */
@@ -677,8 +676,8 @@ describe("the naming law", () => {
     expect(usesOlderName("src/pages/About.tsx", about)).toBe(false);
     expect(usesOlderName("src/pages/About.tsx", `${about}\n<p>Mindmaker Ltd</p>`)).toBe(true);
     expect(usesOlderName("src/pages/About.tsx", `${about}\n<span>Mindmake is a Mindmaker LLC company.</span> <span>Mindmaker Ltd in the UK.</span>`)).toBe(true);
-    const footer = read("src/components/mindmake/MindmakeFooter.tsx");
-    expect(usesOlderName("src/components/mindmake/MindmakeFooter.tsx", `${footer}\n<small>Mindmaker Ltd</small>`)).toBe(true);
+    const shell = read("src/components/mindmake/MindmakeShell.tsx");
+    expect(usesOlderName("src/components/mindmake/MindmakeShell.tsx", `${shell}\n<small>Mindmaker Ltd</small>`)).toBe(true);
   });
 
   it("names the publication and the one address every Media link uses", () => {
@@ -816,7 +815,7 @@ describe("the Brain decision proof", () => {
   });
 
   it("keeps the internal engine name out of the public argument", () => {
-    for (const [surface, source] of readAll(["src/pages/Index.tsx", "src/pages/AiBrain.tsx", "src/pages/AiGtm.tsx", "src/components/ai-gtm/Opening.tsx", "src/components/ai-gtm/Workaround.tsx", "src/components/ai-gtm/StepRail.tsx", "src/components/ai-gtm/LeverChapter.tsx", "src/components/ai-gtm/TurnBand.tsx", "src/components/ai-gtm/PlanChapter.tsx", "src/components/ai-gtm/TeamChapter.tsx", "src/components/ai-gtm/ProofBand.tsx", "src/components/ai-gtm/Unbroken.tsx"])) {
+    for (const [surface, source] of readAll(["src/pages/Index.tsx", "src/pages/AiBrain.tsx", "src/components/ai-gtm/Opening.tsx", "src/components/ai-gtm/Workaround.tsx", "src/components/ai-gtm/StepRail.tsx", "src/components/ai-gtm/LeverChapter.tsx", "src/components/ai-gtm/TurnBand.tsx", "src/components/ai-gtm/PlanChapter.tsx", "src/components/ai-gtm/TeamChapter.tsx", "src/components/ai-gtm/ProofBand.tsx", "src/components/ai-gtm/Unbroken.tsx"])) {
       expect(`${surface}: ${/\bCTRL\b/.test(source)}`).toBe(`${surface}: false`);
     }
   });
@@ -910,13 +909,13 @@ describe("the film slots", () => {
        decorative because the copy sitting on it already says what it is. An
        empty label with neither is a plate that announces itself as an image
        called nothing. */
-    for (const [surface, source] of readAll(["src/pages/Index.tsx", "src/pages/AiBrain.tsx", "src/pages/AiGtm.tsx"])) {
+    for (const [surface, source] of readAll(["src/pages/Index.tsx", "src/pages/AiBrain.tsx"])) {
       // Index consumes the immutable compiled adapter. Inspect what it renders,
       // not a wrapper file that deliberately contains no duplicated markup.
       const renderedSource = surface === "src/pages/Index.tsx" ? serverRender("/") : source;
       const plates = renderedSource.split("<FilmPlate").slice(1);
       const nativeVideos = renderedSource.split("<video").slice(1);
-      expect(`${surface} has visual media: ${plates.length > 0 || nativeVideos.length > 0}`).toBe(`${surface} has visual media: true`);
+      expect(`${surface} has visual media: ${plates.length > 0 || nativeVideos.length > 0 || /<img src=\{heroImage\} alt=""/.test(renderedSource)}`).toBe(`${surface} has visual media: true`);
       for (const [at, plate] of plates.entries()) {
         const props = plate.slice(0, plate.indexOf("/>"));
         const labelled = /label="[^"]+"/.test(props) || /label=\{[^}]+\}/.test(props);

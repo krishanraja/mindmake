@@ -127,8 +127,8 @@ export const testimonials: Testimonial[] = [
   {
     id: "thrave",
     family: "client",
-    name: "Louisa Thrave",
-    role: "CEO, Media",
+    name: "Louisa Garrett",
+    role: "CRO, Media",
     consent: "recorded",
     excerpt: "weighing up between a life coach, business coach, or an AI coach, choose mindmake. You'll get all three.",
     full: "If you're deciding what next step to take to drive stronger business outcomes, and weighing up between a life coach, business coach, or an AI coach, choose mindmake. You'll get all three.",
@@ -368,4 +368,9 @@ export function quotePartFor(quoteId: string, useCaseId: UseCaseId): string {
   const text = quoteById(quoteId).useCaseExcerpts?.[useCaseId];
   if (!text) throw new Error(`The quote "${quoteId}" has no part for ${useCaseId}`);
   return text;
+}
+
+/** Only the passage that would actually be shown is assessed. The record stays verbatim. */
+export function canShowStoryQuote(text: string): boolean {
+  return !/\b(?:krish|he|him|his)\b/i.test(text);
 }

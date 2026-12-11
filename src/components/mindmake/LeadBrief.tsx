@@ -19,7 +19,9 @@ import { BrandMarks } from "@/components/mindmake/MindmakeBrand";
 import { MindmakeProposal } from "@/components/mindmake/MindmakeProposal";
 import { buildPrivateBriefHtml, type PrivateBriefContent } from "@/components/mindmake/privateBriefHtml";
 import "@/styles/mindmake-brief.css";
-import { CONTACT_EMAIL, SUBSCRIBE_LABEL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { CONTACT_EMAIL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { READ_LINE_LABEL, readLineHref, useReadLine } from "@/lib/publicationGate";
+import { PUBLICATION_CADENCE } from "@/lib/offer";
 import { track, trackBrief } from "@/lib/analytics";
 import { allowAnalytics, consentStored, declineAnalytics, setBriefOpen } from "@/lib/consent";
 import { heldPlacement, type BriefPlacement } from "@/lib/visitTag";
@@ -33,6 +35,7 @@ import {
 } from "@/hooks/useKeyboardSafeViewport";
 import opportunitiesFilm from "@/assets/films/sep2026/opportunities-resolve-loop-r01-20s-720p-web-sealed.mp4";
 import opportunitiesPoster from "@/assets/films/sep2026/opportunities-resolve-poster.webp";
+import { getLastPressed } from "@/lib/lastPressed";
 import {
   DIVISIONS,
   FREE_EMAIL_PROBLEM,
@@ -41,6 +44,8 @@ import {
   workEmailProblem,
   type Division,
 } from "@/lib/workEmail";
+
+import type { LeadArrival } from "@/lib/arrival";
 
 export type { BriefRoute } from "@/components/mindmake/leadDelivery";
 
@@ -72,6 +77,10 @@ interface LeadBriefProps {
   /** Browser-history identity for this attempt. It restores an interrupted
       draft on refresh or Forward without carrying it into a fresh CTA. */
   journeyKey?: string | null;
+  /** The door the visit came through, when a page that received it opens the
+      brief (src/lib/arrival.ts): sent with the request so Control Center can
+      say where the lead came from. Nothing on screen changes. */
+  arrival?: LeadArrival | null;
 }
 
 /* The approved entry separates the company from the person. A work email starts
@@ -352,7 +361,32 @@ const readableText = (value: unknown): string => {
   return declarativeOnly(text);
 };
 
-export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey }: LeadBriefProps) {
+/**
+ * The Read line on the brief's success step (M7): only while Brain Food is
+ * really sending, so the weekly email it promises is going out. It carries the
+ * door and surface makeyourmindup counts, from=mm&src=brief-success. A
+ * component of its own so the gate reads makeyourmindup.ai only once a brief
+ * has been confirmed, never when LeadBrief is mounted closed on a page.
+ */
+function BriefReadLine() {
+  if (!useReadLine()) return null;
+  return (
+    <div className="mm-success-subscribe">
+      <p>Between briefs, Make Your Mind Up sends one free email {PUBLICATION_CADENCE}.</p>
+      <a
+        className="mm-subscribe-cta"
+        href={readLineHref("brief-success")}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => track("substack_click", { source: "brief_success" })}
+      >
+        {READ_LINE_LABEL} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  );
+}
+
+export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey, arrival }: LeadBriefProps) {
   /* Opened without a door, the first thing to settle is which one. Given one,
      that question has an obvious answer and asking it would be furniture. */
   const [step, setStep] = useState<Step>("company");
@@ -511,7 +545,8 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       resetJourney();
       return;
     }
-    previousFocus.current = document.activeElement as HTMLElement | null;
+    const focused = document.activeElement as HTMLElement | null;
+    previousFocus.current = focused && focused !== document.body ? focused : (getLastPressed() ?? focused);
     document.body.classList.add("mm-dialog-open");
     /* On a phone the page behind is locked at the root as well, because the
        body alone does not stop it scrolling there. iOS still moves the page to
@@ -547,8 +582,26 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         if (ariaHidden === null) element.removeAttribute("aria-hidden");
         else element.setAttribute("aria-hidden", ariaHidden);
       });
-      previousFocus.current?.focus();
+      /* Safari can ignore focus on an element whose inert ancestor was cleared
+         in the same task, and the homepage can rebuild its hero while the
+         brief is open. Focus now, then once more on the next frame, finding
+         the same control again if the one remembered has been replaced. */
+      const opener = previousFocus.current;
       previousFocus.current = null;
+      const sameControl = (element: HTMLElement | null) => {
+        if (!element) return null;
+        if (element.isConnected) return element;
+        const route = element.getAttribute("data-start-route") ?? element.getAttribute("data-early-start");
+        const label = element.textContent?.trim();
+        const candidates = Array.from(document.querySelectorAll<HTMLElement>(element.tagName));
+        return candidates.find((candidate) => (route ? (candidate.getAttribute("data-start-route") ?? candidate.getAttribute("data-early-start")) === route : true) && candidate.textContent?.trim() === label) ?? null;
+      };
+      sameControl(opener)?.focus();
+      window.requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (active && active !== document.body) return;
+        sameControl(opener)?.focus();
+      });
       const phone = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 560px)").matches;
       if (phone && Math.abs(window.scrollY - openedAtScrollY) > 1) window.scrollTo(0, openedAtScrollY);
     };
@@ -647,7 +700,9 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       setAnalyticsAsk(null);
       return;
     }
-    setAnalyticsAsk(consentStored() ? null : "ask");
+    /* The judgement audit is a private document: index.html loads no tag
+       there, so it never asks a question it cannot honour (M6). */
+    setAnalyticsAsk(consentStored() || window.mmPrivateAuditDocument ? null : "ask");
     setBriefOpen(true);
     return () => setBriefOpen(false);
   }, [open]);
@@ -963,6 +1018,10 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       route: door,
       tailored: tailoredChoice ? { id: tailoredChoice.id, label: tailoredChoice.label } : undefined,
       placement: placementRef.current.placement,
+      /* Who the brief is for, from step 2, so the digest and Control Center
+         can name the leader. A step left half filled sends nothing. */
+      leader: collected ?? { firstName, lastName, division: division || undefined },
+      arrival: arrival ?? null,
     });
     handoffAbortRef.current?.abort();
     const controller = new AbortController();
@@ -1110,7 +1169,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     setStep(handoffEnabled ? "contact" : "success");
   };
 
-  const previewDoorLabel = door === "brain" ? "AI Brain" : door === "gtm" ? "AI revenue engine" : "Mindmake";
+  const previewDoorLabel = door === "brain" ? "AI brain" : door === "gtm" ? "AI business" : "Mindmake";
   const previewDivision = DIVISIONS.find((entry) => entry.id === (collected?.division ?? division))?.label ?? "Leader";
   const previewStartingPoint = `${previewDoorLabel} · ${pressure.replace(/[.]+$/, "")}.`;
   const previewLeaves = [
@@ -1822,18 +1881,10 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
                 something useful. The invitation checkbox only records interest,
                 so this is where a subscription can actually happen. Below the
                 brief's own actions, never above them. */}
-            <div className="mm-success-subscribe">
-              <p>Between briefs, The Money of AI and Built with AI come free by email.</p>
-              <a
-                className="mm-subscribe-cta"
-                href={SUBSCRIBE_URL}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => track("substack_click", { source: "brief_success" })}
-              >
-                {SUBSCRIBE_LABEL} <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+            {/* The Read line (M7): only while Brain Food is really sending,
+                so the weekly email it promises is going out. It carries the
+                door and surface makeyourmindup counts, from=mm&src=brief-success. */}
+            <BriefReadLine />
           </section>
         )}
       </div>

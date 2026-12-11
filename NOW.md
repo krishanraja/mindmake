@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-11-14
-head: caa7e2b
+as_of: 2026-12-10
+head: 72f3d564
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -17,15 +17,18 @@ never_publish: [the private price and the internal rate card, the cash floor and
 ## What it is
 
 Mindmake is a small AI and commercial strategy practice run by Krish Raja. It
-builds a leader their own AI brain: a working system that holds their taste,
-standards, judgement and memory. Two doors, Build your AI brain and Build your
-AI revenue engine, lead to one privately scoped paid proof. The headline turns
-through six lines and opens on **Promote your AI from intern to chief of
-staff.** The way in is **Start building your AI brain** (**Start building your AI
-business** on `/ai-gtm`). The publication, **Make Your
-Mind Up** at https://makeyourmindup.ai, is for readers not ready yet. CTRL, the
-product the work runs on, is in a private pilot with leaders. The whole account
-is "Mindmake in one page" in
+builds an AI brain for the people who shape creative work, culture and sport,
+media first: a working system that holds their taste, standards, judgement and
+memory. The headline turns through six lines and opens on **AI can copy almost
+anything except your taste.** One door, **Build your AI brain** ("Put your
+taste and judgement to work on your next call."), leads to the offers, AI
+Immersion and the 30-day Sprint, priced privately; making, sharing and earning
+from the work are what an AI brain leads to (28 November 2026, `/ai-gtm`
+retired). The way in is **Start building your AI brain**. The publication, **Make Your Mind Up** at
+https://makeyourmindup.ai, is for readers not ready yet. CTRL is the toolkit we
+use with clients inside the Sprint; it has no signup, waitlist or standalone
+use. The positioning was approved on 25 November 2026 and is live since PR
+#337. The whole account is "Mindmake in one page" in
 [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md).
 
 This repository is the site at https://mindmake.co and `project-documentation/`,
@@ -34,37 +37,42 @@ the numbered canon and the one source of truth for the business. Numbered docume
 
 ## Who it is for and why it matters for Mindmake
 
-This is Mindmake itself, so the buyer is the canon's buyer: a founder, principal
-or senior commercial leader who can move a decision and the result behind it.
+This is Mindmake itself, so the buyer is the canon's buyer, the same on all
+three doors (Ruling, Krish, 2026-12-08): the commercial or operating leader of a
+media, entertainment, sport or creative business who owes the board an AI
+position. Readers of the publication may be broader. Media comes
+first, then entertainment, sport, arts and creative businesses; the people who
+make the calls first, the people who make the work second. Music is outside v1.
 [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) and
 [01_CANON.md](project-documentation/01_CANON.md) own buyers, offers, claims and
 approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-11-14)
+## Where it is right now (as of 2026-12-10)
 
-<!-- north-star-state {"week_of":"2026-11-02","week_target":"private","current":"private","current_as_of":"2026-11-02","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":4,"urgency_reason":"at 28% of this week's target"} --> **North Star number: U4, far behind.** Cash collected by Mindmake, trailing 4 weeks: at 28% of this week's target (figures private). A bold swing every day; work that does not move the number waits.
+<!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
 The approved R3 homepage and companion surfaces are live at https://mindmake.co.
 The canonical live deployment, rollback, backend versions and evidence limits
 are in [06_CURRENT_STATE.md](project-documentation/06_CURRENT_STATE.md).
-Do not repeat deployment journals here. History lives only in
-[history/LOG.md](project-documentation/history/LOG.md).
+History lives only in [history/LOG.md](project-documentation/history/LOG.md).
 
 Keep the accepted composition, copy, imagery, controls and responsive choices.
-Since S6 (24 October 2026) every page is three sections: the problem, how it
-works, and what the reader gets and how they know it works. Between the R3
-opening and the footer the homepage carries "Right now, your AI is an intern."
-(the four eras, a carousel on their pictures) and "We build yours with you in
-30 days." (results, a floating Brain orb asking where to start, and a band
-for exploring what leaders built); "An AI chief of staff knows how you think."
-moved to `/ai-brain` on 11 November 2026; nothing on the homepage pins. No
-section is taller than a desktop screen (`qa:section-heights`). The AI Brain stories are a
-chooser on `/ai-brain` that never pins: eighteen stories in five situations,
-the whole story in a sheet. `/new-age-leadership` keeps its pinned chapters.
-Generate the adapter from the immutable R3 source, never reconstruct it from
-older components.
+Since 2 December 2026 (Krish) the homepage between the R3 opening and the footer runs the eras, "What AI without a
+brain will do to your judgement." (five curtained cards), the ways cards and one closing
+section (the 30 days, the quotes and the logo rail), and every way forward
+leads to `/ai-brain`, which closes on the brief or the publication: one
+journey.
+`/ai-brain` has the homepage's sheets, the hero film, headlines that rise as
+they arrive, and the AI brain in 3D beside the words, lighting the part each
+passage is about. `/case-studies` and `/ai-gtm` retired on 28 November 2026
+(redirects to `/#ways` and `/ai-brain`). The menu is Home and Build your AI brain
+(2 December 2026). Stories are grouped by six wishes:
+eighteen use cases and twelve labelled illustrative examples. One motion system
+runs site-wide. `/new-age-leadership` keeps its pinned chapters. Generate the
+adapter from the immutable R3 source, never reconstruct it from older
+components.
 
 Since 26 October 2026 the brief takes 8 clicks from the homepage hero to
 "Check your email." and sends the code before the research behind it. The last
@@ -73,89 +81,90 @@ persistence, one due follow-up and a downloaded brief) is from 24 September
 2026; a code confirmed by a person since the 26 October function deploy is not
 yet recorded. That proof is not permission for additional sends.
 
-A live discoverability readback on 26 October 2026 passed on all 36 routes and
-42 metadata assets.
+Wave 1 of the 8 December ecosystem plan is merged (#381, `0d2d382b`):
+`src/lib/offer.ts` is the one home for the offer's words, and `/.well-known/offer.json`
+is built from it with `buyer_line` null until Krish rules it public. Unverified
+here: whether the migrations are applied and the edge functions deployed (see Waiting).
+
+M3 and M5 are merged (#382, `72f3d564`). `/talk` is an unlisted page (noindex,
+out of the sitemap, linked from no page) with the free first step, the Sprint,
+three calls with their stories and an illustrative call record; its one action
+opens the brief. Briefs opened on `/ai-brain` record `from=mm`, `src=ai-brain`.
+Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
+`TALK_LINK_ON`, `AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON`, `AUDIT_READ_LINE_ON`);
+`PAYER_LEAD`, `REPLY_PROMISE` and `TALK_CALL_RETENTION_DAYS` are null. Migration
+`20261210120000_mindmake_talk_requests.sql` is written, not applied.
 
 ## What changed recently
 
-- 2026-11-14: the SendLinks recipient page is served at `/l/<link>` (PR #300),
-  from `public/l/index.html`, with `/l/config.js` coming from
-  `api/sendlinks-config.js`, which reads `SENDLINKS_OPEN_BASE` so the SendLinks
-  address is never committed to this public repository. `/l/` is noindex,
-  no-referrer and no-store. The page's source is `krishanraja/sendlinks`
-  `web/recipient/`; the route lock was regenerated for the intended edit.
-- 2026-11-13: Microsoft Clarity is in the head of every page, behind the same
-  Allow as Google Analytics (Krish: "Copy and paste the Clarity code into the
-  <head> element of site"). Allow now covers two tools, so the page notice
-  asks "Analytics cookies?" and the brief "Can we use analytics cookies on your
-  visit?"; `/privacy` sections 4 and 5 name Clarity; the brief's panel is
-  masked from recordings. Aimed at the North Star: recordings and heatmaps of
-  where consenting readers stop between the hero and "Check your email."
-- 2026-11-11, Krish's phone review: a tap on the way in before the page has
-  started is kept ("Start building your AI business button no longer works":
-  on a slow phone it showed at 0.75s and answered at 5.1s; aimed at the North
-  Star, `src/lib/earlyStart.ts`). "Prefer to …?" rides the seam above "Where
-  would you start?" on its own raised surface, ending in "See how we compare
-  →"; homepage sections are sheets laid over one another on alternating
-  grounds, nothing pinned (the opening's old divider, which drew a line across
-  the first sheet, is off); the chooser says "Your AI business"; /ai-gtm's
-  stories lost their nested box. Ledger rows `S9-START-001`, `S9-NUDGE-001`,
-  `S9-SHEETS-001`, `S9-CHOOSER-001`, `S9-GTM-GROUND-001`.
-- 2026-11-11: "Private to you" left `/ai-brain` and the homepage's "An AI
-  chief of staff knows how you think." took its place. The homepage close lost
-  its button: a floating Brain orb asks "Where do you want to start?" (with
-  yourself, to /ai-brain; with your business, to /ai-gtm) and the band is
-  only about exploring what leaders built. No section is taller than a desktop
-  screen on `/`, `/ai-brain` or `/ai-gtm`, enforced by `qa:section-heights`.
-- 2026-11-11: "Prefer to …?" on `/ai-brain` and `/ai-gtm`, at "Where would
-  you start?", led by a floating piece of the living Brain (`liquidOrb.ts`) (it replaced the same day's inline "Instead of…", which Krish
-  found too much page). A bubble's caption turns through the routes a visitor
-  is weighing; tapping opens the comparison set to that route, full screen on
-  a phone, closing back to the same pixel. Aimed at the North Star (cash
-  collected, U4). Measure `compare_nudge_open`, `compare_pick` and
-  `compare_board_open` against starts.
-- 2026-11-10: S9 "a more alive site" shipped in the morning (a liquid Brain, a
-  floating way in, sections stacked over one another) and broke the reading by
-  evening. Krish's phone recording: "an audit mapped 96 issues, three of them
-  P0" (ledger `S9-AUDIT-001`). Repair in five stages the same day (PRs #283 to
-  #287): stacking and pinning removed entirely, replaced by a gentle 3% settle;
-  the story deck became a swipe deck on every screen, including the homepage's
-  results and `/case-studies` (Krish: "Same style and movement on desktop");
-  the Brain became one connected Brain of twenty ideas in seven clusters,
-  approved after three rounds of mocks; and every link to `/ai-gtm` now reads
-  "Build your AI business". Krish: "Why don't you just fix all the small
-  issues?" `qa:reading-flow` is new and scrolls the pages both ways to catch
-  these defects returning.
+- 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind
+  its switch (#382). A review proved seven defects, all fixed, each with a test
+  that fails without its fix; the illustrative call record "makes a call no
+  published story makes". The strategist's Talk card is graded C.
+- 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). `one-offer.test.ts`
+  "was red on main (10 of 21)" over a stale "289 automated tests and 355
+  simulated edge cases" claim no release record shows (it shows 146 tests). The
+  day-14 email dropped "a fixed price agreed up front". A review found nine
+  defects, all fixed. "AI Chief of Staff" returns as the Talk door's name
+  (Ruling, Krish, 2026-12-08); one buyer now serves all three doors.
+- 2026-12-05: the hero film never started on most phones: the gate refused any
+  connection Chrome labels "3g", which an LTE line reports. Krish, on his phone:
+  "The hero text doesn't change within 3 sec of page load, and the video doesn't
+  play." It now refuses only data saver and 2G (#376, #377).
 
 ## What is next and what is waiting on Krish
 
+- Brain modules, 20 November: live and on sale at mindmake.co/brain-modules
+  ($59 one-off, eight modules, Claude Desktop only). Membership is read live
+  from Stripe's Substack subscriptions with `kit_members` as override. Merged
+  and deployed; not yet proven by a real card purchase, a clean-machine install
+  or the Substack welcome emails. Held claims for new members need a manual
+  `kits-members` recheck (note in git history under `now-notes/`).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The
   owner's exception covered the 24 September 2026 release only; every release
   since shipped without them.
 - Search-console ownership, indexing, ranking and AI citation outcomes are not
   established by technical checks. Require fresh evidence for those claims.
 - Dependency advisories remain upgrade work, not a clean audit.
-- The 4000+ attendance count Krish approved on 26 September 2026
-  (`04_PROOF.md`) still needs its section 6 evidence trail compiled before the
-  figure is used anywhere beyond the approved line above the brand grid on
-  `/case-studies`.
-- In play: the CTRL pilot with leaders, by invitation from Krish only, and the
-  first outreach drafts (a post, a note to his network, a Make Your Mind Up
+- The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence
+  trail compiled before it is used beyond the approved brand-grid line.
+- In play: CTRL, now framed as the toolkit used with clients inside the Sprint
+  (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
-- Next: Change 3, the brief names one thing AI could carry in the reader's
-  own week, shown rendered before it is built
-  ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
-- Waiting on Krish: a rendered mock of the corroborated company read and one
-  name for the lead-brief deliverable, before that second release is built
-  (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001` in the feedback
-  ledger), and one brief started and confirmed on a phone, the end-to-end
-  proof of the 26 October deploy. The code of 14:33 UTC that day came from a
-  speed test, not a brief, and expired unused. Also: confirm a fresh SendLinks
-  link opens at `https://mindmake.co/l/<link>` on his phone.
+- Waiting on Krish (2026-12-10), each as his own yes. Wave 1 (#381): apply
+  migrations `20261208120000_mindmake_lead_inbound.sql` and
+  `20261209120000_follow_up_brief_ref.sql`; deploy `submit-mindmake-brief`,
+  `send-follow-ups`, `kits-webhook` and `kits-members` (the live brief function
+  rejects fields it does not know, so `submit-mindmake-brief` goes first); apply
+  Control Center migration `20261231243000_mindmake_leads.sql` and set its two
+  Mindmake settings; Stripe payment links set `talk_ref` or `ask_ref` metadata;
+  rule the buyer line (public or null in `offer.json`), buyer groups, reply
+  promise, payer lead, first-session fee, deliverable and Sprint credit, the
+  day-14 and audit words, the privacy sentence on the sales row, the Vision and
+  Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed
+  on his phone; Brain Food sending.
+- Also waiting, from M3 and M5: `/talk`'s words and the illustrative call record
+  as a material change; the `/ai-brain` first step and three calls
+  (`RULINGS.aiBrainOffer`); how many days a typed call is kept
+  (`TALK_CALL_RETENTION_DAYS`, needs a purge job calling
+  `private.mindmake_purge_talk_calls`); apply
+  `20261210120000_mindmake_talk_requests.sql` and deploy `mindmake-personal-read`
+  (safe before the rulings, it refuses direct requests while off); whether a
+  direct request must confirm its email with a code first; the conversion path
+  and whether the old buying routes redirect to `/talk` (turns on
+  `TALK_PRIMARY_MODE`, `TALK_DIRECT_ON`, `TALK_LINK_ON` together, needs the
+  retention, migration and email-code answers first); a heading over the three
+  calls; the first node's deliverable (`RULINGS.firstSessionDeliverable`).
+- Also waiting (2026-12-05): deploy `aa-price-snapshot` and
+  `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
+  once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
+- Next: Krish says yes or no to `/talk`'s words and the illustrative call record; then Change 3, the brief names one
+  thing AI could carry in the reader's own week, shown rendered before it is
+  built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-11-14): holds.
+- North Star check (2026-12-09): holds.
 
 ## Read next
 

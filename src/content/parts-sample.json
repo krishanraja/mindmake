@@ -1,0 +1,17 @@
+{
+  "headline": "2 claims need attention",
+  "summary": "0 of 4 candidate claims are backed by two or more independent sources and 2 by one source only; read the claim table before sharing the update.",
+  "rows": [
+    {
+      "claim": "We hired 5 engineers in October. [update.md, line 4]",
+      "status": "conflicting",
+      "evidence": "We hired 3 engineers in October. [evidence/people.txt, line 1]"
+    },
+    {
+      "claim": "Customer satisfaction was higher than September. [update.md, line 6]",
+      "status": "not found",
+      "evidence": "No matching statement in the supplied evidence"
+    }
+  ],
+  "limitation": "Backed means matching text in two or more independent supplied files, not proof that a statement is true. Rows that name the same source, and identical copies of a file, count once. A copy or stale source can still repeat an error."
+}

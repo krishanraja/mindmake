@@ -13,34 +13,19 @@ export const site = "https://mindmake.co";
 export const staticPages = [
   {
     path: "/",
-    title: "Promote your AI from intern to chief of staff.",
-    description: "Part people. Part agent. Led by judgement. Build your AI brain or your AI native pricing, positioning and organisation with Mindmake.",
-    headline: "Promote your AI from intern to chief of staff.",
-    claim: "Part people. Part agent. Led by judgement.",
+    title: "AI can copy almost anything except your taste.",
+    description: "The AI brain company for the people who shape creative work, culture and sport.",
+    headline: "AI can copy almost anything except your taste.",
+    claim: "The AI brain company for the people who shape creative work, culture and sport.",
     still: "film-02",
   },
   {
     path: "/ai-brain",
     title: "Build your AI brain",
-    description: "Every AI you can buy already knows the market, and none of them know you. We help you build the one that does, private to you.",
+    description: "An AI brain keeps your ideas, memories and plans in a private record you own.",
     headline: "Build your AI brain.",
-    claim: "Private to you, and sharper with every call you make.",
+    claim: "Teach your AI what experience taught you.",
     still: "film-02",
-  },
-  {
-    path: "/ai-gtm",
-    title: "Build your AI revenue engine",
-    description: "Make your pricing, positioning and team AI-native, then test it with real buyers.",
-    headline: "Build your AI revenue engine.",
-    claim: "Make your pricing, positioning and team AI-native, then test it with real buyers.",
-    still: "film-03",
-  },
-  {
-    path: "/case-studies",
-    title: "What you can do with it",
-    description: "Real things leaders now do with their AI brain or AI revenue engine, and every result on the record.",
-    headline: "What you can do with it.",
-    still: "film-04",
   },
   {
     /* The page's own words, from src/pages/NewAgeLeadership.tsx. This entry
@@ -78,6 +63,13 @@ export const staticPages = [
     still: "film-04",
   },
   {
+    path: "/2-minute-ai-upgrade-toolkit",
+    title: "Your 2-minute AI upgrade toolkit",
+    description: "Measure your AI judgement for free, or add a brain module that checks your next decision before you make it.",
+    headline: "Your 2-minute AI upgrade toolkit.",
+    still: "film-03",
+  },
+  {
     path: "/faq",
     title: "Questions we get asked",
     description: "Straight answers about Mindmake: what the work builds, what it costs, whether anyone needs to know, what happens to your data and what you keep.",
@@ -100,7 +92,7 @@ export const staticPages = [
   },
   {
     path: "/privacy",
-    lastmod: "2026-11-15",
+    lastmod: "2026-12-11",
     title: "Privacy policy",
     description: "How Mindmake collects, uses and protects information.",
     headline: "Privacy policy.",
@@ -108,7 +100,7 @@ export const staticPages = [
   },
   {
     path: "/terms",
-    lastmod: "2026-10-19",
+    lastmod: "2026-12-11",
     title: "Terms and conditions",
     description: "Terms for using the Mindmake website and services.",
     headline: "Terms and conditions.",

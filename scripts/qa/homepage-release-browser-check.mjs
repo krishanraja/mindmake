@@ -12,9 +12,11 @@ import { chromium, firefox, webkit } from 'playwright';
 // What it holds now, on the built page and at every size:
 //  - the approved headline, and the opening, three sections and footer in order;
 //  - nothing pins: each section moves exactly as far as the page scrolls;
-//  - the hero's way in and the closing one open the brief at the AI brain's
-//    door, and Escape gives focus back to the button that opened it;
-//  - the publication line is in the opening;
+//  - one journey (Krish, 2026-12-02): the hero's way in and the closing one
+//    lead to /ai-brain, and the homepage carries no subscribe of its own;
+//  - each of the five curtains lifts as its card comes into view, a tap
+//    lets it fall and lifts it again, and the row never changes size;
+//  - a phone reads the same homepage, with no entrance sheet;
 //  - each era tile turns in place without changing the size of the four, and
 //    the eras' carousel pages through time to the last era;
 //  - the opening holds its last line inside its own foot, at every size,
@@ -41,23 +43,6 @@ const settle = page => page.evaluate(() => new Promise(resolve => requestAnimati
 const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 360, height: 780 }, { width: 412, height: 741 }];
 const launchOptions = name => name === 'chromium' && process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {};
 
-const openAndClose = async (page, label, locator) => {
-  await locator.scrollIntoViewIfNeeded();
-  await locator.click();
-  await page.waitForFunction(() => new URL(location.href).searchParams.get('start') === 'brain', null, { timeout: 10000 }).catch(() => {});
-  assert(new URL(page.url()).searchParams.get('start') === 'brain', `${label}: opens the brief at the AI brain's door`);
-  /* The brief loads on demand, so it is waited for before it is judged. */
-  const dialog = page.locator('[role="dialog"]:visible').first();
-  await dialog.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-  assert(await dialog.isVisible().catch(() => false), `${label}: the brief is on screen`);
-  await settle(page);
-  await page.keyboard.press('Escape');
-  await page.locator('[role="dialog"]:visible').first().waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
-  await page.waitForFunction(() => !new URL(location.href).searchParams.get('start'), null, { timeout: 10000 }).catch(() => {});
-  await settle(page); await settle(page);
-  assert(!new URL(page.url()).searchParams.get('start'), `${label}: Escape closes the brief`);
-  assert(await locator.evaluate(node => document.activeElement === node), `${label}: focus returns to the button that opened it`);
-};
 
 try {
   for (let i = 0; i < 100; i++) { try { if ((await fetch(origin)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
@@ -72,7 +57,8 @@ try {
           const label = `${engine}-${viewport.width}x${viewport.height}${reducedMotion === 'reduce' ? '-reduced' : ''}`;
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
-          await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
+          const checkUnansweredFooter = viewport.width === 390 && reducedMotion === 'reduce';
+          if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
           await page.waitForSelector('.hs-section', { timeout: 60000 });
@@ -80,18 +66,42 @@ try {
           console.log(`Testing ${label}`);
           const observed = { label, viewport };
 
-          assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'Promote your AI from intern to chief of staff.', `${label}: approved opening`);
-          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#hs-get-title', '#footer'].map(selector => {
+          if (viewport.width < 768) {
+            /* One page on every screen (2026-12-02): a phone reads the same
+               opening and sections as a desktop; the entrance sheet and its
+               Vision and Creative doors left the homepage, and both rooms
+               keep their own links. */
+            assert(await page.locator('.mm-ms-home').count() === 0, label + ': no entrance sheet on the homepage');
+            assert(await page.locator('#site').isVisible(), label + ': the homepage itself is on screen');
+            assert(await page.locator('a[href="/visionary"], a[href="/creative"]').count() === 0, label + ': the rooms are not linked from the homepage');
+            for (const route of ['/visionary', '/creative']) {
+              const response = await page.request.get(new URL(route, origin).href);
+              assert(response.ok(), label + ': ' + route + ' still answers at its link');
+            }
+            if (checkUnansweredFooter) {
+              await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+              const notice = page.getByRole('region', { name: 'Privacy notice' });
+              await notice.waitFor();
+              await notice.getByRole('button', { name: 'Decline' }).click();
+              assert(await page.evaluate(() => localStorage.getItem('mindmake_consent')) === 'essential', label + ': privacy choice persisted');
+              await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+              await settle(page);
+            }
+            observed.phoneHomepage = true;
+          }
+
+          assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
+          const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#traps-title', '#ways-title', '#hs-get-title', '#footer'].map(selector => {
             const node = document.querySelector(selector);
             return node ? node.getBoundingClientRect().top + scrollY : null;
           }));
           observed.order = order;
-          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, two sections and footer in order (${order.join(', ')})`);
+          assert(order.every((top, i) => top !== null && (i === 0 || top > order[i - 1])), `${label}: opening, four sheets and footer in order (${order.join(', ')})`);
 
           /* Nothing pins: each section moves exactly as far as the page does. */
           const sticky = await page.evaluate(() => [...document.querySelectorAll('.mm-homepage-release main *')].filter(node => getComputedStyle(node).position === 'sticky').map(node => node.className || node.tagName));
           assert(!sticky.length, `${label}: nothing on the page is sticky (${sticky.slice(0, 3).join(', ')})`);
-          for (const selector of ['.hs-problem', '.hs-get']) {
+          for (const selector of ['.hs-problem', '.hs-traps', '.hs-ways', '.hs-build']) {
             const section = page.locator(selector);
             await section.scrollIntoViewIfNeeded();
             await page.evaluate(() => scrollBy({ top: -120, behavior: 'instant' }));
@@ -113,10 +123,57 @@ try {
           observed.openingRoomBelowLastLine = foot;
           assert(foot !== null && foot >= 0, `${label}: the opening's last line sits inside the opening (${foot}px to spare)`);
 
-          /* The publication, one line in the opening. */
-          const issue = page.locator('.r3-opening .hs-issue:visible');
-          assert(await issue.count() === 1, `${label}: the publication line is in the opening`);
-          assert(await issue.locator('a[href="https://makeyourmindup.ai"]').count() === 1, `${label}: the publication line subscribes at makeyourmindup.ai`);
+          /* One journey (Krish, 2026-12-02): the homepage offers no subscribe
+             and no brief of its own; its ways forward lead to /ai-brain. */
+          assert(await page.locator('#site a[href*="makeyourmindup"]:visible').count() === 0, `${label}: no subscribe on the homepage`);
+          assert(await page.locator('#site [data-start-route]').count() === 0, `${label}: nothing on the homepage opens the brief`);
+          /* The door, the masthead's way on (Krish, 2026-12-03) and the close. */
+          const ways = await page.locator('#site [data-mm-primary], #site .r3-opening .route-doors a, #site .hs-mast-brain').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => node.getAttribute('href')));
+          assert(ways.length >= 3 && ways.every(href => href === '/ai-brain'), `${label}: every way forward leads to /ai-brain (${ways.join(', ')})`);
+
+          /* The curtains (Krish, 2026-12-02): every card lifts its own curtain as
+             it comes into view, swiped to or scrolled to, showing its picture;
+             a tap lets it fall and lifts it again; the five never change size. */
+          const curtains = page.locator('[data-hs-trap]');
+          assert(await curtains.count() === 5, `${label}: five curtained cards`);
+          const traps = page.locator('.hs-traps-track');
+          await traps.scrollIntoViewIfNeeded();
+          const trapsHeight = await traps.evaluate(node => node.offsetHeight);
+          /* A lifted curtain clears the card's inner edge: the panel sits inside
+             the card's border, so lifted it ends one border-width below the
+             outer top. Measured against the outer edge with a 1px allowance it
+             sat exactly on the line, and Firefox's fractional positions
+             (254.33) tipped it either way (main, 2 December 2026). */
+          /* Measured once the spring has settled (no transition still running):
+             the lift overshoots the top and dips back a little on its way. */
+          const cleared = (i) => curtains.nth(i).evaluate(node => { const inner = node.getBoundingClientRect().top + node.clientTop; const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && !panel.getAnimations().length && (panel.getBoundingClientRect().bottom <= inner + .5 || Number(getComputedStyle(panel).opacity) < .05); });
+          const covered = (i) => curtains.nth(i).evaluate(node => { const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return !panel.getAnimations().length && Number(getComputedStyle(panel).opacity) > .95 && panel.getBoundingClientRect().bottom >= box.bottom - node.clientTop - .5; });
+          for (let i = 0; i < 5; i++) {
+            await curtains.nth(i).evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+            await page.waitForFunction((index) => { const node = document.querySelectorAll('[data-hs-trap]')[index]; const card = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); return node.getAttribute('aria-pressed') === 'true' && !panel.getAnimations().length && (panel.getBoundingClientRect().bottom <= card.top + node.clientTop + .5 || Number(getComputedStyle(panel).opacity) < .05); }, i, { timeout: 6000 }).catch(() => {});
+            assert(await cleared(i), `${label}: curtain ${i + 1} lifts off its picture as the card comes into view`);
+            assert(await curtains.nth(i).evaluate(node => node.querySelector('.hs-trap-img')?.complete !== false), `${label}: card ${i + 1} has its picture`);
+          }
+          const last = curtains.nth(4);
+          /* Each state is waited for until the spring settles (up to 4s), not
+             for a fixed time: WebKit's frames ran past a fixed 1.2s once on
+             main (2 December 2026). */
+          const settleTo = (state) => page.waitForFunction(([want]) => {
+            const node = document.querySelectorAll('[data-hs-trap]')[4];
+            const box = node.getBoundingClientRect(); const panel = node.querySelector('.hs-trap-panel'); const p = panel.getBoundingClientRect(); const op = Number(getComputedStyle(panel).opacity);
+            if (panel.getAnimations().length) return false;
+            return want === 'covered' ? op > .95 && p.bottom >= box.bottom - node.clientTop - .5 : node.getAttribute('aria-pressed') === 'true' && (p.bottom <= box.top + node.clientTop + .5 || op < .05);
+          }, [state], { timeout: 4000 }).catch(() => {});
+          await last.click();
+          await settleTo('covered');
+          assert(await last.getAttribute('aria-pressed') === 'false', `${label}: a tap lets the curtain fall`);
+          /* The negative control: the same measurement reads a fallen curtain as covering the card. */
+          assert(await covered(4), `${label}: the fallen curtain covers its card again`);
+          await last.click();
+          await settleTo('cleared');
+          assert(await cleared(4), `${label}: a second tap lifts it again`);
+          const now = await traps.evaluate(node => node.offsetHeight);
+          assert(Math.abs(now - trapsHeight) <= 1, `${label}: the curtains never resize the row (${trapsHeight} to ${now})`);
 
           /* The eras turn in place, and the four never change size. */
           const tiles = page.locator('[data-hs-era]');
@@ -151,10 +208,36 @@ try {
 
           /* The way in at the top; where to start at the end. */
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-          await openAndClose(page, `${label}/hero`, page.locator('.r3-opening .hs-start-button:visible').first());
-          /* The close asks where to start (Krish, 2026-11-11): two real links to the two doors. */
-          const doors = await page.locator('.hs-get .hs-choose [data-choose]').evaluateAll(links => links.map(link => link.getAttribute('href')));
-          assert(doors.join() === '/ai-brain,/ai-gtm', `${label}: the close asks where to start (${doors.join()})`);
+          /* A frame for the masthead to answer, and its fade (homepageSections.css). */
+          await page.waitForTimeout(400);
+          assert(await page.locator('.r3-opening .route-doors a:visible').count() === 1, `${label}/hero: one way in`);
+          assert(await page.locator('.r3-opening .route-doors a:visible').first().getAttribute('href') === '/ai-brain', `${label}/hero: the way in leads to /ai-brain`);
+          assert(await page.locator('.r3-opening .hs-mast-brain:visible').count() === 0, `${label}/hero: the masthead's way in waits while the door is on screen`);
+          /* The way on stays in the masthead once the door has gone, and
+             stands aside while the close's own button is on screen
+             (Krish, 2026-12-03). */
+          const mastState = () => page.evaluate(() => [...document.querySelectorAll('.r3-opening .hs-mast-brain')].filter(node => node.getClientRects().length).map(node => getComputedStyle(node).visibility).join());
+          assert(await mastState() === 'hidden', `${label}/masthead: no way in beside the menu at the top (${await mastState()})`);
+          await page.evaluate(() => document.querySelector('#today')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+          await page.waitForTimeout(450);
+          assert(await mastState() === 'visible', `${label}/masthead: the way to /ai-brain shows once the door has gone (${await mastState()})`);
+          await page.evaluate(() => document.querySelector('.journey-end a')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.waitForTimeout(450);
+          assert(await mastState() === 'hidden', `${label}/masthead: it stands aside beside the close's own button (${await mastState()})`);
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+          await page.waitForTimeout(300);
+          /* The ways cards (Krish, 2026-11-28): six, each turning over in place
+             without changing the rail's size. */
+          const cards = page.locator('.hs-ways .vs-tilt-card-toggle');
+          assert(await cards.count() === 9, `${label}: nine ways cards`);
+          const rail = page.locator('.hs-ways-track');
+          const railHeight = await rail.evaluate(node => node.offsetHeight);
+          await cards.first().scrollIntoViewIfNeeded();
+          await cards.first().click();
+          await settle(page);
+          assert(await cards.first().getAttribute('aria-pressed') === 'true', `${label}: a ways card turns over`);
+          assert(Math.abs(await rail.evaluate(node => node.offsetHeight) - railHeight) <= 1, `${label}: a ways card turns without resizing the rail`);
+          await cards.first().click();
 
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${label}: horizontal overflow`);
           assert(!errors.length, `${label}: page errors ${errors.join(' | ')}`);
@@ -173,7 +256,7 @@ try {
 } catch (error) { failures.push(error.stack); }
 finally { server?.kill(); }
 
-const sourceFiles = ['src/pages/Index.tsx', 'src/components/homepage-release/markup.ts', 'src/components/homepage-release/runtime.js', 'src/components/homepage-release/component-styles.css', 'src/components/homepage-release/page.css', 'src/components/homepage-release/integration.css', 'src/components/homepage-release/homepageSections.ts', 'src/components/homepage-release/homepageSections.css', 'src/components/leadership-chapters/leadershipChapters.ts', 'src/styles/new-age-leadership-r5.css'];
+const sourceFiles = ['src/pages/Index.tsx', 'src/components/homepage-release/MobileBrainEntrance.tsx', 'public/brain-rooms/mobile-sheet.js', 'public/brain-rooms/mobile-sheet.css', 'src/components/homepage-release/markup.ts', 'src/components/homepage-release/runtime.js', 'src/components/homepage-release/component-styles.css', 'src/components/homepage-release/page.css', 'src/components/homepage-release/integration.css', 'src/components/homepage-release/homepageSections.ts', 'src/components/homepage-release/homepageSections.css', 'src/components/leadership-chapters/leadershipChapters.ts', 'src/styles/new-age-leadership-r5.css'];
 const hashes = {};
 for (const file of sourceFiles) hashes[file] = createHash('sha256').update(await readFile(path.join(root, file))).digest('hex');
 const candidateDigest = createHash('sha256').update(JSON.stringify(hashes)).digest('hex');

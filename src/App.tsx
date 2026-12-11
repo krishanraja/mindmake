@@ -11,14 +11,15 @@ import { PUBLICATION_URL } from "@/lib/publicLinks";
 import { lazyRoute } from "@/lib/lazyRoute";
 import Index from "./pages/Index";
 import { BrandMarks } from "@/components/mindmake/MindmakeBrand";
+import { SiteExit } from "@/components/ui/lead-exit";
 
-const CaseStudies = preloadable(() => import("./pages/CaseStudies"));
 const NewAgeLeadership = preloadable(() => import("./pages/NewAgeLeadership"));
 const NotFound = lazyRoute(() => import("./pages/NotFound"));
 const Privacy = preloadable(() => import("./pages/Privacy"));
 const Terms = preloadable(() => import("./pages/Terms"));
 const Contact = preloadable(() => import("./pages/Contact"));
 const Blog = preloadable(() => import("./pages/Blog"));
+const Toolkit = preloadable(() => import("./pages/Toolkit"));
 const BlogPost = preloadable(() => import("./pages/BlogPost"));
 const Questions = preloadable(() => import("./pages/Library"));
 const About = preloadable(() => import("./pages/About"));
@@ -26,7 +27,33 @@ const AnswerPage = preloadable(() => import("./pages/Answer"));
 const Alumni = preloadable(() => import("./pages/Alumni"));
 const DtdFeedback = preloadable(() => import("./pages/DtdFeedback"));
 const AiBrain = preloadable(() => import("./pages/AiBrainLocked"));
-const AiGtm = preloadable(() => import("./pages/AiGtm"));
+const Kits = preloadable(() => import("./pages/Kits"));
+const KitDownload = preloadable(() => import("./pages/KitDownload"));
+const WhoDecided = preloadable(() => import("./pages/WhoDecided"));
+const Talk = preloadable(() => import("./pages/Talk"));
+
+// The audit must start in a fresh document with third-party tags excluded.
+// This also covers programmatic navigation, not just clicks on native links.
+export function PrivateAuditRoute() {
+  const isolated = typeof window === "undefined" || window.mmPrivateAuditDocument === true;
+  useEffect(() => {
+    if (!isolated) window.location.replace(window.location.href);
+  }, [isolated]);
+  return isolated ? <WhoDecided /> : <PageLoading />;
+}
+
+/** Every page that does not ask its own question offers both ways in as the reader leaves (2026-11-19). */
+export function RouteExit() {
+  const { pathname } = useLocation();
+  return <SiteExit pathname={pathname} />;
+}
+
+export function RouteConsent() {
+  const { pathname } = useLocation();
+  return /^\/measure-your-ai-judgement\/?$/.test(pathname) ? null : <CookieConsent />;
+}
+
+declare global { interface Window { mmPrivateAuditDocument?: boolean } }
 
 const queryClient = new QueryClient();
 
@@ -34,10 +61,11 @@ const queryClient = new QueryClient();
    swap (src/components/RouteTransitions.tsx). A path not listed here renders
    something already loaded, or a redirect. */
 const PAGE_CODE: ReadonlyArray<[RegExp, { preload: () => Promise<unknown> }]> = [
+  [/^\/brain-modules\/download\/?$/, KitDownload],
+  [/^\/brain-modules(?:\/[^/]+)?\/?$/, Kits],
   [/^\/ai-brain\/?$/, AiBrain],
-  [/^\/ai-gtm\/?$/, AiGtm],
-  [/^\/case-studies\/?$/, CaseStudies],
   [/^\/blog\/?$/, Blog],
+  [/^\/2-minute-ai-upgrade-toolkit\/?$/, Toolkit],
   [/^\/blog\/[^/]+\/?$/, BlogPost],
   [/^\/answers\/[^/]+\/?$/, AnswerPage],
   [/^\/faq\/?$/, Questions],
@@ -47,6 +75,7 @@ const PAGE_CODE: ReadonlyArray<[RegExp, { preload: () => Promise<unknown> }]> = 
   [/^\/privacy\/?$/, Privacy],
   [/^\/terms\/?$/, Terms],
   [/^\/alumni\/?$/, Alumni],
+  [/^\/talk\/?$/, Talk],
   [/^\/feedback\/dtd\/?$/, DtdFeedback],
 ];
 const preloadPage = (pathname: string) => PAGE_CODE.find(([pattern]) => pattern.test(pathname))?.[1].preload();
@@ -77,6 +106,7 @@ export function ScrollToLocation() {
 
   /* Remember where this entry is scrolled to, for Back. */
   useEffect(() => {
+    if (/^\/measure-your-ai-judgement\/?$/.test(pathname)) return;
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     let frame = 0;
     const record = () => {
@@ -117,7 +147,7 @@ export function ScrollToLocation() {
       /* Back and Forward return to where the reader left the page. The page
          may still be growing (a lazy chunk, images), so the position is
          retried for a short while rather than clamped to a short document. */
-      const saved = navigationType === "POP" ? readScroll()[key] : undefined;
+      const saved = navigationType === "POP" && !/^\/measure-your-ai-judgement\/?$/.test(pathname) ? readScroll()[key] : undefined;
       let restoreFrame = 0;
       if (saved && saved.path === pathname && saved.y > 0) {
         let tries = 0;
@@ -128,7 +158,12 @@ export function ScrollToLocation() {
         };
         restore();
       } else {
-        window.scrollTo(0, 0);
+        // The phone entrance sets its first position from the measured paper.
+        // A later parent effect must not reset that initial artwork reveal.
+        const nativeEntry = window.performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+        const freshPhoneHome = pathname === "/" && !changedRoute && !window.location.search &&
+          (!nativeEntry || nativeEntry.type === "navigate") && window.matchMedia?.("(max-width: 767px)").matches;
+        if (!freshPhoneHome) window.scrollTo(0, 0);
       }
       if (!changedRoute) return () => window.cancelAnimationFrame(restoreFrame);
 
@@ -227,15 +262,21 @@ function AppRoutes() {
       <ScrollToLocation />
       <RouteTransitions preload={preloadPage} />
       <MediaArrival />
-      <LineBreaks />
       <ErrorBoundary>
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/ai-brain" element={<AiBrain />} />
-            <Route path="/ai-gtm" element={<AiGtm />} />
-            <Route path="/case-studies" element={<CaseStudies />} />
+            <Route path="/measure-your-ai-judgement" element={<PrivateAuditRoute />} />
+            <Route path="/brain-modules" element={<Kits />} />
+            <Route path="/brain-modules/download" element={<KitDownload />} />
+            <Route path="/kits/download" element={<KitDownload />} />
+            <Route path="/brain-modules/:slug" element={<Kits />} />
             <Route path="/operator" element={<Navigate to="/ai-brain" replace />} />
+            {/* /ai-gtm retired on 28 November 2026. The edge sends a full load
+                to /ai-brain (vercel.json); this does the same for a click inside
+                the app, which otherwise showed "There is nothing here." (M7). */}
+            <Route path="/ai-gtm" element={<Navigate to="/ai-brain" replace />} />
 
             <Route path="/start" element={<ToStart />} />
             <Route path="/decision" element={<ToStart />} />
@@ -243,6 +284,7 @@ function AppRoutes() {
             <Route path="/builder-economy" element={<ExternalRedirect to={PUBLICATION_URL} />} />
 
             <Route path="/blog" element={<Blog />} />
+            <Route path="/2-minute-ai-upgrade-toolkit" element={<Toolkit />} />
             <Route path="/blog/10-20x-roi-what-real-ai-implementation-looks-like" element={<Navigate to="/blog/measuring-ai-work-that-pays-back" replace />} />
             <Route path="/blog/building-ai-systems-in-30-days-sprint-approach" element={<Navigate to="/blog/a-useful-first-30-days-building-with-ai" replace />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
@@ -261,6 +303,9 @@ function AppRoutes() {
             <Route path="/terms" element={<Terms />} />
             <Route path="/alumni" element={<Alumni />} />
             <Route path="/feedback/dtd" element={<DtdFeedback />} />
+            {/* The Talk door (DOOR_NAME in src/lib/offer.ts): unlisted, noindex and linked
+                from nowhere until the conversion path is ruled. */}
+            <Route path="/talk" element={<Talk />} />
 
             <Route path="/sprint" element={<ToStart />} />
             <Route path="/teardown" element={<ToStart />} />
@@ -295,9 +340,16 @@ function AppRoutes() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          {/* Inside the page's boundary, so it first runs once the page has
+              hydrated. Outside it, on a slow line it joined words in the
+              server's text before the page's own code arrived, and React threw
+              the server render away (errors #418 and #425 on /about and
+              /ai-brain under a 4G throttle, 2026-11-28). */}
+          <LineBreaks />
         </Suspense>
       </ErrorBoundary>
-      <CookieConsent />
+      <RouteConsent />
+      <RouteExit />
     </BrowserRouter>
   );
 }

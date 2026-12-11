@@ -270,10 +270,13 @@ async function navigation(browser, engine, viewport) {
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
-    for (const destination of ['/ai-brain', '/ai-gtm', '/case-studies', '/blog']) {
+    // One journey since 2 December 2026: the homepage menu carries Home and
+    // Build your AI brain, and its way in ("Explore your AI brain") leads to
+    // the same page. Core navigation follows both links that exist.
+    for (const [link, destination] of [['.primary-routes', '/ai-brain'], ['.start-action', '/ai-brain']]) {
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' }); await ready(page, record);
       await page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true }).click();
-      await page.locator(`.r3-navigation a[href="${destination}"]:visible`).click();
+      await page.locator(link === '.start-action' ? `.r3-navigation a.start-action[href="${destination}"]:visible` : `.r3-navigation ${link} a[href="${destination}"]:visible`).click();
       await page.waitForURL(url => url.pathname.replace(/\/$/, '') === destination);
       await ready(page, record);
       record.destinations.push({ expected: destination, actual: new URL(page.url()).pathname, heading: await page.locator('h1:visible').allTextContents(), homepageCleanup: await page.evaluate(() => !document.documentElement.classList.contains('mm-homepage-active')) });
@@ -292,6 +295,10 @@ async function routerPatterns(browser) {
     await prepare(page, record);
     const other = [...new Set([...literalRoutes.filter(route => !routes.includes(route) && !['/blog/:slug', '/answers/:slug'].includes(route)), ...retired])];
     for (const pattern of other) {
+      // The judgement audit is isolated by design: PrivateAuditRoute reloads it as
+      // a full page, so client-side routing cannot follow it. It is recorded,
+      // not exercised here.
+      if (pattern === '/measure-your-ai-judgement') { record.observations.push({ pattern, isolated: 'loads as a full page by design (PrivateAuditRoute)' }); continue; }
       const route = pattern === '*' ? '/qa-missing-public-page' : pattern.replace(':slug', 'qa-missing-slug');
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' }); await ready(page, record);
       // There is no built HTML for these paths. Exercise BrowserRouter separately;
@@ -302,7 +309,7 @@ async function routerPatterns(browser) {
       if (!['/signal', '/builder-economy'].includes(pattern)) {
         const observed = record.observations.at(-1);
         assert(record, observed.headings.length === 1, `Router pattern ${pattern} has no single heading`);
-        const expected = ['/operator', '/tool'].includes(pattern) ? '/ai-brain' : ['/library', '/answers'].includes(pattern) ? '/blog' : pattern === '/blog/10-20x-roi-what-real-ai-implementation-looks-like' ? '/blog/measuring-ai-work-that-pays-back' : pattern === '/blog/building-ai-systems-in-30-days-sprint-approach' ? '/blog/a-useful-first-30-days-building-with-ai' : ['*', '/alumni', '/feedback/dtd'].includes(pattern) ? route : '/?start=1';
+        const expected = ['/operator', '/tool'].includes(pattern) ? '/ai-brain' : ['/library', '/answers'].includes(pattern) ? '/blog' : pattern === '/blog/10-20x-roi-what-real-ai-implementation-looks-like' ? '/blog/measuring-ai-work-that-pays-back' : pattern === '/blog/building-ai-systems-in-30-days-sprint-approach' ? '/blog/a-useful-first-30-days-building-with-ai' : ['*', '/alumni', '/feedback/dtd', '/talk', '/measure-your-ai-judgement', '/brain-modules', '/brain-modules/download', '/kits/download', '/brain-modules/:slug'].includes(pattern) ? route : '/?start=1';
         assert(record, observed.actual === expected, `Router pattern ${pattern} expected ${expected}, observed ${observed.actual}`);
       }
     }

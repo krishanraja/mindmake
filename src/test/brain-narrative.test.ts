@@ -1,131 +1,104 @@
+import { MemoryRouter } from "react-router-dom";
+import { ProductSprint } from "@/components/mindmake/ProductSprint";
+import { createElement } from "react";
+import { render, fireEvent, within } from "@testing-library/react";
+import { LiquidBrain } from "@/components/mindmake/LiquidBrain";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { render as serverRender } from "@/entry-server";
 import { readingProgress, sequenceProgress, stepStates } from "@/components/mindmake/locked/scrollSequence";
 import fixture from "@/data/vnext/brain-fixture.json";
-import { blogPosts } from "@/data/blogPosts";
-import { sourceLine } from "@/components/mindmake/locked/brainRecord";
+import { DOOR_NAME } from "@/lib/offer";
 
-/**
- * /ai-brain after S6 (Krish, 2026-10-24), which put the S4 narrative and its S5
- * sharpening into three sections. The hero and its way in, then one panel in
- * three beats: You (the questions only they can answer), Sharper (one
- * decision) and Business (one call reaching the four levers). Then Inside
- * (what a Brain holds) beside Private (the living record), as two panels of
- * one section. Then Built (the month), with the finder, what stays with you
- * and the way in after it. The rail and the source-check and correction
- * chapters are retired.
- */
 
 const ROOT = resolve(__dirname, "../..");
 const read = (path: string) => readFileSync(resolve(ROOT, path), "utf8");
-const MARKUP = "prototypes/website-redesign-recovery/brain-signature/index-s4-narrative-r1.html";
 
 const page = () => new DOMParser().parseFromString(serverRender("/ai-brain"), "text/html");
 
-describe("the Brain narrative", () => {
-  it("runs the hero and three sections in order, the story's beats and the two panels inside them", () => {
-    const doc = page();
-    const chapters = [...doc.querySelectorAll<HTMLElement>(".mm-locked-brain .chapter[data-phase]")];
-    expect(chapters.map((chapter) => chapter.id)).toEqual(["opening", "you", "inside", "built"]);
-    expect([...doc.querySelectorAll<HTMLElement>("#you .beat")].map((beat) => beat.id)).toEqual(["questions", "sharper", "business"]);
-    expect([...doc.querySelectorAll<HTMLElement>("#inside .pair-panel")].map((panel) => panel.id)).toEqual(["memory", "how-you-think"]);
-    expect(doc.querySelector("h1")?.textContent?.trim()).toBe("An AI that thinks like you.");
-    expect(doc.querySelector(".phase-rail")).toBeNull();
-    expect(doc.querySelector(".chapter-number")).toBeNull();
+// Ruling (Krish, 2026-11-25): /ai-brain revisualised
+describe("the AI brain route", () => {
+  const main = page().querySelector("main")!;
+  it("keeps the hero and three rooms in reading order", () => {
+    expect(main.querySelector("h1")?.textContent).toBe("Teach your AI what experience taught you.");
+    /* Since 2026-11-28 the three rooms sit in one story beside the 3D brain. */
+    expect([...main.querySelectorAll("section.product-section")].map(el => el.id)).toEqual(["you", "inside", "built"]);
+    expect(main.querySelector("[data-mm-hero]")?.textContent).toBe("Start building your AI brain");
   });
-
-  it("holds the three beats in one place, the first shown, and opens the brief from the hero", () => {
-    const doc = page();
-    const active = (selector: string) => [...doc.querySelectorAll<HTMLElement>(selector)].map((el) => el.dataset.active);
-    expect(active("#you .beat-copy")).toEqual(["true", "false", "false"]);
-    expect(active("#you .beat")).toEqual(["true", "false", "false"]);
-    expect([...doc.querySelectorAll("#you [data-beat-go]")].map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
-    const start = doc.querySelector<HTMLButtonElement>(".opening [data-brain-start]");
-    expect(start?.hasAttribute("data-mm-hero")).toBe(true);
-    expect(start?.hasAttribute("data-mm-primary")).toBe(true);
-    expect(start?.textContent).toContain("Start building your AI brain");
-    expect(doc.querySelector(".opening .primary-link")).toBeNull();
+  it("explains one North Star and five parts beside three truths on one trace", () => {
+    expect([...main.querySelectorAll(".brain-field button")].map(el => el.textContent)).toEqual(["North Star","Vision","Judgement","Taste","Standards","Preferences"]);
+    expect(main.querySelector("#brain-answer")?.textContent).toContain("What are you trying to make possible?");
+    /* The owner, 2026-12-03: the truths are whole on the page, each a button
+       that lights its part on the brain; nothing opens or folds. */
+    expect(main.querySelectorAll(".brain-truths details")).toHaveLength(0);
+    expect([...main.querySelectorAll<HTMLElement>(".brain-truths [data-brain-part]")].map(el => el.dataset.brainPart)).toEqual(["Taste", "Judgement", "Preferences"]);
+    expect([...main.querySelectorAll(".brain-truths button")].map(el => el.textContent)).toEqual([
+      "Correct its reading.A guess stays dotted until you say yes. Change the reading when it misses your point.",
+      "Weigh a choice.Your own rules come back as questions before a hard call.",
+      "Keep control of what you share.Nothing is shared or reused without your say.",
+    ]);
+    /* Ruling (Krish, 2026-12-08): "AI Chief of Staff" is the name of Mindmake's
+       Talk door, reversing the 25 Nov retirement. The page may name the door,
+       through DOOR_NAME only; "chief of staff" as a description of what the
+       Brain does stays out. */
+    expect(main.textContent!.split(DOOR_NAME).join(" ")).not.toMatch(/\bCTRL\b|four answers|chief of staff/i);
   });
-
-  it("ends in the finder, what stays with you, and one way in, with the other page one line away", () => {
-    const doc = page();
-    const close = doc.querySelector(".brain-close")!;
-    /* Only the brain's own situations (Krish, 2026-11-04: one library, sorted by product). */
-    expect([...close.querySelectorAll<HTMLElement>("[data-finder-tab]")].map((tab) => tab.dataset.finderTab)).toEqual(["ideas", "change", "hands"]);
-    expect(close.querySelector(".kicker")).toBeNull();
-    expect([...close.querySelectorAll(".s8-keeps li")].map((item) => item.textContent?.trim())).toEqual(["Your brain, built out.", "The systems that amplify you, proven.", "The confidence of being an AI era leader."]);
-    expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
-    expect([...close.querySelectorAll<HTMLAnchorElement>(".mm-pairing-link")].map((link) => link.getAttribute("href"))).toEqual(["/ai-gtm"]);
+  it("updates the same answer panel for a reader's choice", () => {
+    const view = render(createElement(LiquidBrain));
+    try {
+      const panel = view.container.querySelector("#brain-answer")!;
+      const button = within(view.container).getByRole("button", { name: "Taste" });
+      fireEvent.click(button);
+      expect(button).toHaveAttribute("aria-pressed", "true");
+      expect(view.container.querySelector("#brain-answer")).toBe(panel);
+      expect(panel.querySelector('[aria-hidden="false"]')).toHaveTextContent("Which detail makes this feel right or wrong to you?");
+      fireEvent.click(within(view.container).getByRole("button", { name: "Preferences" }));
+      const guess = within(view.container).getByRole("button", { name: "Preferences" });
+      expect(guess).toHaveAttribute("data-guess", "pending");
+      fireEvent.click(within(view.container).getByRole("button", { name: "Confirm this preference" }));
+      expect(guess).toHaveAttribute("data-guess", "confirmed");
+    } finally { view.unmount(); }
   });
-
-  it("never names CTRL in anything the record shows (Ruling, owner, 2026-10-24; audit RECORD-13)", () => {
-    const shown = [
-      ...fixture.sources.flatMap((source) => [source.label, sourceLine(source)]),
-      ...fixture.relationships.map((relationship) => relationship.meaning),
-      ...fixture.corrections.map((correction) => correction.summary),
-      ...fixture.items.map((item) => item.title),
-    ];
-    for (const line of shown) expect(line, line).not.toMatch(/\bCTRL\b/);
+  it("opens the six wishes from the Sprint and follows the brief wish to its next card", () => {
+    const view = render(createElement(MemoryRouter, {}, createElement(ProductSprint, { door: "brain", onStart: () => undefined })));
+    try {
+      const dialog = view.container.querySelector<HTMLDialogElement>(".product-stories")!;
+      dialog.showModal = () => dialog.setAttribute("open", "");
+      fireEvent.click(within(view.container).getByRole("button", { name: "Explore the stories" }));
+      expect(dialog.open).toBe(true);
+      const tabs = within(dialog).getAllByRole("tab");
+      expect(tabs).toHaveLength(6);
+      const brief = tabs.find(tab => tab.dataset.finderTab === "brief")!;
+      fireEvent.click(brief);
+      expect(brief).toHaveAttribute("aria-selected", "true");
+      const panel = dialog.querySelector(".finder-panel.is-active")!;
+      const next = panel.querySelector<HTMLButtonElement>("[data-finder-next]")!;
+      const first = panel.querySelector('[data-deck="current"]');
+      expect(first).toBeTruthy();
+      expect(next).toBeEnabled();
+      fireEvent.click(next);
+      expect(panel.querySelector('[data-deck="current"]')).not.toBe(first);
+    } finally { view.unmount(); }
   });
-
-  it("carries how it thinks in the place of the retired record, names no AI companies, and says 30 days only where it builds", () => {
-    const doc = page();
-    /* Ruling (Krish, 2026-11-11): "Private to you, and yours to keep." goes,
-       because the page says it elsewhere, and the homepage's "An AI chief of
-       staff knows how you think." takes its place. */
-    expect(doc.querySelector("#living-record, #record-title, .record-counts")).toBeNull();
-    expect(doc.body.textContent).not.toContain("Private to you, and");
-    expect(doc.querySelector("#how-you-think #how-title")?.textContent).toBe("An AI chief of staff knows how you think.");
-    expect([...doc.querySelectorAll("#how-you-think .cos-flow b")].map((b) => b.textContent)).toEqual(["Notices", "Connects", "Prepares"]);
-    expect(doc.querySelector('#how-you-think a[href="/new-age-leadership"]')).not.toBeNull();
-    // Ruling (Krish, 2026-09-26): the Brain is sold on the jobs it does, not on
-    // integrations with named AI companies.
-    const text = doc.querySelector(".mm-locked-brain")?.textContent ?? "";
-    for (const vendor of ["OpenAI", "Claude", "Anthropic", "Copilot", "Gemini"]) expect(text, vendor).not.toContain(vendor);
-    const main = doc.querySelector(".mm-locked-brain")!;
-    const withDays = [...main.querySelectorAll<HTMLElement>(".chapter[data-phase]")].filter((chapter) => /30 days/.test(chapter.textContent ?? ""));
-    expect(withDays.map((chapter) => chapter.id)).toEqual(["built"]);
-  });
-
-  it("tours with no button, holding while a card is open and carrying on after (owner, 2026-11-11)", () => {
-    expect(page().querySelector("#brainTourS2, .brain-tour")).toBeNull();
-    const source = read("src/pages/AiBrainLocked.tsx");
-    expect(source).toContain("if (touring) liquid?.setTour(true);");
-    expect(source).not.toMatch(/Play the tour|Pause the tour/);
-  });
-
-  it("lists every idea by its cluster for a reader without scripting", async () => {
-    const { CLUSTERS } = await import("@/components/mindmake/locked/connectedBrain");
-    const html = serverRender("/ai-brain");
-    const listing = html.match(/<noscript><ul class="brain-nojs">([\s\S]*?)<\/ul><\/noscript>/);
-    expect(listing).not.toBeNull();
-    const list = new DOMParser().parseFromString(`<ul>${listing![1]}</ul>`, "text/html");
-    expect([...list.querySelectorAll("li > b")].map((name) => name.textContent)).toEqual(CLUSTERS.map((cluster) => cluster.name));
-    const text = list.body.textContent ?? "";
-    for (const item of fixture.items) expect(text, item.id).toContain(item.title);
-    expect(html.match(/class="brain-nojs"/g)).toHaveLength(1);
-  });
-
-  it("links the month to the long read, which exists", () => {
-    const link = page().querySelector<HTMLAnchorElement>("#built .built-link");
-    const slug = link?.getAttribute("href")?.replace(/^\/blog\//, "");
-    expect(blogPosts.map((post) => post.slug)).toContain(slug);
-  });
-
-  it("retires the source check, the correction and the memory promise", () => {
-    const html = serverRender("/ai-brain");
-    for (const retired of ['id="proof"', 'id="correction"', "testSourceS2", "correctionMachine", "Nothing gets lost.", "One decision wakes the whole Brain.", "It remembers what mattered", "What this Brain holds", "approved source fixture", "It is written in plain words"]) {
-      expect(html, retired).not.toContain(retired);
-    }
+  it("ends in the four weeks, the receipt and the six wishes", () => {
+    expect(main.querySelectorAll(".sprint-weeks li")).toHaveLength(4);
+    /* One thread: the Sprint's name heads it and what stays with you ends it. */
+    const rows = [...main.querySelectorAll(".sprint-trace .mm-trace-row")].map(el => el.textContent ?? "");
+    ["30-day Sprint", "Week 1Agree your North Star", "Week 2Build your brain", "Week 3Test it", "Week 4Do it again", "What stays with you"]
+      .forEach((start, i) => expect(rows[i]).toMatch(new RegExp(`^${start}`)));
+    expect(rows).toHaveLength(6);
+    expect(main.querySelector(".product-receipt")?.textContent).toContain("What stays with you");
+    expect(main.querySelectorAll("[data-finder-tab]")).toHaveLength(6);
   });
 });
 
 describe("the Brain's voice", () => {
   /* The public voice gates in brief2-public-contract.test.ts read the retired
      src/pages/AiBrain.tsx. These read what /ai-brain actually shows: the page
-     source, its markup and every fixture line the instruments display. */
+     source, its markup and every fixture line the instruments display.
+     "chief of staff" stays banned as framing in source: the Talk door's name
+     reaches a page only through DOOR_NAME, never as words written by hand. */
   const BANNED = ["agentic", "ai literacy", "ai fluency", "prompt engineering", "leveraging ai", "ai-powered", "future of work", "chief of staff", "productivity", "assistant", "thesis", "judgment"];
   const ANTITHESIS = [
     /\bnot [a-z]{2,}[^.?!]{0,40}, but\b/i,
@@ -147,31 +120,16 @@ describe("the Brain's voice", () => {
   ].join("\n");
   const surfaces: Array<[string, string]> = [
     ["src/pages/AiBrainLocked.tsx", stripComments(read("src/pages/AiBrainLocked.tsx"))],
-    [MARKUP, stripComments(read(MARKUP))],
+    ["LiquidBrain", stripComments(read("src/components/mindmake/LiquidBrain.tsx"))],
     ["brain-fixture (displayed fields)", displayedFixture],
-    /* The moved section's own words. Its approved heading is the one place the
-       page says "chief of staff" (Krish, 2026-11-11); everything else in it
-       meets every rule here. */
-    ["src/components/mindmake/chiefOfStaff.ts", stripComments(read("src/components/mindmake/chiefOfStaff.ts")).replace("An AI chief of staff knows", "")],
   ];
-
-  // Owner-approved exceptions (Krish, 2026-11-11): these exact opening lines
-  // are kept verbatim; the guardrails still apply to every other line.
-  const APPROVED_EXCEPTIONS = [
-    "An AI brain starts from you, not tasks.",
-    "it becomes your $200k chief of staff.",
-  ];
-  const withoutApproved = (copy: string) =>
-    APPROVED_EXCEPTIONS.reduce((text, line) => text.split(line).join(""), copy);
 
   it.each(surfaces)("uses no banned framing in %s", (_surface, copy) => {
-    const checked = withoutApproved(copy);
-    for (const word of BANNED) expect(checked, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
+    for (const word of BANNED) expect(copy, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
   });
 
   it.each(surfaces)("uses no antithesis template in %s", (_surface, copy) => {
-    const checked = withoutApproved(copy);
-    for (const pattern of ANTITHESIS) expect(checked, String(pattern)).not.toMatch(pattern);
+    for (const pattern of ANTITHESIS) expect(copy, String(pattern)).not.toMatch(pattern);
   });
 
   it.each(surfaces)("uses no em or en dash as punctuation in %s", (_surface, copy) => {
@@ -215,11 +173,7 @@ describe("the stepped build", () => {
     expect(readingProgress([], 600)).toBe(1);
   });
 
-  it("marks only the month as paced by reading", () => {
-    const doc = page();
-    const paced = [...doc.querySelectorAll<HTMLElement>("[data-steps]")].filter((sequence) => sequence.dataset.steps === "reading");
-    expect(paced.map((sequence) => sequence.closest(".chapter")?.id)).toEqual(["built"]);
-  });
+
 
   it("undoes itself on the way back", () => {
     const viewport = 844;

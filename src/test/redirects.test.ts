@@ -96,8 +96,11 @@ describe("public route contract", () => {
   it("keeps retired public forms and article slugs away from stale surfaces", () => {
     expect(bySource.get("/intake")?.destination).toBe("/?start=1");
     expect(bySource.get("/intake/index.html")?.destination).toBe("/?start=1");
-    expect(bySource.get("/testimonials")?.destination).toBe("/case-studies");
-    expect(bySource.get("/testimonials/index.html")?.destination).toBe("/case-studies");
+    expect(bySource.get("/testimonials")?.destination).toBe("/#words");
+    expect(bySource.get("/testimonials/index.html")?.destination).toBe("/#words");
+    /* /case-studies retired into the homepage's ways and words (Krish, 2026-11-28). */
+    expect(bySource.get("/case-studies")?.destination).toBe("/#ways");
+    expect(bySource.get("/case-studies/")?.destination).toBe("/#ways");
     expect(bySource.get("/blog/10-20x-roi-what-real-ai-implementation-looks-like")?.destination)
       .toBe("/blog/measuring-ai-work-that-pays-back");
     expect(bySource.get("/blog/building-ai-systems-in-30-days-sprint-approach")?.destination)
@@ -139,6 +142,26 @@ describe("public route contract", () => {
     const indexable = vercel.headers.find((header: { headers: { value: string }[] }) => header.headers.some((h) => h.value === "index, follow"));
     expect(new RegExp(`^${indexable.source}$`).test("/optout/abc.def.ghi")).toBe(false);
     expect(new RegExp(`^${indexable.source}$`).test("/privacy")).toBe(true);
+  });
+
+  it("serves Mindmake onboarding at /onboarding from its own project, never cached or indexed", () => {
+    /* Krish, 2026-12-03: the client onboarding tool (krishanraja/onboarding-to-ai-brain) lives at
+       mindmake.co/onboarding. A rewrite, never a redirect: the page POSTs its answers to
+       /onboarding/api/..., and a redirect would turn that POST into a GET. The prefix is kept, because
+       the tool serves itself under /onboarding and strips it there. */
+    const origin = "https://mindmake-onboarding-krish-rajas-projects.vercel.app";
+    expect(vercel.rewrites).toContainEqual({ source: "/onboarding", destination: `${origin}/onboarding` });
+    expect(vercel.rewrites).toContainEqual({ source: "/onboarding/:path*", destination: `${origin}/onboarding/:path*` });
+    expect(bySource.has("/onboarding")).toBe(false);
+    expect(vercel.redirects.some((route: { source: string }) => route.source.startsWith("/onboarding"))).toBe(false);
+    const own = vercel.headers.find((header: { source: string }) => header.source === "/onboarding(.*)");
+    const values = Object.fromEntries(own.headers.map((h: { key: string; value: string }) => [h.key, h.value]));
+    expect(values).toEqual({ "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" });
+    const indexable = vercel.headers.find((header: { headers: { value: string }[] }) => header.headers.some((h) => h.value === "index, follow"));
+    for (const path of ["/onboarding", "/onboarding/", "/onboarding/api/onboarding/session"]) {
+      expect(new RegExp(`^${indexable.source}$`).test(path)).toBe(false);
+    }
+    expect(new RegExp(`^${indexable.source}$`).test("/onboardings")).toBe(true);
   });
 
   it("keeps the internal email test harness out of the deployed site", () => {

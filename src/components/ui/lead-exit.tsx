@@ -45,11 +45,30 @@ const SEEN = "mindmake-exit-seen";
 const seen = () => { try { return sessionStorage.getItem(SEEN) === "1"; } catch { return false; } };
 const remember = () => { try { sessionStorage.setItem(SEEN, "1"); } catch { /* private mode: the page still works */ } };
 
-/** A return to the top of the homepage is normal navigation. Only a mouse crossing
-    the top edge and staying outside can trigger its exit offer. */
+/** A reader scrolling back up after reading on, by wheel, trackpad or finger, is about
+    to leave (Krish, 2026-12-11): past half the page, then 600px up inside half a second.
+    Above that line, or with no wheel or touch in the last 400ms, scrolling is navigation
+    (the menu, an in-page link, the keyboard, a restored position) and offers nothing. */
+const DEEP = 0.5, BACK_PX = 600, BACK_MS = 500, HAND_MS = 400;
+function watchScrollBack(canShow: () => boolean, show: () => void, byHand: () => boolean) {
+  let depth = 0, lastY = window.scrollY, lastT = performance.now();
+  const scroll = () => {
+    const now = performance.now(), y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max > 0) depth = Math.max(depth, y / max);
+    if (depth > DEEP && lastY - y > BACK_PX && now - lastT < BACK_MS && byHand() && canShow()) show();
+    if (now - lastT > BACK_MS) { lastY = y; lastT = now; }
+  };
+  window.addEventListener("scroll", scroll, { passive: true });
+  return () => window.removeEventListener("scroll", scroll);
+}
+
+/** The homepage offers on a mouse crossing the top edge and staying outside, or on a
+    reader scrolling back up by hand. Menu, keyboard and restored positions stay quiet. */
 function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
-  let pending: number | undefined;
+  let pending: number | undefined, handAt = -Infinity;
   const cancel = () => window.clearTimeout(pending);
+  const hand = () => { handAt = performance.now(); };
+  const notHand = () => { handAt = -Infinity; cancel(); };
   const canShow = () => isReady() && document.visibilityState === "visible" &&
     !document.querySelector('[role="dialog"][aria-modal="true"]:not([aria-hidden="true"]):not([inert]):not([hidden]), dialog[open]');
 
@@ -60,19 +79,27 @@ function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
     pending = window.setTimeout(() => { if (canShow()) show(); }, 400);
   };
 
+  const stopScroll = watchScrollBack(canShow, () => { cancel(); show(); }, () => performance.now() - handAt < HAND_MS);
   document.addEventListener("pointerout", leave);
   document.addEventListener("pointerover", cancel);
   document.addEventListener("pointerdown", cancel);
-  document.addEventListener("keydown", cancel);
+  document.addEventListener("keydown", notHand);
+  document.addEventListener("click", notHand, true);
   document.addEventListener("visibilitychange", cancel);
+  window.addEventListener("wheel", hand, { passive: true });
+  window.addEventListener("touchmove", hand, { passive: true });
   window.addEventListener("blur", cancel);
   return () => {
     cancel();
+    stopScroll();
     document.removeEventListener("pointerout", leave);
     document.removeEventListener("pointerover", cancel);
     document.removeEventListener("pointerdown", cancel);
-    document.removeEventListener("keydown", cancel);
+    document.removeEventListener("keydown", notHand);
+    document.removeEventListener("click", notHand, true);
     document.removeEventListener("visibilitychange", cancel);
+    window.removeEventListener("wheel", hand);
+    window.removeEventListener("touchmove", hand);
     window.removeEventListener("blur", cancel);
   };
 }
@@ -88,17 +115,10 @@ export function useExitIntent(enabled = true, homepage = false) {
     const show = () => { if (!isReady()) return; offered = true; remember(); setOpen(true); };
     if (homepage) return watchHomepageDeparture(isReady, show);
 
-    let depth = 0, lastY = window.scrollY, lastT = performance.now();
     const leave = (event: MouseEvent) => { if (!event.relatedTarget && event.clientY <= 0) show(); };
-    const scroll = () => {
-      const now = performance.now(), y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max > 0) depth = Math.max(depth, y / max);
-      if (depth > 0.5 && lastY - y > 600 && now - lastT < 500) show();
-      if (now - lastT > 500) { lastY = y; lastT = now; }
-    };
+    const stopScroll = watchScrollBack(() => true, show, () => true);
     document.addEventListener("mouseout", leave);
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => { document.removeEventListener("mouseout", leave); window.removeEventListener("scroll", scroll); };
+    return () => { document.removeEventListener("mouseout", leave); stopScroll(); };
   }, [enabled, homepage]);
   return [open, setOpen] as const;
 }

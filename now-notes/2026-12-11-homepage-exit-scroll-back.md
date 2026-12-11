@@ -1,0 +1,3 @@
+Status: The "Before you go" offer (the judgement audit and the brain modules) shows again on the homepage when a reader scrolls back up by wheel, trackpad or finger after reading past half the page, on a phone too. #357 (1 December) had limited it there to a desktop mouse leaving through the top. The menu, keyboard, in-page links and restored positions still leave the homepage quiet; other pages are unchanged.
+Next: Compare audit and brain-module starts from the exit sheet in the week after release with the week before.
+North Star check (2026-12-11): moves the two paid and free ways in back in front of homepage readers about to leave; cash collected unmeasured here.

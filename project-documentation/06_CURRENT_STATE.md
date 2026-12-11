@@ -167,8 +167,12 @@ detail and `01_CANON.md` the exact copy.
 - One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
   Subscription / Lead Capture"): every way forward on the homepage leads to
   `/ai-brain`; `/ai-brain` closes on "Start your brief" and "Subscribe to Make
-  Your Mind Up, free". The exit offer (the audit and the brain modules) is
-  unchanged. A phone reads the same homepage (2 December 2026): the
+  Your Mind Up, free". The exit offer (the audit and the brain modules)
+  shows once a visit, after 8 seconds, when the reader leaves through the
+  top of the window or scrolls back up 600px fast from past half the page.
+  On the homepage that scroll must come from a wheel, trackpad or finger, so
+  the menu, keyboard and in-page links stay quiet (Krish, 11 December 2026).
+  A phone reads the same homepage (2 December 2026): the
   entrance sheet from #358 left it, and the Vision and Creative Brain rooms
   (`/visionary`, `/creative`) stay live at their links with no link to them.
   Their session presses still open an email to Krish; moving them to the

@@ -124,6 +124,44 @@ function Stack() {
   </Frame>;
 }
 
+function Deck() {
+  const breaks: [number, string][] = [[3, "This orange, #E4572E, is not in your palette."], [5, "Set in Calibri. Your guide names Lato for body text."], [8, "Built off your master template."]];
+  const bad = new Set(breaks.map(([slide]) => slide));
+  return <Frame title="Your deck, against your guide" example="Example: an invented festival">
+    <div className="mcs-deck">
+      <p className="mcs-deck-head"><span><strong>Autumn partners deck</strong><small>Against brand guide v3 and your master</small></span><span className="mcs-deck-score"><b>14 of 17</b>checks pass</span></p>
+      <ol className="mcs-slides" aria-label="Eight slides. Slides 3, 5 and 8 break your guide.">{Array.from({ length: 8 }, (_, i) => i + 1).map(n => <li key={n} className={bad.has(n) ? "bad" : "ok"}><span className={"thumb s" + n} aria-hidden="true"><i /><i /><i /></span><small>{n}</small></li>)}</ol>
+      <ul className="mcs-breaks">{breaks.map(([slide, why]) => <li key={slide}><b>Slide {slide}</b><span>{why}</span></li>)}</ul>
+      <p className="mcs-deck-call">Fix slides 3, 5 and 8, then send it.</p>
+    </div>
+  </Frame>;
+}
+
+function Pitches() {
+  const pitches: [string, string, number, boolean][] = [["River towns, a six-part series", "Returning partner, budget named", 8, false], ["A brand film for a cider maker", "Budget not named yet", 7, true], ["A late-night quiz pilot", "No slot named", 4, false], ["A short film on a chess club", "Fits no slot you have filled", 3, false]];
+  const months: [string, number, number][] = [["Jul", 9, 20], ["Aug", 8, 19], ["Sep", 4, 21], ["Oct", 3, 18]];
+  return <Frame title="This week, against your past yeses" example="Example: an invented commissioning log">
+    <ul className="mcs-pitches">{pitches.map(([name, note, score, unknown]) => <li key={name} className={score >= 6 ? "fit" : "low"}><span className="nm"><strong>{name}</strong><small className={unknown ? "unk" : undefined}>{note}</small></span><span className="bar" aria-hidden="true"><i style={{ width: score * 10 + "%" }} /></span><span className="sc">{score}<small> of 10</small></span></li>)}</ul>
+    <div className="mcs-drift">
+      <p className="mcs-drift-lab">Your yes rate, from 78 past verdicts</p>
+      <ol className="mcs-months">{months.map(([month, yes, of], i) => <li key={month} className={i > 1 ? "drop" : undefined}><span className="col" aria-hidden="true"><i style={{ height: Math.round(yes / of * 100 / 50 * 100) + "%" }} /></span><b>{Math.round(yes / of * 100)}%</b><small>{month}<span>{yes} of {of}</span></small></li>)}</ol>
+      <p className="mcs-drift-note">Your last two months sit under half your earlier rate. Is it the pitches, or your bar?</p>
+    </div>
+  </Frame>;
+}
+
+function Kpi() {
+  const inputs: [string, number, string, string][] = [["Season ticket renewals", 25, "ok", "Moving"], ["Matchday survey", 20, "bad", "Stale: last read 9 weeks ago"], ["App sessions", 15, "bad", "Flat at 100 for 12 weeks"], ["Social sentiment", 15, "ok", "Moving"], ["Membership", 15, "ok", "Moving"], ["Shop sales", 10, "held", "Jumped: held for a second reading"]];
+  return <Frame title="Fan health index, worked out again" example="Example: an invented football club">
+    <div className="mcs-kpi">
+      <div className="mcs-kpi-nums"><p className="stated"><small>As stated</small><b>78</b></p><p className="redone"><small>From inputs that count</small><b>71<span>&plusmn;3</span></b></p></div>
+      <div className="mcs-weight"><p className="bar" aria-hidden="true">{inputs.map(([name, weight, kind]) => <i key={name} className={kind} style={{ flexBasis: weight + "%" }} />)}</p><p className="cap"><b>55%</b> of the headline&rsquo;s weight rests on fresh, moving readings.</p></div>
+      <ul className="mcs-inputs">{inputs.map(([name, weight, kind, state]) => <li key={name} className={kind}><i aria-hidden="true" /><span>{name}<small>{weight}% of the weight</small></span><span className="st">{state}</span></li>)}</ul>
+      <p className="mcs-kpi-claim"><b>The page says</b>&ldquo;All six measures reporting.&rdquo; The matchday survey last reported nine weeks ago.</p>
+    </div>
+  </Frame>;
+}
+
 export const moduleSceneFor: Record<string, () => JSX.Element> = {
   "fact-check-board-update": Trace,
   "fact-check-email": Email,
@@ -133,4 +171,7 @@ export const moduleSceneFor: Record<string, () => JSX.Element> = {
   "meeting-brief": Brief,
   "audit-a-decision": Audit,
   "read-ai-stack": Stack,
+  "deck-on-brand": Deck,
+  "pitch-fit": Pitches,
+  "kpi-pack-honest": Kpi,
 };

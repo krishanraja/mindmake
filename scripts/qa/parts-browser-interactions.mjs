@@ -38,7 +38,7 @@ export async function checkPartsInteractions(page, name, capture) {
     await sample.locator(":scope > summary").press("Enter");
     const library = page.locator("#kit-catalogue");
     const rows = library.locator("article.mc-module");
-    assert.equal(await rows.count(), 8);
+    assert.equal(await rows.count(), 11);
     const price = library.locator("#lowest-price");
     assert.equal(await price.getByRole("link").getAttribute("href"), "/brain-modules/lowest-price");
     const slider = library.locator("#mcs-discount");

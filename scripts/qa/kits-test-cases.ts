@@ -123,6 +123,21 @@ export const kitTests: [string, () => void | Promise<void>][] = [
         "read-ai-stack",
         "each tool in the research against its evidence, capped at what that kind of evidence can prove, and against your own notes.",
         "what the tools tell you about how this company works, and what to ask them about it."
+    ],
+    [
+        "deck-on-brand",
+        "the colours, fonts, wording, spelling and layouts in your deck against the rules your brand guide states, word for word, and against your master template.",
+        "whether a slide that breaks the template reads better for this audience, whether a flagged word is right in context, and whether the deck is ready to go."
+    ],
+    [
+        "pitch-fit",
+        "each new pitch against the parts your past yeses share, weighed on your own log, and your yes rate by month.",
+        "which pitches to take forward, what your yes should mean, and whether a change in your yes rate is the pitches or your bar."
+    ],
+    [
+        "kpi-pack-honest",
+        "each input behind your headline for readings that never move, are out of date, are missing or jump, and the headline's own arithmetic.",
+        "whether an input that never moves still belongs in the number, whether to hold the headline for a missing reading, and what the board should hear about the business behind it."
     ]
 ];
     assert.deepEqual(kits.map(part => [part.slug, part.checks, part.whoDecided]), expected);
@@ -139,12 +154,12 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     status = "refunded"; await assert.rejects(() => renewDownload(token, deps), /Download unavailable/);
     assert.equal(calls, 1);
   }],
-  ["eight clearly named parts support decisions through the AI brain door", () => {
-    assert.deepEqual(kits.map(part => part.slug), ["fact-check-board-update", "fact-check-email", "check-a-number", "meeting-brief", "lowest-price", "test-a-discount", "audit-a-decision", "read-ai-stack"]);
-    assert.deepEqual(kits.map(part => part.name), ["Fact-check my board update", "Fact-check an email before I send it", "Check a number before I rely on it", "Brief me before a meeting", "Work out my lowest price", "Test a discount before I agree to it", "Audit a decision I made with AI", "Read a company's AI stack"]);
-    assert.deepEqual(kits.map(part => part.problem), ["Every claim traced to a source before it goes to the board.", "Every name, figure and quote checked before it leaves your outbox.", "Whether a figure is sound enough to decide on or report.", "What your own files already say about the person, and what is missing.", "Your price floor, from your own costs and margin.", "What it really costs, and how many extra sales it needs to pay for itself.", "Where your judgement held and where you handed it over, kept as a running record.", "The AI tools one company really uses, each with its evidence and how sure we can be."]);
+  ["eleven clearly named parts support decisions through the AI brain door", () => {
+    assert.deepEqual(kits.map(part => part.slug), ["fact-check-board-update", "fact-check-email", "check-a-number", "meeting-brief", "lowest-price", "test-a-discount", "audit-a-decision", "read-ai-stack", "deck-on-brand", "pitch-fit", "kpi-pack-honest"]);
+    assert.deepEqual(kits.map(part => part.name), ["Fact-check my board update", "Fact-check an email before I send it", "Check a number before I rely on it", "Brief me before a meeting", "Work out my lowest price", "Test a discount before I agree to it", "Audit a decision I made with AI", "Read a company's AI stack", "Check a deck is on brand", "Test a pitch against what I said yes to", "Check my KPI pack is honest"]);
+    assert.deepEqual(kits.map(part => part.problem), ["Every claim traced to a source before it goes to the board.", "Every name, figure and quote checked before it leaves your outbox.", "Whether a figure is sound enough to decide on or report.", "What your own files already say about the person, and what is missing.", "Your price floor, from your own costs and margin.", "What it really costs, and how many extra sales it needs to pay for itself.", "Where your judgement held and where you handed it over, kept as a running record.", "The AI tools one company really uses, each with its evidence and how sure we can be.", "Where a deck breaks your brand guide and master template, slide by slide, before it goes out.", "How this week's pitches score against the ones you have said yes and no to before.", "Which inputs behind your headline number have stopped moving, gone stale or gone missing."]);
     assert(kits.every(part => !("group" in part)));
-    assert.equal(new Set(kits.map(part => part.slug)).size, 8);
+    assert.equal(new Set(kits.map(part => part.slug)).size, 11);
     for (const part of kits) {
       assert.equal(part.status, "ready"); assert.equal(part.door, "ai-brain");
       assert(part.strengthens); assert(part.problem); assert.equal(part.does.length, 3); assert.equal(part.firstFiveMinutes.length, 3);

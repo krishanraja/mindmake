@@ -23,6 +23,7 @@ export const moduleJobs: ModuleJob[] = [
   { id: "facts", label: "Job one", title: "Get the facts right.", lede: "For the moment before something goes out with your name on it.", slugs: ["fact-check-board-update", "fact-check-email", "check-a-number"] },
   { id: "price", label: "Job two", title: "Set a price you can hold.", lede: "For the moment a client names a number and waits for yours.", slugs: ["lowest-price", "test-a-discount"] },
   { id: "call", label: "Job three", title: "Walk in ready. Look back honestly.", lede: "For the meeting about to start, and the call you have already made.", slugs: ["meeting-brief", "audit-a-decision", "read-ai-stack"] },
+  { id: "standard", label: "Job four", title: "Hold your own standard.", lede: "For the deck about to go out, the pitches in your inbox and the number the board will remember.", slugs: ["deck-on-brand", "pitch-fit", "kpi-pack-honest"] },
 ];
 
 export const moduleScenes: ModuleScene[] = [
@@ -34,4 +35,7 @@ export const moduleScenes: ModuleScene[] = [
   { slug: "meeting-brief", moment: "They arrive in ten minutes.", does: "One page from your own notes: who they are, what each side owes, what they last asked you, and what you still don’t know." },
   { slug: "audit-a-decision", moment: "Last week an AI helped you make a big call.", does: "Six questions show where your judgement held and where you handed it over. Each answer joins a record you can read before your next decision." },
   { slug: "read-ai-stack", moment: "You pitch to them on Monday.", does: "Name one company when you buy. You get every AI tool we can find in its public signals, each rated only as high as its evidence allows, and what to ask them." },
+  { slug: "deck-on-brand", moment: "The deck goes to the sponsor at noon.", does: "It reads your brand guide in its own words, checks every slide’s colours, fonts, wording and layout against it and your master template, and names the slides to fix before it goes." },
+  { slug: "pitch-fit", moment: "Thirty new pitches landed this week.", does: "It scores each one against the pitches you have said yes and no to before, and tells you when your own yes rate starts to drift. With too few past verdicts, it says so and ranks nothing." },
+  { slug: "kpi-pack-honest", moment: "The index opens the board pack on Thursday.", does: "It checks every input behind your headline for readings that never move, are out of date or are missing, then works the number out again from the inputs that still count." },
 ];

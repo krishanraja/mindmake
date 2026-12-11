@@ -27,7 +27,7 @@ export function ModuleCatalogue({ catalogue, memberSearch }: { catalogue: readon
         <div className="mc-intro">
           <p className="mc-label">Brain modules, {modulePrice} each, yours to keep</p>
           <h1 id="mc-title">Catch the costly mistake before anyone else sees it.</h1>
-          <p className="mc-lede">Eight brain modules for Claude Desktop, each a specialist for one moment when your name is on the line. Point one at your own files and it shows you, line by line, what holds up and what needs you. Then you make the call.</p>
+          <p className="mc-lede">Eleven brain modules for Claude Desktop, each a specialist for one moment when your name is on the line. Point one at your own files and it shows you, line by line, what holds up and what needs you. Then you make the call.</p>
           <div className="mc-actions">
             <a className="mc-buy" href="#kit-catalogue">See all {catalogue.length} <ArrowDown size={16} aria-hidden="true" /></a>
             <Link className="mc-browse" to={modulePath(boardSlug)}>{memberSearch ? "View the board update offer" : "Fact-check my board update · " + modulePrice} <ArrowUpRight size={17} aria-hidden="true" /></Link>

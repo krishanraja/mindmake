@@ -9,13 +9,14 @@ const document = new JSDOM(html).window.document;
 const library = document.querySelector("#kit-catalogue");
 assert(library && document.querySelector(".mc-example .parts-sample") && document.querySelector(".kit-versus") && document.querySelector(".mcs-desk"), "Build the current module catalogue before production QA");
 const { renderWithMetadata } = await import("../../dist-ssr/entry-server.js");
-assert.equal(kits.length, 8);
+assert.equal(kits.length, 11);
 const rows = [...library.querySelectorAll("article.mc-module")];
 const order = kits.map(kit => kit.slug).sort((a, b) => rows.findIndex(row => row.id === a) - rows.findIndex(row => row.id === b));
 assert.deepEqual(rows.map(row => row.querySelector("h3").textContent.trim()).sort(), kits.map(kit => kit.name).sort());
 assert.deepEqual(rows.map(row => row.querySelector("a.mc-row-action").getAttribute("href")), order.map(slug => "/brain-modules/" + slug));
 assert(rows.every(row => row.querySelector("figure.mcs")), "Every brain module shows its worked example without JavaScript");
 assert(rows.every(row => /Add this brain module · \$59/.test(row.querySelector("a.mc-row-action").textContent)));
+assert.equal([...library.querySelectorAll("a.mc-row-action")].filter(link => /Add this brain module · \$59/.test(link.textContent)).length, 11);
 assert(document.querySelector(".mc-hero .mc-browse")?.getAttribute("href") === "/brain-modules/fact-check-board-update");
 assert(document.querySelector(".mc-close").textContent.includes("Full refund within 14 days"));
 for (const route of ["/brain-modules", "/brain-modules/download", ...kits.map(part => `/brain-modules/${part.slug}`)]) {

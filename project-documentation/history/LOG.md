@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-11: docs steward reconciliation
+
+- Re-stamped `NOW.md` to head `223bca29`. The workflow's fold had not run, so the steward folded three closeout notes of 10 December (brain modules page, the offer as spoken, the krish-voice pointer) by hand and removed them; the originals stay in git history under `now-notes/`.
+- Not reconciled: `06_CURRENT_STATE.md` carries a 2026-11-27 stamp and was not re-checked against the 10 December page rebuild; the stamp was left as it is.
+
 ## 2026-12-10: docs steward reconciliation
 
 - Re-stamped `NOW.md` to head `72f3d564`. Folded nine closeout notes of 8 and 9 December (wave 1, M3 the unlisted `/talk` page, M5 the `/ai-brain` offer behind its switch, the wave summary) into `NOW.md` and removed them; the originals stay in git history under `now-notes/`. The workflow's fold had not run, so the steward folded by hand.

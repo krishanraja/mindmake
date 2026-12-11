@@ -1,8 +1,8 @@
 {
   "status": "pass",
-  "parts": 8,
-  "unlistedRoutes": 10,
+  "parts": 11,
+  "unlistedRoutes": 13,
   "legacyDownload": true,
-  "checkedAt": "2026-11-20T13:11:53.283Z",
+  "checkedAt": "2026-12-11T12:33:19.248Z",
   "scope": "built HTML and SSR, not live commerce"
 }

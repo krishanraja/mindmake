@@ -286,6 +286,36 @@ The proof picks one important decision or capability, builds a working first
 version, uses it on real work, and leaves behind something the client keeps
 using. It is not a month of discovery followed by a report.
 
+### The offer, as it is spoken
+
+What a buyer hires is Krish as an embedded AI chief of staff. Settling one call and an immersion session are the ways in; the 30-day Sprint is month one of the role.
+
+Ruling (Krish, 2026-12-09): "3, with 1 included as a hook, with 4 as a hook" (what he sells is the embedded chief of staff; settling one call and immersion sessions are the hooks).
+
+Ruling (Krish, 2026-12-09): "Sprint is month one" (the 30-day Sprint is the first month of the chief of staff role).
+
+Ruling (Krish, 2026-12-10): "it needs to be open ended and idea based, I dont want to hard pitch anyone, the outcome needs to be a mutual 'this could be a really interesting partnership' conversation where trust is built first". The words below were approved the same day ("yes, approved"). Code reads them from `OFFER_SPOKEN` in `src/lib/offer.ts`, and `src/test/one-offer.test.ts` holds the two together.
+
+I work alongside commercial and creative leaders as a kind of AI chief of staff. I look for the ambiguous problem underneath the AI question, usually somewhere in the data, and work on the root cause with you.
+
+The first conversation has no pitch and no deck. Bring whatever is on your mind about AI and your business, however half formed. I'll bring a couple of ideas from what I've seen work in media, sport and creative businesses, and we'll pull on whichever thread is most interesting. If at the end we both think there's something worth doing together, we work out what that looks like. If not, you've hopefully walked away with an idea or two.
+
+What it has turned into before:
+
+A CRO had been refereeing build or partner for two quarters. We worked the logic in one room and it resolved in a day.
+
+A publisher had fourteen AI suppliers on the calendar. We came out with three decisions the board could stand behind.
+
+A head of strategy had AI landed on top of her day job. Eleven of fourteen tools stopped, and the budget stayed.
+
+Some keep me on as their chief of staff, month by month.
+
+If we both want to go on, we usually start with one working session on the thing we found, so you can see how I work on your real problem. If that's useful, we take a first month together, with the session credited, and take one thing all the way into use. After that it's month to month, for as long as it earns its place.
+
+What I won't do: sell you tools, hand you a strategy deck, or loiter.
+
+These words are approved for conversations, notes and emails in Krish's name. They are not yet on any page: a public surface needs its own material review, and the sentence on the credit stays off every page until `RULINGS.sprintCreditPublic` is ruled. No fee appears with them anywhere public.
+
 **The month shape.** One brick, all the way. One capability or one lever taken to
 live use inside 24 to 30 hours, with the read folded into week one. Refusing the
 second brick mid-month is part of the offer.
@@ -311,10 +341,13 @@ rather than receiving a deck that goes stale.
 ### Continuation
 
 The Sprint proves one decision on real work. Continuation is earned by useful results;
-there are no public day-60/90 packages or continuation promises.
+there are no public day-60/90 packages or continuation promises. Since 10 December
+2026 the spoken offer may say that after the first month "it's month to month, for
+as long as it earns its place": the chief of staff role continues by the month, and
+each month still names what it will build (see "The offer, as it is spoken").
 
 Privately, continuation is proposed only against named deliverables discovered in
-month one, never as generic retained time. The duration follows the deliverable;
+month one, never as generic retained time. An ongoing chief of staff month is not generic retained time: it names its deliverables at its start. The duration follows the deliverable;
 the deliverable follows the proof. Continuation earns its place by building the
 next useful thing, never by making the client dependent.
 

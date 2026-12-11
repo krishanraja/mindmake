@@ -202,6 +202,76 @@ export const kits: Kit[] = [
     "asksFor": "company",
     "checks": "each tool in the research against its evidence, capped at what that kind of evidence can prove, and against your own notes.",
     "whoDecided": "what the tools tell you about how this company works, and what to ask them about it."
+  },
+  {
+    "name": "Check a deck is on brand",
+    "slug": "deck-on-brand",
+    "problem": "Where a deck breaks your brand guide and master template, slide by slide, before it goes out.",
+    "strengthens": "Your ability to hold every deck to the brand standards you have set.",
+    "does": [
+      "Each colour, font and rule read from your own brand guide, in its own words.",
+      "Every slide checked against those rules and your master template.",
+      "The slides to fix before you send, and the call on whether it is ready."
+    ],
+    "firstFiveMinutes": [
+      "Open this brain module in Claude Desktop.",
+      "Choose the deck, your brand guide and your master template if you have one.",
+      "Read the result and decide whether to send the deck or fix those slides first."
+    ],
+    "requirements": [
+      "Claude Desktop on Mac or Windows."
+    ],
+    "door": "ai-brain",
+    "status": "ready",
+    "checks": "the colours, fonts, wording, spelling and layouts in your deck against the rules your brand guide states, word for word, and against your master template.",
+    "whoDecided": "whether a slide that breaks the template reads better for this audience, whether a flagged word is right in context, and whether the deck is ready to go."
+  },
+  {
+    "name": "Test a pitch against what I said yes to",
+    "slug": "pitch-fit",
+    "problem": "How this week's pitches score against the ones you have said yes and no to before.",
+    "strengthens": "Your judgement on a busy inbox, built on the verdicts you have already given.",
+    "does": [
+      "Each new pitch scored out of 10 against your own past yeses and noes.",
+      "The things your yeses share, weighed from your own log.",
+      "Your yes rate month by month, so you can see when it drifts."
+    ],
+    "firstFiveMinutes": [
+      "Open this brain module in Claude Desktop.",
+      "Choose your log of past pitches and this week's new ones.",
+      "Read the result and decide which pitches to take forward."
+    ],
+    "requirements": [
+      "Claude Desktop on Mac or Windows.",
+      "A log of about 20 past pitches, each marked yes or no."
+    ],
+    "door": "ai-brain",
+    "status": "ready",
+    "checks": "each new pitch against the parts your past yeses share, weighed on your own log, and your yes rate by month.",
+    "whoDecided": "which pitches to take forward, what your yes should mean, and whether a change in your yes rate is the pitches or your bar."
+  },
+  {
+    "name": "Check my KPI pack is honest",
+    "slug": "kpi-pack-honest",
+    "problem": "Which inputs behind your headline number have stopped moving, gone stale or gone missing.",
+    "strengthens": "Your ability to stand behind the one number the board will remember.",
+    "does": [
+      "Each input behind the headline checked for movement, freshness and gaps.",
+      "The headline worked out again from the inputs that still count, with its band.",
+      "The call on whether to present it as it stands, present the new figure or hold it."
+    ],
+    "firstFiveMinutes": [
+      "Open this brain module in Claude Desktop.",
+      "Choose your KPI tracker export and the page that states the headline.",
+      "Read the result and decide which figure the board should see."
+    ],
+    "requirements": [
+      "Claude Desktop on Mac or Windows."
+    ],
+    "door": "ai-brain",
+    "status": "ready",
+    "checks": "each input behind your headline for readings that never move, are out of date, are missing or jump, and the headline's own arithmetic.",
+    "whoDecided": "whether an input that never moves still belongs in the number, whether to hold the headline for a missing reading, and what the board should hear about the business behind it."
   }
 ];
 

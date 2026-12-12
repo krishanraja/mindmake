@@ -10,6 +10,28 @@ deployment before any deployment or rollback.
 Commercial authority: 00_NORTH_STAR.md and 01_CANON.md. Design: 03_DESIGN_CONTRACT.md.
 Accepted surface and change guards: website-redesign/STATE.md.
 
+## Unlisted Vision Brain and Creative Brain pages
+
+The clean paths `/visionary` and `/creative` are accessible to anyone
+with the link. The rooms link to one another. They keep their indexing and
+referrer restrictions. Neither is linked from the main site. Both contact
+links open the existing private-session email. No data is submitted when
+a visitor changes an example. A fresh load resets the choices.
+
+For a quick check, start at 17:24 in Vision. Allow ten minutes to download
+the interview before the 17:30 train. Six minutes to spare becomes four
+minutes short. In Creative, keep the breath, then change the reason. The
+theatre opening should change from a whisper to a key and applause.
+These are scripted examples. The visitor controls the judgement.
+
+Check the radio's smile and the sculpture's movement with a pointer, then
+enable reduced motion. Keep the ordinary reading position on Back and
+honour a deliberate jump while the illustrations are still loading.
+Run `node scripts/qa/room-anchor-history-check.mjs` against the built
+site or supply the production origin as its argument. The check reads
+the email links without opening a mail client. Physical screen reader
+behaviour and any effect on conversion require separate evidence.
+
 ## Live release
 
 - Public site: https://mindmake.co. Repository krishanraja/mindmake; a merge to

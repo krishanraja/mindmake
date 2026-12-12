@@ -5,6 +5,21 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-12 · Two unlisted Brain examples
+
+Krish approved the two redesigned rooms for production after the local
+study. The final pass restored a stronger pointer response, kept reduced
+motion and tightened the trackside example on short screens. The private
+session still opens email. Changing it to the brief remains a separate
+decision. The homepage, checkout, lead handling and other repositories
+are outside this release.
+
+For rollback, compare the release against the preceding production tree
+at `323d079d4ad3220502bc3f85234206d3d0245ca7`. The production deployment
+record and the PR checks identify the promoted revision. The earlier
+offline review files have different asset paths and are unsuitable for
+direct deployment.
+
 ## 2026-12-10: docs steward reconciliation
 
 - Re-stamped `NOW.md` to head `72f3d564`. Folded nine closeout notes of 8 and 9 December (wave 1, M3 the unlisted `/talk` page, M5 the `/ai-brain` offer behind its switch, the wave summary) into `NOW.md` and removed them; the originals stay in git history under `now-notes/`. The workflow's fold had not run, so the steward folded by hand.

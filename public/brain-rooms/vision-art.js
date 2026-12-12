@@ -1,7 +1,6 @@
 (() => {
   'use strict';
-  const scriptFolder = document.currentScript?.src || document.baseURI;
-  const asset = name => new URL(name, scriptFolder).href;
+  const asset = name => '/brain-rooms/' + name;
   const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const instances = new WeakMap();
@@ -50,7 +49,7 @@
     '  delta.x*=u_aspect;',
     '  float d=length(delta);',
     '  float core=exp(-d*d*750.)*u_energy;',
-    '  float glow=exp(-d*d*87.)*u_energy;',
+    '  float glow=exp(-d*d*59.)*u_energy;',
     '  float after=exp(-pow((d-.125)*15.,2.))*u_energy*.12;',
     '  float front=uv.x*.7+(1.-uv.y)*.30;',
     '  float growing=1.-smoothstep(u_growth-.22,u_growth+.12,front);',
@@ -182,8 +181,8 @@
       if(release && now>=release) {target=0;release=0;}
       const blend=reduced.matches?1:1-Math.exp(-dt/100);
       energy+=(target-energy)*blend;
-      const aimX=reduced.matches?0:((x-.5)*.18*energy + Math.sin(elapsed*.41)*.026);
-      const aimY=reduced.matches?0:((y-.5)*.12*energy + Math.cos(elapsed*.31)*.012);
+      const aimX=reduced.matches?0:((x-.5)*.26*energy + Math.sin(elapsed*.41)*.026);
+      const aimY=reduced.matches?0:((y-.5)*.19*energy + Math.cos(elapsed*.31)*.012);
       turnX+=(aimX-turnX)*blend;turnY+=(aimY-turnY)*blend;
       const aspect=1235/945, box=w/h;
       painter.render({w,h,fw:Math.min(1,aspect/box),fh:Math.min(1,box/aspect),
@@ -199,7 +198,7 @@
         const r=canvas.getBoundingClientRect();
         x=clamp((e.clientX-r.left)/r.width);y=clamp((e.clientY-r.top)/r.height);
       }
-      release=0;target=down?1:.82;queue();
+      release=0;target=down?1.25:1;queue();
     }
     host.addEventListener('pointermove',e=>{if (e.pointerType!=='touch' || down)point(e);},options);
     host.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=true;point(e);},options);
@@ -232,6 +231,21 @@
       }
       if(!painter)painter=makePlate(onCanvas,images[0]);
       if(!painter)return;
+      if (gl && onCanvas===canvas) {
+        // On a mobile GPU reset revert to the illustrated first frame.
+        const poster=()=> {
+          dead=true;
+          cancelAnimationFrame(frame);
+          listeners.abort();
+          sizeObserver.disconnect();
+          inView.disconnect();
+          canvas.style.visibility='hidden';
+          host.style.background='url("'+images[0].src+'") center / contain no-repeat';
+          canvas.dataset.visionReady='poster';
+        };
+        canvas.addEventListener('webglcontextlost',poster,{once:true});
+        if(gl.isContextLost()){poster();return;}
+      }
       canvas.style.backgroundImage='none';
       canvas.dataset.visionReady=gl && canvas===onCanvas?'mesh':'threads';resize();
     }).catch(()=>{ /* The illustrated CSS poster is the immediate, permanent fallback. */ });

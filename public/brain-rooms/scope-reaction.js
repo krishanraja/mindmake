@@ -28,7 +28,32 @@
   document.addEventListener('pointerdown',follow,{passive:true});
   document.addEventListener('pointerup',event=>{ if(event.pointerType!=='mouse')resting=setTimeout(rest,350); },{passive:true});
   document.addEventListener('pointercancel',rest,{passive:true});
-  document.addEventListener('pointerout',event=>{ if(!event.relatedTarget)rest(); },{passive:true});
+  document.addEventListener('pointerout',event=>{ if(event.pointerType==='mouse' && !event.relatedTarget)rest(); },{passive:true});
   window.addEventListener('blur',rest);
   motion.addEventListener('change',rest);
+})();
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('[data-mm-scope]').forEach(face=>{
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.setAttribute('viewBox','0 0 1000 1100');svg.setAttribute('aria-hidden','true');svg.classList.add('mm-bliss');
+svg.innerHTML='<path d="M313 437 Q326 410 339 437 M427 437 Q440 410 453 437"/>';
+face.append(svg);
+const zone=face.closest('.apparatus')||face;
+let timer;
+function rest(){face.removeAttribute('data-smile');clearTimeout(timer)}
+function smile(e){
+ if(calm.matches||!e.isPrimary)return;
+ const r=zone.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+ face.style.setProperty('--lean',((x-.5)*5).toFixed(2)+'deg');
+ face.setAttribute('data-smile','');clearTimeout(timer);
+ timer=setTimeout(rest,e.pointerType==='touch'?850:1200);
+}
+zone.addEventListener('pointermove',smile,{passive:true});
+zone.addEventListener('pointerdown',smile,{passive:true});
+zone.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')rest()});
+zone.addEventListener('pointercancel',rest);
+calm.addEventListener('change',rest);
+window.addEventListener('blur',rest);
+});
 })();

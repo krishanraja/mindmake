@@ -1,109 +1,431 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#07060c"><link rel="icon" href="/favicon.svg">
-  <title>Vision Brain · mind/make</title>
-  <meta name="description" content="Explore how a private AI Brain built with Krish connects your long-term vision with what is changing in the world."><link rel="canonical" href="https://mindmake.co/visionary">
-  <link rel="stylesheet" href="/brain-rooms/house.css"><link rel="stylesheet" href="/brain-rooms/vision-room.css">
-  <script defer src="/brain-rooms/closing.js"></script><script defer src="/brain-rooms/vision-art.js"></script><script defer src="/brain-rooms/vision-room.js"></script>
-  <link rel="stylesheet" href="/brain-rooms/closing.css">
-  <link rel="stylesheet" href="/brain-rooms/mobile-sheet.css">
-  <link rel="stylesheet" href="/brain-rooms/room-sheets.css">
-  <script defer src="/brain-rooms/room-sheets.js"></script>
-  <script defer src="/brain-rooms/mobile-sheet.js"></script>
-</head>
-<body class="room-vision">
-<header data-house="vision"><a class="house-brand" href="/" aria-label="mind/make home"><img src="/brain-rooms/wordmark.svg" alt="mind/make"></a><nav class="house-actions" aria-label="Explore mind/make"><a class="house-switch" href="/creative">Creative</a><a class="house-book" href="#next">Tell me more</a></nav></header>
-<main data-mm-mobile-sheet data-mm-sheet-init="peek">
-  <section class="v-hero mm-ms-stage" aria-labelledby="v-title">
-    <div class="v-frame">
-      <h1 id="v-title"><span>Vision</span> <span>Brain</span></h1>
-      <p class="v-lede">An AI Brain that remembers what matters to you <strong>and notices what could change your next move.</strong></p>
-      <div class="v-organism"><canvas data-vision-art role="img" aria-label="A single luminous Brain whose folds brighten at the point of touch."></canvas></div>
-      <a class="v-enter" href="#possibility"><i aria-hidden="true"></i> Scroll <span aria-hidden="true">↓</span></a>
-    </div>
-  </section>
-
-  <div id="vision-artwork" class="mm-ms-spacer" aria-hidden="true"></div>
-  <div id="vision-story" class="mm-ms-paper room-sheet-paper"><div class="mm-ms-grip" aria-hidden="true"></div>
-  <div class="v-sheet-opening"></div>
-  <section class="v-story" id="possibility" aria-labelledby="v-story-title">
-    <div class="v-intro">
-      <h2 id="v-story-title">What you see.<br><em>What’s changing.</em></h2>
-      <p>Your Brain can connect a conviction you’ve held for years with something you only learned today.</p>
-    </div>
-    <figure class="v-window">
-      <div class="v-shard">
-        <div class="v-light-table">
-          <div class="v-plate v-inside">
-            <span class="v-mark" aria-hidden="true"></span>
-            <h3>Your conviction</h3><p>A direction you believe is worth taking.</p>
-          </div>
-          <div class="v-plate v-outside">
-            <span class="v-mark" aria-hidden="true"></span>
-            <h3>Outside signals</h3>
-            <ul><li>What people are choosing</li><li>What’s newly possible</li><li>What it now costs</li></ul>
-          </div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c0c16"><link rel="canonical" href="https://mindmake.co/visionary">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Vision Brain · mind/make</title>
+<link rel="icon" href="/favicon.svg">
+<style>@font-face{font-family:"National Park";src:url(/brain-rooms/national-park.ttf) format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/brain-rooms/newsreader.woff2) format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#0c0c16}
+body,h1,h2,h3,p,figure{margin:0}
+body{font:400 1.125rem/1.45 'National Park',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html:has(.day:first-child),html:has(.day:target),html:has(.day :target){background:#e5dcc7}
+a,button,input,summary{touch-action:manipulation}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+.mm-room:focus,.try:focus,.meeting:focus{outline:none}
+.mm-room {background:var(--ground);color:var(--letters);--gap:clamp(18px,5.4vw,96px);--cap:1310px}
+.mm-room[hidden]{display:none!important}
+.dusk{--ground:#0c0c16;--letters:#f5f4ff;--accent:#a0f4df;--faint:#c8c8da;--line:#393847;--act:#9cf0da;--btn:#101a1d;--tint:#b4a2ff;--back:#1c192e;--line-art:#7569a1}
+.day{--ground:#e5dcc7;--letters:#231e19;--accent:#943118;--faint:#40372e;--line:#b8ab91;--act:#27251f;--btn:#fffaf0;--tint:#a2341b;--back:#d1c5aa;--line-art:#8f613d}
+.wrap{width:min(calc(100% - var(--gap) * 2),var(--cap));margin-inline:auto}
+.bar,.foot,.bar nav,.bar a,.foot a,.door,.mast{display:flex;align-items:center}
+.bar,.foot{justify-content:space-between;gap:12px}
+.bar{height:clamp(72px,6.15vw,94px);border-bottom:1px solid var(--line)}
+.bar nav{gap:clamp(24px,3vw,50px)}
+.bar a,.foot a{min-height:44px;font-size:1rem;font-weight:520;text-decoration:none;line-height:1.25}
+.bar .partner{color:var(--faint)}
+.brand svg{width:clamp(109px,9.7vw,153px);height:auto;display:block}
+.bar .write,.foot .other{gap:8px}
+.bar .write{position:relative}
+.direction{width:1.2em;height:1.2em;flex:none;transition:transform .22s}
+.out{transform:rotate(-45deg)}
+.down{transform:rotate(90deg)}
+.opening{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:clamp(570px,47vw,718px);padding-block:clamp(55px,5.55vw,84px);isolation:isolate}
+.hero-speech{z-index:2}
+.mast{gap:12px;font-weight:570;font-size:clamp(17px,1.42vw,21px);letter-spacing:-.012em}
+.wave{height:1.24em;display:flex;align-items:center;gap:2px;color:var(--accent)}
+.wave i{height:26%;width:2px;background:currentColor}
+.wave i:nth-child(2){height:52%}
+.wave i:nth-child(3){height:93%}
+.wave i:nth-child(4){height:56%}
+.wave i:nth-child(5){height:75%}
+.wave i:nth-child(6){height:39%}
+.day .wave{transform:scaleX(-1)}
+.opening h1,.meeting h2{font-weight:470;letter-spacing:-.058em;line-height:.99}
+.opening h1{margin:.225em 0 .29em -.043em;font-size:clamp(67px,7.6vw,112px)}
+.opening h1 em,.meeting h2 em{display:block;color:var(--accent);font:italic 440 1.016em/.98 Newsreader,Georgia,serif;letter-spacing:-.054em;margin-top:.065em}
+.deck,.personal p{color:var(--faint);font-size:clamp(19px,1.58vw,24px);line-height:1.39;max-width:34ch;text-wrap:pretty;letter-spacing:-.012em}
+.door{gap:26px;width:fit-content;max-width:100%;justify-content:space-between;margin-top:clamp(27px,2.4vw,38px);padding:16px 22px;font-weight:590;line-height:1.25;min-height:54px;text-decoration:none;letter-spacing:-.01em;background:var(--act);color:var(--btn);border-radius:3px;font-size:clamp(17px,1.3vw,20px);transition:background .2s,color .2s}
+.door:focus-visible{outline-color:var(--letters)}
+.apparatus{height:min(43vw,640px);width:min(43vw,640px);position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;isolation:isolate}
+.dial{width:100%;position:absolute;inset:0;color:var(--line-art);z-index:-2}
+.rim{color:var(--accent);transform:rotate(38deg);transform-origin:center;transition:transform 1.3s cubic-bezier(.2,.78,.2,1)}
+.day .rim{transform:rotate(-36deg)}
+.apparatus:before{content:"";position:absolute;inset:8.15%;border-radius:50%;z-index:-3}
+.dusk .apparatus:before{background:radial-gradient(closest-side,#423853 0%,#242238 64%,#171626 97%)}
+.day .apparatus:before{background:#d3c6ab}
+.specimen{width:85%;position:relative;filter:drop-shadow(0 16px 24px #07021999)}
+.specimen canvas{display:block;width:100%;height:auto;aspect-ratio:1235/945;background:no-repeat center/contain;touch-action:pan-y}
+.portrait{width:71%;position:absolute!important;bottom:8%;clip-path:ellipse(58.6% 53.3% at 50% 46.5%)}
+.try{position:relative;padding-inline:var(--gap);scroll-margin-top:14px}
+.insert{max-width:1140px;margin:auto;background:#f8f6ef;color:#211e1a;position:relative;box-shadow:0 24px 70px -22px #0d071633}
+.insert::before,.insert::after{content:"";position:absolute;left:0;right:0;height:4px;pointer-events:none;z-index:1;background:linear-gradient(135deg,var(--ground) 2.825px,transparent 0) 0 0/8px 4px repeat-x,linear-gradient(-135deg,var(--ground) 2.825px,transparent 0) 0 0/8px 4px repeat-x}
+.insert::before{top:-.1px}
+.insert::after{bottom:-.1px;transform:rotate(180deg)}
+.meeting{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start;padding-block:clamp(76px,8.8vw,138px)}
+.meeting h2{font-size:clamp(52px,5.15vw,84px);line-height:1.03;text-wrap:balance;max-width:13ch}
+.personal p{max-width:39ch}
+.personal strong{color:var(--letters);font-weight:630}
+.foot{border-top:1px solid var(--line);padding-block:24px calc(26px + env(safe-area-inset-bottom))}
+.foot .brand svg{width:104px}
+@media (hover:hover){
+.bar nav a:hover,.other:hover{color:var(--accent)}
+.write:hover .out,.door:hover .out{transform:translate(2px,-2px) rotate(-45deg)}
+.other:hover .forward{transform:translateX(3px)}
+.door:hover .down{transform:translateY(3px) rotate(90deg)}
+.door:hover{background:var(--letters);color:var(--ground)}
+.day .door:hover{background:var(--accent);color:white}
+.apparatus:hover .rim{transform:rotate(135deg)}
+.day .apparatus:hover .rim{transform:rotate(35deg)}
+}
+@media(max-width:960px) and (min-width:741px){
+.opening{grid-template-columns:1.11fr 1fr;min-height:500px}
+.opening h1{font-size:7.95vw}
+.deck{font-size:18px}
+.meeting{gap:4%}
+.personal .door{font-size:16px;gap:10px;padding-inline:16px}
+}
+@media(max-width:740px){
+.mm-room{--gap:clamp(19px,6.1vw,36px)}
+.bar{height:65px}
+.bar nav{gap:19px}
+.brand svg,.foot .brand svg{width:99px}
+.bar a,.foot a{font-size:14px}
+.bar .write{gap:4px}
+.opening{display:flex;flex-direction:column;gap:18px;align-items:stretch;min-height:0;padding:21px 0 44px}
+.apparatus{position:relative;width:clamp(224px,min(72vw,35svh),354px);height:auto;aspect-ratio:1;top:auto;align-self:center;transform:none;order:-1}
+.hero-speech{max-width:490px;margin-inline:auto;width:100%}
+.mast{font-size:16px;gap:10px}
+.opening h1{font-size:clamp(54px,14.45vw,82px);margin-block:.2em .25em}
+.deck,.personal p{font-size:clamp(17px,4.73vw,21px);line-height:1.37;max-width:none}
+.door{width:100%;margin-top:22px;padding:15px 17px;min-height:53px;gap:10px;font-size:17px}
+.try{padding-inline:max(12px,3.6vw)}
+.meeting{display:block;max-width:490px;padding-block:56px}
+.meeting h2{font-size:clamp(43px,10.8vw,62px);max-width:none;text-wrap:pretty}
+.personal p{margin-top:21px}
+.foot{padding-block:14px 20px}
+}
+@media (max-width:370px){
+.mm-room{--gap:16px}
+.bar{height:58px}
+.bar nav{gap:12px}
+.bar a{font-size:13px}
+.brand svg{width:83px}
+.apparatus{width:61vw}
+.opening{padding-top:16px;gap:12px;padding-bottom:30px}
+.opening h1{font-size:14.7vw}
+.deck,.personal p{font-size:16.75px}
+.door{font-size:16px;padding-inline:14px}
+.personal .door{font-size:15px;padding-inline:11px}
+}
+@media(max-height:660px) and (min-width:741px){
+.opening{min-height:0;padding-block:42px}
+.opening h1{font-size:min(7.3vw,84px)}
+.deck{font-size:19px}
+.apparatus{width:min(41vw,480px);height:auto;aspect-ratio:1}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){
+.door{outline:2px solid ButtonText}
+}
+@media(max-width:740px){
+ .opening h1{font-size:clamp(54px,15.55vw,82px)}
+ .meeting h2{font-size:clamp(46px,12.7vw,65px)}
+}
+@media(max-width:370px){.opening h1{font-size:15.3vw}}
+@media(max-width:740px) and (max-height:710px){
+ .apparatus{width:min(54vw,30svh)}
+ .opening{gap:13px;padding-top:15px}
+ .deck{font-size:clamp(16.5px,4.5vw,19px)}
+ .opening .door{margin-top:16px}
+}
+@media(max-width:740px) and (max-height:485px) and (min-aspect-ratio:4/3){
+ .mm-room{--gap:4vw}
+ .bar{height:52px}
+ .opening{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:10px;padding-block:22px;min-height:0}
+ .hero-speech{margin:0;grid-area:1/1}
+ .apparatus{grid-area:1/2;width:min(36vw,232px);justify-self:end}
+ .opening h1{font-size:7.55vw;margin-top:.2em}
+ .deck{font-size:16px;line-height:1.3}
+ .opening .door{font-size:16px;padding:12px 14px;min-height:46px;width:fit-content;gap:16px}
+ .mast{font-size:15px}
+}
+@media (max-height:470px) and (min-width:741px){
+ .bar{height:58px}
+ .opening{padding-block:23px}
+ .opening h1{font-size:clamp(50px,6vw,65px);margin-block:.15em .2em}
+ .opening .door{min-height:46px;margin-top:18px;padding:11px 18px}
+ .apparatus{width:min(38vw,320px);right:3vw}
+ .deck{font-size:17px;line-height:1.3;max-width:38ch}
+}
+.personal p + p{margin-top:1em}
+.mm-room[data-tuned] .rim{transform:rotate(var(--needle))}
+@media (max-width:370px) and (max-height:590px){
+ .apparatus{width:min(50vw,28svh)}
+}
+@media print {
+ .mm-room{display:block!important;break-before:page}
+ .mm-room:first-child{break-before:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .opening,.try,.meeting{break-inside:avoid}
+}
+.mm-scope{transform-origin:50% 83%;transition:transform .48s cubic-bezier(.2,.75,.28,1)}
+.mm-scope[data-smile]{transform:rotate(var(--lean,0deg)) translateY(-.65%)}
+.mm-scope[data-smile] .mm-scope-pupils{display:block}
+.mm-scope[data-smile] .mm-scope-pupils:before,.mm-scope[data-smile] .mm-scope-pupils:after{background:radial-gradient(ellipse,#282b22 57%,transparent 71%);width:5.9%;height:6.3%}
+.mm-bliss{display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mm-scope[data-smile] .mm-bliss{display:block}
+.mm-bliss path{fill:none;stroke:#ffde91;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 5px #ffbb43)}
+@media(prefers-reduced-motion:reduce){.mm-scope[data-smile]{transform:none}.mm-bliss{display:none!important}}
+.specimen{transition:transform .32s ease-out,filter .35s ease}
+.specimen.tracking{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.045);filter:drop-shadow(0 8px 28px #70ffe24f) brightness(1.12)}
+@media(prefers-reduced-motion:reduce){.specimen.tracking{transform:none;filter:none}}
+.specimen canvas{background-image:url(/brain-rooms/vision-brain.webp)}</style></head>
+<body><div class="mm-room dusk" id="visionary" tabindex="-1" data-kind="visionary">
+    <header class="bar wrap">
+    <a class="brand" aria-label="mind/make home" href="/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="138.152 182.18 648.043 109.156" role="img" aria-label="Mindmake" focusable="false"><g fill="currentColor" fill-rule="evenodd"><path d="M171.058 266.164L190.902 195.023L203.746 195.023L203.746 289.039L191.886 289.039L191.886 222.46L175.292 289.039L167.214 289.039L150.183 222.835L150.183 289.039L138.152 289.039L138.152 195.023L151.058 195.023Z"/><path d="M239.425 195.023L251.957 195.023L251.957 289.039L239.425 289.039Z"/><path d="M287.636 195.023L300.48 195.023L318.589 262.585L318.589 195.242L329.917 195.085L329.917 289.039L317.074 289.039L299.558 223.226L299.558 289.039L287.636 289.039Z"/><path d="M365.335 195.023L388.164 195.023C401.132 195.066 407.617 201.375 407.617 213.945L407.617 270.164C407.617 282.707 400.765 288.996 387.07 289.039L365.335 289.039ZM377.867 205.867L377.867 278.242L386.539 278.242C392.246 278.242 395.101 275.55 395.101 270.164L395.101 213.945C395.101 208.562 392.246 205.867 386.539 205.867Z"/><path d="M469.32 182.179L448.023 289.039L438.148 289.039L459.46 182.179Z"/><path d="M533.847 266.164L553.691 195.023L566.535 195.023L566.535 289.039L554.675 289.039L554.675 222.46L538.082 289.039L530.003 289.039L512.972 222.835L512.972 289.039L500.941 289.039L500.941 195.023L513.847 195.023Z"/><path d="M642.824 256.351L647.808 289.039L635.074 289.039L631.98 268.492L612.839 268.492L609.699 289.039L597.074 289.039L601.949 256.46L612.949 195.023L631.871 195.023ZM630.355 257.585L622.386 204.46L614.417 257.585Z"/><path d="M702.906 242.039L724 289.039L710.656 289.039L690.875 245.007L690.875 289.039L678.343 289.039L678.343 195.023L690.875 195.023L690.875 239.273L710.656 195.023L724 195.023Z"/><path d="M760.367 248.79L760.367 271.212C760.367 275.524 762.359 277.681 766.351 277.681C770.382 277.681 772.398 275.524 772.398 271.212L772.398 258.337L786.195 258.337L786.195 271.212C786.195 284.599 779.578 291.305 766.351 291.336C753.164 291.336 746.57 284.63 746.57 271.212L746.57 212.728C746.57 199.345 753.164 192.649 766.351 192.649C779.578 192.649 786.195 199.345 786.195 212.728L786.195 248.79ZM760.367 235.134L772.398 235.134L772.398 212.728C772.398 208.439 770.402 206.274 766.414 206.243L766.304 206.243C762.343 206.243 760.367 208.407 760.367 212.728Z"/></g></svg>
+</a>
+    <nav aria-label="Explore mind/make"><a class="partner" href="/creative">Creative Brain</a>
+    <a class="write" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session">Email Krish <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="direction out"><path d="M3 12H21 M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="1.65"/></svg></a></nav>
+    </header>
+    <main>
+    <section class="opening wrap" id="vision-artwork" aria-labelledby="visionary-heading">
+        <div class="hero-speech">
+        <div class="mast"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Vision Brain</div>
+        <h1 id="visionary-heading">Worth a <em>second look?</em></h1>
+        <p class="deck">A pitch you loved finally fits the budget. Your AI brain remembers what else you wanted to check before saying yes.</p>
+        <a class="door" href="#possibility">Try the trackside interview<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="direction down"><path d="M3 12H21 M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="1.65"/></svg></a>
         </div>
-        <figcaption>A change in cost can put a direction you’d set aside <em>back within reach.</em></figcaption>
+        <div class="apparatus" aria-hidden="true"><svg class="dial" aria-hidden="true" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+    <circle cx="300" cy="300" r="289" opacity=".3"/><g stroke-width="1.3"><path transform="rotate(0 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(3 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(6 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(9 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(12 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(15 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(18 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(21 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(24 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(27 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(30 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(33 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(36 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(39 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(42 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(45 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(48 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(51 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(54 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(57 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(60 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(63 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(66 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(69 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(72 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(75 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(78 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(81 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(84 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(87 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(90 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(93 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(96 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(99 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(102 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(105 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(108 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(111 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(114 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(117 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(120 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(123 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(126 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(129 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(132 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(135 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(138 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(141 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(144 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(147 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(150 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(153 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(156 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(159 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(162 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(165 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(168 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(171 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(174 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(177 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(180 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(183 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(186 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(189 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(192 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(195 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(198 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(201 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(204 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(207 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(210 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(213 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(216 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(219 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(222 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(225 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(228 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(231 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(234 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(237 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(240 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(243 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(246 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(249 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(252 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(255 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(258 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(261 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(264 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(267 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(270 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(273 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(276 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(279 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(282 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(285 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(288 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(291 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(294 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(297 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(300 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(303 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(306 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(309 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(312 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(315 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(318 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(321 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(324 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(327 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(330 300 300)" d="M300 22v16" opacity="0.9"/><path transform="rotate(333 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(336 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(339 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(342 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(345 300 300)" d="M300 22v9" opacity="0.48"/><path transform="rotate(348 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(351 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(354 300 300)" d="M300 22v4" opacity="0.48"/><path transform="rotate(357 300 300)" d="M300 22v4" opacity="0.48"/></g>
+    <circle cx="300" cy="300" r="251" opacity=".42"/>
+    <path d="M1 300h57m484 0h57M300 1v57m0 484v57" opacity=".8"/>
+    <g class="rim"><circle cx="300" cy="11" r="5" fill="currentColor" stroke="none"/><path d="M167 43a289 289 0 0 1 133-32" stroke-width="2.5"/></g>
+    </svg><div class="specimen"><canvas width="1235" height="945" data-vision-art></canvas></div></div>
+    </section>
+    <section class="try" id="possibility" aria-label="Worked example" tabindex="-1">
+      <div class="insert"><!-- Vision Brain. The radio time sets the minute hand. The ten-minute rule moves the deadline and the first tick of the arc together. -->
+<style>
+    #vb-scene{--vb-stock:#f8f6ef;--vb-ink:#191720;--vb-violet:#5437a3;--vb-dim:#514f57;--vb-rule:#b6b2b4;--vb-type:ui-monospace,"Courier New",monospace;--vb-sans:"National Park",system-ui,sans-serif;max-width:1140px;margin-inline:auto;background:var(--vb-stock);color:var(--vb-ink);font:400 18px/1.43 var(--vb-sans);text-align:left;letter-spacing:normal;color-scheme:light;container:vb-proof / inline-size;overflow-wrap:anywhere;--vb-bound:90deg;--vb-ready:180deg;--vb-hour:165deg;--vb-early:0;--vb-late:0}
+    #vb-scene *,#vb-scene *::before,#vb-scene *::after{box-sizing:border-box}
+    #vb-scene :is(h2,p,fieldset,blockquote,legend){margin:0;padding:0;border:0;max-width:none;color:inherit;letter-spacing:normal;background:none}
+    #vb-scene .vb-spread{display:grid;grid-template-columns:47% 53%}
+    #vb-scene .vb-story,#vb-scene .vb-proof{min-width:0;padding:clamp(24px,3.65vw,58px);display:flex;flex-direction:column;justify-content:center}
+    #vb-scene .vb-story{gap:clamp(16px,1.5vw,25px)}
+    #vb-scene #vb-heading{font:400 clamp(2.55rem,4.55vw,3.815rem)/1.02 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+    #vb-scene #vb-heading em{color:var(--vb-violet);font:italic 400 1em/1.02 Newsreader,Georgia,serif;letter-spacing:inherit}
+    #vb-scene .vb-story p{font:400 clamp(1.0625rem,1.53vw,1.25rem)/1.44 var(--vb-sans);text-wrap:pretty}
+    #vb-scene .vb-story b{font-weight:650}
+    #vb-scene .vb-story .vb-note{font:500 .79rem/1.4 var(--vb-type);letter-spacing:.065em;text-transform:uppercase;color:var(--vb-violet)}
+    #vb-scene .vb-proof{border-left:1px solid var(--vb-rule)}
+    #vb-scene .vb-stub{display:flex;align-items:center;gap:9%;padding-bottom:17px;border-bottom:1px dashed var(--vb-rule)}
+    #vb-scene .vb-watch{display:block;width:39%;max-width:174px;flex:none;color:var(--vb-ink);height:auto;overflow:visible}
+    #vb-scene .vb-departure{font:400 clamp(10px,1.14cqi,13px)/1.3 var(--vb-type);letter-spacing:.054em;text-transform:uppercase;color:var(--vb-dim)}
+    #vb-scene .vb-departure strong{display:block;margin-block:.05em .16em;font:450 clamp(39px,5.9cqi,70px)/1.1 var(--vb-sans);font-variant-numeric:tabular-nums;letter-spacing:-.055em;color:var(--vb-ink)}
+    #vb-scene .vb-departure .vb-tag{display:flex;align-items:center;gap:.45em;color:var(--vb-violet);letter-spacing:.02em}
+    #vb-scene .vb-tag:before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:100%;background:currentColor}
+    #vb-scene fieldset{min-width:0;width:100%;padding-top:15px}
+    #vb-scene legend{float:left;width:100%;font:550 clamp(17px,1.79cqi,21px)/1.28 var(--vb-sans);margin:0 0 11px;text-wrap:balance}
+    #vb-scene .vb-choices{display:grid;clear:both;grid-template-columns:1.17fr 1fr 1fr;gap:6px}
+    #vb-scene label{display:block;position:relative;min-width:0;cursor:pointer;user-select:none}
+    #vb-scene input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;opacity:0;z-index:1}
+    #vb-scene label.vb-time span{display:flex;justify-content:center;align-items:center;gap:7px;min-height:46px;background:var(--vb-stock);color:var(--vb-ink);border:1px solid #77737a;font:500 clamp(14px,1.46cqi,17px)/1.2 var(--vb-sans);transition:background-color .18s,color .18s;letter-spacing:normal}
+    #vb-scene input[type=radio]:checked+span{color:white;background:var(--vb-violet);border-color:var(--vb-violet)}
+    #vb-scene input[type=radio]:checked+span::before{content:"";display:inline-block;width:.58em;height:.32em;border-bottom:2px solid;border-left:2px solid;transform:translateY(-.06em) rotate(-45deg)}
+    #vb-scene input:focus-visible+span{outline:3px solid var(--vb-violet);outline-offset:3px}
+    @media(hover:hover){#vb-scene input[type=radio]:not(:checked):hover+span{background:#e8e3f4;color:var(--vb-violet);border-color:var(--vb-violet)}}
+    #vb-scene .vb-policy{display:block;margin-top:4px}
+    #vb-scene .vb-policy>span{min-height:51px;display:flex;align-items:center;gap:.7em;font:500 clamp(15px,1.54cqi,18px)/1.3 var(--vb-sans);padding-block:6px}
+    #vb-scene .vb-switch{flex:0 0 auto;display:flex;width:44px;height:25px;border:1px solid #66646b;border-radius:20px;align-items:center;padding:3px}
+    #vb-scene .vb-switch::before{content:"";display:block;width:17px;height:17px;border-radius:100%;border:1px solid currentColor;background:currentColor;transition:transform .19s}
+    #vb-scene #vb-buffer:checked+span .vb-switch{background:var(--vb-violet);border-color:var(--vb-violet);color:white}
+    #vb-scene #vb-buffer:checked+span .vb-switch::before{transform:translateX(19px)}
+    #vb-scene .vb-replies{display:grid;padding-top:14px;border-top:1px solid var(--vb-rule)}
+    #vb-scene .vb-replies .vb-branch{grid-area:1/1;display:grid}
+    #vb-scene .vb-replies p{font:400 clamp(16px,1.6cqi,19px)/1.4 var(--vb-sans);grid-area:1/1;display:grid;visibility:hidden;text-wrap:pretty}
+    #vb-scene .vb-replies p span{grid-area:1/1}
+    #vb-scene .vb-replies strong{display:block;font:italic 400 clamp(26px,2.8cqi,33px)/1.12 Newsreader,Georgia,serif;letter-spacing:-.035em;color:var(--vb-violet);margin-bottom:4px}
+    /* One response is visible. All six share a grid cell so the controls never jump. */
+    #vb-scene:has([value=waiting]:checked) #vb-waiting-reply,
+    #vb-scene:has([value=early]:checked) #vb-early-reply,
+    #vb-scene:has([value=late]:checked) #vb-late-reply{visibility:visible}
+    #vb-scene:has(#vb-buffer:checked) .vb-normal,
+    #vb-scene:not(:has(#vb-buffer:checked)) .vb-strict{visibility:hidden}
+    #vb-scene .vb-strict-clock{display:none}
+    #vb-scene:has(#vb-buffer:checked) .vb-strict-clock{display:inline}
+    #vb-scene:has(#vb-buffer:checked) .vb-normal-clock{display:none}
+    #vb-scene .vb-hand,#vb-scene .vb-pointer{transform-origin:110px 110px;transition:transform .56s cubic-bezier(.21,.85,.28,1.1)}
+    #vb-scene .vb-hand{transform:rotate(var(--vb-ready))}
+    #vb-scene .vb-pointer{transform:rotate(var(--vb-hour))}
+    #vb-scene:has(#vb-buffer:checked){--vb-bound:30deg}
+    #vb-scene:has(#vb-buffer:checked):has([value=waiting]:checked){--vb-ready:120deg;--vb-hour:160deg}
+    #vb-scene:has([value=early]:checked){--vb-ready:144deg;--vb-hour:162deg;--vb-early:10}
+    #vb-scene:has([value=late]:checked){--vb-ready:204deg;--vb-hour:167deg;--vb-late:6.6666667}
+    #vb-scene:has(#vb-buffer:checked):has([value=early]:checked){--vb-early:0;--vb-late:6.6666667}
+    #vb-scene:has(#vb-buffer:checked):has([value=late]:checked){--vb-late:23.3333333}
+    #vb-scene .vb-delta{transform-origin:110px 110px;transform:rotate(var(--vb-bound));transition:transform .55s cubic-bezier(.21,.85,.28,1.1)}
+    #vb-scene .vb-arc{transition:stroke-dasharray .55s cubic-bezier(.21,.85,.28,1.1)}
+    #vb-scene .vb-ahead{stroke-dasharray:var(--vb-early) 100}
+    #vb-scene .vb-behind{stroke-dasharray:var(--vb-late) 100}
+    @container vb-proof (max-width:700px){
+      #vb-scene .vb-spread{grid-template-columns:1fr}
+      #vb-scene .vb-story,#vb-scene .vb-proof{padding:clamp(17px,5.5vw,35px);border:0}
+      #vb-scene .vb-story{padding-bottom:0;gap:15px}
+      #vb-scene #vb-heading{font-size:clamp(2rem,8.4vw,3.4rem)}
+      #vb-scene .vb-story p{font-size:clamp(1rem,3.94vw,1.25rem)}
+      #vb-scene .vb-stub{gap:8%;justify-content:center;padding:10px 0;border-top:1px solid var(--vb-rule)}
+      #vb-scene .vb-watch{max-width:138px}
+      #vb-scene .vb-departure{font-size:clamp(10px,3.06cqi,13px)}
+      #vb-scene .vb-departure strong{font-size:clamp(36px,11.6cqi,56px)}
+      #vb-scene .vb-replies{padding-top:13px}
+      #vb-scene label.vb-time span{font-size:clamp(13px,4cqi,17px);gap:5px}
+    }
+    @container vb-proof (max-width:325px){
+      #vb-scene .vb-choices{gap:4px;grid-template-columns:1.36fr 1fr 1fr}
+      #vb-scene .vb-stub{gap:5%}
+      #vb-scene label.vb-time span{font-size:13px}
+      #vb-scene .vb-story .vb-note{font-size:.69rem}
+    }
+    @media(prefers-reduced-motion:reduce){#vb-scene *,#vb-scene *::before{transition:none!important}}
+    @media(forced-colors:active){#vb-scene input:checked+span{outline:2px solid Highlight;outline-offset:-3px}#vb-scene .vb-watch{forced-color-adjust:none;background:#f8f6ef}}
+    @supports not selector(:has(*)){
+      #vb-scene fieldset,#vb-scene .vb-policy,#vb-scene .vb-strict{display:none}
+      #vb-scene .vb-replies .vb-branch{grid-area:auto}
+      #vb-scene .vb-replies p{grid-area:auto;visibility:visible;margin-top:1em}
+    }
+    /* Keep the decision and its consequence together on short screens.
+       Leave the controls in document order. Neither focus nor scroll is scripted. */
+    @media (min-width:360px) and (max-width:460px) and (min-height:640px) and (max-height:760px),
+           (min-width:786px) and (max-width:1024px) and (max-height:470px) {
+      #vb-scene .vb-story,#vb-scene .vb-proof{padding:14px}
+      #vb-scene .vb-story{gap:8px}
+      #vb-scene .vb-story p:not(.vb-note){line-height:1.35}
+      #vb-scene .vb-stub{justify-content:center;gap:6%;padding:5px 0}
+      #vb-scene .vb-watch{width:60px}
+      #vb-scene .vb-departure{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:.86em;font-size:11px}
+      #vb-scene .vb-departure strong{grid-area:1/2/3/3;font-size:32px;margin:0}
+      #vb-scene fieldset{padding-top:9px}
+      #vb-scene legend{margin-bottom:7px}
+      #vb-scene .vb-replies{padding-top:9px}
+    }
+    @media (min-width:360px) and (max-width:460px) and (min-height:640px) and (max-height:760px) {
+      #vb-scene .vb-story{padding-bottom:0}
+    }
+    @media (min-width:786px) and (max-width:1024px) and (max-height:470px) {
+      #vb-scene .vb-proof{justify-content:flex-start}
+      #vb-scene #vb-heading{font-size:2rem}
+      #vb-scene .vb-story p:not(.vb-note){font-size:1rem}
+    }
+</style>
+<section id="vb-scene" aria-labelledby="vb-heading">
+  <div class="vb-spread">
+    <div class="vb-story">
+      <p class="vb-note">An example &nbsp; / &nbsp; Trackside</p>
+      <h2 id="vb-heading">Can fans download <em>it by 5.30?</em></h2>
+      <p>You run the local sports desk. Fans want the winner’s interview for the train home. They lose signal as it pulls away.</p>
+      <p>Last season the edit cost too much. <b>Today’s quote fits the budget.</b> Your AI brain finds your note on the pitch.</p>
+      <p>“Our reporter checks the result before we publish.”</p>
+    </div>
+    <div class="vb-proof">
+      <div class="vb-stub">
+        <svg aria-hidden="true" class="vb-watch" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <defs>
+            <g id="vb-minute-engraving" stroke="currentColor">
+              <path d="M110 14V28" stroke-width="2.6"/>
+              <path d="M110 15V21" transform="rotate(6 110 110)"/>
+              <path d="M110 15V21" transform="rotate(12 110 110)"/>
+              <path d="M110 15V21" transform="rotate(18 110 110)"/>
+              <path d="M110 15V21" transform="rotate(24 110 110)"/>
+            </g>
+          </defs>
+          <circle cx="110" cy="110" r="107" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="110" cy="110" r="102" stroke="currentColor" stroke-width="4"/>
+          <circle cx="110" cy="110" r="98" stroke="currentColor" stroke-width=".55"/>
+          <circle cx="110" cy="110" r="81" stroke="currentColor" stroke-width=".6"/>
+          <g>
+            <use href="#vb-minute-engraving"/>
+            <use href="#vb-minute-engraving" transform="rotate(30 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(60 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(90 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(120 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(150 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(180 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(210 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(240 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(270 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(300 110 110)"/>
+            <use href="#vb-minute-engraving" transform="rotate(330 110 110)"/>
+          </g>
+          <g font-family="Georgia,serif" font-size="24" fill="currentColor" text-anchor="middle">
+            <text x="110" y="54">12</text><text x="176" y="117">3</text>
+            <text x="110" y="183">6</text><text x="44" y="117">9</text>
+          </g>
+          <g class="vb-delta" stroke="#5437a3" stroke-width="9">
+            <circle class="vb-arc vb-ahead" cx="110" cy="110" r="88" pathLength="100" transform="translate(0 220) scale(1 -1)"/>
+            <circle class="vb-arc vb-behind" cx="110" cy="110" r="88" pathLength="100"/>
+            <path d="M215 103l-11 7 11 7Z" stroke="#f8f6ef" stroke-width="1.5" fill="#5437a3"/>
+          </g>
+          <g stroke="#5437a3" stroke-width="1.8" stroke-linecap="round" transform="translate(0 -9)">
+            <path d="M83 78v3m4-6v9m4-6v3m4-11v19m4-15v11m4-8v5m4-2v-2m4-6v15m4-19v23m4-15v7m4-10v13m4-8v3m4-6v9m4-6v3"/>
+          </g>
+          <path class="vb-pointer" d="M110 48l5 14-2.1 50h-5.8L105 62Z" fill="currentColor"/>
+          <g class="vb-hand" fill="#5437a3">
+            <path d="M110 15l2.6 12-1 101h-3.2L107.4 27Z"/>
+            <circle cx="110" cy="128" r="4.4"/>
+          </g>
+          <circle cx="110" cy="110" r="7.5" fill="#f8f6ef" stroke="currentColor" stroke-width="3"/>
+          <circle cx="110" cy="110" r="3.5" fill="currentColor"/>
+        </svg>
+        <div class="vb-departure">
+          Ready by
+          <strong><span class="vb-normal-clock">17:30</span><span class="vb-strict-clock">17:20</span></strong>
+          <div class="vb-tag">17:30 train</div>
+        </div>
       </div>
-    </figure>
-    <details class="v-evidence"><summary>Behind the cost signal</summary>
-      <p>Stanford tracked the price of querying models that matched GPT-3.5 on the MMLU benchmark. A million tokens cost $20 in November 2022 and $0.07 in October 2024.</p>
-      <a href="https://hai.stanford.edu/ai-index/2025-ai-index-report/research-and-development" target="_blank" rel="noopener noreferrer">Stanford AI Index, 2025 ↗</a>
-    </details>
-  </section>
-
-  <section class="v-gates" aria-labelledby="v-gates-title">
-    <div class="v-gate-intro"><h2 id="v-gates-title">What gets through<br><em>is up to you.</em></h2><p>When we build your Brain together, you set these four filters. Each brings a possible direction closer to your own judgement.</p></div>
-    <div class="v-focus">
-      <ol aria-label="Four progressively tighter filters set by the owner">
-        <li class="v-gate"><h3>North Star</h3><p>The purpose it must serve.</p></li>
-        <li class="v-gate"><h3>Vision</h3><p>The future it moves you towards.</p></li>
-        <li class="v-gate"><h3>Taste</h3><p>What makes it feel like yours.</p></li>
-        <li class="v-gate"><h3>Standards</h3><p>The proof you need to act.</p></li>
-      </ol>
-      <dl class="v-decisions">
-        <div><dt>Against your purpose</dt><dd>Set aside.</dd></div>
-        <div><dt>Missing the proof</dt><dd>Hold.</dd></div>
-        <div><dt>Clears all four</dt><dd>Worth pursuing.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="next" class="room-closing" data-tone="vision" aria-labelledby="closing-invite" tabindex="-1">
-  <div class="room-closing__inner">
-    <div class="room-closing__invite">
-      <h2 id="closing-invite">Meet Krish.</h2>
-      <p>In a private session, we can explore what an AI Brain built around your mind could make possible.</p>
-      <a class="room-closing__action" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session&amp;body=Hi%20Krish%2C%0A%0AI%E2%80%99d%20like%20to%20arrange%20a%20private%20AI%20Brain%20session.">Email Krish for a private session <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="room-closing__edition">
-      <h2>Brain Food: Weekly Digest</h2>
-      <p>The week’s pieces and news from Make Your Mind Up, every Saturday.</p>
-      <a class="room-closing__subscribe" href="https://www.makeyourmindup.ai/#subscribe">Subscribe <span aria-hidden="true">↗</span></a>
-      <div class="brain-food" data-brain-food hidden>
-        <div class="brain-food__field">
-          <canvas width="520" height="150" aria-hidden="true"></canvas>
-          <button type="button" class="brain-food__spark" data-spark="0" aria-label="Collect the first spark" hidden></button>
-          <button type="button" class="brain-food__spark" data-spark="1" aria-label="Collect the second spark" hidden></button>
-          <button type="button" class="brain-food__spark" data-spark="2" aria-label="Collect the third spark" hidden></button>
+      <fieldset>
+        <legend>When can the checked audio go out?</legend>
+        <div class="vb-choices">
+          <label class="vb-time"><input type="radio" name="vb-ready" value="waiting" aria-controls="vb-answer" aria-describedby="vb-waiting-description"><span>Not sure</span></label>
+          <label class="vb-time"><input type="radio" name="vb-ready" value="early" checked aria-controls="vb-answer" aria-describedby="vb-early-description"><span>17:24</span></label>
+          <label class="vb-time"><input type="radio" name="vb-ready" value="late" aria-controls="vb-answer" aria-describedby="vb-late-description"><span>17:34</span></label>
         </div>
-        <div class="brain-food__rail">
-          <button type="button" class="brain-food__play"><span class="brain-food__marker" aria-hidden="true">▷</span><span data-play-label>Play Brain Food</span></button>
-          <span class="brain-food__status" role="status" aria-live="polite"></span>
-        </div>
+      </fieldset>
+      <label class="vb-policy">
+        <input id="vb-buffer" type="checkbox" role="switch" aria-controls="vb-answer" aria-describedby="vb-answer">
+        <span><i class="vb-switch" aria-hidden="true"></i>Allow ten minutes for downloads</span>
+      </label>
+      <div class="vb-replies" id="vb-answer" aria-live="polite" aria-atomic="true">
+        <div class="vb-branch" id="vb-waiting-description"><p id="vb-waiting-reply">
+          <span class="vb-normal"><strong>One question first.</strong>Can your reporter confirm the result in time to publish before 17:30?</span>
+          <span class="vb-strict"><strong>One question first.</strong>Can your reporter confirm the result in time to publish by 17:20?</span>
+        </p></div>
+        <div class="vb-branch" id="vb-early-description"><p id="vb-early-reply">
+          <span class="vb-normal"><strong>Six minutes to spare.</strong>Worth a trial at one race. How many fans listen on the train home?</span>
+          <span class="vb-strict"><strong>Four minutes short.</strong>You’d need it by 17:20. Could the producer edit while the reporter checks the result?</span>
+        </p></div>
+        <div class="vb-branch" id="vb-late-description"><p id="vb-late-reply">
+          <span class="vb-normal"><strong>Four minutes late.</strong>The train’s gone. Could the producer edit while the reporter checks the result?</span>
+          <span class="vb-strict"><strong>Fourteen minutes late.</strong>Even a ten-minute cut in editing time would leave fans four minutes short.</span>
+        </p></div>
       </div>
     </div>
   </div>
 </section>
-  </div>
-  <nav class="mm-ms-dock room-sheet-dock" aria-label="Vision Brain shortcuts">
-    <a href="#vision-artwork" data-mm-sheet-toggle data-mm-sheet-read-label="Read the story"><span data-mm-sheet-arrow aria-hidden="true">↓</span><span data-mm-sheet-label>Reveal artwork</span></a>
-    <a class="mm-ms-primary" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session">Private session <span aria-hidden="true">↗</span></a>
-  </nav>
-</main>
+</div>
+    </section>
+    <section class="meeting wrap" tabindex="-1" id="next" aria-labelledby="visionary-invite">
+    <div class="invitation"><h2 id="visionary-invite">We build<br>your AI brain <em>with you.</em></h2></div>
+    <div class="personal"><p>You own a private record of what you decided and why. You choose which parts your AI checks before it gives you advice.</p>
+    <p><strong>Still thinking about a pitch you passed on?</strong> We can start there.</p>
+    <a class="door" href="mailto:krish@mindmake.co?subject=A%20private%20AI%20Brain%20session&amp;body=Hi%20Krish%2C%0A%0AI%E2%80%99d%20like%20to%20arrange%20a%20private%20AI%20Brain%20session.">Email Krish for a private session <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="direction out"><path d="M3 12H21 M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="1.65"/></svg></a>
+    </div></section>
+    </main>
+    <footer class="foot wrap"><a class="brand" aria-label="mind/make home" href="/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="138.152 182.18 648.043 109.156" role="img" aria-label="Mindmake" focusable="false"><g fill="currentColor" fill-rule="evenodd"><path d="M171.058 266.164L190.902 195.023L203.746 195.023L203.746 289.039L191.886 289.039L191.886 222.46L175.292 289.039L167.214 289.039L150.183 222.835L150.183 289.039L138.152 289.039L138.152 195.023L151.058 195.023Z"/><path d="M239.425 195.023L251.957 195.023L251.957 289.039L239.425 289.039Z"/><path d="M287.636 195.023L300.48 195.023L318.589 262.585L318.589 195.242L329.917 195.085L329.917 289.039L317.074 289.039L299.558 223.226L299.558 289.039L287.636 289.039Z"/><path d="M365.335 195.023L388.164 195.023C401.132 195.066 407.617 201.375 407.617 213.945L407.617 270.164C407.617 282.707 400.765 288.996 387.07 289.039L365.335 289.039ZM377.867 205.867L377.867 278.242L386.539 278.242C392.246 278.242 395.101 275.55 395.101 270.164L395.101 213.945C395.101 208.562 392.246 205.867 386.539 205.867Z"/><path d="M469.32 182.179L448.023 289.039L438.148 289.039L459.46 182.179Z"/><path d="M533.847 266.164L553.691 195.023L566.535 195.023L566.535 289.039L554.675 289.039L554.675 222.46L538.082 289.039L530.003 289.039L512.972 222.835L512.972 289.039L500.941 289.039L500.941 195.023L513.847 195.023Z"/><path d="M642.824 256.351L647.808 289.039L635.074 289.039L631.98 268.492L612.839 268.492L609.699 289.039L597.074 289.039L601.949 256.46L612.949 195.023L631.871 195.023ZM630.355 257.585L622.386 204.46L614.417 257.585Z"/><path d="M702.906 242.039L724 289.039L710.656 289.039L690.875 245.007L690.875 289.039L678.343 289.039L678.343 195.023L690.875 195.023L690.875 239.273L710.656 195.023L724 195.023Z"/><path d="M760.367 248.79L760.367 271.212C760.367 275.524 762.359 277.681 766.351 277.681C770.382 277.681 772.398 275.524 772.398 271.212L772.398 258.337L786.195 258.337L786.195 271.212C786.195 284.599 779.578 291.305 766.351 291.336C753.164 291.336 746.57 284.63 746.57 271.212L746.57 212.728C746.57 199.345 753.164 192.649 766.351 192.649C779.578 192.649 786.195 199.345 786.195 212.728L786.195 248.79ZM760.367 235.134L772.398 235.134L772.398 212.728C772.398 208.439 770.402 206.274 766.414 206.243L766.304 206.243C762.343 206.243 760.367 208.407 760.367 212.728Z"/></g></svg>
+</a><a class="other" href="/creative"><span>Creative Brain</span> <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="direction forward"><path d="M3 12H21 M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="1.65"/></svg></a></footer>
+    </div><script src="/brain-rooms/vision-art.js" defer></script><script src="/brain-rooms/room-response.js" defer></script>
 </body></html>

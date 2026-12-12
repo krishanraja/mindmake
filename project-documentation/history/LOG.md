@@ -5,6 +5,14 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-12: docs steward reconciliation
+
+- folded: four closeout notes (2026-12-10 brain-modules-page, offer-as-spoken, voice-pointer; 2026-12-11 homepage-exit-scroll-back) into NOW.md, and removed them.
+- rolled from NOW.md (to keep it under 200 lines):
+  - 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind its switch (#382). A review proved seven defects, all fixed, each with a test that fails without its fix; the illustrative call record "makes a call no published story makes". The strategist's Talk card is graded C.
+  - 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). `one-offer.test.ts` "was red on main (10 of 21)" over a stale "289 automated tests and 355 simulated edge cases" claim no release record shows (it shows 146 tests). The day-14 email dropped "a fixed price agreed up front". A review found nine defects, all fixed. "AI Chief of Staff" returns as the Talk door's name (Ruling, Krish, 2026-12-08); one buyer now serves all three doors.
+  - 2026-12-05: the hero film never started on most phones: the gate refused any connection Chrome labels "3g", which an LTE line reports. Krish, on his phone: "The hero text doesn't change within 3 sec of page load, and the video doesn't play." It now refuses only data saver and 2G (#376, #377).
+
 ## 2026-12-12 · Two unlisted Brain examples
 
 Krish approved the two redesigned rooms for production after the local

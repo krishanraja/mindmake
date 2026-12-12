@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-10
-head: 72f3d564
+as_of: 2026-12-12
+head: 7a44d6d5
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-10)
+## Where it is right now (as of 2026-12-12)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -74,12 +74,11 @@ runs site-wide. `/new-age-leadership` keeps its pinned chapters. Generate the
 adapter from the immutable R3 source, never reconstruct it from older
 components.
 
-Since 26 October 2026 the brief takes 8 clicks from the homepage hero to
-"Check your email." and sends the code before the research behind it. The last
-end-to-end delivery proof (verification, visitor and operator INBOX delivery,
-persistence, one due follow-up and a downloaded brief) is from 24 September
-2026; a code confirmed by a person since the 26 October function deploy is not
-yet recorded. That proof is not permission for additional sends.
+The brief takes 8 clicks from the homepage hero to "Check your email." and
+sends the code before the research behind it (26 October 2026). The last
+end-to-end delivery proof is from 24 September 2026; a code confirmed by a
+person since the 26 October deploy is not recorded. That proof is not
+permission for additional sends.
 
 Wave 1 of the 8 December ecosystem plan is merged (#381, `0d2d382b`):
 `src/lib/offer.ts` is the one home for the offer's words, and `/.well-known/offer.json`
@@ -97,20 +96,24 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 
 ## What changed recently
 
-- 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind
-  its switch (#382). A review proved seven defects, all fixed, each with a test
-  that fails without its fix; the illustrative call record "makes a call no
-  published story makes". The strategist's Talk card is graded C.
-- 2026-12-08 to 12-09: wave 1 of the ecosystem plan (#381). `one-offer.test.ts`
-  "was red on main (10 of 21)" over a stale "289 automated tests and 355
-  simulated edge cases" claim no release record shows (it shows 146 tests). The
-  day-14 email dropped "a fixed price agreed up front". A review found nine
-  defects, all fixed. "AI Chief of Staff" returns as the Talk door's name
-  (Ruling, Krish, 2026-12-08); one buyer now serves all three doors.
-- 2026-12-05: the hero film never started on most phones: the gate refused any
-  connection Chrome labels "3g", which an LTE line reports. Krish, on his phone:
-  "The hero text doesn't change within 3 sec of page load, and the video doesn't
-  play." It now refuses only data saver and 2G (#376, #377).
+- 2026-12-11: the "Before you go" offer (the judgement audit and the brain
+  modules) shows again on the homepage when a reader scrolls back up by wheel,
+  trackpad or finger after reading past half the page, on a phone too. #357 (1
+  December) had limited it to a desktop mouse leaving through the top (#388).
+- 2026-12-10 to 12-11: `/brain-modules` rebuilt from the mock Krish approved
+  ("looks good, yes, build it into the site"): plainer copy and an invented,
+  labelled worked example for each module (#385). Krish on the word "check": "I
+  dont like it being called a "Check" that does not seem worth $59", so every
+  action says "brain module". Three further modules went on sale beside the
+  eight (#386). Known, not from this change: `qa:kits:capture` fails its 44px
+  target rule on the "krishraja.com" credit in BuiltBy.
+- 2026-12-10: the offer as Krish speaks it is in the canon (01, "The offer, as
+  it is spoken") and `src/lib/offer.ts` (`OFFER_SPOKEN`), held by
+  `one-offer.test.ts` (#384). A buyer hires Krish as an embedded AI chief of
+  staff; trust comes before price; the "CRO seat" line Krish rejected is gone.
+  No page renders the words and no fee is public.
+- 2026-12-10: `CLAUDE.md` points sessions to krish-voice for words in Krish's
+  name, because this repository is outside the canon rollout (#383).
 
 ## What is next and what is waiting on Krish
 
@@ -123,9 +126,9 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The
   owner's exception covered the 24 September 2026 release only; every release
   since shipped without them.
+- Dependency advisories remain upgrade work. Also waiting (2026-12-05): deploy `aa-price-snapshot` and `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql` once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
 - Search-console ownership, indexing, ranking and AI citation outcomes are not
   established by technical checks. Require fresh evidence for those claims.
-- Dependency advisories remain upgrade work, not a clean audit.
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence
   trail compiled before it is used beyond the approved brand-grid line.
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
@@ -155,16 +158,13 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
   `TALK_PRIMARY_MODE`, `TALK_DIRECT_ON`, `TALK_LINK_ON` together, needs the
   retention, migration and email-code answers first); a heading over the three
   calls; the first node's deliverable (`RULINGS.firstSessionDeliverable`).
-- Also waiting (2026-12-05): deploy `aa-price-snapshot` and
-  `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
-  once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
-- Next: Krish says yes or no to `/talk`'s words and the illustrative call record; then Change 3, the brief names one
+- Next: Krish sends force-multiplier notes 1 to 5 by 11 December and 6 to 10 by 15 December (drafted, nothing sent); a paid session in Stripe by 23 December is the test. Then Krish says yes or no to `/talk`'s words and the illustrative call record, and Change 3, the brief names one
   thing AI could carry in the reader's own week, shown rendered before it is
   built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-09): holds.
+- North Star check (2026-12-11): holds. Cash collected is at 0% of this week's target (U5); the offer, the brain modules page and the exit sheet put the paid and free ways in front of buyers, but cash collected is unmeasured here.
 
 ## Read next
 

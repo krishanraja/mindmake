@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-10
-head: 72f3d564
+as_of: 2026-12-13
+head: 7a44d6d5
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-10)
+## Where it is right now (as of 2026-12-13)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -81,6 +81,19 @@ persistence, one due follow-up and a downloaded brief) is from 24 September
 2026; a code confirmed by a person since the 26 October function deploy is not
 yet recorded. That proof is not permission for additional sends.
 
+Since 10 to 12 December 2026: `/brain-modules` is rebuilt from the mock Krish
+approved on 10 December, with plainer copy and an invented, labelled worked
+example for each module (#385), and three new modules are on sale beside the
+eight, eleven in all, each at $59 (#386). "Brain module" is the word in every
+action, never "check". The offer as Krish speaks it, an embedded AI chief of
+staff with trust first, is in `01_CANON.md` and `src/lib/offer.ts`
+(`OFFER_SPOKEN`), held by `one-offer.test.ts`; no page renders it and no fee is
+public (#384). The homepage "Before you go" sheet shows again on a scroll back
+up, on a phone too (#388). CTRL is in the privacy policy and terms (#387). The
+two unlisted Brain rooms can be tried by visitors (#390). `/ai-gtm` goes to
+`/ai-brain` in the route smoke (#389). Known failing, not from these changes: the
+`qa:kits:capture` 44px rule fails on the "krishraja.com" credit in BuiltBy.
+
 Wave 1 of the 8 December ecosystem plan is merged (#381, `0d2d382b`):
 `src/lib/offer.ts` is the one home for the offer's words, and `/.well-known/offer.json`
 is built from it with `buyer_line` null until Krish rules it public. Unverified
@@ -97,6 +110,17 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 
 ## What changed recently
 
+- 2026-12-11: the homepage exit sheet comes back on a scroll up. #357 had limited it
+  to a desktop mouse leaving through the top, so a phone never saw it. It now
+  shows after a reader passes half the page and scrolls back 600px inside half
+  a second; tests for the wheel and finger routes were red on the old code (#388).
+- 2026-12-11: route smoke was "red on main since at least #385" on one line,
+  "Router pattern /ai-gtm expected /?start=1, observed /ai-brain": the page
+  retired on 28 November and the smoke's expectation never moved (#389).
+- 2026-12-10 to 12-11: the offer as it is spoken, and `/brain-modules` rebuilt
+  and grown to eleven. Krish: "it needs to be open ended and idea based, I dont
+  want to hard pitch anyone"; and on the name, "I dont like it being called a
+  'Check' that does not seem worth $59" (#384, #385, #386).
 - 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind
   its switch (#382). A review proved seven defects, all fixed, each with a test
   that fails without its fix; the illustrative call record "makes a call no
@@ -158,13 +182,13 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 - Also waiting (2026-12-05): deploy `aa-price-snapshot` and
   `brief-pressure-counts`, apply `20261203120000_mindmake_brief_pressure_counts.sql`
   once its secrets are set, then approve the 2026-08-28 to 2026-11-04 backfill.
-- Next: Krish says yes or no to `/talk`'s words and the illustrative call record; then Change 3, the brief names one
+- Next (2026-12-11): compare audit and brain-module starts from the exit sheet in the week after release with the week before. Krish also sends force-multiplier notes 1 to 5 by 11 December and 6 to 10 by 15 December himself, and decides how to handle the private rate card that has sat in `01_CANON.md` since 20 November. Then Krish says yes or no to `/talk`'s words and the illustrative call record; then Change 3, the brief names one
   thing AI could carry in the reader's own week, shown rendered before it is
   built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-09): holds.
+- North Star check (2026-12-11): holds.
 
 ## Read next
 

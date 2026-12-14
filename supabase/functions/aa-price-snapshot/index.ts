@@ -25,8 +25,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { postTrendMeasurements, trendConfig } from "../_shared/trends/post.ts";
-import { fetchAllModels, methodFor, toMeasurements, toSnapshotRows } from "./snapshot.ts";
-import { isBackfillBody, parseBackfillRequest, runBackfill, type ReadOnlyDb } from "./backfill.ts";
+import { fetchAllModels, methodFor, toMeasurements, toSnapshotRows, panelReadback, postSnapshot } from "./snapshot.ts";
+import { isBackfillBody, parseBackfillRequest, runBackfill, readDay, rowFromStored, type ReadOnlyDb } from "./backfill.ts";
 
 const FETCH_TIMEOUT_MS = 30_000;
 
@@ -77,7 +77,10 @@ Deno.serve(async (request) => {
 
   const retrievedAt = new Date().toISOString();
   const snapshotDate = retrievedAt.slice(0, 10);
-  const rows = toSnapshotRows(fetched.models, snapshotDate);
+  const method = methodFor(fetched.endpoint);
+  const rows = toSnapshotRows(fetched.models.map(model => ({ ...model,
+    _snapshot: { retrieved_at: retrievedAt, method, index_version: fetched.indexVersion },
+  })), snapshotDate);
   if (rows.length === 0) return json(502, { error: "no_models", endpoint: fetched.endpoint });
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
@@ -85,15 +88,18 @@ Deno.serve(async (request) => {
   const { error, count } = await supabase
     .from("aa_model_snapshots")
     .upsert(rows, { onConflict: "snapshot_date,model_id", ignoreDuplicates: true, count: "exact" });
-  if (error) console.error("[aa-price-snapshot] insert", error.message);
+  if (error) return json(500, { error: "write_failed", trends: { posted: false, reason: "write_failed" } });
 
-  const trends = await postTrendMeasurements(
-    toMeasurements(rows, retrievedAt, methodFor(fetched.endpoint), fetched.indexVersion),
-    trendConfig((key) => Deno.env.get(key)),
-    fetch,
-  );
-
-  if (error) return json(500, { error: "write_failed", trends });
+  // An ignored conflict can leave a different earlier reading in storage.
+  // Publish only persisted rows, with their original times and index version.
+  const saved = await readDay(supabase as unknown as ReadOnlyDb, snapshotDate);
+  if (!saved.ok) return json(500, { error: saved.reason, trends: { posted: false } });
+  const panel = panelReadback(rows, saved.rows.map(rowFromStored));
+  if (!panel.ok) return json(409, { error: panel.reason, trends: { posted: false } });
+  const measurements = toMeasurements(panel.rows, retrievedAt, method, fetched.indexVersion);
+  const trends = await postSnapshot(measurements, async batch => {
+    return await postTrendMeasurements(batch, trendConfig((key) => Deno.env.get(key)), fetch);
+  });
   return json(200, {
     snapshot_date: snapshotDate,
     endpoint: fetched.endpoint,
@@ -127,7 +133,7 @@ async function backfill(body: unknown): Promise<Response> {
     supabase as unknown as ReadOnlyDb,
     parsed.days,
     retrievedAt,
-    (measurements) => postTrendMeasurements(measurements, config, fetch),
+    (measurements) => postSnapshot(measurements, batch => postTrendMeasurements(batch, config, fetch)),
   );
   console.log("[aa-price-snapshot] backfill", JSON.stringify({ from: result.from, to: result.to, totals: result.totals, stopped: result.stopped ?? null }));
   return json(result.stopped ? 502 : 200, { backfill: result });

@@ -107,11 +107,17 @@ export async function postTrendMeasurements(
     try {
       const body = await response.json();
       const tally = body?.measurements ?? {};
-      result.inserted! += Number(tally.inserted ?? 0);
-      result.duplicate! += Number(tally.duplicate ?? 0);
-      result.refused! += Number(tally.refused ?? 0);
+      if (body?.ok !== true || tally.received !== batch.length ||
+          ![tally.inserted,tally.duplicate,tally.refused].every(n => Number.isSafeInteger(n) && n >= 0) ||
+          tally.inserted + tally.duplicate + tally.refused !== batch.length) {
+        return { ...result, posted: false, reason: "invalid_receipt" };
+      }
+      result.inserted! += tally.inserted;
+      result.duplicate! += tally.duplicate;
+      result.refused! += tally.refused;
+      if (tally.refused) return { ...result, posted: false, reason: "receiver_refused" };
     } catch {
-      /* The route answered 2xx; its tally is a nicety, not the proof. */
+      return { ...result, posted: false, reason: "invalid_receipt" };
     }
   }
   log(`[trends] posted ${result.sent} in ${result.batches} batches: ${result.inserted} new, ${result.duplicate} already held, ${result.refused} refused`);

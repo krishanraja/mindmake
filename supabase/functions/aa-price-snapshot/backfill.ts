@@ -14,7 +14,8 @@
  * including its rule that aa.intelligence_index comes only from
  * raw.evaluations.artificial_analysis_intelligence_index.
  *
- * retrieved_at is the time of this backfill read, never the snapshot day: the
+ * Stored retrieved_at is the time of this backfill read. A stamped snapshot
+ * sends both clocks and the receiver normalises it before scoring. The
  * route refuses a retrieved_at older than 36 hours, and a row read today is
  * honestly a vintage read today. The method label names the stored table, so a
  * backfilled point is never spliced silently into the live endpoint's series.
@@ -147,7 +148,8 @@ export const STORED_COLUMNS =
 /** Every stored row for one day, read in pages, ordered by model id so pages are stable. */
 export async function readDay(db: ReadOnlyDb, day: string): Promise<{ ok: true; rows: StoredRow[] } | { ok: false; reason: string }> {
   const rows: StoredRow[] = [];
-  for (let offset = 0; ; offset += READ_PAGE_SIZE) {
+  const seen = new Set<string>();
+  for (let offset = 0; offset < READ_PAGE_SIZE * 100; offset += READ_PAGE_SIZE) {
     const { data, error } = await db
       .from("aa_model_snapshots")
       .select(STORED_COLUMNS)
@@ -155,10 +157,16 @@ export async function readDay(db: ReadOnlyDb, day: string): Promise<{ ok: true; 
       .order("model_id", { ascending: true })
       .range(offset, offset + READ_PAGE_SIZE - 1);
     if (error) return { ok: false, reason: "read_failed" };
-    const page = data ?? [];
+    if (!Array.isArray(data)) return { ok: false, reason: "read_failed" };
+    const page = data;
+    for (const row of page) {
+      if (row.snapshot_date !== day || !row.model_id || seen.has(row.model_id)) return { ok: false, reason: "invalid_stored_page" };
+      seen.add(row.model_id);
+    }
     rows.push(...page);
     if (page.length < READ_PAGE_SIZE) return { ok: true, rows };
   }
+  return { ok: false, reason: "stored_page_limit" };
 }
 
 export interface DayResult {

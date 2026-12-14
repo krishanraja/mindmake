@@ -30,6 +30,8 @@ export const SOURCE = "artificial_analysis";
 export const SOURCE_URL = "https://artificialanalysis.ai/";
 
 export interface RawModel {
+  /** Stamped locally on insertion. Earlier rows carry no assumed vintage. */
+  _snapshot?: { retrieved_at: string; method: string; index_version: number | null };
   id?: string;
   slug?: string;
   name?: string;
@@ -152,6 +154,7 @@ export function toSnapshotRows(models: RawModel[], snapshotDate: string): Snapsh
 }
 
 export interface Measurement {
+  raw?: { backfill_read_at: string; source_retrieved_at: string; source_method: string };
   series_key: string;
   observed_on: string;
   retrieved_at: string;
@@ -180,7 +183,11 @@ export function toMeasurements(
   const out: Measurement[] = [];
   for (const row of rows) {
     const dims = { model_id: row.model_id, creator: row.creator };
-    const base = { observed_on: row.snapshot_date, retrieved_at: retrievedAt, source: SOURCE, source_url: SOURCE_URL, method, collector: COLLECTOR };
+    const vintage = row.raw?._snapshot;
+    const replay = method === "aa.backfill.aa_model_snapshots";
+    const base = { observed_on: row.snapshot_date, retrieved_at: vintage?.retrieved_at ?? retrievedAt,
+      ...(replay && vintage ? {raw: {backfill_read_at:retrievedAt,source_retrieved_at:vintage.retrieved_at,source_method:vintage.method}} : {}),
+      source: SOURCE, source_url: SOURCE_URL, method: replay ? method : vintage?.method ?? method, collector: COLLECTOR };
     if (row.input_price_per_m !== null) out.push({ ...base, series_key: "aa.price_input_per_1m", value: row.input_price_per_m, unit: "usd_per_1m_tokens", dims });
     if (row.output_price_per_m !== null) out.push({ ...base, series_key: "aa.price_output_per_1m", value: row.output_price_per_m, unit: "usd_per_1m_tokens", dims });
     // Only Artificial Analysis's own index is posted as aa.intelligence_index.
@@ -188,8 +195,11 @@ export function toMeasurements(
     // other scales, and the trend store is append-only, so a fallback value
     // posted under this series could never be corrected.
     const aaIndex = numberOrNull(row.raw?.evaluations?.artificial_analysis_intelligence_index);
-    if (aaIndex !== null) out.push({ ...base, series_key: "aa.intelligence_index", value: aaIndex, unit: "index", dims: { ...dims, index_version: indexVersion } });
-    if (row.tokens_per_sec !== null) out.push({ ...base, series_key: "aa.tokens_per_second", value: row.tokens_per_sec, unit: "tokens_per_second", dims });
+    if (aaIndex !== null) out.push({ ...base, series_key: "aa.intelligence_index", value: aaIndex, unit: "index", dims: { ...dims, index_version: vintage ? vintage.index_version : indexVersion } });
+    if (row.tokens_per_sec !== null) out.push({ ...base, series_key: "aa.tokens_per_second", value: row.tokens_per_sec, unit: "tokens_per_second",
+      dims: { ...dims, statistic: numberOrNull(row.raw?.performance_v3?.mean_output_tokens_per_second) !== null
+        ? "v3_mean" : numberOrNull(row.raw?.performance?.median_output_tokens_per_second ?? row.raw?.median_output_tokens_per_second) !== null
+        ? "legacy_median" : "unknown" } });
   }
   return out;
 }
@@ -214,6 +224,8 @@ export async function fetchAllModels(fetchFn: FetchFn, apiKey: string, signal?: 
   for (const endpoint of AA_ENDPOINTS) {
     const models: RawModel[] = [];
     let indexVersion: number | null = null;
+    const seen = new Set<string>();
+    let pageCount: number | undefined;
     let page = 1;
     let forbidden = false;
     for (; page <= MAX_PAGES; page++) {
@@ -227,13 +239,81 @@ export async function fetchAllModels(fetchFn: FetchFn, apiKey: string, signal?: 
         break;
       }
       if (!response.ok) return { ok: false, reason: `upstream_${response.status}:${endpoint}` };
-      const parsed = readPage(await response.json());
-      models.push(...parsed.models);
-      indexVersion ??= parsed.indexVersion;
-      if (!parsed.hasMore) break;
+      const body = await response.json().catch(() => null);
+      const parsed = readPage(body);
+      const meta = body?.pagination;
+      if (!parsed.models.length || typeof meta?.has_more !== "boolean" ||
+        (meta.page !== undefined && meta.page !== page) ||
+        (meta.total_pages !== undefined && (!Number.isSafeInteger(meta.total_pages) || meta.total_pages < page ||
+          (meta.total_pages > page) !== parsed.hasMore)) ||
+        (meta.page_size !== undefined && (!Number.isSafeInteger(meta.page_size) || meta.page_size < parsed.models.length ||
+          (parsed.hasMore && parsed.models.length !== meta.page_size))) ||
+        (body.intelligence_index_version != null && parsed.indexVersion === null)) {
+        return { ok: false, reason: "invalid_page" };
+      }
+      if (page > 1 && (indexVersion !== parsed.indexVersion || pageCount !== meta.total_pages)) {
+        return { ok: false, reason: "panel_changed" };
+      }
+      indexVersion = parsed.indexVersion;
+      pageCount = meta.total_pages;
+      for (const model of parsed.models) {
+        if (typeof model?.id !== "string" || !model.id.trim() || model._snapshot !== undefined ||
+          [model.pricing?.price_1m_input_tokens, model.pricing?.price_1m_output_tokens,
+            model.evaluations?.artificial_analysis_intelligence_index,
+            model.performance_v3?.mean_output_tokens_per_second, model.performance_v3?.mean_time_to_first_token_seconds]
+            .some(v => v != null && numberOrNull(v) === null)) {
+          return { ok: false, reason: "invalid_model" };
+        }
+        if (seen.has(model.id)) return { ok: false, reason: "duplicate_model" };
+        seen.add(model.id);
+        models.push(model);
+      }
+      if (!parsed.hasMore) {
+        if (meta.total !== undefined && meta.total !== models.length) return { ok: false, reason: "partial_panel" };
+        break;
+      }
+      if (page === MAX_PAGES) return { ok: false, reason: "pagination_limit" };
     }
     if (forbidden) continue;
-    return { ok: true, endpoint, models, indexVersion, pages: Math.min(page, MAX_PAGES) };
+    if (!models.some(model => [model.pricing?.price_1m_input_tokens, model.pricing?.price_1m_output_tokens,
+      model.evaluations?.artificial_analysis_intelligence_index, model.performance_v3?.mean_output_tokens_per_second]
+      .some(value => numberOrNull(value) !== null))) return { ok: false, reason: "no_usable_metrics" };
+    return { ok: true, endpoint, models, indexVersion, pages: page };
   }
   return { ok: false, reason: lastReason };
+}
+
+
+/** A mixed collection from two runs cannot stand for a single complete panel. */
+export function panelReadback(requested: SnapshotRow[], stored: SnapshotRow[]):
+  { ok: true; rows: SnapshotRow[] } | { ok: false; reason: string } {
+  const ids = new Set(requested.map(row => row.model_id));
+  const day = requested[0]?.snapshot_date;
+  const vintage = stored[0]?.raw?._snapshot;
+  if (!vintage || typeof vintage.retrieved_at !== 'string' || !vintage.retrieved_at.startsWith(day + "T") ||
+    !Number.isFinite(Date.parse(vintage.retrieved_at)) ||
+    !AA_ENDPOINTS.some(endpoint => methodFor(endpoint) === vintage.method) ||
+    !requested.length || requested.length !== stored.length ||
+    !stored.every(row => ids.delete(row.model_id) && row.snapshot_date === day &&
+      row.raw?._snapshot?.retrieved_at === vintage.retrieved_at &&
+      row.raw._snapshot.method === vintage.method && row.raw._snapshot.index_version === vintage.index_version)) {
+    return { ok: false, reason: "snapshot_readback_mismatch" };
+  }
+  return { ok: true, rows: stored };
+}
+
+import type { TrendMeasurement, TrendPostResult } from "../_shared/trends/post.ts";
+
+/** This collector requires exact receiver counts, including confirmed duplicates. */
+export async function postSnapshot(rows: TrendMeasurement[],
+  post: (batch: TrendMeasurement[]) => Promise<TrendPostResult>): Promise<TrendPostResult> {
+  const receipt = await post(rows);
+  if (!receipt.posted) return receipt;
+  const { sent, inserted, duplicate, refused } = receipt;
+  if (!rows.length || sent !== rows.length || inserted == null || duplicate == null || refused == null ||
+    ![inserted, duplicate, refused].every(n => Number.isSafeInteger(n) && n >= 0) ||
+    inserted + duplicate + refused !== sent) {
+    return { ...receipt, posted: false, reason: "unconfirmed_receipt" };
+  }
+  return refused ? { ...receipt, posted: false, reason: "measurement_refused" } : receipt;
 }

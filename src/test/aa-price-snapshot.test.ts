@@ -179,7 +179,11 @@ describe("posting to the trend store", () => {
     const out = await postTrendMeasurements(
       measurements,
       trendConfig((k) => ({ CONTROL_CENTER_URL: "https://cc.example", TREND_INGEST_TOKEN: "t0ken" } as Record<string, string>)[k]),
-      async (url, init) => { calls.push({ url, init }); return jsonResponse(200, { measurements: { inserted: 1, duplicate: 0, refused: 0 } }); },
+      async (url, init) => {
+        calls.push({url,init});
+        const n = JSON.parse(String(init.body)).measurements.length;
+        return jsonResponse(200, {ok:true, measurements:{received:n,inserted:n,duplicate:0,refused:0}});
+      },
       () => {},
     );
     expect(calls.map((c) => JSON.parse(String(c.init.body)).measurements.length)).toEqual([1000, 1000, 300]);
@@ -193,6 +197,11 @@ describe("posting to the trend store", () => {
     const one = [{ series_key: "aa.x", observed_on: "2026-12-03", value: 1, unit: "x", source: "s", method: "m", collector: "mindmake/x" }];
     await expect(postTrendMeasurements(one, cfg, async () => { throw new TypeError("down"); }, () => {})).resolves.toMatchObject({ posted: false, reason: "network" });
     await expect(postTrendMeasurements(one, cfg, async () => jsonResponse(503, {}), () => {})).resolves.toMatchObject({ posted: false, reason: "status_503" });
+    for (const body of [
+      {ok:false,measurements:{received:1,inserted:1,duplicate:0,refused:0}},
+      {ok:true,measurements:{received:1,inserted:0,duplicate:0,refused:0}},
+      {ok:true,measurements:{received:1,inserted:0,duplicate:0,refused:1}},
+    ]) expect((await postTrendMeasurements(one,cfg,async()=>jsonResponse(200,body),()=>{})).posted).toBe(false);
   });
 });
 
@@ -212,5 +221,56 @@ describe("the stored record is append-only", () => {
   it("does not let a failed trend post fail the snapshot", () => {
     expect(source.indexOf("await postTrendMeasurements(")).toBeGreaterThan(source.indexOf(".from(\"aa_model_snapshots\")"));
     expect(source).not.toMatch(/if\s*\(!trends\.posted\)\s*return/);
+  });
+});
+
+describe("panel integrity", () => {
+  const page = (id: string, more: boolean, version = 5) => ({
+    intelligence_index_version:version, pagination:{has_more:more}, data:[current({id})],
+  });
+  it("withholds a repeated page, index seam, malformed page, empty page or incomplete total", async () => {
+    for (const next of [page("a",false),page("b",false,6),{}, {data:[]},
+      {...page("b",false),pagination:{has_more:false,total:3}},
+      {...page("b",false),pagination:{has_more:"false"}},
+      {...page("b",false),data:[{id:"b",pricing:{price_1m_input_tokens:"1.2"}}]}]) {
+      let n=0;
+      const out=await fetchAllModels(async () => jsonResponse(200, n++ === 0 ? page("a",true) : next), "test");
+      expect(out.ok).toBe(false);
+    }
+  });
+  it("does not report a truncated list as a successful panel", async () => {
+    let n=0;
+    const out=await fetchAllModels(async () => jsonResponse(200, page(String(++n),true)), "test");
+    expect(out).toMatchObject({ok:false, reason:"pagination_limit"});
+  });
+  it("keeps rate limits and absent entitlement explicit", async () => {
+    for (const status of [403,429]) {
+      const out=await fetchAllModels(async () => jsonResponse(status,{}), "test");
+      expect(out).toMatchObject({ok:false,reason:expect.stringContaining(String(status))});
+    }
+  });
+});
+
+
+import { panelReadback, postSnapshot } from "../../supabase/functions/aa-price-snapshot/snapshot";
+
+describe("local snapshot before remote delivery", () => {
+  const stamp = {retrieved_at:"2026-12-03T01:00:00Z", method:"aa.v2.language.models", index_version:4};
+  const saved = toSnapshotRows([current({_snapshot:stamp})],"2026-12-03");
+  const measurements = toMeasurements(saved,"2026-12-04T00:00:00Z","other",5);
+  it("preserves the first stored vintage through replay", () => {
+    expect(panelReadback(saved,saved).ok).toBe(true);
+    expect(panelReadback(saved,[]).ok).toBe(false);
+    expect(panelReadback(saved,[{...saved[0],model_id:"absent"}]).ok).toBe(false);
+    expect(measurements.every(m=>m.retrieved_at===stamp.retrieved_at && m.method===stamp.method)).toBe(true);
+    expect(measurements.find(m=>m.series_key==="aa.intelligence_index")?.dims.index_version).toBe(4);
+  });
+  it("accepts duplicates but refuses missing or partial tallies and unresolved outcomes", async () => {
+    const run=(duplicate:number,refused:number)=>postSnapshot(measurements,async()=>({
+      posted:true,sent:measurements.length,batches:1,inserted:0,duplicate,refused,
+    }));
+    expect((await run(measurements.length,0)).posted).toBe(true);
+    expect((await run(0,0)).posted).toBe(false);
+    expect((await run(0,measurements.length)).posted).toBe(false);
   });
 });

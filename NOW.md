@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-10
-head: 72f3d564
+as_of: 2026-12-14
+head: 7a44d6d5
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-10)
+## Where it is right now (as of 2026-12-14)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -97,6 +97,30 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 
 ## What changed recently
 
+- 2026-12-10 to 12-12: the offer as Krish speaks it, and the brain modules. The
+  canon now says what a buyer hires: Krish as an embedded AI chief of staff, a
+  first conversation that is open ended with trust before price, a credited
+  working session, the 30-day Sprint as month one, then month to month (#384,
+  `src/lib/offer.ts` `OFFER_SPOKEN`; no page renders the words, no fee is
+  public). `/brain-modules` was rebuilt with plain copy and an invented, labelled
+  worked example for each module (#385); Krish: "I dont like it being called a
+  "Check" that does not seem worth $59", so every action says "brain module".
+  Three more went on sale at $59 beside the eight, eleven in all, under a fourth
+  job, "Hold your own standard." (#386). The two unlisted Brain rooms became
+  tryable by visitors (#390). Preview only until each merged; the buying path is
+  not yet proven by a real card purchase.
+- 2026-12-11: the homepage "Before you go" offer (judgement audit and brain
+  modules) shows again when a reader scrolls back up 600px inside half a second
+  after reading past half the page, by wheel, trackpad or finger, phone
+  included. #357 had limited it to a desktop mouse leaving through the top, so
+  a phone never saw it (#388). Ruling (Krish, 2026-12-11): the exit offer shows
+  when the reader scrolls back up or leaves the page. Privacy policy and terms
+  now cover CTRL (#387, "yes, add those").
+- 2026-12-11: route smoke was red on main since at least #385 on one line,
+  "Router pattern /ai-gtm expected /?start=1, observed /ai-brain": the page
+  retired on 28 November and the check never moved with it (#389).
+- 2026-12-10: CLAUDE.md points sessions to krish-voice for words in Krish's
+  name, because this repository is outside the canon rollout (#383).
 - 2026-12-09 to 12-10: the unlisted `/talk` page and the `/ai-brain` offer behind
   its switch (#382). A review proved seven defects, all fixed, each with a test
   that fails without its fix; the illustrative call record "makes a call no
@@ -131,6 +155,14 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and the first outreach drafts (a post, a note to his network, a Make Your Mind Up
   sign-off), each waiting for his yes to that exact send.
+- Waiting on Krish, from 10 December: the force-multiplier notes (3 Gmail drafts,
+  7 LinkedIn) are ready for him to send himself, 1 to 5 by 11 December and 6 to
+  10 by 15 December; nothing was sent. Open: which named offer the working
+  session is, `RULINGS.sprintCreditPublic`, the four `/talk` rulings and the
+  Stripe payment link spec. The private rate card has sat in `01_CANON.md` in
+  this public repository since 20 November; how to handle it is his decision.
+  Known, not new: `qa:kits:capture` fails the 44px target rule on the
+  "krishraja.com" credit in BuiltBy.
 - Waiting on Krish (2026-12-10), each as his own yes. Wave 1 (#381): apply
   migrations `20261208120000_mindmake_lead_inbound.sql` and
   `20261209120000_follow_up_brief_ref.sql`; deploy `submit-mindmake-brief`,
@@ -164,7 +196,7 @@ Every switch is still off (`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`,
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-09): holds.
+- North Star check (2026-12-11): the brain modules and the exit offer move it (cash collected is the number, at U5 and unmeasured here); a paid session in Stripe by 23 December is the test.
 
 ## Read next
 

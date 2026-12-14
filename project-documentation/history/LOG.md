@@ -3471,3 +3471,7 @@ characters of the page's copy reaching a reader with JavaScript disabled.
 ## 2026-08-11
 
 - rolled from NOW.md: 2026-08-11 to 12, pre-rebuild (`cda3c70`, pull requests #136, #137): one 21-day Sprint and a fit-call action retired, ten orphaned routes redirected, dead Builder Economy links retired. Every offer named in those commits is retired by canon and stays retired.
+
+## 2026-12-14
+
+- folded closeout notes into NOW.md: 2026-12-10-brain-modules-page, 2026-12-10-offer-as-spoken, 2026-12-10-voice-pointer, 2026-12-11-homepage-exit-scroll-back. The fold job did not run, so the note files remain in now-notes/ for the next fold to remove.

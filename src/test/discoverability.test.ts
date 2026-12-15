@@ -6,7 +6,7 @@ import { blogPosts } from "@/data/blogPosts";
 import plates from "@/content/socialPlates.json";
 import { answers } from "@/lib/answers";
 import { answerJsonLd, answerPath } from "@/lib/answerFormat";
-import { staticPages, stillForCategory, plateWords, answerStill } from "../../scripts/lib/pages.mjs";
+import { mirrorPath, staticPages, stillForCategory, plateWords, answerStill } from "../../scripts/lib/pages.mjs";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (relative: string) => readFileSync(resolve(ROOT, relative), "utf8");
@@ -156,6 +156,43 @@ describe("what the crawlers are told", () => {
     expect(llms).toContain("[Ideas you can use]");
     expect(llms).toContain("[Questions we get asked]");
     expect(llms).toContain("[About us]");
+  });
+
+  it("lists every indexed page's Markdown copy beside it, and keeps the copies out of the sitemap", () => {
+    /* The copy is written from the page's own <main> after the prerender
+       (scripts/generate-markdown-mirrors.mjs, src/test/markdown-mirrors.test.ts),
+       so it carries the page's words and nothing else. */
+    const llms = read("public/llms.txt");
+    const indexed = [
+      ...staticPages.map((page) => page.path),
+      ...blogPosts.map((post) => `/blog/${post.slug}`),
+      ...answers.map((answer) => answerPath(answer.slug)),
+    ];
+    for (const path of indexed) {
+      expect(llms, path).toContain(`(https://mindmake.co${path}) ([Markdown](https://mindmake.co${mirrorPath(path)}))`);
+    }
+    expect(mirrorPath("/")).toBe("/index.md");
+    expect(mirrorPath("/blog/x")).toBe("/blog/x.md");
+    expect(read("public/sitemap.xml")).not.toMatch(/\.md</);
+    const build = JSON.parse(read("package.json")).scripts.build;
+    expect(build).toMatch(/node scripts\/prerender\.mjs && node scripts\/generate-markdown-mirrors\.mjs && node scripts\/generate-llms\.mjs --dist-only --with-mirrors"?$/);
+  });
+
+  it("announces the copy in the head of indexed pages only, and serves it as Markdown with the page as canonical", () => {
+    const prerender = read("scripts/prerender.mjs");
+    expect(prerender).toContain('<link rel="alternate" type="text/markdown" href="${escapeHtml(`${site}${mirrorPath(page.path)}`)}" />');
+    expect(prerender).toMatch(/if \(!unlisted\) \{\n\s+html = html\.replace\("<\/head>", `\s+<link rel="alternate" type="text\/markdown"/);
+    const headers = JSON.parse(read("vercel.json")).headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    const page = headers.find((rule) => rule.source === "/:path((?!index\\.md$).+)\\.md");
+    const home = headers.find((rule) => rule.source === "/index.md");
+    expect(page?.headers).toEqual([
+      { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+      { key: "Link", value: '<https://mindmake.co/:path>; rel="canonical"' },
+    ]);
+    expect(home?.headers).toEqual([
+      { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+      { key: "Link", value: '<https://mindmake.co/>; rel="canonical"' },
+    ]);
   });
 
   it("keeps sitemap dates factual and uses the same canonical route set as prerender", () => {

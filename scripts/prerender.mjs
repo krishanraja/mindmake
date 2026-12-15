@@ -130,7 +130,7 @@ const stylesheetsFor = (moduleId) => {
 
 /* The indexed pages, shared with the plate painter so the head and the share
    card are written from the same words; and the plates it painted. */
-import { staticPages } from "./lib/pages.mjs";
+import { mirrorPath, staticPages } from "./lib/pages.mjs";
 const plates = JSON.parse(readFileSync(resolve(rootDir, "src/content/socialPlates.json"), "utf8"));
 
 const escapeHtml = (value) => String(value)
@@ -252,6 +252,12 @@ function build(page, { unlisted = false } = {}) {
      feed reader or crawler on those pages finds it without guessing. */
   if (page.path === "/blog" || page.path.startsWith("/answers/")) {
     html = html.replace("</head>", `    <link rel="alternate" type="application/atom+xml" title="Mindmake answers" href="${site}${feedPath}" />\n  </head>`);
+  }
+  /* The page's Markdown copy, written from this page's own <main> after the
+     prerender by scripts/generate-markdown-mirrors.mjs. Indexed pages only:
+     an unlisted page has no copy and is announced nowhere. */
+  if (!unlisted) {
+    html = html.replace("</head>", `    <link rel="alternate" type="text/markdown" href="${escapeHtml(`${site}${mirrorPath(page.path)}`)}" />\n  </head>`);
   }
   if (page.jsonLd) {
     html = html.replace("</head>", `    <script id="mindmake-page-jsonld" type="application/ld+json">${JSON.stringify(page.jsonLd).replaceAll("<", "\\u003c")}</script>\n  </head>`);

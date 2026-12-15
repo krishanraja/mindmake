@@ -50,6 +50,11 @@ export function isHidden(element) {
 
 const collapse = (text) => text.replace(/\s+/g, " ");
 
+/* Words that end where a capitalised label element begins
+   (`live.<small>Result on the record</small>`, set on its own line by the
+   stylesheet) are two words on the page, never one. */
+const labelGap = (before, part) => /[\p{Ll}.!?:;,)\u201d"]$/u.test(before) && /^\p{Lu}/u.test(part);
+
 /* Two elements written edge to edge (`<b>Build your</b><span>AI brain</span>`)
    are laid out apart by the stylesheet, so their words are kept apart here. */
 function joinChildren(node, render) {
@@ -58,6 +63,7 @@ function joinChildren(node, render) {
   for (const child of node.childNodes) {
     const part = render(child);
     if (previous?.nodeType === 1 && child.nodeType === 1 && part && !/\s$/.test(text) && !/^\s/.test(part)) text += " ";
+    else if (previous?.nodeType === 3 && child.nodeType === 1 && labelGap(text, part)) text += " ";
     text += part;
     if (child.nodeType === 1 && !part) continue;
     previous = child;
@@ -112,6 +118,7 @@ function blocks(container, base, depth = 0) {
       const part = inline(node, base);
       if (!part) continue;
       if (afterElement && !/\s$/.test(buffer) && !/^\s/.test(part)) buffer += " ";
+      else if (!afterElement && labelGap(buffer, part)) buffer += " ";
       buffer += part;
       afterElement = true;
       continue;

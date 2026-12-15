@@ -59,6 +59,15 @@ describe("htmlToMarkdown", () => {
     expect(markdown.match(/The headline\./g)).toHaveLength(1);
   });
 
+  it("keeps a label set on its own line apart from the words before it", () => {
+    const card = `<main><p>One system went live.<small>Result on the record</small></p><p>An illustration of the work<small>Example</small></p><p>Kits<b>s</b></p></main>`;
+    const copy = htmlToMarkdown(card, "https://mindmake.co/example");
+    expect(copy).toContain("One system went live. Result on the record");
+    expect(copy).toContain("An illustration of the work Example");
+    expect(copy).toContain("Kitss");
+    expect(wordsNotOnPage(copy, card).missing).toEqual([]);
+  });
+
   it("finds every sentence of the copy on the page, in order", () => {
     expect(wordsNotOnPage(markdown, PAGE).missing).toEqual([]);
     expect(markdownWords(markdown)).not.toMatch(/[#>[\]]/);

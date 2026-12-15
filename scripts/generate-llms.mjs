@@ -5,7 +5,7 @@ import { readFileSync } from "fs";
 import { loadIdeas } from "./lib/ideas-loader.mjs";
 import { loadAnswers } from "./lib/answers-loader.mjs";
 import { loadBlogPosts } from "./lib/blog-posts-loader.mjs";
-import { site, staticPages } from "./lib/pages.mjs";
+import { mirrorPath, site, staticPages } from "./lib/pages.mjs";
 import { FIRST_STEP_NAME, SPRINT_NAME } from "../src/lib/offer.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -19,11 +19,14 @@ const { ideas } = await loadIdeas(rootDir);
 const { answers, asQuestion, feedPath } = await loadAnswers(rootDir);
 const posts = await loadBlogPosts(rootDir);
 const home = staticPages.find(page => page.path === "/");
-const labels = {};
+const labels = { "/": "Mindmake" };
+/* Each page with its Markdown copy beside it: the same words, written from the
+   page's own <main> by scripts/generate-markdown-mirrors.mjs. */
+const linked = (label, path) => `[${label}](${site}${path}) ([Markdown](${site}${mirrorPath(path)}))`;
 const ideaLines = ideas
   .map((idea) => idea.kind === "tip"
-    ? `- [${idea.title}](${site}${idea.href}): answers "${idea.query}". ${idea.description}`
-    : `- [${idea.title}](${site}${idea.href}): ${idea.description}`)
+    ? `- ${linked(idea.title, idea.href)}: answers "${idea.query}". ${idea.description}`
+    : `- ${linked(idea.title, idea.href)}: ${idea.description}`)
   .join("\n");
 
 /* The plain account and the two ways in, for an agent reading this file
@@ -53,7 +56,7 @@ ${waysIn}
 
 ## Pages
 
-${staticPages.filter(page => page.path !== "/").map(page => `- [${labels[page.path] || page.title}](${site}${page.path}): ${page.description}`).join("\n")}
+${staticPages.map(page => `- ${linked(labels[page.path] || page.title, page.path)}: ${page.description}`).join("\n")}
 
 ## Ideas you can use
 
@@ -104,6 +107,27 @@ const fullIdea = (idea) => {
     post.content.trim(),
   ].join("\n");
 };
+/* With --with-mirrors, after the build has written the Markdown copies, the
+   full text also carries the words of every page whose words are not already
+   in it below, read from its copy. The copies exist only in dist, so this
+   runs with --dist-only; the committed public/llms-full.txt is the part that
+   can be built without a build. Headings move down three levels to sit under
+   this file's own. */
+const withMirrors = process.argv.includes("--with-mirrors");
+const CARRIED_IN_FULL = new Set(["/blog", "/faq"]);
+const pageCopies = withMirrors
+  ? staticPages.filter((page) => !CARRIED_IN_FULL.has(page.path)).map((page) => {
+    const file = resolve(rootDir, "dist", mirrorPath(page.path).slice(1));
+    if (!existsSync(file)) throw new Error(`${mirrorPath(page.path)} is missing from dist. Run scripts/generate-markdown-mirrors.mjs first.`);
+    const body = readFileSync(file, "utf8")
+      .replace(/^---\n[\s\S]*?\n---\n+/, "")
+      .replace(/^(#{1,6}) /gm, (_, marks) => `${"#".repeat(Math.min(6, marks.length + 3))} `)
+      .trim();
+    return [`### ${labels[page.path] || page.title}`, "", `URL: ${site}${page.path}`, `Markdown: ${site}${mirrorPath(page.path)}`, "", body].join("\n");
+  })
+  : [];
+const pagesSection = pageCopies.length ? `## Pages\n\nEach page's words, from its Markdown copy.\n\n${pageCopies.join("\n\n")}\n\n` : "";
+
 const llmsFull = `# Mindmake: full text
 
 > ${home.title}
@@ -120,7 +144,7 @@ ${about}
 
 ${waysIn}
 
-## Questions we get asked
+${pagesSection}## Questions we get asked
 
 Source: ${site}/faq
 
@@ -136,8 +160,9 @@ ${ideas.map(fullIdea).join("\n\n")}
 // Optional directory, not a ranking signal or another commercial claim store.
 if (process.argv.includes("--stdout")) process.stdout.write(process.argv.includes("--full") ? llmsFull : llms);
 else {
+  const distOnly = process.argv.includes("--dist-only");
   for (const [name, text] of [["llms.txt", llms], ["llms-full.txt", llmsFull]]) {
-    writeFileSync(resolve(rootDir, "public", name), text);
+    if (!distOnly) writeFileSync(resolve(rootDir, "public", name), text);
     if (!process.argv.includes("--public-only") && existsSync(resolve(rootDir, "dist"))) writeFileSync(resolve(rootDir, "dist", name), text);
   }
   console.log("Generated llms.txt and llms-full.txt from indexed pages and their approved metadata.");

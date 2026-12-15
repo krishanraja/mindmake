@@ -10,6 +10,14 @@
  */
 export const site = "https://mindmake.co";
 
+/**
+ * Where an indexed page's Markdown copy is served: `/index.md` for the home
+ * page, `<path>.md` for every other page. The copy is written mechanically
+ * from the page's own rendered <main> by scripts/generate-markdown-mirrors.mjs,
+ * so it carries the words a reader sees, in the order they see them.
+ */
+export const mirrorPath = (path) => (path === "/" ? "/index.md" : `${path}.md`);
+
 export const staticPages = [
   {
     path: "/",

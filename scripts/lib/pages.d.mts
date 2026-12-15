@@ -13,6 +13,8 @@ export interface IndexedPage {
   jsonLd?: Record<string, unknown>;
 }
 export const site: string;
+/** Where an indexed page's Markdown copy is served: `/index.md` or `<path>.md`. */
+export function mirrorPath(path: string): string;
 export const staticPages: IndexedPage[];
 export const stillForCategory: Record<string, string>;
 export const answerStill: string;

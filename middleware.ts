@@ -13,7 +13,6 @@
 import { recordCrawlerVisit } from "./src/lib/aiCrawlers";
 
 export const config = {
-  runtime: "nodejs",
   matcher: [
     "/",
     "/((?!api(?:/|$)|assets/|fonts/|l/|optout/|onboarding)[^.]*)",

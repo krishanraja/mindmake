@@ -235,7 +235,7 @@ describe("the entrance", () => {
     expect(entrance).toContain(".mm-curtain { display: none; }");
     const guard = entrance.slice(entrance.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(guard).toContain(".mm-covered .mm-curtain { display: none; }");
-    expect(guard).toContain(".mm-pending .mm-first, .mm-pending .mm-menu-button { opacity: 1; }");
+    expect(guard).toContain(".mm-pending .mm-first, .mm-pending .mm-nav-actions { opacity: 1; }");
     expect(guard).toContain("animation: none");
   });
 });

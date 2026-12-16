@@ -136,3 +136,8 @@
 :is(.mm-site, .mm-homepage-release) :where([id], a[name], .brain-truths button) {
   scroll-margin-top: var(--mm-measured-nav-height, var(--mm-header-height, 64px));
 }
+/* /ai-brain closes on three ways on since 2026-12-16 (the brief, the
+   publication, the toolkit): one to a row at every width, so the last never
+   wraps alone under the other two. */
+.journey-end:has([data-toolkit-link]) { flex-direction: column; align-items: flex-start; gap: 4px; }
+.journey-end:has([data-toolkit-link]) > .mm-button { margin-bottom: 10px; }

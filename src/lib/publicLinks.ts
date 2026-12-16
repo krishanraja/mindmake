@@ -79,3 +79,13 @@ export const PRIMARY_ROUTES: ReadonlyArray<{ label: string; href: string; extern
      us keep their pages for search engines, with no menu link, as /blog does. */
   { label: "Your 2-minute AI upgrade toolkit", short: "2-minute AI toolkit", href: "/2-minute-ai-upgrade-toolkit" },
 ];
+
+export const TOOLKIT_HREF = "/2-minute-ai-upgrade-toolkit";
+
+/** With no menu (Krish, 2026-12-16), the footer carries every page: the
+    journey, the toolkit, then the questions and about us. */
+export const FOOTER_ROUTES: ReadonlyArray<{ label: string; href: string; external?: boolean }> = [
+  ...PRIMARY_ROUTES,
+  { label: "Questions we get asked", href: "/faq" },
+  { label: "About us", href: "/about" },
+];

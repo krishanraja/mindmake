@@ -118,7 +118,9 @@ body.mm-homepage-active { margin: 0; }
 @media (min-width: 701px) {
   .mm-homepage-release .r3-footer .preview-desktop .site-footer .footer-routes {
     display: grid;
-    grid-template-columns: repeat(3, auto);
+    /* With no menu (Krish, 2026-12-16) the rail is the five pages in one
+       row, so no route sits alone on a second. */
+    grid-template-columns: repeat(5, auto);
     justify-content: start;
     gap: clamp(8px, 0.8vw, 14px) clamp(16px, 1.6vw, 30px);
   }
@@ -137,9 +139,7 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-footer .preview-mobile .site-footer {
     gap: clamp(18px, 5vw, 26px);
     padding-block: clamp(26px, 7vw, 38px);
-    /* The phone footer carries no route list from 25 September 2026 (Krish:
-       the menu is a tap away and the list only took up space), so the
-       authored 120cqi floor would leave the space the list used to fill. */
+    /* The authored 120cqi floor would leave empty space under the list. */
     min-height: 0;
   }
   .mm-homepage-release .r3-footer .preview-mobile .brand { width: clamp(128px, 36vw, 170px); }
@@ -151,13 +151,15 @@ body.mm-homepage-active { margin: 0; }
      Two even columns keep every row paired, as the shell footer does. */
   .mm-homepage-release .r3-footer .preview-mobile .site-footer .footer-routes {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Since 2026-12-16 the phone keeps its list (no menu): five pages, one
+       to a row, so none is left alone beside an empty cell. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(10px, 3vw, 16px) clamp(12px, 4vw, 20px);
   }
   .mm-homepage-release .r3-footer .preview-mobile .footer-routes a,
   .mm-homepage-release .r3-footer .preview-mobile .site-footer[data-structure-mobile="compact"] .footer-routes a {
     font-size: clamp(13px, 3.6vw, 17px);
-    white-space: nowrap;
+    white-space: normal;
   }
   .mm-homepage-release .r3-footer .preview-mobile .legal a { font-size: clamp(13px, 3.4vw, 15px); }
   .mm-homepage-release .r3-footer .preview-mobile .site-footer small { font-size: clamp(11px, 2.8vw, 13px); }

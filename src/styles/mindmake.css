@@ -808,6 +808,56 @@ html {
 }
 
 .mm-menu-button b { font-weight: 500; }
+
+/* The masthead with no menu (Krish, 2026-12-16): the page's next step, filled
+   mint as the homepage's "Your AI brain" is, then "Toolkit" in the place the
+   menu stood, in the menu's own capitals. The same words at every size. */
+.mm-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.4vw, 22px);
+  margin-left: auto;
+}
+.mm-site .mm-nav-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #9df0c8;
+  border-radius: 2px;
+  background: #9df0c8;
+  color: #06110d;
+  font: 700 13px/1 var(--mm-grotesque);
+  letter-spacing: -.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .12s ease;
+}
+.mm-site .mm-nav-next:hover { background: #b6f5d6; }
+.mm-site .mm-nav-next:focus-visible { outline: 2px solid var(--mm-chrome-paper); outline-offset: 3px; }
+.mm-site .mm-nav-toolkit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mm-chrome-paper);
+  font: 500 max(11px, calc(var(--mm-chrome-frame) * .0086))/1 var(--mm-chrome-serif);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.mm-site .mm-nav-toolkit[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #9df0c8; }
+.mm-site .mm-nav-toolkit:hover { color: #9df0c8; }
+.mm-site .mm-nav-toolkit:focus-visible { outline: 2px solid var(--mm-chrome-paper); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .mm-nav-actions { gap: 14px; }
+  .mm-site .mm-nav-next { min-height: 34px; padding: 0 12px; }
+}
 .mm-burger {
   --mm-burger-step: calc(var(--mm-chrome-frame) * .0039);
   width: calc(var(--mm-chrome-frame) * .014);
@@ -1036,9 +1086,9 @@ html {
 }
 .mm-footer-routes {
   display: grid;
-  /* Home, the AI brain, the toolkit and the way in since 2026-12-16: two
-     full rows of two, so no link sits alone on a row. */
-  grid-template-columns: repeat(2, auto);
+  /* With no menu (Krish, 2026-12-16) the rail carries every page and the
+     way in: two full rows of three, so no link sits alone on a row. */
+  grid-template-columns: repeat(3, auto);
   justify-content: start;
   align-content: start;
   gap: clamp(8px, .8vw, 14px) clamp(16px, 1.6vw, 30px);
@@ -1067,8 +1117,8 @@ html {
    three columns (three full rows of three) and, below 901px, the full width
    under the brand, so every route stays on screen. */
 @media (min-width: 701px) and (max-width: 1380px) {
-  /* Four links since 2026-12-16: two full rows of two at every width. */
-  .mm-footer-routes { grid-template-columns: repeat(2, auto); }
+  /* Six links since 2026-12-16: two full rows of three. */
+  .mm-footer-routes { grid-template-columns: repeat(3, auto); }
 }
 @media (min-width: 701px) and (max-width: 900px) {
   .mm-footer-routes { grid-column: 1 / -1; }
@@ -1083,7 +1133,9 @@ html {
     margin-inline: 0;
     padding: clamp(26px, 7vw, 38px) max(5.13vw, var(--mm-safe-left), var(--mm-safe-right)) max(7vw, var(--mm-safe-bottom));
   }
-  .mm-footer-routes { display: none; }
+  /* No menu to open on a phone either: the rail stays, three rows of two. */
+  .mm-footer-routes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .mm-footer-routes a { white-space: normal; }
   .mm-footer .mm-brand { width: clamp(128px, 36vw, 170px); gap: 2.2cqi; }
   .mm-footer .mm-brand-icon { width: 6.4cqi; }
   .mm-footer .mm-brand-wordmark { width: 26cqi; }
@@ -1901,11 +1953,11 @@ html.mm-cookie-visible .mm-gtm-r6 .proof-copy{transform:translateY(calc(var(--mm
    animation the reveal primitive uses, with the same `backwards` fill so the
    first frame holds through the delay and nothing is pinned afterwards. */
 .mm-pending .mm-first,
-.mm-pending .mm-menu-button { opacity: 0; }
+.mm-pending .mm-nav-actions { opacity: 0; }
 .mm-arrived .mm-first {
   animation: mm-arrive .5s cubic-bezier(.22, .8, .3, 1) calc(220ms + var(--mm-first-i, 0) * 110ms) backwards;
 }
-.mm-arrived .mm-menu-button {
+.mm-arrived .mm-nav-actions {
   animation: mm-arrive-fade .5s ease-out 220ms backwards;
 }
 @keyframes mm-arrive-fade {
@@ -1917,8 +1969,8 @@ html.mm-cookie-visible .mm-gtm-r6 .proof-copy{transform:translateY(calc(var(--mm
    and nothing is covered. */
 @media (prefers-reduced-motion: reduce) {
   .mm-covered .mm-curtain { display: none; }
-  .mm-pending .mm-first, .mm-pending .mm-menu-button { opacity: 1; }
-  .mm-arrived .mm-first, .mm-arrived .mm-menu-button { animation: none; }
+  .mm-pending .mm-first, .mm-pending .mm-nav-actions { opacity: 1; }
+  .mm-arrived .mm-first, .mm-arrived .mm-nav-actions { animation: none; }
 }
 
 .mm-menu-routes .mm-route-label-short { display: none; }

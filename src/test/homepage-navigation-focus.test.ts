@@ -13,7 +13,10 @@ describe("homepage navigation focus readiness", () => {
     const root = document.createElement("div");
     root.innerHTML = homepageMarkup;
     document.body.append(root);
-    const opener = root.querySelector<HTMLButtonElement>('.r3-opening .preview-desktop .menu-control')!;
+    /* No menu control opens it since 2026-12-16 (Krish: no hamburger menu);
+       the layer stays, opened here through the runtime's own API from the
+       masthead's toolkit link. */
+    const opener = root.querySelector<HTMLAnchorElement>('.r3-opening .preview-desktop .hs-mast-toolkit')!;
     const close = root.querySelector<HTMLButtonElement>('.r3-navigation .preview-desktop .menu-control')!;
     const link = root.querySelector<HTMLAnchorElement>('.r3-navigation .preview-desktop a')!;
     let visible = false;
@@ -25,10 +28,11 @@ describe("homepage navigation focus readiness", () => {
     });
     vi.spyOn(close, "getClientRects").mockImplementation(() => ({ length: visible ? 1 : 0 } as DOMRectList));
     const focus = vi.spyOn(close, "focus");
-    destroy = mountHomepageRuntime(root, { onStart: vi.fn() }).destroy;
+    const runtime = mountHomepageRuntime(root, { onStart: vi.fn() });
+    destroy = runtime.destroy;
     opener.focus();
-    opener.click();
-    return { root, opener, close, link, focus, show: () => { visible = true; } };
+    runtime.openNavigation(opener);
+    return { root, opener, close, link, focus, open: () => runtime.openNavigation(opener), show: () => { visible = true; } };
   }
 
   it("waits for actual visibility beyond the former 60ms deadline, then focuses once", () => {
@@ -73,7 +77,7 @@ describe("homepage navigation focus readiness", () => {
   it("ignores stale close callbacks when the menu is immediately reopened", () => {
     const f = fixture();
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    f.opener.click();
+    f.open();
     f.show();
     vi.advanceTimersByTime(500);
     expect(document.activeElement).toBe(f.close);

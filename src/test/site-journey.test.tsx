@@ -35,7 +35,7 @@ describe("the nine public journeys", () => {
     expect(end!.querySelectorAll("a[href^='/']")).toHaveLength(1);
   });
 
-  it("closes the homepage on the way to /ai-brain alone, and /ai-brain on the brief or the publication", () => {
+  it("closes the homepage on the way to /ai-brain alone, and /ai-brain on the brief, the publication or the toolkit", () => {
     const home = documentFor("/");
     const sheets = home.querySelectorAll(".hs-section");
     expect(sheets).toHaveLength(4);
@@ -47,7 +47,7 @@ describe("the nine public journeys", () => {
     const brainEnd = rooms[rooms.length - 1].querySelector(".journey-end")!;
     expect(brain.querySelectorAll(".journey-end")).toHaveLength(1);
     expect(brainEnd.querySelector("button")?.textContent).toBe("Start your brief");
-    expect([...brainEnd.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://makeyourmindup.ai"]);
+    expect([...brainEnd.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://makeyourmindup.ai", "/2-minute-ai-upgrade-toolkit"]);
   });
 
   it("keeps every FAQ answer in an individual disclosure and opens one per chapter", () => {

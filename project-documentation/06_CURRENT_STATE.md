@@ -179,18 +179,21 @@ detail and `01_CANON.md` the exact copy.
   An unticked box beside the name asks permission to quote the response in
   Mindmake's materials (wording version `dtd-quote-consent-v1`); the email
   records yes with name, yes anonymous or no, and the exact sentence agreed.
-- Every page carries the same masthead (logo, Subscribe, menu) and footer.
-  Navigation labels (`PRIMARY_ROUTES` in `src/lib/publicLinks.ts`): Home and
-  Build your AI brain (one journey, 2 December 2026), and Your 2-minute AI
-  upgrade toolkit again since 16 December 2026; the questions and about us
-  keep their pages with no menu link. On every page
-  but the homepage the one action is Start building your AI brain
-  (`START_LABEL`); the homepage's menu leads to `/ai-brain` instead, and it
-  carries no subscribe in its masthead or footer.
+- No menu (Krish, 16 December 2026). Every page carries the same masthead:
+  the logo, the page's next step as one mint button ("Your AI brain", or
+  "Start your brief" on `/ai-brain`; on the homepage it shows once the hero
+  door has scrolled away), then "Toolkit", in the same words at every size.
+  The footer carries every page on desktops and phones (`FOOTER_ROUTES` in
+  `src/lib/publicLinks.ts`): Home, Build your AI brain, Your 2-minute AI
+  upgrade toolkit, Questions we get asked, About us, and, off the homepage,
+  Start building your AI brain (`START_LABEL`) and Our media channel. The
+  homepage carries no subscribe in its masthead or footer. Its generated
+  navigation layer stays in the markup, closed and inert, with nothing to
+  open it.
 - One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
   Subscription / Lead Capture"): every way forward on the homepage leads to
-  `/ai-brain`; `/ai-brain` closes on "Start your brief" and "Subscribe to Make
-  Your Mind Up, free". The exit offer (the audit, the brain modules and, since 16 December 2026, the toolkit)
+  `/ai-brain`; `/ai-brain` closes on "Start your brief", "Subscribe to Make
+  Your Mind Up, free" and, since 16 December 2026, "Try the 2-minute AI toolkit". The exit offer (the audit, the brain modules and, since 16 December 2026, the toolkit)
   shows once a visit, after 8 seconds, when the reader leaves through the
   top of the window or scrolls back up 600px fast from past half the page.
   On the homepage that scroll must come from a wheel, trackpad or finger, so

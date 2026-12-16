@@ -180,7 +180,7 @@ describe("once Krish's material review turns the offer on", () => {
 });
 
 describe("once Krish rules the conversion path", () => {
-  it("adds a third link at the close, to the Talk door, and the brief stays primary", async () => {
+  it("adds a link at the close, to the Talk door, and the brief stays primary", async () => {
     const Page = await pageWith({ offer: false, talk: true });
     const { container } = renderPage(Page);
     const close = container.querySelector<HTMLElement>(".journey-end")!;
@@ -189,6 +189,7 @@ describe("once Krish rules the conversion path", () => {
     expect(link.textContent).toContain(DOOR_NAME);
     expect(link).not.toHaveAttribute("data-mm-primary");
     expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
-    expect(close.children).toHaveLength(3);
+    /* The brief, the publication, the toolkit (Krish, 2026-12-16), then Talk. */
+    expect(close.children).toHaveLength(4);
   });
 });

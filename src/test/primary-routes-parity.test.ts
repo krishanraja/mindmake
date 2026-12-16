@@ -2,25 +2,22 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { homepageMarkup } from "@/components/homepage-release/markup";
-import { PRIMARY_ROUTES, PUBLICATION_URL, START_LABEL, SUBSCRIBE_LABEL, SUBSCRIBE_URL } from "@/lib/publicLinks";
+import { PRIMARY_ROUTES, PUBLICATION_URL, START_LABEL, SUBSCRIBE_LABEL, SUBSCRIBE_URL, FOOTER_ROUTES } from "@/lib/publicLinks";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
-/* The homepage menu is generated R3 markup; every other page opens the shell
-   menu, which reads PRIMARY_ROUTES. These two must never drift again: a reader
-   who opens the menu on /blog sees what they see on /. */
+/* No menu since 2026-12-16 (Krish). The homepage footer is generated R3
+   markup; every other page's footer reads FOOTER_ROUTES. These two must
+   never drift: a reader at the foot of /blog sees what they see on /. */
 describe("primary routes parity", () => {
-  it("matches the R3 homepage menu route for route, in order", () => {
+  it("matches the R3 homepage footer route for route, in order, with no menu layer", () => {
     const tree = new DOMParser().parseFromString(homepageMarkup, "text/html");
-    const menus = tree.querySelectorAll(".r3-navigation .primary-routes");
-    expect(menus).toHaveLength(2);
-    for (const menu of menus) {
-      const links = Array.from(menu.querySelectorAll("a"), link => ({
-        href: link.getAttribute("href"),
-        label: (link.querySelector(".mm-route-label-full") ?? link).textContent,
-        short: link.querySelector(".mm-route-label-short")?.textContent,
-      }));
-      expect(links).toEqual(PRIMARY_ROUTES.map(({ href, label, short }) => ({ href, label, short })));
+    expect(tree.querySelectorAll(".r3-navigation, .menu-control, .primary-routes")).toHaveLength(0);
+    const footers = tree.querySelectorAll(".footer-routes");
+    expect(footers).toHaveLength(2);
+    for (const footer of footers) {
+      const links = Array.from(footer.querySelectorAll("a"), link => ({ href: link.getAttribute("href"), label: link.textContent }));
+      expect(links).toEqual(FOOTER_ROUTES.map(({ href, label }) => ({ href, label })));
     }
   });
 
@@ -76,7 +73,10 @@ describe("primary routes parity", () => {
     /* Since 2026-12-02 the homepage menus lead to /ai-brain, never to the
        brief; the brief waits on /ai-brain, under START_LABEL. */
     expect(homepageMarkup).not.toContain('href="/start"');
-    expect(homepageMarkup.split('href="/ai-brain">Explore your AI brain').length - 1).toBe(2);
+    /* The menu's "Explore your AI brain" left with the menu layer (2026-12-16);
+       the masthead and the hero door carry the way to /ai-brain. */
+    expect(homepageMarkup).not.toContain('href="/ai-brain">Explore your AI brain');
+    expect(homepageMarkup.split('class="hs-mast-brain" href="/ai-brain"').length - 1).toBe(2);
     expect(START_LABEL).toBe("Start building your AI brain");
   });
 });

@@ -5,7 +5,6 @@
 .mm-homepage-release *{box-sizing:border-box}
 html.mm-homepage-active{min-width:320px;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:0}
 body.mm-homepage-active{margin:0;min-width:320px;overflow-x:clip;background:var(--ink);color:var(--paper)}
-body.mm-homepage-active.navigation-open{overflow:hidden}
 .mm-homepage-release button,.mm-homepage-release a{font:inherit}
 .mm-homepage-release button{touch-action:manipulation}
 .skip-link{position:fixed;z-index:200;top:8px;left:8px;padding:12px 16px;color:var(--ink);background:var(--mint);transform:translateY(-140%)}
@@ -22,14 +21,8 @@ body.mm-homepage-active.navigation-open{overflow:hidden}
 .r3-opening .site-masthead{position:fixed!important;z-index:80!important;top:0!important;right:0!important;left:0!important;height:var(--masthead)!important}
 .r3-opening .preview-desktop .hero-stage,.r3-opening .preview-mobile .hero-stage{inset:var(--masthead) 0 0!important}
 .r3-opening .hero-copy h1{max-width:10.5ch;margin:0;color:var(--paper);font:400 clamp(42px,5vw,76px)/.91 Newsreader,Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
-.r3-opening .menu-control,.r3-navigation .menu-control{min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer}
 .r3-opening .route-doors a{min-width:44px;min-height:44px}
-.r3-opening button:focus-visible,.r3-navigation a:focus-visible,.r3-navigation button:focus-visible,.r3-section [data-era]:focus-visible,.r3-section .primary:focus-visible,.r3-footer a:focus-visible{outline:3px solid var(--paper)!important;outline-offset:3px!important}
-.r3-navigation{position:fixed;z-index:120;inset:0;visibility:hidden;opacity:0;pointer-events:none;background:var(--ink);transition:opacity .24s ease,visibility .24s ease}
-.r3-navigation.is-open{visibility:visible;opacity:1;pointer-events:auto}
-.r3-navigation .r3-variant,.r3-navigation .site-frame{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto!important;border:0;box-shadow:none}
-.r3-navigation .site-masthead{height:var(--masthead)!important}
-.r3-navigation .menu-surface{inset:var(--masthead) 0 0!important;min-height:0}
+.r3-opening button:focus-visible,.r3-section [data-era]:focus-visible,.r3-section .primary:focus-visible,.r3-footer a:focus-visible{outline:3px solid var(--paper)!important;outline-offset:3px!important}
 .r3-footer{position:relative;overflow:clip;background:var(--ink)}
 .r3-footer .site-footer{width:100%;min-height:0!important}
 .r3-footer .brand{pointer-events:auto}
@@ -66,6 +59,6 @@ body.mm-homepage-active.navigation-open{overflow:hidden}
 
 @media(prefers-reduced-motion:reduce){
   html.mm-homepage-active{scroll-behavior:auto}
-  .r3-reveal,.r3-navigation{transition:none!important}
+  .r3-reveal{transition:none!important}
   .has-motion .r3-reveal:not(.is-visible){opacity:1;transform:none}
 }

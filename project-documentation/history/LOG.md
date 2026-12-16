@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-16: docs steward reconciliation
+
+- Re-stamped `NOW.md` to head `8543171b`. Folded the closeout note of 15 December (AI answers) into `NOW.md` and removed it; the original stays in git history under `now-notes/`. The workflow's fold had not run, so the steward folded by hand.
+- `06_CURRENT_STATE.md` was not edited: its AI crawler and robots lines were not checked against the new Markdown copies and middleware, so it is left unstamped.
+
 ## 2026-12-15: docs steward reconciliation
 
 - Re-stamped `NOW.md` to head `34281225`. Folded seven closeout notes of 10, 11 and 14 December (brain modules page, offer as spoken, voice pointer, exit scroll-back, three Imaginarium notes) into `NOW.md` and removed them; the originals stay in git history under `now-notes/`. The workflow's fold had not run, so the steward folded by hand.

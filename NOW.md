@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-15
-head: 34281225
+as_of: 2026-12-16
+head: 8543171b
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-15)
+## Where it is right now (as of 2026-12-16)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -94,6 +94,17 @@ snapshot work (Imaginarium, #393) is merged; its edge functions are deployed by
 hand and the note below says what is gated.
 
 ## What changed recently
+
+- 2026-12-15: AI answers (#395, #396). Every indexed page now has a Markdown
+  copy (`/index.md`, `<path>.md`) written at build time from its own prerendered
+  `<main>`; the build fails if a sentence is not on the page in order or a copy
+  carries a machine-checkable never_publish word. llms.txt links each copy, and
+  a root `middleware.ts` counts AI crawler visits (host, path and bot slug only)
+  to Control Center, inert until `AEO_CRAWLER_TOKEN` is set in Vercel. The first
+  version set the Node.js runtime and "made every request fail with
+  MIDDLEWARE_INVOCATION_FAILED in production", so mindmake.co served 500s until
+  production was rolled back; #396 moved it to Vercel's default runtime. Ruling
+  (Krish, 2026-12-15): build them all and merge to main.
 
 - 2026-12-14: Imaginarium (#393, #394). The Artificial Analysis price snapshot
   now keeps retrieval, recording and source times apart and reconciles trend
@@ -156,6 +167,9 @@ hand and the note below says what is gated.
 - Also waiting (2026-12-10): which named offer the working session is,
   `RULINGS.sprintCreditPublic`, and the private rate card that has sat in
   `01_CANON.md` in this public repository since 20 November (Krish decides).
+- Waiting (2026-12-15): set `AEO_CRAWLER_TOKEN` on the Vercel project, then read
+  back `https://mindmake.co/ai-brain.md` for its `Content-Type` and `Link`
+  headers. Unverified here: that production now runs the #396 fix.
 - Next: compare audit and brain-module starts from the exit sheet in the week
   after release with the week before. Then Krish says yes or no to `/talk`'s
   words and the illustrative call record; then Change 3, the brief names one
@@ -164,7 +178,7 @@ hand and the note below says what is gated.
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-14): holds.
+- North Star check (2026-12-15): holds. Cash collected stays the number; the Markdown copies only move it through buyers who arrive from AI answers.
 
 ## Read next
 

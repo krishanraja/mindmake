@@ -574,11 +574,16 @@ describe("the conversion contract", () => {
   it("keeps the approved R3 routes in the shell menu", () => {
     const shell = read("src/components/mindmake/MindmakeShell.tsx");
     const links = read("src/lib/publicLinks.ts");
-    expect(shell).toContain("PRIMARY_ROUTES.map");
+    /* No menu (Krish, 2026-12-16): the footer carries the routes, and the
+       masthead the next step and the toolkit. */
+    expect(shell).toContain("FOOTER_ROUTES.map");
+    expect(shell).not.toContain("mm-menu-button");
     /* One journey (Krish, 2026-12-02): the menus carry Home and the AI
        brain only. */
     for (const item of ["Build your AI brain", "Home", "Your 2-minute AI upgrade toolkit"]) expect(links).toContain(item);
-    for (const item of ["Questions we get asked", "About us"]) expect(links).not.toContain(`label: "${item}"`);
+    /* The questions and about us live in the footer only (FOOTER_ROUTES). */
+    expect(links.slice(links.indexOf("PRIMARY_ROUTES"), links.indexOf("FOOTER_ROUTES"))).not.toMatch(/label: "(?:Questions we get asked|About us)"/);
+    for (const item of ["Questions we get asked", "About us"]) expect(links).toContain(`label: "${item}"`);
   });
 
   it("keeps prices off every public surface", () => {
@@ -613,7 +618,7 @@ describe("the conversion contract", () => {
     expect(shell).toContain("SUBSCRIBE_URL");
     /* Media left the shared route list on 2026-11-28 (Krish); the
        publication stays in the masthead and the footer's own subscribe. */
-    expect(shell).toContain("PRIMARY_ROUTES");
+    expect(shell).toContain("FOOTER_ROUTES");
     expect(links).not.toMatch(/label: "Media", href: PUBLICATION_URL/);
     /* The brief's success step carries the Read line instead (M7), only
        while Brain Food is sending, with the door and surface it counts. */

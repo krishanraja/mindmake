@@ -122,6 +122,14 @@ export function mastheadBrainMarkup() {
 }
 
 /**
+ * The toolkit, where the menu stood (Krish, 2026-12-16: no hamburger menu).
+ * The same word, in the menu's capitals, on every page and at every size.
+ */
+export function mastheadToolkitMarkup() {
+  return `<a class="hs-mast-toolkit" href="/2-minute-ai-upgrade-toolkit" data-journey-source="homepage_masthead">Toolkit</a>`;
+}
+
+/**
  * A picture behind a card: decorative, so it has no name and loads when near.
  * A phone downloads the size its card shows, and the card holds a blurred
  * placeholder of the scene until the picture arrives (Krish, 2026-11-04:

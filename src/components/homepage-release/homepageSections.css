@@ -441,7 +441,7 @@
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  margin: 0 18px 0 auto;
+  margin: 0 clamp(14px, 1.4vw, 22px) 0 auto;
   padding: 0 14px;
   border: 1px solid #9df0c8;
   border-radius: 2px;
@@ -467,6 +467,25 @@
 }
 @media (max-width: 700px) {
   .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { min-height: 34px; margin-right: 14px; padding: 0 12px; }
+}
+/* The toolkit in the menu's place (Krish, 2026-12-16), in the menu's own
+   capitals, as MindmakeShell's .mm-nav-toolkit draws it on every other page. */
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-toolkit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #eee2cc;
+  font: 500 max(11px, .86cqi) / 1 var(--r3-serif, Newsreader, "Newsreader Variable", Georgia, serif);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-toolkit:hover { color: #9df0c8; }
+.mm-homepage-release .r3-opening .site-masthead .hs-mast-toolkit:focus-visible { outline: 2px solid #eadfc8; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-opening .site-masthead .hs-mast-toolkit { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mm-homepage-release .r3-opening .site-masthead .hs-mast-brain { transform: none !important; }

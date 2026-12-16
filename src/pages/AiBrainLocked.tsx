@@ -148,7 +148,7 @@ export default function AiBrainLocked() {
 
   const choose = (part: string) => { pinnedByTap.current = Date.now(); setActive(part); };
 
-  return <MindmakeShell showMobileActionBar={false} mainClassName="product-page brain-page" onStart={start} startLabel={START_LABEL}>
+  return <MindmakeShell showMobileActionBar={false} mastheadAction="start" mainClassName="product-page brain-page" onStart={start} startLabel={START_LABEL}>
     <SEO title="Build your AI brain" description="An AI brain keeps your ideas, memories and plans in a private record you own." canonical="/ai-brain" />
     <header className="product-hero">
       <HeroFilm />

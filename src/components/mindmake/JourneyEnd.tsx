@@ -27,7 +27,11 @@ export function JourneyEnd({ page, onStart }: { page: keyof typeof onward; onSta
     {href.startsWith("/")
       ? <Link to={href}>{label} <span aria-hidden="true">→</span></Link>
       : <a href={href} target="_blank" rel="noreferrer" data-subscribe-source={`${page}_close`}>{label} <span aria-hidden="true">↗</span></a>}
-    {/* A third way on from /ai-brain, to the Talk door, only once Krish rules
+    {/* /ai-brain then points to the toolkit (Krish, 2026-12-16: "add the
+        toolkit to the end of /ai-brain"), the quick way in for a reader not
+        ready for the brief. */}
+    {page === "brain" && <Link to="/2-minute-ai-upgrade-toolkit" data-toolkit-link>Try the 2-minute AI toolkit <span aria-hidden="true">→</span></Link>}
+    {/* A further way on from /ai-brain, to the Talk door, only once Krish rules
         the conversion path (M5). The brief stays the primary action. */}
     {page === "brain" && TALK_LINK_ON && <Link to={TALK_PATH} data-talk-link>{DOOR_NAME} <span aria-hidden="true">→</span></Link>}
   </div>;

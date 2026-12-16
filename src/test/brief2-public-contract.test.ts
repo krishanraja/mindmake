@@ -578,6 +578,8 @@ describe("the conversion contract", () => {
        masthead the next step and the toolkit. */
     expect(shell).toContain("FOOTER_ROUTES.map");
     expect(shell).not.toContain("mm-menu-button");
+    /* The shell menu's styles left with it (Krish, 2026-12-16). */
+    expect(read("src/styles/mindmake.css")).not.toMatch(/\.mm-(?:menu|burger|nav-subscribe)\b/);
     /* One journey (Krish, 2026-12-02): the menus carry Home and the AI
        brain only. */
     for (const item of ["Build your AI brain", "Home", "Your 2-minute AI upgrade toolkit"]) expect(links).toContain(item);

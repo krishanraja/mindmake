@@ -109,7 +109,7 @@ export function RouteTransitions({ preload }: { preload?: (pathname: string) => 
          then sees the event handled and stands down. Nothing is stopped: every
          other listener on the link, analytics and menus included, still runs. */
       event.preventDefault();
-      const menu = (event.target as Element | null)?.closest?.("#mindmake-menu.is-open, .r3-navigation.is-open") ?? null;
+      const menu = (event.target as Element | null)?.closest?.("#mindmake-menu.is-open") ?? null;
       void go(url.pathname + url.search + url.hash, url.pathname, menu);
     };
 

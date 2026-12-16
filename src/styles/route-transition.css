@@ -1,6 +1,6 @@
 /* Keep the masthead still while the old and new reading surfaces cross-fade. */
 .mm-header,
-.mm-homepage-release .site-masthead:not(.r3-navigation .site-masthead) { view-transition-name: mm-masthead; }
+.mm-homepage-release .site-masthead { view-transition-name: mm-masthead; }
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
@@ -53,6 +53,4 @@
 
 /* A menu link: the menu's words leave the old picture, its ground stays, so
    the menu is never frozen over the new page (audit OTHER-01). */
-#mindmake-menu[data-mm-leaving] > *,
-.r3-navigation[data-mm-leaving] :is(.menu-surface, .site-masthead) { visibility: hidden; }
-.r3-navigation[data-mm-leaving] { visibility: visible; opacity: 1; transition: none; }
+#mindmake-menu[data-mm-leaving] > * { visibility: hidden; }

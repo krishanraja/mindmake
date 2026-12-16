@@ -48,10 +48,7 @@ export default function Index() {
     document.body.classList.add("mm-homepage-active");
     const runtime = mountHomepageRuntime(root, {
       onStart: (route) => {
-        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        briefOpener.current = active?.closest(".r3-navigation")
-          ? [...document.querySelectorAll<HTMLElement>(".r3-opening .menu-control")].find(button => button.offsetParent !== null) ?? null
-          : active;
+        briefOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         track("scoping_request", { source: "homepage_release", route });
         startRef.current(route);
       },
@@ -67,7 +64,7 @@ export default function Index() {
       const door = target?.closest<HTMLElement>("[data-route-choice]");
       if (door) track("door_click", { source: "homepage_hero", route: door.dataset.routeChoice ?? "" });
       const publication = target?.closest("a[href*='substack.com'], a[href*='makeyourmindup.ai']");
-      if (publication) track("substack_click", { source: publication.closest(".r3-navigation") ? "menu" : (publication as HTMLElement).dataset.subscribeSource ?? "homepage_footer" });
+      if (publication) track("substack_click", { source: (publication as HTMLElement).dataset.subscribeSource ?? "homepage_footer" });
     };
     root.addEventListener("click", measure);
     return () => {

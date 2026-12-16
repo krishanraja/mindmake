@@ -75,7 +75,8 @@ describe("the homepage in four sheets", () => {
     for (const masthead of opening.querySelectorAll(".site-masthead")) {
       expect([...masthead.children].map((node) => node.className)).toEqual(["brand", "hs-mast-brain", "hs-mast-toolkit"]);
     }
-    expect(root.querySelectorAll(".r3-navigation .hs-mast-brain")).toHaveLength(0);
+    /* No menu layer since 2026-12-16 (Krish: "strip the dead homepage menu layer"). */
+    expect(root.querySelectorAll(".r3-navigation, .menu-control")).toHaveLength(0);
     const link = mastheadBrainMarkup();
     expect(link).toContain('href="/ai-brain"');
     expect(link).toContain("Your AI brain");

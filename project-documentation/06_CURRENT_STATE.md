@@ -187,9 +187,8 @@ detail and `01_CANON.md` the exact copy.
   `src/lib/publicLinks.ts`): Home, Build your AI brain, Your 2-minute AI
   upgrade toolkit, Questions we get asked, About us, and, off the homepage,
   Start building your AI brain (`START_LABEL`) and Our media channel. The
-  homepage carries no subscribe in its masthead or footer. Its generated
-  navigation layer stays in the markup, closed and inert, with nothing to
-  open it.
+  homepage carries no subscribe in its masthead or footer, and its generated
+  markup, styles and runtime carry no menu layer (stripped 16 December 2026).
 - One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
   Subscription / Lead Capture"): every way forward on the homepage leads to
   `/ai-brain`; `/ai-brain` closes on "Start your brief", "Subscribe to Make

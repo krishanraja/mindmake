@@ -4,7 +4,6 @@
 .mm-homepage-release :where(small) { line-height: normal; }
 body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-footer { padding-bottom: var(--mm-cookie-reserve, 0px); }
-.mm-homepage-release .r3-navigation .menu-surface { bottom: var(--mm-cookie-reserve, 0px) !important; }
 .mm-homepage-release .r3-history { padding-bottom: var(--mm-cookie-reserve, 0px); }
 .mm-homepage-release .r3-history > .r3-variant {
   height: calc(100dvh - var(--masthead) - var(--mm-cookie-reserve, 0px));
@@ -66,32 +65,11 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-opening .hero-lede,
 .mm-homepage-release .r3-opening .route-doors a,
 .mm-homepage-release .r3-opening .shared-proof,
-.mm-homepage-release .r3-navigation .start-action,
-.mm-homepage-release .r3-navigation .secondary-routes a,
 .mm-homepage-release .r3-footer .footer-routes a,
 .mm-homepage-release .r3-footer .legal a,
 .mm-homepage-release .r3-footer .site-footer small { font-family: var(--r3-sans); }
 .mm-homepage-release .r3-opening .hero-copy :is(h1, h2),
-.mm-homepage-release .r3-opening .menu-control,
-.mm-homepage-release .r3-navigation .menu-control,
-.mm-homepage-release .r3-navigation .primary-routes a,
 .mm-homepage-release .r3-footer .footer-statement { font-family: var(--r3-serif); }
-
-/* The menu's start action. `min-height: 6.2cqi` is 89px at 1440 against an
-   18px line, the block padding is zero, and the arrow is floated, which takes
-   it out of flow and leaves the remaining line box at the top of that 89px
-   box. The label sat crammed against the top edge with the mint running on
-   below it. Centre the content and bound the height. */
-.mm-homepage-release .r3-navigation .start-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: clamp(52px, 4vw, 64px);
-  padding-inline: clamp(16px, 1.4vw, 22px);
-  font-size: clamp(13px, 0.95vw, 15px);
-}
-.mm-homepage-release .r3-navigation .start-action span { float: none; }
 
 /* The footer. `gap: 5cqi` is shorthand, so it sets the row gap too: the rail
    layout resolves to three rows (brand and routes, then legal, then the
@@ -163,11 +141,6 @@ body.mm-homepage-active { margin: 0; }
   }
   .mm-homepage-release .r3-footer .preview-mobile .legal a { font-size: clamp(13px, 3.4vw, 15px); }
   .mm-homepage-release .r3-footer .preview-mobile .site-footer small { font-size: clamp(11px, 2.8vw, 13px); }
-  .mm-homepage-release .r3-navigation .preview-mobile .start-action {
-    min-height: clamp(52px, 13.4vw, 60px);
-    padding-inline: clamp(16px, 4vw, 22px);
-    font-size: clamp(13px, 3.5vw, 15px);
-  }
 }
 
 /* One left edge through the history chapter (reinstated in r41). Its frames
@@ -357,9 +330,6 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-opening .preview-mobile .route-doors small { font-size: clamp(15px, 4cqi, 17px); line-height: 1.3; }
   .mm-homepage-release .r3-opening .preview-mobile .shared-proof { font-size: clamp(15px, 4cqi, 17px); line-height: 1.42; }
 }
-/* The masthead's menu word is Newsreader 500 in capitals everywhere else; the
-   <b> it sits in made it bold here. */
-.mm-homepage-release .menu-control b { font-weight: 500; }
 
 /* The history chapter. */
 .mm-homepage-release .r3-history .history-frame[data-bridge-treatment="contrast"] .bridge h2 {
@@ -722,15 +692,6 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-opening .preview-mobile .route-doors { margin-top: clamp(32px, 8svh, 72px); }
 }
 
-.mm-homepage-release .r3-navigation .primary-routes .mm-route-label-short { display: none; }
-@media (max-width: 767px) {
-  .mm-homepage-release .r3-navigation .primary-routes .mm-route-label-full { display: none; }
-  .mm-homepage-release .r3-navigation .primary-routes .mm-route-label-short { display: inline; }
-}
-
-/* The page the reader is on, in the approved menu's rule style (audit CRIT-07). */
-.mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"] { padding-left: clamp(12px, 1.1vw, 20px); color: var(--mint, #9df0c8); }
-.mm-homepage-release .r3-navigation .primary-routes a[aria-current="page"]::before { content: ""; position: absolute; left: 0; width: 1px; height: 55%; background: var(--mint, #9df0c8); }
 
 /* Since 2026-12-02 a phone reads the same homepage as a desktop (Krish:
    "Mobile needs to be a mobile first consideration always"); the phone's

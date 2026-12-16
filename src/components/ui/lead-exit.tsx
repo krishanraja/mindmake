@@ -8,11 +8,15 @@ import "@/styles/lead-exit.css";
    One card each, used on the toolkit page and in every "before you go" sheet. */
 export const AUDIT_PATH = "/measure-your-ai-judgement";
 export const MODULES_PATH = "/brain-modules";
-export type Offer = "audit" | "modules";
+/* The toolkit gathers both on one page; back in the menu and the site-wide sheet
+   since Krish, 2026-12-16 ("add it back to the menu and exit"). */
+export const TOOLKIT_PATH = "/2-minute-ai-upgrade-toolkit";
+export type Offer = "audit" | "modules" | "toolkit";
 
 const CARDS: Record<Offer, { href: string; tag: string; title: string; line: string; cta: string }> = {
   audit: { href: AUDIT_PATH, tag: "Free · 6 questions", title: "Measure your AI judgement", line: "One decision you made with AI. Where your judgement held.", cta: "Start" },
   modules: { href: MODULES_PATH, tag: "Software · one-off", title: "Brain modules", line: "Software that checks the next decision before you make it.", cta: "Choose one" },
+  toolkit: { href: TOOLKIT_PATH, tag: "Free · 2 minutes", title: "Your 2-minute AI toolkit", line: "Every quick way to upgrade how you work with AI, on one page.", cta: "Open it" },
 };
 
 /** Six points of a judgement profile, or a stack of modules: each card's own mark. */
@@ -25,6 +29,10 @@ function Mark({ offer }: { offer: Offer }) {
       <polygon points={[38, 30, 40, 22, 34, 26].map((r, axis) => point(axis, r)).join(" ")} className="lx-shape" />
     </svg>;
   }
+  if (offer === "toolkit") return <svg className="lx-mark" viewBox="0 0 100 100" aria-hidden="true">
+    {[42, 28].map(r => <circle key={r} cx="50" cy="50" r={r} className="lx-ring" />)}
+    <path d="M50 50 L50 8 A42 42 0 0 1 86.4 29 Z" className="lx-shape" />
+  </svg>;
   return <svg className="lx-mark" viewBox="0 0 100 100" aria-hidden="true">
     {[0, 1, 2].map(i => <rect key={i} x={18 + i * 8} y={58 - i * 18} width="52" height="22" rx="6" className={i === 2 ? "lx-shape" : "lx-ring"} />)}
   </svg>;
@@ -164,5 +172,5 @@ export function LeadExit({ offers, enabled = true, homepage = false, read = fals
    pages carry no offer. */
 const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|l)(?:\/|$)/;
 export function SiteExit({ pathname }: { pathname: string }) {
-  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
+  return <LeadExit key={pathname} offers={["audit", "modules", "toolkit"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
 }

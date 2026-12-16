@@ -1036,8 +1036,9 @@ html {
 }
 .mm-footer-routes {
   display: grid;
-  /* Five routes and the way in since 2026-11-28: two full rows of three. */
-  grid-template-columns: repeat(3, auto);
+  /* Home, the AI brain, the toolkit and the way in since 2026-12-16: two
+     full rows of two, so no link sits alone on a row. */
+  grid-template-columns: repeat(2, auto);
   justify-content: start;
   align-content: start;
   gap: clamp(8px, .8vw, 14px) clamp(16px, 1.6vw, 30px);
@@ -1066,8 +1067,8 @@ html {
    three columns (three full rows of three) and, below 901px, the full width
    under the brand, so every route stays on screen. */
 @media (min-width: 701px) and (max-width: 1380px) {
-  /* "Your 2-minute AI upgrade toolkit" made the rail longer (2026-11-19): three columns until 1380px. */
-  .mm-footer-routes { grid-template-columns: repeat(3, auto); }
+  /* Four links since 2026-12-16: two full rows of two at every width. */
+  .mm-footer-routes { grid-template-columns: repeat(2, auto); }
 }
 @media (min-width: 701px) and (max-width: 900px) {
   .mm-footer-routes { grid-column: 1 / -1; }

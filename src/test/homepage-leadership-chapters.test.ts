@@ -222,15 +222,17 @@ describe("the homepage in four sheets", () => {
   });
 
   /* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media
-     Subscription / Lead Capture"). */
-  it("leads every way forward on the homepage to /ai-brain, and nowhere else", () => {
+     Subscription / Lead Capture"), with the toolkit back in the menus
+     (Krish, 2026-12-16). Every primary action still leads to /ai-brain. */
+  it("leads every way forward on the homepage to /ai-brain, and the menus to the toolkit too", () => {
     const root = document.createElement("div");
     root.innerHTML = homepageMarkup;
     const site = root.querySelector("#site")!;
     expect(site.querySelectorAll("[data-start-route], a[href='/start']")).toHaveLength(0);
     expect(site.querySelectorAll("a[href*='makeyourmindup']")).toHaveLength(0);
     const inside = [...site.querySelectorAll<HTMLAnchorElement>("a[href^='/']")].map((link) => link.getAttribute("href"));
-    expect(new Set(inside.filter((href) => !/^\/(?:#|$)|^\/(?:privacy|terms)$/.test(href!)))).toEqual(new Set(["/ai-brain"]));
+    expect(new Set(inside.filter((href) => !/^\/(?:#|$)|^\/(?:privacy|terms)$/.test(href!)))).toEqual(new Set(["/ai-brain", "/2-minute-ai-upgrade-toolkit"]));
+    for (const link of site.querySelectorAll("a[href='/2-minute-ai-upgrade-toolkit']")) expect(link.closest("nav")).not.toBeNull();
     expect([...site.querySelectorAll("[data-mm-primary]")].every((node) => node.getAttribute("href") === "/ai-brain")).toBe(true);
   });
 });

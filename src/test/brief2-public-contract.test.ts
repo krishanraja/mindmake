@@ -577,8 +577,8 @@ describe("the conversion contract", () => {
     expect(shell).toContain("PRIMARY_ROUTES.map");
     /* One journey (Krish, 2026-12-02): the menus carry Home and the AI
        brain only. */
-    for (const item of ["Build your AI brain", "Home"]) expect(links).toContain(item);
-    for (const item of ["Your 2-minute AI upgrade toolkit", "Questions we get asked", "About us"]) expect(links).not.toContain(`label: "${item}"`);
+    for (const item of ["Build your AI brain", "Home", "Your 2-minute AI upgrade toolkit"]) expect(links).toContain(item);
+    for (const item of ["Questions we get asked", "About us"]) expect(links).not.toContain(`label: "${item}"`);
   });
 
   it("keeps prices off every public surface", () => {

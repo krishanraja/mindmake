@@ -87,10 +87,11 @@ describe("homepage exit invitation", () => {
       const line = within(sheet).getByRole("link", { name: /Make Your Mind Up: Brain Food, free/ });
       expect(line).toHaveAttribute("href", "https://makeyourmindup.ai/?subscribe&from=mm&src=exit");
       expect(line).toHaveClass("lx-dismiss");
-      // The cards and the dismissal are unchanged: two offers, then the line, then No thanks.
+      // Three offers (the toolkit since Krish, 2026-12-16), then the line, then No thanks.
       expect(within(sheet).getAllByRole("link").map(link => link.textContent?.trim())).toEqual([
         expect.stringContaining("Measure your AI judgement"),
         expect.stringContaining("Brain modules"),
+        expect.stringContaining("Your 2-minute AI toolkit"),
         "Make Your Mind Up: Brain Food, free ↗",
       ]);
       expect(within(sheet).getByRole("button", { name: "No thanks" })).toBeInTheDocument();

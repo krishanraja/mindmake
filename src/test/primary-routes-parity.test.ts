@@ -27,8 +27,10 @@ describe("primary routes parity", () => {
   /* Krish, 2026-12-02 ("There should be literally only one journey possible
      for the user now"): the menus carry the landing page and the AI brain.
      /ai-gtm retired and Media left the menus on 2026-11-28. */
-  it("carries exactly the two routes of the one journey on both menus", () => {
-    expect(PRIMARY_ROUTES.map(({ href }) => href)).toEqual(["/", "/ai-brain"]);
+  /* Krish, 2026-12-16 ("add it back to the menu and exit"): the toolkit
+     joins them. */
+  it("carries exactly the one journey and the toolkit on both menus", () => {
+    expect(PRIMARY_ROUTES.map(({ href }) => href)).toEqual(["/", "/ai-brain", "/2-minute-ai-upgrade-toolkit"]);
     const markup = read("src/components/homepage-release/markup.ts");
     expect(markup).not.toContain('href="/ai-gtm"');
     for (const [, nav] of markup.matchAll(/<nav class="primary-routes"[^>]*>(.*?)<\/nav>/gs)) expect(nav).not.toContain(">Media</a>");
@@ -53,17 +55,18 @@ describe("primary routes parity", () => {
     expect(byHref["/case-studies"]).toBeUndefined();
     /* The toolkit, the questions and about us keep their pages with no menu
        link (one journey, Krish, 2026-12-02), as the blog does. */
-    for (const href of ["/2-minute-ai-upgrade-toolkit", "/faq", "/about"]) expect(byHref[href]).toBeUndefined();
-    expect(selection.toolkit).toBeTruthy();
+    for (const href of ["/faq", "/about"]) expect(byHref[href]).toBeUndefined();
+    /* The toolkit came back to the menus (Krish, 2026-12-16). */
+    expect(byHref["/2-minute-ai-upgrade-toolkit"]).toBe(selection.toolkit);
     /* The blog stays for search engines with no menu link (Krish, 2026-11-19). */
     expect(byHref["/blog"]).toBeUndefined();
     /* Quick AI tips merged into Ideas you can use (Krish, 2026-09-25): no
        menu carries /answers, and the handoff no longer names a label for it. */
     expect(byHref["/answers"]).toBeUndefined();
     expect(selection.answers).toBeUndefined();
-    /* Home leads and the AI brain closes the list. */
+    /* Home leads and the toolkit closes the list. */
     expect(PRIMARY_ROUTES[0]).toEqual({ label: "Home", href: "/" });
-    expect(PRIMARY_ROUTES.at(-1)).toEqual({ label: "Build your AI brain", href: "/ai-brain" });
+    expect(PRIMARY_ROUTES.at(-1)?.href).toBe("/2-minute-ai-upgrade-toolkit");
     /* The way in was renamed on 24 October 2026 ("Start building your AI
        brain"), after the handoff froze "Get your free AI brief". The handoff is
        an immutable recovery record, so the homepage the generator writes is

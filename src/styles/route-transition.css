@@ -50,7 +50,3 @@
    returns it to its own designed opacity over the fade. */
 [data-mm-media] { transition: opacity var(--journey-enter) var(--journey-ease); }
 [data-mm-media="pending"] { opacity: 0; }
-
-/* A menu link: the menu's words leave the old picture, its ground stays, so
-   the menu is never frozen over the new page (audit OTHER-01). */
-#mindmake-menu[data-mm-leaving] > * { visibility: hidden; }

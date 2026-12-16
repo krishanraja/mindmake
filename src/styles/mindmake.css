@@ -627,7 +627,7 @@ html {
   }
 }
 
-/* Header, menu, footer
+/* Header and footer
 
    One masthead and one footer on every page (Krish, 2026-09-26: "The logo in
    the top left nav bar changes size depending on what page you're on, which
@@ -685,12 +685,12 @@ html {
 
    `--mm-header-inline` lets each surface name its own edge and defaults to the
    container's, which reproduces the existing alignment exactly for everything
-   that does not set it. The menu control moves with it, because the chrome
-   should frame the content on both sides. The locked stylesheet is generated
+   that does not set it. The masthead's actions move with it, because the
+   chrome should frame the content on both sides. The locked stylesheet is generated
    from its approved prototype, so the override lives here rather than in it. */
 /* The masthead no longer reads that token. Since 2026-09-26 it takes the
    homepage's gutter on every page, so the logo sits in one place site-wide;
-   --mm-header-inline still sets the menu overlay and the page-wide blocks. */
+   --mm-header-inline still sets the page-wide blocks. */
 .mm-header > .mm-container {
   width: 100%;
   max-width: none;
@@ -706,12 +706,7 @@ html {
 /* /new-age-leadership names its own edge at every width, phones included. */
 .mm-site.mm-route-leadership .mm-header > .mm-container { padding-inline: var(--mm-header-inline); }
 .mm-site.mm-route-brain { --mm-header-inline: max(4vw, calc((100vw - 1600px) / 2)); }
-/* On a phone the menu takes the same edge as the logo and the page, as on
-   every other page (audit OTHER-09). */
-@media (max-width: 700px) {
-  .mm-site.mm-route-brain .mm-menu { padding-inline: var(--mm-edge); }
-}
-/* The overlay and the footer take the same edge too, next to their own rules
+/* The footer takes the same edge too, next to its own rules
    below, so a route never shows its wordmark on one measure and the navigation
    under it on another. The shared commercial block reads the same token in
    src/styles/mindmake-commercial-decision-balance.css, because it is page-wide
@@ -756,59 +751,6 @@ html {
   }
   .mm-header .mm-brand-wordmark { width: calc(var(--mm-chrome-frame) * .2334); }
 }
-/* R3's menu control (.r3-opening .menu-control): the word in Newsreader 500
-   capitals beside a three-rule mark on a desktop, and the mark alone on a
-   phone. Open, it reads "Close" beside a cross at both sizes, as R3's
-   navigation masthead does. Two classes because `.mm-site button { font:
-   inherit }` would otherwise set it in the body face. */
-.mm-menu-button {
-  min-width: 44px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--mm-chrome-frame) * .00625);
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--mm-chrome-paper);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.mm-site .mm-menu-button { font: 500 max(6px, calc(var(--mm-chrome-frame) * .0086))/1 var(--mm-chrome-serif); }
-/* Subscribe beside the menu (Krish, 2026-10-24: "add a subscribe button in
-   the top nav bar next to the hamburger"), drawn as the homepage's masthead
-   draws it (.hs-subscribe). Its own height is 34px; the hit area is 44px. */
-.mm-nav-subscribe {
-  position: relative;
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-  padding: 0 14px;
-  border: 1px solid rgba(157, 240, 200, .55);
-  border-radius: 2px;
-  color: var(--mm-mint-bright);
-  font: 400 11px/1 var(--mm-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.mm-nav-subscribe::after { content: ""; position: absolute; inset: -5px -4px; }
-.mm-nav-subscribe:hover { border-color: var(--mm-mint-bright); background: rgba(157, 240, 200, .1); }
-.mm-nav-subscribe:focus-visible { outline: 2px solid var(--mm-chrome-paper); outline-offset: 3px; }
-.mm-masthead-label-short { display: none; }
-/* On a phone it sits 14px from the menu, as the homepage's masthead has it. */
-@media (max-width: 700px) {
-  .mm-nav-subscribe { margin-right: -10px; }
-  .mm-masthead-label-full { display: none; }
-  .mm-masthead-label-short { display: inline; }
-}
-
-.mm-menu-button b { font-weight: 500; }
-
 /* The masthead with no menu (Krish, 2026-12-16): the page's next step, filled
    mint as the homepage's "Your AI brain" is, then "Toolkit" in the place the
    menu stood, in the menu's own capitals. The same words at every size. */
@@ -858,170 +800,12 @@ html {
   .mm-nav-actions { gap: 14px; }
   .mm-site .mm-nav-next { min-height: 34px; padding: 0 12px; }
 }
-.mm-burger {
-  --mm-burger-step: calc(var(--mm-chrome-frame) * .0039);
-  width: calc(var(--mm-chrome-frame) * .014);
-  display: grid;
-  gap: calc(var(--mm-burger-step) - 1px);
-}
-.mm-burger i {
-  height: 1px;
-  display: block;
-  background: currentColor;
-  transition: transform .12s ease, opacity .12s ease;
-}
-.mm-menu-button[aria-expanded="true"] .mm-burger i:first-child { transform: translateY(var(--mm-burger-step)) rotate(45deg); }
-.mm-menu-button[aria-expanded="true"] .mm-burger i:nth-child(2) { opacity: 0; }
-.mm-menu-button[aria-expanded="true"] .mm-burger i:last-child { transform: translateY(calc(var(--mm-burger-step) * -1)) rotate(-45deg); }
-@media (max-width: 700px) {
-  .mm-menu-button[aria-expanded="false"] b { display: none; }
-  .mm-menu-button { gap: calc(var(--mm-chrome-frame) * .024); }
-  .mm-site .mm-menu-button { font-size: 11px; }
-  .mm-burger { --mm-burger-step: calc(var(--mm-chrome-frame) * .0128); width: calc(var(--mm-chrome-frame) * .0462); }
-}
-
-.mm-menu {
-  position: fixed;
-  inset: 0;
-  z-index: 99;
-  display: grid;
-  align-content: center;
-  visibility: hidden;
-  opacity: 0;
-  /* Opaque, as R3's ground reads: the page behind never shows through. */
-  background: #050e0a;
-  padding-block: calc(var(--mm-header-height) + 24px) 40px;
-  padding-inline: var(--mm-header-inline, var(--mm-edge));
-  /* Visibility must switch on before the opening fade. A timed visibility
-     transition left every link unfocusable while the menu's focus handoff ran,
-     so keyboard users remained on the Close control behind the overlay. On
-     close, visibility waits for the opacity fade instead. */
-  transition: opacity .16s ease, visibility 0s linear .16s;
-}
-.mm-menu.is-open { visibility: visible; opacity: 1; transition-delay: 0s; }
-/* The menu R3 opens on the homepage, rebuilt for the shell so every page
-   shows the same one: a column of Newsreader routes on hairlines with a mint
-   ↗, the start action beside them, the legal pair beneath. Sizes are R3's
-   container units (3.1cqi desktop, 8.2cqi phone) resolved against the
-   viewport, which is the container R3's menu fills. Colours are R3's own
-   literals, so a paper page's darker mint never reaches the overlay. */
-.mm-menu {
-  grid-template-columns: minmax(0, 1fr) minmax(220px, .42fr);
-  grid-template-rows: 1fr auto;
-  column-gap: 5vw;
-  align-content: stretch;
-}
-.mm-menu-routes { display: grid; align-content: center; width: 100%; }
-.mm-menu-routes a {
-  position: relative;
-  min-height: clamp(52px, 4.4vw, 76px);
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid rgba(238, 226, 204, .15);
-  padding-right: 32px;
-  color: #eee2cc;
-  font-family: var(--mm-serif);
-  font-weight: 400;
-  font-size: clamp(28px, 3.1vw, 54px);
-  line-height: .95;
-  letter-spacing: -.03em;
-  text-decoration: none;
-  transition: color .12s ease;
-}
-/* The page the reader is on: the approved menu's rule mark (audit CRIT-07). */
-.mm-menu-routes a[aria-current="page"] { padding-left: clamp(12px, 1.1vw, 20px); color: #9df0c8; }
-.mm-menu-routes a[aria-current="page"]::before { content: ""; position: absolute; left: 0; width: 1px; height: 55%; background: #9df0c8; }
-.mm-menu-routes a::after {
-  position: absolute;
-  right: 0;
-  content: "↗";
-  color: #9df0c8;
-  font-family: var(--mm-grotesque);
-  font-weight: 400;
-  font-size: clamp(14px, 1.2vw, 20px);
-  line-height: 1;
-}
-.mm-menu-start {
-  align-self: center;
-  min-height: clamp(52px, 4vw, 64px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border: 0;
-  padding-inline: clamp(16px, 1.4vw, 22px);
-  background: #9df0c8;
-  color: #06110d;
-  text-align: left;
-  cursor: pointer;
-}
-.mm-site .mm-menu-start { font: 650 clamp(13px, .95vw, 15px)/1 var(--mm-grotesque); }
-.mm-menu-secondary {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 24px;
-  align-items: end;
-  padding-top: 24px;
-}
-.mm-menu-secondary a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: flex-end;
-  color: #93a399;
-  font-family: var(--mm-grotesque);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: .05em;
-  text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .mm-menu-routes a:hover,
-  .mm-menu-secondary a:hover { color: #9df0c8; }
-}
-@media (max-width: 700px) {
-  .mm-menu {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto auto;
-    row-gap: 14px;
-  }
-  .mm-menu-routes a {
-    min-height: max(48px, 13.6vw);
-    font-size: clamp(26px, 8.2vw, 40px);
-  }
-  .mm-menu-routes a::after { font-size: clamp(13px, 3.5vw, 16px); }
-  .mm-menu-start { min-height: 52px; }
-  .mm-site .mm-menu-start { font-size: clamp(14px, 3.5vw, 16px); }
-  .mm-menu-secondary { grid-column: auto; padding-top: 0; }
-}
-.mm-menu-open { overflow: hidden; }
-
-/* A short landscape viewport cannot fit seven 60px rows beneath the fixed
-   header. Centre alignment used to distribute that deficit above and below
-   the menu, leaving the first focused route behind the opaque header. Keep
-   real 44px targets, start below the chrome, and let the menu itself scroll.
-   600px includes the 1108x574 Windows/browser-chrome viewport that exposed
-   the same failure outside a phone-sized width. */
-@media (max-height: 600px) and (orientation: landscape) {
-  .mm-menu {
-    align-content: start;
-    overflow-y: auto;
-    padding: calc(var(--mm-header-height) + 2px) var(--mm-gutter) max(4px, var(--mm-safe-bottom));
-  }
-  .mm-menu { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 8px; }
-  .mm-menu-routes a {
-    min-height: 44px;
-    font-size: clamp(20px, 5.6vh, 26px);
-  }
-  .mm-menu-start { min-height: 44px; }
-  .mm-menu-secondary { grid-column: auto; padding-top: 0; }
-}
 
 /* The footer, as the homepage's (R3 .r3-footer .site-footer with the
    corrections in src/components/homepage-release/integration.css). On a
    desktop: the brand, the statement and Subscribe beside the route rail, then
-   Privacy and Terms, then the copyright. On a phone the rail is not rendered
-   (Krish, 2026-09-25: the menu is a tap away), and the footer is the brand,
-   the statement, Subscribe, the legal pair and the copyright. The outer
+   Privacy and Terms, then the copyright. On a phone (no menu since
+   2026-12-16) the rail stacks under the brand, the statement and Subscribe. The outer
    element carries the ground and the reserves for fixed chrome; the inner one
    is R3's footer box and the container its measures are drawn in. */
 .mm-footer {
@@ -1142,27 +926,6 @@ html {
   .mm-footer-statement { margin-top: clamp(16px, 5vw, 24px); font-size: clamp(15px, 4vw, 18px); }
   /* The copyright on the shared left edge (Krish, 2026-09-26). */
   .mm-footer small { margin-top: auto; align-self: flex-start; }
-}
-
-/* "Subscribe for free": the badge beside Media in the menu and the footer's
-   one quiet way to stay close (Krish, 2026-09-25). Both are hairline mint, a
-   step below the brief's filled mint in weight, so the two never compete.
-   The badge is generated content so the link's text stays the approved
-   "Media"; ::before because ::after is the route's ↗, and `order` puts it
-   after the label in the link's flex row. The homepage's generated menu and
-   footer carry the same two in src/components/homepage-release/integration.css. */
-.mm-menu-routes a.mm-route-badged::before {
-  content: attr(data-badge);
-  order: 1;
-  margin-left: .75em;
-  padding: .42em .7em .36em;
-  color: #9df0c8;
-  border: 1px solid rgba(157, 240, 200, .45);
-  border-radius: 999px;
-  font: 600 10px/1 var(--mm-grotesque);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 .mm-subscribe-cta {
   justify-self: start;
@@ -1971,12 +1734,6 @@ html.mm-cookie-visible .mm-gtm-r6 .proof-copy{transform:translateY(calc(var(--mm
   .mm-covered .mm-curtain { display: none; }
   .mm-pending .mm-first, .mm-pending .mm-nav-actions { opacity: 1; }
   .mm-arrived .mm-first, .mm-arrived .mm-nav-actions { animation: none; }
-}
-
-.mm-menu-routes .mm-route-label-short { display: none; }
-@media (max-width: 767px) {
-  .mm-menu-routes .mm-route-label-full { display: none; }
-  .mm-menu-routes .mm-route-label-short { display: inline; }
 }
 
 /* The story finder starts where the logo starts, on every page that carries

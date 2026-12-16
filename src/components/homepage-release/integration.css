@@ -208,25 +208,6 @@ body.mm-homepage-active { margin: 0; }
 .mm-homepage-release .r3-opening .route-doors a:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .mm-homepage-release .r3-opening .route-doors a:hover { border-color: rgba(157, 240, 200, 0.55); }
 
-/* "Subscribe for free" beside Media. Generated content, so the link's text
-   stays the approved "Media" and the badge still reads as part of its name.
-   ::before because ::after is the route's ↗; `order` puts it after the label
-   in the link's flex row. A hairline pill rather than a filled one: it sits
-   below the brief's mint button in weight, never beside it. */
-.mm-homepage-release .mm-route-badged::before {
-  content: attr(data-badge);
-  order: 1;
-  margin-left: 0.75em;
-  padding: 0.42em 0.7em 0.36em;
-  color: #9df0c8;
-  border: 1px solid rgba(157, 240, 200, 0.45);
-  border-radius: 999px;
-  font: 600 10px/1 var(--r3-sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 /* The footer's one quiet way to stay close. */
 .mm-homepage-release .r3-footer .mm-subscribe-cta {
   display: inline-flex;
@@ -402,8 +383,7 @@ body.mm-homepage-active { margin: 0; }
   .mm-homepage-release .r3-footer .preview-mobile .legal a { font-size: 11px; }
   .mm-homepage-release .r3-footer .preview-mobile .site-footer small { font-size: 10.5px; }
 }
-.mm-homepage-release .r3-footer .mm-subscribe-cta,
-.mm-homepage-release .mm-route-badged::before { font-family: var(--r3-mono); }
+.mm-homepage-release .r3-footer .mm-subscribe-cta { font-family: var(--r3-mono); }
 
 /* ---------------------------------------------------------------------------
    Fewer, longer lines, 2026-09-26 (Krish): the history questions, "What

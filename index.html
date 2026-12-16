@@ -183,7 +183,7 @@
       (function(){try{
         var w=window,d=document,p=location.pathname.replace(/\/+$/,"");
         if(w.__mmEarly||!/^(|\/ai-brain|\/about)$/.test(p))return;
-        var S="[data-early-start],[data-start-route],[data-finder-start],[data-brain-start],.mm-menu-start,.mm-action-bar .mm-button,.mm-nudge";
+        var S="[data-early-start],[data-start-route],[data-finder-start],[data-brain-start],button.mm-nav-next,.mm-action-bar .mm-button,.mm-nudge";
         var e={door:"",compare:false,el:null,done:false};
         e.fn=function(v){
           var c=v.target&&v.target.closest&&v.target.closest(S);

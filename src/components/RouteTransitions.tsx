@@ -55,7 +55,7 @@ export function RouteTransitions({ preload }: { preload?: (pathname: string) => 
       if (url && !samePage(url)) void preload?.(url.pathname)?.catch(() => {});
     };
 
-    const go = async (to: string, pathname: string, menu: Element | null = null) => {
+    const go = async (to: string, pathname: string) => {
       /* Wait for the page's code, but never make a click feel ignored. */
       await Promise.race([
         Promise.resolve(preload?.(pathname)).catch(() => {}),
@@ -68,11 +68,6 @@ export function RouteTransitions({ preload }: { preload?: (pathname: string) => 
         return;
       }
       running.current?.skipTransition();
-      /* The menu that was clicked leaves its words out of the old picture:
-         it used to stay frozen on screen after the address changed, then
-         cross over the new page (audit OTHER-01). Its ground stays, so the
-         new page sets in over a calm screen. */
-      menu?.setAttribute("data-mm-leaving", "");
       const transition = doc.startViewTransition(() => new Promise<void>((resolve) => {
         document.documentElement.classList.add("mm-route-changing");
         committed.current = resolve;
@@ -89,7 +84,6 @@ export function RouteTransitions({ preload }: { preload?: (pathname: string) => 
       (transition as ViewTransition & { ready?: Promise<void>; updateCallbackDone?: Promise<void> }).ready?.catch(() => {});
       (transition as ViewTransition & { updateCallbackDone?: Promise<void> }).updateCallbackDone?.catch(() => {});
       transition.finished.finally(() => {
-        menu?.removeAttribute("data-mm-leaving");
         document.documentElement.classList.remove("mm-route-changing");
         if (running.current === transition) running.current = null;
       });
@@ -107,10 +101,9 @@ export function RouteTransitions({ preload }: { preload?: (pathname: string) => 
       }
       /* Capture phase, so this runs before a router Link's own handler, which
          then sees the event handled and stands down. Nothing is stopped: every
-         other listener on the link, analytics and menus included, still runs. */
+         other listener on the link, analytics included, still runs. */
       event.preventDefault();
-      const menu = (event.target as Element | null)?.closest?.("#mindmake-menu.is-open") ?? null;
-      void go(url.pathname + url.search + url.hash, url.pathname, menu);
+      void go(url.pathname + url.search + url.hash, url.pathname);
     };
 
     document.addEventListener("click", click, true);

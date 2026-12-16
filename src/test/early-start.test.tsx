@@ -70,7 +70,9 @@ describe("the early tap catcher", () => {
 
     delete window.__mmEarly;
     arm("/about");
-    document.body.innerHTML = `<button class="mm-menu-start">Start</button>`;
+    /* The masthead's "Start your brief" since the menu left (2026-12-16); its
+       link twin, "Your AI brain", is a page link and is left alone. */
+    document.body.innerHTML = `<button class="mm-nav-next">Start your brief</button>`;
     tap(document.querySelector("button")!);
     expect(takeEarlyStart()).toBe("home");
   });

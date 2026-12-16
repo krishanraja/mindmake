@@ -74,7 +74,8 @@ export const CONTACT_EMAIL = "krish@mindmake.co";
 export const PRIMARY_ROUTES: ReadonlyArray<{ label: string; href: string; external?: boolean; badge?: string; short?: string }> = [
   { label: "Home", href: "/" },
   { label: "Build your AI brain", href: "/ai-brain" },
-  /* One journey (Krish, 2026-12-02: "Homepage > Brain page > Media
-     Subscription / Lead Capture"). The toolkit, the questions and about us
-     keep their pages for search engines, with no menu link, as /blog does. */
+  /* One journey (Krish, 2026-12-02), with the toolkit back beside it (Krish,
+     2026-12-16: "add it back to the menu and exit"). The questions and about
+     us keep their pages for search engines, with no menu link, as /blog does. */
+  { label: "Your 2-minute AI upgrade toolkit", short: "2-minute AI toolkit", href: "/2-minute-ai-upgrade-toolkit" },
 ];

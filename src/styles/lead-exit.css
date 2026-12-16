@@ -6,6 +6,7 @@
 .lx-cards { display: flex; gap: 14px; width: 100%; }
 .lx-card { position: relative; flex: 1 1 0; min-width: 0; min-height: 300px; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; overflow: hidden; text-decoration: none; isolation: isolate; transition: flex-grow .7s var(--lx-ease), transform .5s var(--lx-ease), box-shadow .5s var(--lx-ease); font-family: "Archivo Variable", "Archivo Fallback", sans-serif; }
 .lx-audit { background: radial-gradient(120% 90% at 100% 0%, #173527 0%, var(--lx-ink) 62%); color: #f2f1ea; box-shadow: inset 0 0 0 1px var(--lx-line); }
+.lx-toolkit { background: radial-gradient(120% 90% at 100% 0%, #3a2a12 0%, var(--lx-ink) 62%); color: #f2f1ea; box-shadow: inset 0 0 0 1px #4a3a22; }
 .lx-modules { background: radial-gradient(120% 90% at 100% 0%, #fff8e8 0%, var(--lx-paper) 60%); color: var(--lx-ink); box-shadow: inset 0 0 0 1px #e3ddcf; }
 @media (hover: hover) and (min-width: 721px) {
   .lx-cards:hover .lx-card { flex-grow: .85; }
@@ -19,18 +20,22 @@
 .lx-ring { fill: none; stroke-width: .8; }
 .lx-audit .lx-ring { stroke: #2f4a3d; }
 .lx-audit .lx-shape { fill: rgba(127, 227, 180, .16); stroke: var(--lx-mint); stroke-width: 1.4; }
+.lx-toolkit .lx-ring { stroke: #5a4628; }
+.lx-toolkit .lx-shape { fill: rgba(224, 164, 74, .18); stroke: var(--lx-amber); stroke-width: 1.4; }
 .lx-modules .lx-ring { fill: #fffdf7; stroke: #d9cfb8; }
 .lx-modules .lx-shape { fill: rgba(224, 164, 74, .22); stroke: #b98431; stroke-width: 1.2; }
 
 .lx-tag { font: 500 12px/1.4 "IBM Plex Mono", "Plex Mono Fallback", monospace; letter-spacing: .06em; text-transform: uppercase; margin-top: auto; }
 .lx-audit .lx-tag { color: var(--lx-mint); }
 .lx-modules .lx-tag { color: #6b4d17; }
+.lx-toolkit .lx-tag { color: var(--lx-amber); }
 .lx-title { font: 400 clamp(28px, 3.2vw, 38px)/1.05 "Newsreader Variable", "Newsreader Fallback", Georgia, serif; letter-spacing: -.025em; text-wrap: balance; }
 .lx-line { font-size: 16px; line-height: 1.5; max-width: 34ch; text-wrap: pretty; }
 .lx-audit .lx-line { color: #c4c8c2; }
 .lx-modules .lx-line { color: #3d4540; }
+.lx-toolkit .lx-line { color: #c4c8c2; }
 /* Page styles colour headings and strong text for an ink ground; each card sets its own. */
-.lx-audit :is(.lx-title, .lx-cta) { color: #f2f1ea; }
+.lx-audit :is(.lx-title, .lx-cta), .lx-toolkit :is(.lx-title, .lx-cta) { color: #f2f1ea; }
 .lx-modules :is(.lx-title, .lx-cta) { color: var(--lx-ink); }
 .lx-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; font-weight: 600; font-size: 16px; }
 .lx-cta svg { width: 18px; height: 18px; transition: transform .4s var(--lx-ease); }
@@ -45,6 +50,9 @@
 .lx-close svg { width: 18px; height: 18px; }
 .lx-sheet .lx-card { min-height: 240px; padding: 24px; }
 .lx-sheet .lx-count-1 .lx-card { min-height: 200px; }
+/* Three offers (Krish, 2026-12-16): a wider dialog, so each title keeps its words together. */
+.lx-sheet:has(.lx-count-3) { width: min(1000px, calc(100% - 32px)); }
+.lx-sheet .lx-count-3 .lx-title { font-size: clamp(26px, 2.6vw, 32px); }
 .lx-dismiss { display: block; margin: 18px auto 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #c4c8c2; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* The Read line is a link in the dismissal's own style: sized to its words and centred like the button. */
 a.lx-dismiss { display: flex; align-items: center; width: fit-content; }

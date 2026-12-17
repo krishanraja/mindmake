@@ -25,17 +25,18 @@ Values belong in managed environments, never committed local files.
 
 ## Backend
 
-Project bkyuxvschuwngtcdhsyg. Versions/source evidence are in current state.
+The production project is the one in `supabase/config.toml`. Versions/source evidence are in current state.
 
 | Function | JWT | Contract |
 |---|---|---|
-| submit-mindmake-brief | off | Company-first brief, verification and delivery; sends the code first and finishes the research after the response |
+| brief-deep-read | off | Origin-checked, rate-limited deep read and brief (screens 2 and 3); deploy it before a site change that depends on it |
+| submit-mindmake-brief | off | Brief request, confirm link, verification and delivery, with the deep brief by `readId` |
 | enrich-company | on | Server-called domain-bound enrichment |
-| mindmake-personal-read | off | Retained personal-read API and human handoff |
+| mindmake-personal-read | off | The note (`handoff`, reason `ask-direct`) and the retained personal-read API |
 | get-ai-news | off | Retained cache API, not the approved homepage composition |
 | send-follow-ups | off | Cron-secret-guarded scheduled sender |
 | aa-price-snapshot | off | Cron-secret-guarded daily price recorder; append-only, and posts the day's figures to Control Center's trend store |
-| brief-pressure-counts | off | Cron-secret-guarded; posts yesterday's AI-pressure counts (3 and over only) to Control Center's trend store; not deployed yet |
+| brief-pressure-counts | off | Cron-secret-guarded; posts yesterday's AI-pressure counts (3 and over only) to Control Center's trend store |
 
 Deploy full import closures, preserve JWT flags and independently read back
 source. Browser endpoints enforce origin/body allowlists and rate limits.

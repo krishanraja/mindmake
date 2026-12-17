@@ -35,7 +35,7 @@ export default function Index() {
   const rootRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<HomepageRuntime | null>(null);
   useMastheadHeight(rootRef, ".r3-opening .site-masthead");
-  const { briefOpen, briefRoute, briefJourneyKey, openBrief, closeBrief } = useLeadBriefHistory();
+  const { briefOpen, briefRoute, briefMode, briefJourneyKey, openBrief, closeBrief } = useLeadBriefHistory();
   const startRef = useRef(openBrief);
   const briefOpener = useRef<HTMLElement | null>(null);
   const wasBriefOpen = useRef(false);
@@ -103,6 +103,7 @@ export default function Index() {
           key={briefRoute}
           open={briefOpen}
           route={briefRoute}
+          mode={briefMode}
           onClose={closeBrief}
           presentation="drawer"
           journeyKey={briefJourneyKey}

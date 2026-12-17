@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BriefV3Mock } from "@/components/mindmake/BriefV3Mock";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { Suspense, useEffect, useRef } from "react";
 import { RouteTransitions } from "@/components/RouteTransitions";
@@ -31,7 +30,7 @@ const AiBrain = preloadable(() => import("./pages/AiBrainLocked"));
 const Kits = preloadable(() => import("./pages/Kits"));
 const KitDownload = preloadable(() => import("./pages/KitDownload"));
 const WhoDecided = preloadable(() => import("./pages/WhoDecided"));
-const Talk = preloadable(() => import("./pages/Talk"));
+const Confirm = preloadable(() => import("./pages/Confirm"));
 
 // The audit must start in a fresh document with third-party tags excluded.
 // This also covers programmatic navigation, not just clicks on native links.
@@ -76,7 +75,7 @@ const PAGE_CODE: ReadonlyArray<[RegExp, { preload: () => Promise<unknown> }]> = 
   [/^\/privacy\/?$/, Privacy],
   [/^\/terms\/?$/, Terms],
   [/^\/alumni\/?$/, Alumni],
-  [/^\/talk\/?$/, Talk],
+  [/^\/confirm\/?$/, Confirm],
   [/^\/feedback\/dtd\/?$/, DtdFeedback],
 ];
 const preloadPage = (pathname: string) => PAGE_CODE.find(([pattern]) => pattern.test(pathname))?.[1].preload();
@@ -263,8 +262,6 @@ function AppRoutes() {
       <ScrollToLocation />
       <RouteTransitions preload={preloadPage} />
       <MediaArrival />
-      {/* MOCK for Krish's review only (never merged). */}
-      {import.meta.env.DEV && typeof window !== "undefined" && window.location.search.includes("mockbrief3") && <BriefV3Mock />}
       <ErrorBoundary>
         <Suspense fallback={<PageLoading />}>
           <Routes>
@@ -306,9 +303,11 @@ function AppRoutes() {
             <Route path="/terms" element={<Terms />} />
             <Route path="/alumni" element={<Alumni />} />
             <Route path="/feedback/dtd" element={<DtdFeedback />} />
-            {/* The Talk door (DOOR_NAME in src/lib/offer.ts): unlisted, noindex and linked
-                from nowhere until the conversion path is ruled. */}
-            <Route path="/talk" element={<Talk />} />
+            {/* Where the brief's email lands: one press confirms the address
+                (the owner's ruling, 2026-12-17). Unlisted and noindex. */}
+            <Route path="/confirm" element={<Confirm />} />
+            {/* /talk retired into the note (the owner's ruling, 2026-12-17). */}
+            <Route path="/talk" element={<Navigate to="/?talk=1" replace />} />
 
             <Route path="/sprint" element={<ToStart />} />
             <Route path="/teardown" element={<ToStart />} />

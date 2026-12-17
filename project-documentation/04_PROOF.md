@@ -194,6 +194,40 @@ November 2026, `src/data/ways.ts`) with the client quotes after it, each under
 its scoped approval. Named-client quotes stay
 consent-gated and never form an unapproved new section.
 
+## The story loop: from a finished Sprint back to content
+
+Built 9 December 2026, every switch off (`STORY_LOOP` in
+`src/features/story-loop/storyLoop.ts`). Step 5 of the loop Krish approved on
+9 December 2026: every finished Sprint can end with a story Krish is allowed
+to tell.
+
+- **The consent step.** At Sprint day 30 the client chooses named, anonymised
+  or private and sees the exact words in `CONSENT_WORDS` (version
+  `consent-v1`, printed by `node scripts/story-loop/story-loop.mjs words`).
+  The words are a draft until Krish approves them; while `approved` is false
+  no story passes, whatever the switches say.
+- **The record stays private.** A story record names a real client, so it
+  never sits in this repository; the command refuses a record path inside it.
+- **Nothing passes without both yeses.** A hand-off needs the client's
+  named or anonymised choice under approved words, no withdrawal, Krish's yes
+  for that hand-off and that story, and its switch on. A yes to one hand-off
+  is not a yes to another.
+- **Three hand-offs, each a draft for its owner's own route.** An idea
+  candidate for content-engine's intake (an anonymised pattern, screened so it
+  never names the client, Mindmake, CTRL or Krish, even for a named story); a
+  use case draft for the material-review gate (named only on a named story);
+  a proof record draft in the schema of `04_PROOF_RECORDS.md`, at role and
+  sector only. The command prints drafts; it never files, sends or publishes.
+- **The measure.** Every surface carrying a story links with
+  `src=story-s<nn>` on the existing from=/src= contract, so the brief records
+  it in `from_surface`, and `tallyStoryLeads` counts briefs and payments per
+  story across doors (mm for the use case, ctrl for a CTRL Brain that saved
+  it).
+- **Waiting on rulings.** The consent words; content-engine's intake taking a
+  new `sprint_pattern` source, which is its editorial rule to change; and
+  CTRL's day-30 record asking the question and carrying `src=story-s<nn>` on
+  its link to mindmake.co.
+
 ## Guardrails
 
 - Do not use attendee brands to redefine the advisory customer.

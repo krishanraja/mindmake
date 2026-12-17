@@ -69,6 +69,52 @@
   .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="pending"] { translate: 0 var(--hs-sheet-rise); }
   .mm-homepage-release .hs-section[data-hs-sheet][data-reveal="shown"] { transition: translate 900ms var(--hs-spring); }
 }
+/* Each sheet grows into place with the scroll itself (Krish, 2026-12-17:
+   "The second card needs to animate in with scroll more"). The first sheet
+   already peeks under the hero when the page opens, so the one-off spring
+   above never played for it; here every sheet is tied to the reader's thumb:
+   as its edge comes up it opens from a narrower card to the full width and
+   its words rise into place, finishing as its middle reaches the middle of
+   the screen. The scale hangs from the sheet's top edge, so the lap over the
+   section above never opens; the strip a smaller sheet leaves at its foot is
+   filled by its own ground (the skirt), under the next sheet. Browsers
+   without scroll-driven animation keep the spring; a reader who asked for
+   stillness sees every sheet in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mm-homepage-release .hs-section,
+    .mm-homepage-release .hs-section[data-hs-sheet][data-reveal] {
+      translate: none;
+      transition: none;
+      transform-origin: 50% 0;
+      animation: hs-sheet-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .mm-homepage-release .hs-section > .hs-inner {
+      animation: hs-sheet-words linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .mm-homepage-release .hs-section:has(+ .hs-section)::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 100% 0 auto;
+      height: 160px;
+      background: inherit;
+      pointer-events: none;
+    }
+  }
+}
+@keyframes hs-sheet-open {
+  from { scale: .86; border-radius: 44px 44px 0 0; }
+  to { scale: 1; }
+}
+@keyframes hs-sheet-words {
+  from { translate: 0 72px; opacity: .35; }
+  to { translate: 0 0; opacity: 1; }
+}
 .mm-homepage-release .hs-problem { --hs-ground: #0b1812; --hs-rail-ground: var(--hs-ground); z-index: 1; background: var(--hs-ground); }
 
 /* The section a sheet lies over keeps the lapped strip clear of its words. */

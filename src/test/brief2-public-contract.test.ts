@@ -29,6 +29,7 @@ const ROOT = resolve(__dirname, "../..");
 /** Everything a visitor can read or that renders copy for one. */
 const PUBLIC_SURFACES = [
   "index.html",
+  "src/components/mindmake/deepRead/DeepRead.tsx",
   "src/App.tsx",
   "src/pages/Index.tsx",
   "src/pages/AiBrain.tsx",
@@ -169,6 +170,7 @@ describe("the Krish gate", () => {
     "src/components/mindmake/FounderNote.tsx": "the founder section: his bio, in his own voice",
     "src/components/mindmake/ProofDrum.tsx": "the framing of the proof: who these people worked with",
     "src/pages/About.tsx": "the About us page: who runs the practice and why, in his own voice (Krish, 2026-09-25)",
+    "src/components/mindmake/deepRead/DeepRead.tsx": "the deep brief's sign-off: \"From Krish\" beside his portrait, as the approved Dave Rosner mock drew it (Krish, 2026-12-17)",
     "src/pages/DtdFeedback.tsx": "the unlisted DoThinkDo staff feedback form: a note from him to people he worked with, in his own voice (Krish, 2026-11-02: it must sound \"sincere\", \"warm\" and \"human like me\")",
   };
 
@@ -188,7 +190,7 @@ describe("the Krish gate", () => {
         .toBe(`${surface} exists: true`);
       expect(NAMED_SURFACES[surface].length > 20).toBe(true);
     }
-    expect(Object.keys(NAMED_SURFACES)).toHaveLength(5);
+    expect(Object.keys(NAMED_SURFACES)).toHaveLength(6);
   });
 
   it("keeps the practice speaking as we, even where he is named", () => {

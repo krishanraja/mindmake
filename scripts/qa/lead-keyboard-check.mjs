@@ -279,9 +279,9 @@ try {
     const greeting = dialog.getByRole("heading", { name: /^Anya, here's what we can see about/ });
     await greeting.waitFor({ timeout: 15000 });
     observations.push({ viewport: label, step: "read", greeting: await greeting.textContent() });
-    await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().waitFor({ timeout: 15000 });
+    await dialog.locator('[data-deep="choices"] button').first().waitFor({ timeout: 15000 });
     await page.screenshot({ path: resolve(output, `${label}-read.png`) });
-    await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().click();
+    await dialog.locator('[data-deep="choices"] button').first().click();
     await dialog.getByRole("heading", { name: /^Your brief for/ }).waitFor();
     await page.screenshot({ path: resolve(output, `${label}-brief.png`) });
     await checkField(page, label, "note-call", ".mm-brief-note textarea", ".mm-brief-note-send .mm-button", viewport.keyboard, viewport.pan);

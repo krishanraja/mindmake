@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DeepReadMock } from "@/components/mindmake/DeepReadMock";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { Suspense, useEffect, useRef } from "react";
 import { RouteTransitions } from "@/components/RouteTransitions";
@@ -262,6 +263,8 @@ function AppRoutes() {
       <ScrollToLocation />
       <RouteTransitions preload={preloadPage} />
       <MediaArrival />
+      {/* MOCK for Krish's review only (never merged). */}
+      {import.meta.env.DEV && typeof window !== "undefined" && window.location.search.includes("mockdeep") && <DeepReadMock />}
       <ErrorBoundary>
         <Suspense fallback={<PageLoading />}>
           <Routes>

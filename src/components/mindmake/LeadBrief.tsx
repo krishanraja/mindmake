@@ -779,7 +779,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       >
         <div className="mm-brief-top" onTouchStart={onTopTouchStart} onTouchEnd={onTopTouchEnd}>
           <span className="mm-brief-brand"><BrandMarks instance="dialog" /></span>
-          <span className="mm-brief-context">Your private brief</span>
+          {screen !== "talk" && <span className="mm-brief-context">Your private brief</span>}
           <button type="button" aria-label="Close" onClick={onClose}><X aria-hidden="true" /></button>
         </div>
         <p className="mm-visually-hidden" aria-live="polite">{announcement}</p>

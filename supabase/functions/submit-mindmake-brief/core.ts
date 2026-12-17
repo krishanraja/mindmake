@@ -759,26 +759,68 @@ ${body}
 <p style="margin:52px 0 0;padding-top:16px;border-top:1px solid rgba(13,25,41,.22);color:#5d6562;font-size:12.5px;">mindmake.co</p>
 </div></body></html>`;
 
-/** Render the fixed verification message. Only the server-created code changes. */
-export function renderVerificationEmail(code: string): ServerEmail {
+/** How long a confirm link lasts. The database sets the same expiry
+ *  (verification_expires_at in private.mindmake_brief_begin); the email says it. */
+export const CONFIRM_LINK_HOURS = 24;
+
+/** The confirm link (Ruling, Krish, 2026-12-17: a link with one Confirm
+ *  button replaces the six-digit code). Everything rides in the fragment, which
+ *  browsers never send to a server, so mail scanners that open the link see a
+ *  page with a button and confirm nothing. The site's /confirm page posts the
+ *  existing confirm action with these values. */
+export function confirmLinkUrl(
+  publicOrigin: string,
+  requestId: string,
+  email: string,
+  code: string,
+  tailored?: { id: string; label: string },
+): string {
   if (!verificationCodePattern.test(code)) {
     throw new BriefValidationError(["code must be six digits"]);
   }
-  const subject = "Your Mindmake verification code";
+  if (!requestIdPattern.test(requestId)) {
+    throw new BriefValidationError(["requestId is invalid"]);
+  }
+  const origin = new URL(publicOrigin).origin;
+  const parts = [
+    `r=${encodeURIComponent(requestId)}`,
+    `e=${encodeURIComponent(email)}`,
+    `c=${code}`,
+    ...(tailored ? [`ti=${encodeURIComponent(tailored.id)}`, `tl=${encodeURIComponent(tailored.label)}`] : []),
+  ];
+  return `${origin}/confirm#${parts.join("&")}`;
+}
+
+/** Render the fixed confirm message. Only the server-built link changes. */
+export function renderVerificationEmail(confirmUrl: string): ServerEmail {
+  let parsed: URL;
+  try {
+    parsed = new URL(confirmUrl);
+  } catch {
+    throw new BriefValidationError(["confirm link is invalid"]);
+  }
+  if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
+    throw new BriefValidationError(["confirm link must be https"]);
+  }
+  if (parsed.pathname !== "/confirm" || !/(^|&)c=\d{6}(&|$)/.test(parsed.hash.slice(1))) {
+    throw new BriefValidationError(["confirm link is invalid"]);
+  }
+  const href = esc(confirmUrl);
+  const subject = "Confirm and get your Mindmake brief";
   const body = `
-  <h1 style="margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:1.06;letter-spacing:-.03em;">Confirm your email.</h1>
-  <p style="margin:16px 0 0;">Use this code to finish your private brief:</p>
-  <div style="margin:24px 0 0;border:1px solid rgba(13,25,41,.24);background:#fffdf8;padding:22px;box-shadow:6px 6px 0 rgba(13,25,41,.1);font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:700;letter-spacing:.18em;text-align:center;">${code}</div>
-  <p style="margin:24px 0 0;color:#5d6562;font-size:14px;">The code expires in 10 minutes. If you did not ask for it, ignore this email.</p>`;
+  <h1 style="margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:1.06;letter-spacing:-.03em;">One press and it's yours.</h1>
+  <p style="margin:16px 0 0;">Press Confirm and your private brief is on its way.</p>
+  <p style="margin:28px 0 0;"><a href="${href}" style="display:inline-block;background:#6ee1c0;color:#0d1929;padding:16px 28px;font-weight:700;text-decoration:none;border-radius:4px;">Confirm</a></p>
+  <p style="margin:24px 0 0;color:#5d6562;font-size:14px;">The link lasts ${CONFIRM_LINK_HOURS} hours. If you did not ask for it, ignore this email and nothing happens.</p>`;
   const text = [
     "MINDMAKE",
     "",
-    "Confirm your email",
+    "One press and it's yours.",
     "",
-    "Use this code to finish your private brief:",
-    code,
+    "Press Confirm and your private brief is on its way:",
+    confirmUrl,
     "",
-    "The code expires in 10 minutes. If you did not ask for it, ignore this email.",
+    `The link lasts ${CONFIRM_LINK_HOURS} hours. If you did not ask for it, ignore this email and nothing happens.`,
     "",
     "mindmake.co",
   ].join("\n");
@@ -942,11 +984,12 @@ export interface FollowUpInput {
   readLine: ReadLine | null;
 }
 
-/* The ask promises nothing back. What a leader is promised after they write
-   in waits on Krish (REPLY_PROMISE in src/lib/offer.ts, still null); once he
-   rules, the promise is added here from that constant and
-   src/test/send-follow-ups.test.ts holds the two together. */
-export const FOLLOW_UP_ASK = "Reply with the call you are weighing.";
+/* The ask carries the reply promise Krish ruled on 17 December 2026
+   (REPLY_PROMISE in src/lib/offer.ts, the same words; this function cannot
+   import the site's code, so src/test/send-follow-ups.test.ts holds the two
+   together). */
+export const FOLLOW_UP_REPLY_PROMISE = "I'll reply myself within two working days.";
+export const FOLLOW_UP_ASK = `Reply with the call you are weighing. ${FOLLOW_UP_REPLY_PROMISE}`;
 export const FOLLOW_UP_LAST = "This is the last email we will send you.";
 export const FOLLOW_UP_GENERIC_SUBJECT = "Your read, two weeks on";
 

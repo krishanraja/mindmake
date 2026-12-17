@@ -7,6 +7,7 @@ import {
   isMindmakeBriefResponseV2,
   parseMindmakeBriefRequest,
   renderOperatorEmail,
+  confirmLinkUrl,
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
@@ -169,15 +170,14 @@ Deno.test("reconstructs all recommendation text from the allowlisted IDs", () =>
   );
 });
 
-Deno.test("verification email has fixed copy and no user-controlled company or email content", () => {
-  const email = renderVerificationEmail("123456");
-  assert(email.subject === "Your Mindmake verification code", "Subject must be fixed");
-  assert(email.html.includes("123456"), "HTML should include the server-created code");
-  assert(email.text.includes("123456"), "Text should include the server-created code");
-  assert(email.text.includes("expires in 10 minutes"), "Expiry copy must match storage");
-  assert(!email.html.includes("leader@example.com"), "Verification HTML must not include the email address");
-  assert(!email.html.includes("example.com"), "Verification HTML must not include the company domain");
-  assertThrowsValidation(() => renderVerificationEmail("12 456"));
+Deno.test("verification email carries a confirm link, not a code", () => {
+  const link = confirmLinkUrl("https://mindmake.co", "f7f8ce98-76a3-49a4-bf73-f96735d60589", "leader@example.com", "123456");
+  const email = renderVerificationEmail(link);
+  assert(email.subject === "Confirm and get your Mindmake brief", "Subject must be fixed");
+  assert(email.html.includes(">Confirm</a>"), "HTML should carry the Confirm button");
+  assert(email.text.includes(link), "Text should carry the link");
+  assert(email.text.includes("lasts 24 hours"), "Expiry copy must match storage");
+  assertThrowsValidation(() => renderVerificationEmail("https://mindmake.co/other#c=123456"));
 });
 
 Deno.test("stored-brief templates escape research and set the publication boundary", () => {

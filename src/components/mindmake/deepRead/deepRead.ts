@@ -98,7 +98,7 @@ export function isDeepRead(value: unknown): value is DeepRead {
   if (!Array.isArray(company.moves) || company.moves.length > 3 || !company.moves.every((move) => isRecord(move)
     && MOVE_ICONS.includes(move.icon as MoveIcon) && text(move.what, 60) && text(move.when, 20)
     && (move.source === undefined || isSource(move.source)))) return false;
-  if (!Array.isArray(company.tags) || company.tags.length !== 3 || !company.tags.every((tag) => text(tag, 32))) return false;
+  if (!Array.isArray(company.tags) || company.tags.length < 1 || company.tags.length > 3 || !company.tags.every((tag) => text(tag, 32))) return false;
   if (!text(company.sector, 20)) return false;
   if (!Array.isArray(value.choices) || value.choices.length !== 3 || !value.choices.every((choice) => isRecord(choice)
     && typeof choice.id === "string" && SIGNED_ID.test(choice.id) && text(choice.label, 80) && text(choice.lensId, 60)

@@ -84,7 +84,11 @@ describe("the contract guards", () => {
     expect(isDeepRead({ ...deepReadFixture, readId: "not-a-uuid" })).toBe(false);
     expect(isDeepRead({ ...deepReadFixture, choices: deepReadFixture.choices.slice(0, 2) })).toBe(false);
     expect(isDeepRead({ ...deepReadFixture, choices: [{ ...deepReadFixture.choices[0], icon: "bomb" }, ...deepReadFixture.choices.slice(1)] })).toBe(false);
-    expect(isDeepRead({ ...deepReadFixture, company: { ...deepReadFixture.company, tags: ["One"] } })).toBe(false);
+    expect(isDeepRead({ ...deepReadFixture, company: { ...deepReadFixture.company, tags: [] } })).toBe(false);
+    expect(isDeepRead({ ...deepReadFixture, company: { ...deepReadFixture.company, tags: ["A", "B", "C", "D"] } })).toBe(false);
+    /* The read sends one to three tags and never pads with fillers (Permutive, 17 Dec: two). */
+    expect(isDeepRead({ ...deepReadFixture, company: { ...deepReadFixture.company, tags: ["Publisher ad tech", "Publisher audience tech"] } })).toBe(true);
+    expect(isDeepRead({ ...deepReadFixture, company: { ...deepReadFixture.company, tags: ["One"] } })).toBe(true);
     expect(isDeepRead({ ...deepReadFixture, sources: [{ label: "x", url: "http://insecure.example" }] })).toBe(false);
     expect(isDeepBrief({ ...deepBriefFixture, headline: "" })).toBe(false);
     expect(isDeepBrief({ ...deepBriefFixture, figure: { from: ["Only one"], to: "One story" } })).toBe(false);

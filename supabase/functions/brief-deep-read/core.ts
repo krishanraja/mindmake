@@ -341,9 +341,15 @@ const SECTOR_SIGNALS: Array<{ sector: Sector; re: RegExp }> = [
  * advertising words make it adtech even when the text also says publishers.
  */
 export function guardSector(text: string, modelSector: unknown): Sector {
-  for (const { sector, re } of SECTOR_SIGNALS) {
-    if (re.test(text)) return sector;
-  }
+  const matched = SECTOR_SIGNALS.filter(({ re }) => re.test(text)).map(({ sector }) => sector);
+  /* Advertising words decide it even beside "publishers" (Permutive). */
+  if (matched.includes("adtech")) return "adtech";
+  if (matched.length === 1) return matched[0];
+  /* Two or more sectors in the company's own words is usually a list of who
+     it serves ("creative work, culture and sport"), which names its customers
+     rather than what it is: the model's reading stands only when it is one of
+     them, and "other" otherwise, whose first tag the model then names. */
+  if (matched.length > 1) return "other";
   return SECTORS.includes(modelSector as Sector) ? modelSector as Sector : "other";
 }
 
@@ -359,15 +365,22 @@ const SECTOR_FIRST_TAG: Record<Sector, string> = {
 
 /** Exactly three tags of at most three words; the first names the category. */
 export function guardTags(sector: Sector, modelTags: unknown): string[] {
-  const first = SECTOR_FIRST_TAG[sector];
-  const rest = (Array.isArray(modelTags) ? modelTags : [])
+  const clean = (Array.isArray(modelTags) ? modelTags : [])
     .map((tag) => String(tag ?? "").trim().replace(/\s+/g, " "))
-    .filter((tag) => tag && wordCount(tag) <= 3 && tag.length <= 24 && passesVoice(tag) && tag.toLowerCase() !== first.toLowerCase())
+    .filter((tag) => tag && wordCount(tag) <= 3 && tag.length <= 24 && passesVoice(tag))
     .map((tag) => tag[0].toUpperCase() + tag.slice(1));
+  /* A named sector leads with its own label; "other" leads with the model's
+     own first tag, so a business outside the six reads as what it is. */
+  const first = sector === "other" ? (clean[0] ?? SECTOR_FIRST_TAG.other) : SECTOR_FIRST_TAG[sector];
+  /* A tag naming a sector the guard ruled out (Mindmake's "Sport") goes. */
+  const otherSectorLabels = Object.entries(SECTOR_FIRST_TAG).filter(([key]) => key !== sector).map(([, label]) => label.toLowerCase());
   const unique: string[] = [];
-  for (const tag of rest) if (!unique.some((t) => t.toLowerCase() === tag.toLowerCase())) unique.push(tag);
-  const fillers = ["AI choices", "Growth"];
-  while (unique.length < 2) unique.push(fillers[unique.length]);
+  for (const tag of clean) {
+    const lower = tag.toLowerCase();
+    if (lower === first.toLowerCase() || otherSectorLabels.includes(lower)) continue;
+    if (!unique.some((t) => t.toLowerCase() === lower)) unique.push(tag);
+  }
+  /* No generic fillers: fewer tags beat empty ones. */
   return [first, ...unique.slice(0, 2)];
 }
 
@@ -402,13 +415,32 @@ const sourceLabel = (url: string): string => {
 };
 
 /** Up to three dated items from the last 18 months, newest first, deduped by URL. */
-export function recentNews(items: NewsItem[], now: Date): NewsItem[] {
+/* Pages that are the company talking about itself, or a person's profile,
+   are not news about it. */
+const PROFILE_HOSTS = /(^|\.)(linkedin\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|tiktok\.com|youtube\.com|crunchbase\.com|wikipedia\.org|glassdoor\.[a-z.]+)$/i;
+/* The company's own announcements count; its evergreen pages (blog posts,
+   answers, guides, topic hubs) are it talking about itself, not news. */
+const OWN_EVERGREEN = /^\/(blog|answers|insights|resources|topics|learn|guides?|glossary|faq|about|careers|jobs|docs|help|case-stud(?:y|ies)|customers|pricing|product|features)(\/|$)/i;
+export function isOutsideNews(url: string, domain: string): boolean {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const own = domain.toLowerCase().replace(/^www\./, "");
+    if (host === own || host.endsWith(`.${own}`)) return !OWN_EVERGREEN.test(parsed.pathname) && parsed.pathname !== "/";
+    return !PROFILE_HOSTS.test(host);
+  } catch {
+    return false;
+  }
+}
+
+export function recentNews(items: NewsItem[], now: Date, domain = ""): NewsItem[] {
   const floor = new Date(now);
   floor.setMonth(floor.getMonth() - 18);
   const seen = new Set<string>();
   return items
     .filter((item) => item.url && /^https:\/\//.test(item.url) && item.date && !Number.isNaN(Date.parse(item.date)))
     .filter((item) => new Date(item.date!) >= floor && new Date(item.date!) <= now)
+    .filter((item) => !domain || isOutsideNews(item.url!, domain))
     .sort((a, b) => Date.parse(b.date!) - Date.parse(a.date!))
     .filter((item) => (seen.has(item.url!) ? false : (seen.add(item.url!), true)))
     .slice(0, 3);
@@ -516,6 +548,17 @@ export function proofFor(sector: Sector, lensId: TailoredLensId): ProofId {
 
 const LIMITS = { headline: 10, caption: 12, carries: 10, keep: 10, days: 10, blind: 14 } as const;
 
+/** A run of three or more comma-separated items with no "and" or "or" reads
+ *  as a broken list ("creative work, culture, sport decisions"). */
+export function isBrokenList(text: string): boolean {
+  const parts = text.replace(/[.?]$/, "").split(",").map((part) => part.trim());
+  if (parts.length < 3 || /\b(and|or)\b/i.test(text)) return false;
+  /* "One pitch, one publisher result, three buyers." is a deliberate count,
+     each part opening on a number or determiner; a bare run of nouns is not. */
+  const counted = /^(one|two|three|four|five|a|an|the|your|our|each|every|\d+)\b/i;
+  return !parts.every((part) => counted.test(part));
+}
+
 const sentence = (value: unknown): string => {
   const text = String(value ?? "").trim().replace(/\s+/g, " ");
   if (!text) return "";
@@ -535,7 +578,7 @@ export function acceptBrief(raw: unknown, firstName: string | undefined, sector:
     blind: sentence(value.blind),
   };
   for (const [key, text] of Object.entries(fields) as Array<[keyof typeof LIMITS, string]>) {
-    if (!text || wordCount(text) > LIMITS[key] || !passesVoice(text)) return null;
+    if (!text || wordCount(text) > LIMITS[key] || !passesVoice(text) || isBrokenList(text)) return null;
   }
   if (firstName && !fields.headline.startsWith(firstName)) return null;
   if (!/^I can['’]t see\b/.test(fields.blind)) return null;
@@ -744,14 +787,19 @@ export async function runRead(
   const cached = await deps.findRecent(emailHash);
   if (cached) return cached;
 
-  const [company, pdl, html] = await Promise.all([
+  /* Everything that does not need another answer starts at once. The news
+     search uses the domain's own name, which is the brand for nearly every
+     company, so it no longer waits on the company lookup. */
+  const guessedName = domain.split(".")[0].replace(/^./, (c) => c.toUpperCase());
+  const [company, pdl, html, rawNews] = await Promise.all([
     deps.company(domain, email),
     isRoleMailbox(email) ? Promise.resolve(null) : deps.person(email, domain),
     deps.site(domain),
+    deps.news(guessedName, domain).catch(() => [] as NewsItem[]),
   ]);
   if (!company?.name && !html) throw new DeepReadRefused("not_found");
-  const name = company?.name ?? domain.split(".")[0].replace(/^./, (c) => c.toUpperCase());
-  const news = recentNews(await deps.news(name, domain), deps.now());
+  const name = company?.name ?? guessedName;
+  const news = recentNews(rawNews, deps.now(), domain);
   const quote = extractSiteQuote(html, name, domain, company?.tagline);
   const person = personFrom(email, pdl, domain, name);
 

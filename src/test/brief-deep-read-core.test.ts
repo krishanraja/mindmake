@@ -13,6 +13,8 @@ import {
   firstNameFromEmail,
   guardSector,
   guardTags,
+  isBrokenList,
+  isOutsideNews,
   isRoleMailbox,
   monthLabel,
   moveFrom,
@@ -132,12 +134,32 @@ describe("the category", () => {
     expect(guardTags("adtech", ["Outcomes", "Agentic buying", "Extra"])).toEqual(["Publisher ad tech", "Outcomes", "Agentic buying"]);
   });
 
-  it("uses the model's sector only when the words name none, and always returns three short tags", () => {
+  it("uses the model's sector only when the words name none, and returns one to three short tags with no fillers", () => {
     expect(guardSector("We build accounting software.", "creative")).toBe("creative");
     expect(guardSector("We build accounting software.", "nonsense")).toBe("other");
     const tags = guardTags("other", ["a very long tag that is far too long", "leverage synergy"]);
-    expect(tags).toHaveLength(3);
+    expect(tags.length).toBeGreaterThanOrEqual(1);
+    expect(tags.length).toBeLessThanOrEqual(3);
     expect(tags.every((tag) => wordCount(tag) <= 3)).toBe(true);
+    expect(tags).not.toContain("Growth");
+  });
+
+  it("calls a site that names several sectors 'other' unless it is adtech", () => {
+    expect(guardSector("A creative leadership tool for sport and culture teams.", "creative")).toBe("other");
+    expect(guardSector("Audience data for publishers and advertisers, built for creative teams.", "creative")).toBe("adtech");
+  });
+
+  it("drops a tag that names a sector the guard ruled out", () => {
+    expect(guardTags("other", ["Mindmake", "Sport", "Creative leadership tool"])).not.toContain("Sport");
+  });
+});
+
+describe("a brief line that reads as a broken list", () => {
+  it("flags a bare run of nouns but keeps a deliberate count", () => {
+    expect(isBrokenList("AI learns how you judge creative work, culture, sport decisions.")).toBe(true);
+    expect(isBrokenList("One pitch, one publisher result, three buyers.")).toBe(false);
+    expect(isBrokenList("Your data, your rules and your buyers.")).toBe(false);
+    expect(isBrokenList("Halo agents live.")).toBe(false);
   });
 });
 
@@ -150,6 +172,16 @@ describe("what is moving", () => {
     { text: "No date", url: "https://example.com/nodate" },
     { text: "Insecure", url: "http://example.com/x", date: "2026-11-01" },
   ];
+
+  it("treats a company's evergreen pages and profile sites as not news, but keeps its announcements", () => {
+    expect(isOutsideNews("https://permutive.com/introducing-halo-agents", "permutive.com")).toBe(true);
+    expect(isOutsideNews("https://permutive.com/blog/what-is-a-clean-room", "permutive.com")).toBe(false);
+    expect(isOutsideNews("https://www.mindmake.co/", "mindmake.co")).toBe(false);
+    expect(isOutsideNews("https://uk.linkedin.com/company/permutive", "permutive.com")).toBe(false);
+    expect(isOutsideNews("https://www.crunchbase.com/organization/permutive", "permutive.com")).toBe(false);
+    expect(isOutsideNews("https://www.exchangewire.com/blog/2026/07/23/x", "permutive.com")).toBe(true);
+    expect(isOutsideNews("not a url", "permutive.com")).toBe(false);
+  });
 
   it("keeps up to three dated, secure items from the last 18 months, newest first", () => {
     expect(recentNews(items, now).map((item) => item.text)).toEqual(["Permutive and Adform partner", "Permutive launches Halo agents"]);

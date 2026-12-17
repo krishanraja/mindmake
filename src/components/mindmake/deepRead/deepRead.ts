@@ -11,7 +11,7 @@
 
 export const DEEP_READ_VERSION = 1;
 /** How long the read may take before screen 2 falls back to the company read. */
-export const DEEP_READ_TIMEOUT_MS = 9_000;
+export const DEEP_READ_TIMEOUT_MS = 14_000;
 /** How long the brief may take before screen 3 falls back to the lens brief. */
 export const DEEP_BRIEF_TIMEOUT_MS = 12_000;
 

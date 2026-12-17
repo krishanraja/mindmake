@@ -880,7 +880,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const personKnown = Boolean(deep?.person && (deep.person.title || deep.person.titleShort));
   const headerFor = personKnown && greetingName ? `For ${[greetingName, lastName].filter(Boolean).join(" ")}` : "Your private brief";
   const sources = deep ? [...deep.sources, ...deep.company.moves.flatMap((move) => (move.source ? [move.source] : []))]
-    .filter((source, index, all) => all.findIndex((other) => other.url === source.url) === index)
+    .filter((source, index, all) => all.findIndex((other) => other.url === source.url || other.label === source.label) === index)
     .slice(0, 4) : [];
 
   return (

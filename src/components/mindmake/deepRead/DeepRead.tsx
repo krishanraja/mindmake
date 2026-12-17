@@ -87,6 +87,8 @@ export function PersonBadge({ person, company }: { person: DeepPerson; company: 
 /** Oldest first, the current employer last and lit. It scrolls sideways on a
  *  narrow phone rather than wrapping, so no two names ever collide. */
 export function CareerLine({ career }: { career: string[] }) {
+  /* The three most recent, ending on now, so the row fits a phone without scrolling. */
+  career = career.slice(-3);
   if (career.length < 2) return null;
   return (
     <ol className="dr-career" aria-label="Career" data-deep="career">

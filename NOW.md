@@ -2,7 +2,7 @@
 repo: krishanraja/mindmake
 product: Mindmake
 as_of: 2026-12-17
-head: d45669da
+head: 83fd780d
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -65,7 +65,8 @@ cards and one closing section; every way forward leads to `/ai-brain`, which
 closes on the brief or the publication: one journey.
 `/ai-brain` has the homepage's sheets, the hero film and the AI brain in 3D.
 `/case-studies` and `/ai-gtm` retired on 28 November 2026 (redirects to `/#ways`
-and `/ai-brain`). The menu is Home and Build your AI brain. Stories are grouped
+and `/ai-brain`). There is no hamburger menu: every masthead carries the page's
+next step and the toolkit (16 December). Stories are grouped
 by six wishes: eighteen use cases and twelve labelled illustrative examples.
 `/new-age-leadership` keeps its pinned chapters. Generate the adapter from the
 immutable R3 source, never reconstruct it from older components.
@@ -82,48 +83,38 @@ about 3 s); a real visitor's confirmed brief is not yet recorded. How it works
 is in [05_LEAD_DELIVERY_SPEC.md](project-documentation/05_LEAD_DELIVERY_SPEC.md),
 "The deep read"; versions and limits in 06.
 
-`src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and
+`src/lib/offer.ts` is the one home for the offer's words (#381);
 `/.well-known/offer.json` is built from it with `buyer_line` null until Krish
-rules it public. It also holds the offer as it is spoken (`OFFER_SPOKEN`): an
-embedded AI chief of staff, trust before price. `REPLY_PROMISE`,
-`TALK_CALL_RETENTION_DAYS` (90) and `TALK_PRIMARY_MODE` ("direct") are set;
-`PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON` and
-`AUDIT_READ_LINE_ON` are off. The wave 1, note and price-count migrations are
-applied and their functions deployed (read back 17 December 2026, see 06).
+rules it public. It holds the offer as spoken (`OFFER_SPOKEN`): an embedded AI
+chief of staff, trust before price. `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`,
+`AUDIT_HANDOFF_ON` and `AUDIT_READ_LINE_ON` are off. The wave 1, note and
+price-count migrations are applied (read back 17 December 2026, see 06).
 
-The homepage "Before you go" sheet (the judgement audit and the brain modules)
-also shows when a reader who has read past half the page scrolls back up, on a
-phone too (#388). `/brain-modules` sells eleven modules at $59 with a worked
-example each, and the two unlisted Brain rooms can be tried (#390). The price
-snapshot work (Imaginarium, #393) is merged; its edge functions are deployed by
-hand and the note below says what is gated.
+The "Before you go" sheet also shows on scroll-back, on a phone too (#388).
+`/brain-modules` sells eleven modules at $59 (#390 opens two unlisted Brain
+rooms). Imaginarium (#393) is merged; its edge functions are deployed by hand.
 
 ## What changed recently
 
 - 2026-12-17: the brief in three screens with a confirm link and the note
-  (#404), then the deep read of the person and their company (#406), and
-  fixes forward from live reads (#408 to #414): sharper sector, tags and
-  news, the brief mended line by line, the career row fitting a phone,
-  plainer wording written from outside the company, and time budgets under
-  the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
-  path, the two-working-day reply, 90 days for a call's text, and price kept
-  out until asked. The operator mailbox moved to the new address on his
-  instruction.
-- 2026-12-14: Imaginarium (#393, #394). The Artificial Analysis price snapshot
-  now keeps retrieval, recording and source times apart and reconciles trend
-  acknowledgements. `aa-price-snapshot` (v18) and `brief-pressure-counts` (v5)
-  are deployed by hand from main with JWT off; no retrieval was started. Rechecked:
-  59 tests across the three affected files pass.
-- 2026-12-11: the exit offer returns on scroll-back (#388). #357 had limited it
-  to a desktop mouse leaving through the top, so "a phone never saw it". Ruling
-  (Krish, 2026-12-11). The same day CI was red: the route smoke still expected
-  `/ai-gtm` to go to `/?start=1` after its 28 November retirement (#389).
-- 2026-12-10 to 12-11: `/brain-modules` rebuilt from the mock Krish approved,
-  then three modules added beside the eight (#385, #386). Krish: "I dont like
-  it being called a "Check" that does not seem worth $59", so actions say brain
-  module. CTRL went into the privacy policy and terms (#387). The offer as it is
-  spoken reached the canon and `offer.ts` (#384): "open ended and idea based, I
-  dont want to hard pitch anyone".
+  (#404), the deep read of the person and their company (#406), and fixes
+  from live reads (#408 to #414), ending with time budgets under the page's
+  limits. Rulings (Krish, 2026-12-17): the note as the conversion path, the
+  two-working-day reply, 90 days for a call's text, price kept out until asked.
+- 2026-12-16: no hamburger menu (#397 to #400). Krish: "add it back to the
+  menu and exit", then asked for a flow without the menu. Every masthead now
+  carries the page's next step and "Toolkit" in the same words at every size,
+  the footer lists every page, and `/ai-brain` closes on the brief, the
+  publication and the toolkit. The dead menu layer is gone from markup,
+  styles and runtime.
+- 2026-12-15: AI answers (#395, #396). Every indexed page has a Markdown copy
+  built from its own prerendered `<main>`, and the build fails if a copy says
+  anything its page does not. A root `middleware.ts` counts AI crawler visits
+  (host, path, bot only) and does nothing until `AEO_CRAWLER_TOKEN` is set.
+- 2026-12-09 to 12-17: story loop step 5 (#403), every switch off. Day-30
+  consent words (consent-v1, approved by Krish 2026-12-17), a gate, three
+  draft hand-offs and a per-story measure (`src=story-s<nn>`); it never
+  files, sends or publishes. Rules in `04_PROOF.md`, "The story loop".
 
 ## What is next and what is waiting on Krish
 
@@ -132,11 +123,9 @@ hand and the note below says what is gated.
   Substack subscriptions with `kit_members` as override. Not yet proven by a
   real card purchase, a clean-machine install or the Substack welcome emails.
   `qa:kits:capture` fails its 44px rule on the BuiltBy credit (older than this work).
-- Physical iPhone VoiceOver and Android TalkBack have never been run. The
-  owner's exception covered the 24 September 2026 release only; every release
-  since shipped without them.
-- Search-console, indexing, ranking and AI citation outcomes are not established
-  by technical checks. Dependency advisories remain upgrade work.
+- Physical iPhone VoiceOver and Android TalkBack have never been run; the
+  exception covered the 24 September 2026 release only. Search, ranking and AI
+  citation outcomes are not established by technical checks.
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence
   trail compiled before it is used beyond the approved brand-grid line.
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
@@ -157,14 +146,17 @@ hand and the note below says what is gated.
   lines, the C-15 line now using the case study's approved heading, and the
   brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three
   calls; `RULINGS.firstSessionDeliverable`.
-- Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts`
-  are deployed and `20261203120000` is applied; before the next retrieval,
-  Control Center's trends receiver must be live, any backfill stopped and
-  stored snapshots reconciled; verify the granted panel and a same-day replay;
-  then approve the backfill.
+- Also waiting (2026-12-14): before the next price retrieval, Control Center's
+  trends receiver must be live, any backfill stopped and stored snapshots
+  reconciled; verify the granted panel and a same-day replay; then approve the
+  backfill.
 - Also waiting (2026-12-10): which named offer the working session is,
   `RULINGS.sprintCreditPublic`, and the private rate card that has sat in
   `01_CANON.md` in this public repository since 20 November (Krish decides).
+- Next: after the AI answers release, set `AEO_CRAWLER_TOKEN` on Vercel and
+  read back `/ai-brain.md` headers. Story loop: CTRL's day-30 record asks the
+  approved words, content-engine merges its `sprint_pattern` branch and applies
+  its migration, then the first real story runs through `check`.
 - Next: watch for the first real visitor's confirmed brief and note, and
   reply within two working days; compare brief starts and notes in the week
   after 17 December with the week before. Change 3 (the brief names one thing

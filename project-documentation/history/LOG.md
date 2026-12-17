@@ -5,6 +5,14 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-17: docs steward reconciliation
+
+- Folded three closeout notes (`now-notes/2026-12-09-story-loop-step5.md`, `2026-12-15-ai-answers.md`, `2026-12-16-no-menu.md`) into `NOW.md` and removed them; originals stay in git history. The workflow's fold had not run, so the steward folded by hand. Not done per the story-loop note: CTRL's day-30 record does not yet ask the question (attaching krishanraja/ctrl was refused).
+- Re-stamped `NOW.md` to head `83fd780d`.
+- rolled from NOW.md: 2026-12-14, Imaginarium (#393, #394). The Artificial Analysis price snapshot keeps retrieval, recording and source times apart and reconciles trend acknowledgements. `aa-price-snapshot` (v18) and `brief-pressure-counts` (v5) deployed by hand from main with JWT off; no retrieval was started. 59 tests across the three affected files passed.
+- rolled from NOW.md: 2026-12-11, the exit offer returns on scroll-back (#388). #357 had limited it to a desktop mouse leaving through the top, so "a phone never saw it". Ruling (Krish, 2026-12-11). The same day CI was red: the route smoke still expected `/ai-gtm` to go to `/?start=1` after its 28 November retirement (#389).
+- rolled from NOW.md: 2026-12-10 to 12-11, `/brain-modules` rebuilt from the mock Krish approved, then three modules added beside the eight (#385, #386). Krish: "I dont like it being called a "Check" that does not seem worth $59", so actions say brain module. CTRL went into the privacy policy and terms (#387). The offer as it is spoken reached the canon and `offer.ts` (#384): "open ended and idea based, I dont want to hard pitch anyone".
+
 ## 2026-12-17: the brief in three screens, the deep read, and fixes from live reads
 
 Folded from the closeout notes `now-notes/2026-12-17-three-screen-brief.md` and `now-notes/2026-12-17-deep-read.md` (originals in git history).

@@ -241,7 +241,7 @@ const pressureShort = (pressure: string) => {
   return "Problem";
 };
 
-const pressureDetail = (pressure: string) => {
+export const pressureDetail = (pressure: string) => {
   const normalised = pressure.toLowerCase();
   if (normalised.includes("customers can now")) {
     return {

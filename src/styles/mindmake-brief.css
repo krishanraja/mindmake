@@ -1869,3 +1869,36 @@
 .mm-brief-note-send { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 0; }
 .mm-brief-note small { font-size: 13px; opacity: .7; }
 .mm-brief-panel[data-tone] .mm-brief-note label { font-family: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; line-height: 1.5; }
+/* MOCK: the three-screen brief. */
+.mm-v3-steps { display: flex; gap: 8px; margin: 0; padding: 14px clamp(20px, 4vw, 44px) 0; list-style: none; }
+.mm-v3-steps li { flex: 1; padding-top: 10px; border-top: 3px solid color-mix(in srgb, currentColor 18%, transparent); font-size: 13px; opacity: .6; }
+.mm-v3-steps li[aria-current], .mm-v3-steps li[data-done] { border-top-color: var(--mm-mint, #7fe3b4); opacity: 1; }
+.mm-v3-step { display: grid; gap: 18px; align-content: start; }
+.mm-v3-step h2 { margin: 8px 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; }
+.mm-v3-lede { margin: 0; font-size: 17px; opacity: .85; }
+.mm-v3-form { display: grid; gap: 10px; margin-top: 8px; }
+.mm-brief-panel[data-tone] .mm-v3-form label { font-size: 14px; letter-spacing: 0; text-transform: none; font-family: inherit; }
+.mm-v3-form input { width: 100%; min-height: 56px; padding: 14px 16px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: transparent; color: inherit; font: inherit; font-size: 18px; }
+.mm-v3-form .mm-button { min-height: 56px; justify-content: space-between; }
+.mm-v3-fine { margin: 0; font-size: 13px; opacity: .7; }
+.mm-v3-shimmer { height: 14px; margin: 8px 0; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 18%, transparent), color-mix(in srgb, currentColor 8%, transparent)); background-size: 200% 100%; animation: mm-v3-shimmer 1.2s linear infinite; }
+.mm-v3-shimmer.is-short { width: 60%; }
+@keyframes mm-v3-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .mm-v3-shimmer { animation: none; } }
+.mm-v3-choices { margin: 0; padding: 0; border: 0; }
+.mm-v3-choices legend { margin-bottom: 12px; font-size: 18px; font-weight: 600; }
+.mm-v3-choices .mm-choice-grid button { min-height: 64px; text-align: left; }
+.mm-v3-choices kbd { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 12px; border: 1px solid currentColor; border-radius: 3px; font: 12px/1 var(--mm-mono, monospace); opacity: .6; }
+.mm-v3-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.mm-v3-actions svg { width: 18px; height: 18px; }
+.mm-v3-sent { display: flex; gap: 8px; align-items: center; margin: 0; }
+@media (max-width: 700px) {
+  .mm-v3-actions { position: sticky; bottom: 0; z-index: 2; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: inherit; }
+  .mm-v3-actions .mm-button { flex: 1; justify-content: center; }
+}
+.mm-brief-panel[data-tone] .mm-v3-choices legend { font-family: inherit; font-size: 18px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+@media (max-width: 700px) {
+  .mm-v3 .mm-brief-context { display: none; }
+  .mm-v3-step h2 { font-size: 30px; }
+  .mm-v3-form .mm-button { width: 100%; }
+}

@@ -1,4 +1,4 @@
-import { TALK_PATH, TALK_PRIMARY_MODE } from "@/lib/offer";
+import { TALK_PATH } from "@/lib/offer";
 import type { LeadArrival } from "@/lib/arrival";
 
 /**
@@ -47,14 +47,20 @@ export type AuditHandoff =
   /** Before the conversion-path ruling: the brief opens on this page, so the
       decision can be its starting point without leaving the page. */
   | { kind: "brief"; arrival: LeadArrival }
-  /** After it: the Talk door, by a link that carries the door and surface only. */
+  /** After it: the note (TALK_PATH), by a link that carries the door and surface only. */
   | { kind: "link"; href: string };
 
-/** Where "Bring this decision to us" goes, by the Talk door's mode. Pure. */
-export function auditHandoff(mode: "brief" | "direct" = TALK_PRIMARY_MODE): AuditHandoff {
+/**
+ * Where "Bring this decision to us" goes. The brief, by default: its words
+ * promise the decision "sits beside your brief", and the brief now ends on the
+ * note (the owner's ruling, 2026-12-17: one system), so the reader reaches the owner
+ * through it with the decision in view. "direct" goes straight to the note.
+ * Pure.
+ */
+export function auditHandoff(mode: "brief" | "direct" = "brief"): AuditHandoff {
   if (mode === "direct") {
     const query = new URLSearchParams({ from: AUDIT_ARRIVAL.from, src: AUDIT_ARRIVAL.src! });
-    return { kind: "link", href: `${TALK_PATH}?${query.toString()}` };
+    return { kind: "link", href: `${TALK_PATH}&${query.toString()}` };
   }
   return { kind: "brief", arrival: AUDIT_ARRIVAL };
 }

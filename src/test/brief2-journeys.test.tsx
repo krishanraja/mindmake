@@ -7,6 +7,7 @@ import { GtmJourney } from "@/components/mindmake/journeys/GtmJourney";
 import { cleanDomain, isPublicHostname } from "@/lib/domain";
 import { BrainJourney } from "@/components/mindmake/journeys/BrainJourney";
 import { CLOSING_LINE } from "@/content/personalRead";
+import { BRIEF_EMAIL_TITLE } from "@/components/mindmake/LeadBrief";
 
 /**
  * Both pages ask for the same four things now, so the first thing worth holding
@@ -101,13 +102,13 @@ describe("the shared capture", () => {
       expect(screen.getByRole("group", { name: "Parts of your AI brain" })).toBeVisible();
     }
     fireEvent.click(within(container.querySelector<HTMLElement>(".product-hero")!).getByRole("button"));
-    const drawer = await screen.findByRole("dialog", { name: "Let’s get started." });
+    const drawer = await screen.findByRole("dialog", { name: BRIEF_EMAIL_TITLE });
     expect(drawer).toHaveAttribute("data-presentation", "drawer");
     expect(within(drawer).getByLabelText("Work email")).toBeVisible();
     const entry = screen.getByTestId("entry");
     expect(new URLSearchParams(entry.textContent!).get("start")).toBe(door);
     const draft = sessionStorage.getItem("mindmake-brief-draft:" + entry.dataset.key);
-    expect(JSON.parse(draft!)).toMatchObject({ door, step: "company" });
+    expect(JSON.parse(draft!)).toMatchObject({ door, screen: "email" });
   });
 });
 

@@ -142,9 +142,11 @@ describe("what the crawlers are told", () => {
     const vercel = JSON.parse(read("vercel.json"));
     expect(vercel.trailingSlash).toBe(false);
     const temporary = vercel.redirects.filter((redirect: { permanent: boolean }) => !redirect.permanent).map((redirect: { source: string }) => redirect.source);
-    /* Two short links people may still type, and the internal email test
-       harness `redirects.test.ts` keeps temporary and unindexed. */
-    expect(temporary.sort()).toEqual(["/decision", "/start", "/test-email-flows.html"]);
+    /* Two short links people may still type, the internal email test
+       harness `redirects.test.ts` keeps temporary and unindexed, and /talk,
+       which opens the note (the owner's ruling, 2026-12-17) and may point
+       elsewhere again. */
+    expect(temporary.sort()).toEqual(["/decision", "/start", "/talk", "/test-email-flows.html"]);
   });
 
   it("derives the reader directory from canonical metadata, not a second set of claims", () => {

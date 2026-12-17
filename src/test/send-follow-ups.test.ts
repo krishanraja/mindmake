@@ -43,7 +43,7 @@ describe("the day-14 email", () => {
     ]) {
       expect(FOLLOW_UP_ASK.startsWith("Reply with the call you are weighing.")).toBe(true);
       expect(email.text).toContain(FOLLOW_UP_ASK);
-      expect(email.html).toContain(FOLLOW_UP_ASK);
+      expect(email.html).toContain(FOLLOW_UP_ASK.replace(/'/g, "&#039;"));
       expect(email.text).toContain(FOLLOW_UP_LAST);
       expect(email.text.trim().endsWith("Mindmake")).toBe(true);
     }
@@ -61,6 +61,7 @@ describe("the day-14 email", () => {
       } else {
         /* Once ruled, the promise is the ruled words, from offer.ts. */
         expect(email.text).toContain(REPLY_PROMISE);
+        expect(email.html).toContain(REPLY_PROMISE.replace(/'/g, "&#039;"));
       }
     }
   });

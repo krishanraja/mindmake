@@ -22,6 +22,7 @@ import {
   parseMindmakeBriefRequest,
   payloadHash,
   renderOperatorEmail,
+  confirmLinkUrl,
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
@@ -49,6 +50,8 @@ interface RuntimeConfig {
   from: string;
   operatorEmail: string;
   allowedOrigins: ReadonlySet<string>;
+  /** The site the confirm link opens (MINDMAKE_PUBLIC_URL's origin). */
+  publicOrigin: string;
 }
 
 interface BriefRow {
@@ -190,6 +193,7 @@ function loadRuntimeConfig(): RuntimeConfig {
     from,
     operatorEmail,
     allowedOrigins,
+    publicOrigin: publicUrl.origin,
   };
 }
 
@@ -433,6 +437,7 @@ async function deliverVerification(
   admin: AdminClient,
   row: BriefRow,
   config: RuntimeConfig,
+  tailored?: { id: string; label: string },
 ): Promise<boolean> {
   const claim = await callRpc(admin, "claim_delivery", {
     row_id: row.id,
@@ -460,7 +465,9 @@ async function deliverVerification(
   );
   if (expectedHash !== current.verification_code_hash) throw new StorageError();
 
-  const email = renderVerificationEmail(code);
+  const email = renderVerificationEmail(
+    confirmLinkUrl(config.publicOrigin, current.request_id, current.email, code, tailored),
+  );
   const result = await sendResendEmail({
     from: config.from,
     to: [current.email],
@@ -732,7 +739,7 @@ async function handleRequestAction(
        seconds with nothing but a spinner, while this research ran). The code
        email needs only the request and the address, both written by `begin`. */
     if (runAfterResponse(assembly.catch(() => undefined))) {
-      const accepted = await deliverVerification(admin, row, config);
+      const accepted = await deliverVerification(admin, row, config, parsed.choices.tailored);
       if (!accepted) {
         return responseJson({ success: false, error: "verification_delivery_failed" }, 503, origin);
       }
@@ -747,7 +754,7 @@ async function handleRequestAction(
   }
   if (row.assembly_state !== "ready") throw new StorageError();
 
-  const accepted = await deliverVerification(admin, row, config);
+  const accepted = await deliverVerification(admin, row, config, parsed.choices.tailored);
   if (!accepted) {
     return responseJson({ success: false, error: "verification_delivery_failed" }, 503, origin);
   }

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scrubVoice } from "../../supabase/functions/_shared/enrich/llm";
 import {
@@ -13,6 +15,8 @@ import {
   isMindmakeBriefResponseV2,
   parseMindmakeBriefRequest,
   renderOperatorEmail,
+  CONFIRM_LINK_HOURS,
+  confirmLinkUrl,
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
@@ -182,14 +186,29 @@ describe("Mindmake brief V2 backend core", () => {
   });
 
   it("renders a fixed verification message with only the server code changing", () => {
-    const verification = renderVerificationEmail("123456");
-    expect(verification.subject).toBe("Your Mindmake verification code");
-    expect(verification.html).toContain("123456");
-    expect(verification.text).toContain("123456");
-    expect(verification.text).toContain("expires in 10 minutes");
-    expect(verification.html).not.toContain("leader@example.com");
-    expect(verification.html).not.toContain("example.com");
-    expect(() => renderVerificationEmail("12 456")).toThrow(BriefValidationError);
+    const link = confirmLinkUrl("https://mindmake.co/anything", requestId, "leader@example.com", "123456");
+    expect(link).toBe(`https://mindmake.co/confirm#r=${requestId}&e=leader%40example.com&c=123456`);
+    const tailoredLink = confirmLinkUrl("https://mindmake.co", requestId, "leader@example.com", "123456", { id: "a".repeat(64), label: "Fees & time" });
+    expect(tailoredLink).toContain(`&ti=${"a".repeat(64)}&tl=Fees%20%26%20time`);
+    expect(() => confirmLinkUrl("https://mindmake.co", requestId, "leader@example.com", "12 456")).toThrow(BriefValidationError);
+    expect(() => confirmLinkUrl("https://mindmake.co", "not a request", "leader@example.com", "123456")).toThrow(BriefValidationError);
+    const verification = renderVerificationEmail(link);
+    expect(verification.subject).toBe("Confirm and get your Mindmake brief");
+    expect(verification.html).toContain('href="https://mindmake.co/confirm#r=');
+    expect(verification.html).toContain(">Confirm</a>");
+    expect(verification.text).toContain(link);
+    expect(verification.text).toContain(`lasts ${CONFIRM_LINK_HOURS} hours`);
+    expect(CONFIRM_LINK_HOURS).toBe(24);
+    /* No code to type, and nothing about the company in the message. */
+    expect(verification.text).not.toMatch(/^\d{6}$/m);
+    expect(verification.html).not.toContain("example.com<");
+    expect(() => renderVerificationEmail("https://mindmake.co/other#c=123456")).toThrow(BriefValidationError);
+    expect(() => renderVerificationEmail("http://evil.example/confirm#c=123456")).toThrow(BriefValidationError);
+    expect(() => renderVerificationEmail("https://mindmake.co/confirm#c=12345")).toThrow(BriefValidationError);
+    /* The database gives a link the same 24 hours the email promises. */
+    const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261217120000_mindmake_brief_confirm_link.sql"), "utf8");
+    expect(migration.match(/interval '24 hours'/g)).toHaveLength(2);
+    expect(migration).not.toMatch(/v_now \+ interval '10 minutes'/);
   });
 
   it("renders escaped stored briefs without external attachment dependencies", () => {

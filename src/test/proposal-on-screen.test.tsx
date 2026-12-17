@@ -72,7 +72,7 @@ describe("the proposal on screen", () => {
   it("is still rendered by the brief dialog", () => {
     const dialog = readFileSync(resolve("src/components/mindmake/LeadBrief.tsx"), "utf8");
     expect(dialog).toContain("<MindmakeProposal");
-    const success = dialog.slice(dialog.indexOf('{step === "success" && ('));
+    const success = dialog.slice(dialog.indexOf('{screen === "brief" && ('));
     expect(success.slice(0, 2_000)).toContain("MindmakeProposal");
   });
 

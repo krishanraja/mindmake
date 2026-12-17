@@ -290,6 +290,38 @@ describe("the handoff contract", () => {
     expect(() => parseHandoff({ ...valid, action: "preview" })).toThrow(InvalidRequestError);
   });
 
+  it("takes the one-field note: names, division and when may be left out (Krish, 2026-12-17)", () => {
+    const note = { action: "handoff", reason: "ask-direct", email: "anya@peldonrose.com", company: "Peldon Rose", call_text: "  Build or partner\n before the budget?  " };
+    const parsed = parseHandoff(note, true);
+    expect(parsed.first_name).toBeNull();
+    expect(parsed.last_name).toBeNull();
+    expect(parsed.division).toBeNull();
+    expect(parsed.talk).toEqual({ company: "Peldon Rose", call_text: "Build or partner before the budget?", call_when: "no-date" });
+    /* A name, when the address gave one, still has to be a real one. */
+    expect(parseHandoff({ ...note, first_name: "Anya", last_name: "Divekar" }, true).first_name).toBe("Anya");
+    expect(() => parseHandoff({ ...note, first_name: "" }, true)).toThrow(InvalidRequestError);
+    /* Company and the call stay required; a date, if sent, is one of four. */
+    expect(() => parseHandoff({ ...note, company: undefined }, true)).toThrow(InvalidRequestError);
+    expect(() => parseHandoff({ ...note, call_text: " " }, true)).toThrow(InvalidRequestError);
+    expect(() => parseHandoff({ ...note, call_when: "someday" }, true)).toThrow(InvalidRequestError);
+    /* A dead end still needs its names and division. */
+    const { first_name: _first, ...nameless } = valid;
+    expect(() => parseHandoff(nameless)).toThrow(InvalidRequestError);
+    const { division: _division, ...divisionless } = valid;
+    expect(() => parseHandoff(divisionless)).toThrow(InvalidRequestError);
+  });
+
+  it("writes the note's notice without the parts it was not given", () => {
+    const parsed = parseHandoff({ action: "handoff", reason: "ask-direct", email: "anya@peldonrose.com", company: "Peldon Rose", call_text: "Build or partner?" }, true);
+    const notice = renderHandoffNotice(parsed, "tr_0123456789abcdef0123");
+    expect(notice.subject).toBe("Asked to talk: anya@peldonrose.com at Peldon Rose");
+    expect(notice.text).toContain("The call: Build or partner?");
+    expect(notice.text).toContain("You promised a reply within two working days.");
+    expect(notice.text).not.toContain("Division:");
+    expect(notice.text).not.toContain("When:");
+    expect(notice.text).not.toContain("null");
+  });
+
   it("names every reason the pages can send", () => {
     for (const reason of HANDOFF_REASONS) {
       expect(parseHandoff({ ...valid, reason }).reason).toBe(reason);

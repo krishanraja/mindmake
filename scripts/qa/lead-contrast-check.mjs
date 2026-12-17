@@ -91,6 +91,7 @@ async function prepare(page) {
      analytics question and it is measured with the rest (2026-10-28). */
   await page.addInitScript(() => localStorage.removeItem("mindmake_consent"));
   let requests = 0;
+  let notes = 0;
   await page.route("**/functions/v1/**", async (route) => {
     const request = route.request();
     const cors = {
@@ -101,10 +102,17 @@ async function prepare(page) {
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors, body: "" });
     const json = (body) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
     if (request.url().includes("/enrich-company")) return json(dossier);
+    /* The note: the first send fails, so its failure line is measured; the
+       second is received. */
+    if (request.url().includes("/mindmake-personal-read")) {
+      const body = request.postDataJSON();
+      if (body?.reason === "ask-direct" && (notes += 1) > 1) return json({ status: "received" });
+      if (body?.reason === "ask-direct") return route.fulfill({ status: 503, contentType: "application/json", headers: cors, body: "{}" });
+    }
     if (request.url().includes("/submit-mindmake-brief")) {
       const body = request.postDataJSON();
-      /* The first request fails, so the code-not-sent offer is measured; the
-         second is answered, so the walk reaches the code. */
+      /* The first request fails, so the send failure and its offer are
+         measured; the second is answered. */
       if (body?.action === "request" && (requests += 1) > 1) {
         return json({ version: 2, success: true, status: "verification_required", requestId: body.requestId });
       }
@@ -372,7 +380,7 @@ try {
       await dialog.locator(".mm-brief-analytics").getByRole("button", { name: "Decline" }).click();
 
       await dialog.locator("#mm-company-email").fill("anya@gmail.com");
-      await dialog.getByRole("button", { name: /get building/i }).click();
+      await dialog.getByRole("button", { name: /show me/i }).click();
       await dialog.locator(".mm-form-error").waitFor();
       await snapshot(page, label, "company-personal-email-error");
       await dialog.locator(".mm-handoff-trigger").click();
@@ -384,45 +392,31 @@ try {
       await dialog.locator(".mm-handoff .mm-journey-error").waitFor();
       await snapshot(page, label, "company-handoff-form-error");
 
+      /* The three screens (the owner's ruling, 2026-12-17). */
       await dialog.locator("#mm-company-email").fill("anya.divekar@peldonrose.com");
-      await dialog.getByRole("button", { name: /get building/i }).click();
-      await dialog.getByRole("heading", { name: "Who is this for?" }).waitFor();
-      await snapshot(page, label, "profile");
-      await dialog.getByRole("button", { name: /see the company read/i }).click();
-      await snapshot(page, label, "profile-division-error");
-      const select = dialog.locator(".mm-brief-role-select");
-      if (await select.isVisible()) await select.selectOption("leadership");
-      else await dialog.getByRole("button", { name: "Leadership" }).click();
-      await snapshot(page, label, "profile-chosen");
-      await dialog.getByRole("button", { name: /see the company read/i }).click();
-      await dialog.getByRole("heading", { name: "This is what I can see so far." }).waitFor({ timeout: 15000 });
-      await snapshot(page, label, "pressure");
-      await dialog.locator(".mm-choice-grid button").first().click();
-      await snapshot(page, label, "capacity");
-      await dialog.getByRole("button", { name: "Grow this business" }).click();
-      await page.locator('.mm-brief-panel[data-step="preview"] .mm-folio').waitFor({ state: "visible" });
-      await snapshot(page, label, "preview");
-      for (let leaf = 0; leaf < 3; leaf += 1) {
-        const next = dialog.getByRole("button", { name: /next leaf/i });
-        if (await next.isVisible()) await next.click();
-      }
-      await snapshot(page, label, "preview-last-leaf");
-      await dialog.locator(".mm-folio-time-key button").click();
-      await dialog.locator(".mm-folio-time-panel").waitFor();
-      await snapshot(page, label, "preview-time-editor");
-      await dialog.getByRole("button", { name: /keep current time/i }).click();
-      await dialog.getByRole("button", { name: /keep the private brief/i }).click();
-      await dialog.locator("#mm-work-email").waitFor();
-      await snapshot(page, label, "contact");
-      await dialog.getByRole("button", { name: /send the code/i }).click();
-      await dialog.locator("#mm-work-email-error").waitFor();
-      await snapshot(page, label, "contact-code-not-sent");
-      await dialog.getByRole("button", { name: /send the code/i }).click();
-      await dialog.locator("#mm-verification-code").waitFor();
-      await snapshot(page, label, "verify");
-      await dialog.locator("#mm-verification-code").fill("123456");
-      await dialog.locator(".mm-success").waitFor({ timeout: 15000 });
-      await snapshot(page, label, "success");
+      await dialog.getByRole("button", { name: /show me/i }).click();
+      await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().waitFor({ timeout: 15000 });
+      await snapshot(page, label, "read");
+      await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().click();
+      await dialog.getByRole("heading", { name: /^Your brief for/ }).waitFor();
+      await snapshot(page, label, "brief");
+      await dialog.getByRole("button", { name: /send it to me/i }).click();
+      await dialog.locator(".mm-brief-screen.is-brief .mm-form-error").waitFor();
+      await snapshot(page, label, "brief-send-failed");
+      await dialog.getByRole("button", { name: /send it to me/i }).click();
+      await dialog.locator(".mm-brief-sent").waitFor();
+      await snapshot(page, label, "brief-sent");
+      await dialog.locator(".mm-brief-note textarea").scrollIntoViewIfNeeded();
+      await dialog.locator(".mm-brief-note button[type=submit]").click();
+      await dialog.locator(".mm-brief-note .mm-form-error").waitFor();
+      await snapshot(page, label, "note-empty");
+      await dialog.locator(".mm-brief-note textarea").fill("Build our own audience model, or partner?");
+      await dialog.locator(".mm-brief-note button[type=submit]").click();
+      await dialog.locator(".mm-brief-note .mm-form-error").waitFor();
+      await snapshot(page, label, "note-failed");
+      await dialog.locator(".mm-brief-note button[type=submit]").click();
+      await dialog.locator('.mm-brief-note[data-brief-note="sent"]').waitFor();
+      await snapshot(page, label, "note-sent");
     } catch (error) {
       failures.push(`${label}: the walk stopped: ${String(error?.message ?? error).split("\n")[0]}`);
       await page.screenshot({ path: resolve(output, `${label}-stopped.png`) }).catch(() => undefined);

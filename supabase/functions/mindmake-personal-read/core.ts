@@ -853,8 +853,13 @@ export const TALK_REASON = "ask-direct";
  * is sent and no request reaches the lead inbox. It flips with the page's
  * switch and never before: src/test/talk-request.test.tsx holds the two
  * together.
+ *
+ * Ruling (Krish, 2026-12-17): on. A leader asks for a conversation with one
+ * note, at the end of the brief or from ?talk on any page, and Krish replies
+ * himself within two working days. The call is deleted after 90 days
+ * (migration 20261217130000 schedules private.mindmake_purge_talk_calls(90)).
  */
-export const TALK_DIRECT_ON: boolean = false;
+export const TALK_DIRECT_ON: boolean = true;
 
 /** When the call has to be made: an allowlist, the page's chips, never free text. */
 export const TALK_WHEN_IDS = ["this-week", "this-month", "this-quarter", "no-date"] as const;
@@ -883,9 +888,12 @@ export interface TalkDetails {
 export interface HandoffRequest {
   action: "handoff";
   reason: HandoffReason | typeof TALK_REASON;
-  first_name: string;
-  last_name: string;
-  division: Division;
+  /** Always present on a dead-end handoff. A direct note may come without
+   *  them: the brief asks for the work email alone, and a name is sent only
+   *  when the address gave one. */
+  first_name: string | null;
+  last_name: string | null;
+  division: Division | null;
   email: string;
   /** Present on a direct Talk request, and only there. */
   talk?: TalkDetails;
@@ -911,7 +919,10 @@ function readLine(value: unknown, field: string, max: number): string {
 }
 
 function readTalk(raw: Record<string, unknown>): TalkDetails {
-  const when = raw.call_when;
+  /* The note no longer asks when (Krish, 2026-12-17: one field). A note that
+     sends no date is stored as "no-date"; one that sends a date still has to
+     be one of the four. */
+  const when = raw.call_when === undefined ? "no-date" : raw.call_when;
   if (!TALK_WHEN_IDS.includes(when as TalkWhen)) throw new InvalidRequestError("call_when");
   const talk: TalkDetails = {
     company: readLine(raw.company, "company", TALK_COMPANY_MAX),
@@ -969,10 +980,12 @@ export function parseHandoff(body: unknown, talkDirectOn: boolean = TALK_DIRECT_
 
   if (raw.action !== "handoff") throw new InvalidRequestError("action");
   if (!direct && !isHandoffReason(raw.reason)) throw new InvalidRequestError("reason");
-  if (!isDivision(raw.division)) throw new InvalidRequestError("division");
+  /* A direct note may leave out the division and the names; a dead end may not. */
+  const division = direct && raw.division === undefined ? null : raw.division;
+  if (division !== null && !isDivision(division)) throw new InvalidRequestError("division");
 
-  const firstName = readName(raw.first_name, "first_name");
-  const lastName = readName(raw.last_name, "last_name");
+  const firstName = direct && raw.first_name === undefined ? null : readName(raw.first_name, "first_name");
+  const lastName = direct && raw.last_name === undefined ? null : readName(raw.last_name, "last_name");
 
   if (typeof raw.email !== "string") throw new InvalidRequestError("email");
   const email = raw.email.trim().toLowerCase();
@@ -985,7 +998,7 @@ export function parseHandoff(body: unknown, talkDirectOn: boolean = TALK_DIRECT_
     reason: direct ? TALK_REASON : raw.reason as HandoffReason,
     first_name: firstName,
     last_name: lastName,
-    division: raw.division,
+    division,
     email,
     ...(direct ? { talk: readTalk(raw) } : {}),
   };
@@ -1014,7 +1027,7 @@ const TALK_DOOR_WORDS: Record<TalkFrom | "talk", string> = {
   ask: "Your personal ask.",
   ctrl: "CTRL.",
   mm: "Another Mindmake page.",
-  talk: "The Talk page on mindmake.co.",
+  talk: "mindmake.co.",
 };
 
 /** Where a direct Talk request came from, in words, with its surface and refs. */
@@ -1029,7 +1042,7 @@ export const talkArrivalLine = (talk: TalkDetails): string => {
 };
 
 export function renderHandoffNotice(request: HandoffRequest, talkRef?: string | null): PersonalReadEmail {
-  const name = `${request.first_name} ${request.last_name}`;
+  const name = [request.first_name, request.last_name].filter(Boolean).join(" ") || request.email;
   const domain = request.email.slice(request.email.lastIndexOf("@") + 1);
   const talk = request.reason === TALK_REASON ? request.talk : undefined;
   const subject = talk ? `Asked to talk: ${name} at ${talk.company}` : `Asked for a person: ${name} at ${domain}`;
@@ -1040,22 +1053,22 @@ export function renderHandoffNotice(request: HandoffRequest, talkRef?: string | 
       ["Email", request.email],
       ["Company", talk.company],
       ["Company domain", domain],
-      ["Division", request.division],
+      ...(request.division ? [["Division", request.division] as [string, string]] : []),
       ["The call", talk.call_text],
-      ["When", TALK_WHEN_WORDS[talk.call_when]],
+      ...(talk.call_when !== "no-date" ? [["When", TALK_WHEN_WORDS[talk.call_when]] as [string, string]] : []),
       ["Arrived from", talkArrivalLine(talk)],
     ]
     : [
       ["Name", name],
       ["Email", request.email],
       ["Company domain", domain],
-      ["Division", request.division],
+      ["Division", request.division ?? ""],
       ["Dead end", request.reason],
       ["What happened", HANDOFF_REASON_LINES[request.reason as HandoffReason]],
     ];
 
   const lead = talk
-    ? "They asked to talk through one call, from the Talk page."
+    ? "They asked to talk one call through with you. You promised a reply within two working days."
     : "They asked to speak to a person after the site could not help them.";
   const payment = talk && talkRef && /^tr_[0-9a-f]{20}$/.test(talkRef)
     ? `If they agree a paid session, give the payment link the metadata talk_ref ${talkRef}${talk.ask_ref ? ` and ask_ref ${talk.ask_ref}` : ""}. Control Center then reads the payment as paid.`

@@ -428,23 +428,36 @@ primary action and opens the free brief; it replaced "Get your free AI brief"
 on 24 October 2026. A button that names no door opens the brief at the AI
 brain's door (26 October 2026), so the visitor is never asked which door.
 
-The approved homepage and both doors use the same company-first `LeadBrief`:
+The approved homepage and both doors use the same company-first `LeadBrief`,
+three screens since 17 December 2026 (Ruling, Krish, 2026-12-17: the journey
+"10X simpler, device native on each device, 10x more of an instant value add
+feeling, and requires 10x less cognitive load"):
 
-1. "Let’s get started.": a work email and **Get building**, with the
-   publication offered beneath for a reader not ready to build. Then first/last
-   name and business role; company comes from the work domain. Personal domains
-   are refused with an honest explanation.
-2. A corroborated company read, then a problem choice and where returned time
-   would help, each one tap that moves on. Generic approved options remain
-   valid when tailoring is absent.
-3. A brief: what AI can carry, what the leader keeps, and one useful first proof.
-4. **Keep the private brief** is explicit and goes straight to the address; the
-   visitor confirms it with a code before delivery. The code is sent at once
-   and the research behind the brief finishes afterwards. The brief stays on
-   screen and can be downloaded. From the homepage hero to "Check your email."
-   is 8 clicks on a desktop or a phone (26 October 2026).
-5. The visitor receives their results and the operator receives a private fit
-   digest. The operator decides whether a personal reply would help.
+1. "See what AI means for your business, in a minute.": a work email and
+   **Show me**. Personal domains are refused with an honest explanation and the
+   offer of a person.
+2. "{Name}, here's what we can see about {Company}.": the corroborated company
+   read fills in, then "Which is closest to your week?" with up to three
+   tailored choices, one tap. Generic approved options remain valid when
+   tailoring is absent.
+3. "Your brief for {Company}.": the brief on screen at once (what AI can carry,
+   what the leader keeps, one useful first proof), with **Send it to me** (a
+   confirm link by email; nothing reaches Mindmake until the visitor presses
+   Confirm), **Save** (the phone's share sheet, or a download) and the note.
+   Three actions from the first screen to the brief, against about eleven
+   before.
+
+The visitor receives their results and the operator a private fit digest only
+after Confirm. The operator decides whether a personal reply would help.
+
+**The note.** Ruling (Krish, 2026-12-17): price stays out of conversations and
+pages until the buyer raises it; lead with capability and the first meeting.
+One note asks for that meeting wherever a reader is: under the brief ("Want to
+talk this through with me?", one field), from `?talk` on any page (name, work
+email, company and the call; `/talk` redirects there), in the day-14 email's ask
+and at the site's dead ends. It promises "I'll reply myself within two working
+days." (Ruling, Krish, 2026-12-17), and the call is deleted after 90 days
+(Ruling, Krish, 2026-12-17).
 
 The server owns research, corroboration, signed tailored choices, assembly,
 verification and delivery. The browser submits validated identity and allowlisted
@@ -458,9 +471,8 @@ and it is something to test against the real business rather than a finished
 answer. It is written as a statement in the Mindmake voice, and it never asks the
 visitor anything or invites a correction.
 
-The preferred second question is: **If you got more of your best time back, where
-would you put it?** Suggested answers: grow this business; help more companies;
-build my AI skill; make room for important decisions.
+The returned-time question is no longer asked (17 December 2026); the brief
+uses "make room for important decisions".
 
 The publication choice is separate, optional and unticked. It records interest
 only; it does not subscribe or import anyone.

@@ -230,7 +230,7 @@ describe("the voice lint", () => {
 
   it("passes the approved mock's words and never trips on size or prize", () => {
     for (const line of [
-      "Dave, your call is one story for 2027.",
+      "Dave, your call is which story leads 2027.",
       "Pick one and the other two become its evidence.",
       "One live proof file built from Halo results.",
       "The outcome Permutive becomes known for.",
@@ -274,7 +274,7 @@ describe("choices", () => {
 
 describe("the brief", () => {
   const good = {
-    headline: "Dave, your call is one story for 2027",
+    headline: "Dave, your call is which story leads 2027",
     figure: { from: ["Curation", "Halo", "Identity"], to: "One story" },
     caption: "Pick one and the other two become its evidence.",
     carries: "One live proof file built from Halo results.",
@@ -285,7 +285,7 @@ describe("the brief", () => {
 
   it("accepts the mock's brief and adds the proof by sector and lens", () => {
     const brief = acceptBrief(good, "Dave", "adtech", "team-has-too-many-possible-moves");
-    expect(brief?.headline).toBe("Dave, your call is one story for 2027.");
+    expect(brief?.headline).toBe("Dave, your call is which story leads 2027.");
     expect(brief?.proofId).toBe("C-15");
     expect(briefIssues(brief!)).toEqual([]);
   });
@@ -303,6 +303,8 @@ describe("the brief", () => {
     expect(checkBrief({ ...good, carries: "AI tracks adoption patterns across media groups." }, "Dave").issues).toEqual(["carries: uses jargon"]);
     expect(checkBrief({ ...good, headline: "Dave owns publisher platform adoption velocity." }, "Dave").issues).toEqual(['headline: must start with "Dave,"']);
     expect(checkBrief({ ...good, caption: "Three publisher deals across the US and UK this year." }, "Dave").issues).toEqual([]);
+    expect(checkBrief({ ...good, headline: "Dave, your call is which publisher deal leads 2027" }, "Dave").issues).toEqual([]);
+    expect(checkBrief({ ...good, headline: "Dave, your call is one story for 2027." }, "Dave").issues).toEqual(["headline: copies the example headline"]);
   });
 
   it("keeps every fixed fallback brief clear of the brief checks", () => {
@@ -321,14 +323,14 @@ describe("the brief", () => {
   it("names each broken line and the rule it breaks", () => {
     const check = checkBrief({ ...good, carries: "One live proof file built from every single Halo result you have ever had.", blind: "Nobody knows." }, "Dave");
     expect(check.issues).toEqual(["carries: over 10 words", "blind: must start with I can't see"]);
-    expect(check.fields.headline).toBe("Dave, your call is one story for 2027.");
+    expect(check.fields.headline).toBe("Dave, your call is which story leads 2027.");
     expect(checkBrief(null, "Dave").issues).toEqual(["no JSON object"]);
   });
 
   it("mends a mostly good brief from the fixed one, but never without its own headline and caption", () => {
     const fallback = fallbackBrief("Dave", "Permutive", "adtech", "team-has-too-many-possible-moves");
     const mended = mendBrief(checkBrief({ ...good, keep: "x".repeat(0), blind: "Nobody knows." }, "Dave"), fallback);
-    expect(mended?.headline).toBe("Dave, your call is one story for 2027.");
+    expect(mended?.headline).toBe("Dave, your call is which story leads 2027.");
     expect(mended?.keep).toBe(fallback.keep);
     expect(mended?.blind).toBe(fallback.blind);
     expect(mended && briefIssues(mended)).toEqual([]);
@@ -449,7 +451,7 @@ describe("the pipeline", () => {
     const complete = deps.complete as ReturnType<typeof vi.fn>;
     complete.mockClear();
     complete.mockImplementation(async () => JSON.stringify({
-      headline: "Dave, your call is one story for 2027",
+      headline: "Dave, your call is which story leads 2027",
       caption: "Pick one and the other two become its evidence.",
       carries: "One live proof file built from Halo results.",
       keep: "The outcome Permutive becomes known for.",
@@ -459,7 +461,7 @@ describe("the pipeline", () => {
     const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
     expect(complete).toHaveBeenCalledTimes(2);
     expect(complete.mock.calls[1][1]).toContain("blind: must start with I can't see");
-    expect(brief.headline).toBe("Dave, your call is one story for 2027.");
+    expect(brief.headline).toBe("Dave, your call is which story leads 2027.");
     expect(brief.blind).toMatch(/^I can't see/);
   });
 
@@ -467,7 +469,7 @@ describe("the pipeline", () => {
     const { deps } = fakes();
     const read = await runRead("dave.rosner@permutive.com", deps, new Set());
     (deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => JSON.stringify({
-      headline: "Dave, your call is one story for 2027",
+      headline: "Dave, your call is which story leads 2027",
       figure: { from: ["Curation", "Halo", "Identity"], to: "One story" },
       caption: "Pick one and the other two become its evidence.",
       carries: "One live proof file built from Halo results.",
@@ -500,7 +502,7 @@ describe("the voice lint reads the vendored krish-voice kill list", () => {
   it("passes the approved Dave Rosner mock lines, which check_voice passed", async () => {
     const { voiceIssues } = await import("../../supabase/functions/_shared/voice/lint");
     for (const line of [
-      "Dave, your call is one story for 2027.",
+      "Dave, your call is which story leads 2027.",
       "Pick one and the other two become its evidence.",
       "One live proof file built from Halo results.",
       "The outcome Permutive becomes known for.",

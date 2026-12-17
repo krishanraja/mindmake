@@ -594,6 +594,7 @@ function fieldIssue(key: BriefField, text: string, firstName: string | undefined
   if (!passesVoice(text)) return "breaks the voice rules";
   if (isBrokenList(text)) return "reads as a bare list";
   if (key === "headline" && firstName && !text.startsWith(`${firstName},`)) return `must start with "${firstName},"`;
+  if (key === "headline" && /\bone story for 2027\b/i.test(text)) return "copies the example headline";
   if (INSIDER.test(text)) return "speaks as if Krish works there (we, our, us)";
   if (BRIEF_JARGON.test(text)) return "uses jargon";
   if (key === "blind" && !/^I can['’]t see\b/.test(text)) return "must start with I can't see";
@@ -761,7 +762,7 @@ export const BRIEF_SYSTEM = [
   "No em dashes, no exclamation marks, no 'not X, Y' contrasts, no lists of three, no hype words, no price, fee or money amounts.",
   "Use only the facts given. Never invent a fact, number, client or date. Name a real move from the facts where it makes a line specific.",
   "Return STRICT JSON only: {headline, figure, caption, carries, keep, days, blind}.",
-  "headline: at most 10 words. When a first name is given, start with it and a comma, then name the one call that is theirs to make, e.g. \"Dave, your call is one story for 2027.\" Without a name, start with 'Your call'.",
+  "headline: at most 10 words. When a first name is given, start with it and a comma, then name the one call that is theirs to make, using their own company and moves. The shape is \"<Name>, your call is <the call>.\"; write the call fresh from the facts every time. Without a name, start with 'Your call'.",
   "figure: when the call is a choice between 2 or 3 named options from the facts, {\"from\": [2 or 3 items of at most 2 words], \"to\": at most 3 words}; otherwise null.",
   "caption: at most 12 words. carries: at most 10 words, what AI can carry for them. keep: at most 10 words, what stays theirs. days: at most 10 words, a first proof in 30 days.",
   "blind: at most 14 words, starting 'I can't see', the one private thing a public read cannot know.",

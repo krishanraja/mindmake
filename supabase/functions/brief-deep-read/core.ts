@@ -443,7 +443,22 @@ export function recentNews(items: NewsItem[], now: Date, domain = ""): NewsItem[
     .filter((item) => !domain || isOutsideNews(item.url!, domain))
     .sort((a, b) => Date.parse(b.date!) - Date.parse(a.date!))
     .filter((item) => (seen.has(item.url!) ? false : (seen.add(item.url!), true)))
+    .filter((item, index, kept) => !kept.slice(0, index).some((earlier) => sameStory(earlier.text, item.text)))
     .slice(0, 3);
+}
+
+const storyWords = (text: string): Set<string> =>
+  new Set(text.toLowerCase().match(/[a-z0-9]+/g)?.filter((word) => word.length >= 4) ?? []);
+
+/** Two outlets on one story ("REACH partners with Permutive to power
+ *  first-party audiences" and "...to supercharge first-party audience
+ *  targeting") share most of their longer words. */
+export function sameStory(a: string, b: string): boolean {
+  const left = storyWords(a);
+  const right = storyWords(b);
+  if (!left.size || !right.size) return false;
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return shared / Math.min(left.size, right.size) >= 0.6;
 }
 
 /** A model label for one news item, held to 2-5 words and the voice rules. */
@@ -565,23 +580,38 @@ const sentence = (value: unknown): string => {
   return /[.?]$/.test(text) ? text : `${text}.`;
 };
 
-/** Hold a model brief to the contract. Null when any field breaks a rule. */
-export function acceptBrief(raw: unknown, firstName: string | undefined, sector: Sector, lensId: TailoredLensId): DeepBrief | null {
-  if (!raw || typeof raw !== "object") return null;
+type BriefField = keyof typeof LIMITS;
+const BRIEF_FIELDS: BriefField[] = ["headline", "caption", "carries", "keep", "days", "blind"];
+
+/** Why one line of a model brief breaks the contract, or null when it holds. */
+function fieldIssue(key: BriefField, text: string, firstName: string | undefined): string | null {
+  if (!text) return "missing";
+  if (wordCount(text) > LIMITS[key]) return `over ${LIMITS[key]} words`;
+  if (!passesVoice(text)) return "breaks the voice rules";
+  if (isBrokenList(text)) return "reads as a bare list";
+  if (key === "headline" && firstName && !text.startsWith(firstName)) return `must start with ${firstName}`;
+  if (key === "blind" && !/^I can['’]t see\b/.test(text)) return "must start with I can't see";
+  return null;
+}
+
+export interface BriefCheck {
+  fields: Partial<Record<BriefField, string>>;
+  figure: DeepBrief["figure"];
+  issues: string[];
+}
+
+/** Check every line of a model brief: the good lines, and why the others fail. */
+export function checkBrief(raw: unknown, firstName: string | undefined): BriefCheck {
+  if (!raw || typeof raw !== "object") return { fields: {}, figure: null, issues: ["no JSON object"] };
   const value = raw as Record<string, unknown>;
-  const fields = {
-    headline: sentence(value.headline),
-    caption: sentence(value.caption),
-    carries: sentence(value.carries),
-    keep: sentence(value.keep),
-    days: sentence(value.days),
-    blind: sentence(value.blind),
-  };
-  for (const [key, text] of Object.entries(fields) as Array<[keyof typeof LIMITS, string]>) {
-    if (!text || wordCount(text) > LIMITS[key] || !passesVoice(text) || isBrokenList(text)) return null;
+  const fields: BriefCheck["fields"] = {};
+  const issues: string[] = [];
+  for (const key of BRIEF_FIELDS) {
+    const text = sentence(value[key]);
+    const issue = fieldIssue(key, text, firstName);
+    if (issue) issues.push(`${key}: ${issue}`);
+    else fields[key] = text;
   }
-  if (firstName && !fields.headline.startsWith(firstName)) return null;
-  if (!/^I can['’]t see\b/.test(fields.blind)) return null;
   let figure: DeepBrief["figure"] = null;
   const rawFigure = value.figure as Record<string, unknown> | null | undefined;
   if (rawFigure && typeof rawFigure === "object") {
@@ -590,10 +620,27 @@ export function acceptBrief(raw: unknown, firstName: string | undefined, sector:
     const ok = from.length >= 2 && from.length <= 3
       && from.every((item) => item && wordCount(item) <= 2 && passesVoice(item))
       && to && wordCount(to) <= 3 && passesVoice(to);
-    if (!ok) return null;
-    figure = { from, to };
+    /* A broken figure is dropped, never a reason to refuse the brief. */
+    if (ok) figure = { from, to };
   }
-  return { ...fields, figure, proofId: proofFor(sector, lensId) };
+  return { fields, figure, issues };
+}
+
+/** Hold a model brief to the contract. Null when any line breaks a rule. */
+export function acceptBrief(raw: unknown, firstName: string | undefined, sector: Sector, lensId: TailoredLensId): DeepBrief | null {
+  const check = checkBrief(raw, firstName);
+  if (check.issues.length) return null;
+  return { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: proofFor(sector, lensId) };
+}
+
+/** A brief that is mostly good keeps its own lines and borrows only the broken
+ *  ones from the fixed brief for that lens. It needs its own headline, its own
+ *  caption and at least four good lines in all; otherwise null. */
+export function mendBrief(check: BriefCheck, fallback: DeepBrief): DeepBrief | null {
+  const good = BRIEF_FIELDS.filter((key) => check.fields[key]);
+  if (!check.fields.headline || !check.fields.caption || good.length < 4) return null;
+  const lines = Object.fromEntries(BRIEF_FIELDS.map((key) => [key, check.fields[key] ?? fallback[key]])) as Record<BriefField, string>;
+  return { ...lines, figure: check.figure, proofId: fallback.proofId };
 }
 
 /** The fixed brief per lens, already voice-checked, for when the model fails twice. */
@@ -826,7 +873,8 @@ export async function runRead(
 
   const sources: Source[] = [];
   if (quote || html) sources.push({ label: domain, url: `https://${domain}/` });
-  for (const move of moves) if (!sources.some((s) => s.url === move.source.url)) sources.push(move.source);
+  /* One line per outlet: two Adweek stories read "Adweek", not "Adweek; Adweek". */
+  for (const move of moves) if (!sources.some((s) => s.url === move.source.url || s.label === move.source.label)) sources.push(move.source);
 
   const read: DeepRead = {
     version: 1,
@@ -849,11 +897,24 @@ export async function runBrief(readId: string, choiceId: string, deps: DeepReadD
   if (stored.brief && stored.choiceId === choiceId) return { readId, brief: stored.brief };
 
   const firstName = stored.read.person?.firstName;
+  const { sector, name } = stored.read.company;
+  const fallback = fallbackBrief(firstName, name, sector, choice.lensId);
   let brief: DeepBrief | null = null;
+  let best: BriefCheck | null = null;
+  let issues: string[] = [];
   for (let attempt = 0; attempt < 2 && !brief; attempt += 1) {
-    brief = acceptBrief(parseJsonObject(await deps.complete(BRIEF_SYSTEM, briefPrompt(stored.read, choice))), firstName, stored.read.company.sector, choice.lensId);
+    const prompt = briefPrompt(stored.read, choice)
+      + (issues.length ? `\nYour last draft broke these rules, so fix each one: ${issues.join("; ")}.` : "");
+    const check = checkBrief(parseJsonObject(await deps.complete(BRIEF_SYSTEM, prompt)), firstName);
+    if (!check.issues.length) brief = { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: fallback.proofId };
+    else {
+      /* Rules only, never the visitor's details. */
+      console.warn("brief-deep-read: draft refused", { attempt, issues: check.issues });
+      issues = check.issues;
+      if (!best || Object.keys(check.fields).length > Object.keys(best.fields).length) best = check;
+    }
   }
-  brief ??= fallbackBrief(firstName, stored.read.company.name, stored.read.company.sector, choice.lensId);
+  brief ??= (best && mendBrief(best, fallback)) ?? fallback;
   await deps.saveBrief(readId, choiceId, brief);
   return { readId, brief };
 }

@@ -8,6 +8,7 @@ import {
   acceptChoice,
   briefIssues,
   careerFrom,
+  checkBrief,
   extractSiteQuote,
   fallbackBrief,
   firstNameFromEmail,
@@ -15,6 +16,7 @@ import {
   guardTags,
   isBrokenList,
   isOutsideNews,
+  mendBrief,
   isRoleMailbox,
   monthLabel,
   moveFrom,
@@ -24,6 +26,7 @@ import {
   recentNews,
   runBrief,
   runRead,
+  sameStory,
   signedChoices,
   sinceFrom,
   stripLeadingName,
@@ -154,6 +157,20 @@ describe("the category", () => {
   });
 });
 
+describe("one story told twice", () => {
+  it("keeps one outlet per story", () => {
+    const now = new Date("2026-12-17T12:00:00Z");
+    const items = [
+      { text: "Reach partners with Permutive to power first-party audiences across 120 brands", url: "https://www.adweek.com/a", date: "2026-12-10" },
+      { text: "Reach partners with Permutive to supercharge first-party audience targeting across 120 brands", url: "https://www.reachsolutions.co.uk/b", date: "2026-12-09" },
+      { text: "Permutive and Adform partner on curated deals", url: "https://www.exchangewire.com/c", date: "2026-07-23" },
+    ];
+    expect(recentNews(items, now, "permutive.com").map((item) => item.url)).toEqual(["https://www.adweek.com/a", "https://www.exchangewire.com/c"]);
+    expect(sameStory(items[0].text, items[2].text)).toBe(false);
+
+  });
+});
+
 describe("a brief line that reads as a broken list", () => {
   it("flags a bare run of nouns but keeps a deliberate count", () => {
     expect(isBrokenList("AI learns how you judge creative work, culture, sport decisions.")).toBe(true);
@@ -279,7 +296,28 @@ describe("the brief", () => {
     expect(acceptBrief({ ...good, keep: "The fee you charge." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
     expect(acceptBrief(good, "Sam", "adtech", "team-has-too-many-possible-moves")).toBeNull();
     expect(acceptBrief({ ...good, blind: "Nobody knows which story wins." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
-    expect(acceptBrief({ ...good, figure: { from: ["Curation"], to: "One story" } }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
+  });
+
+  it("drops a broken figure without refusing the brief", () => {
+    expect(acceptBrief({ ...good, figure: { from: ["Curation"], to: "One story" } }, "Dave", "adtech", "team-has-too-many-possible-moves")?.figure).toBeNull();
+  });
+
+  it("names each broken line and the rule it breaks", () => {
+    const check = checkBrief({ ...good, carries: "One live proof file built from every single Halo result you have ever had.", blind: "Nobody knows." }, "Dave");
+    expect(check.issues).toEqual(["carries: over 10 words", "blind: must start with I can't see"]);
+    expect(check.fields.headline).toBe("Dave, your call is one story for 2027.");
+    expect(checkBrief(null, "Dave").issues).toEqual(["no JSON object"]);
+  });
+
+  it("mends a mostly good brief from the fixed one, but never without its own headline and caption", () => {
+    const fallback = fallbackBrief("Dave", "Permutive", "adtech", "team-has-too-many-possible-moves");
+    const mended = mendBrief(checkBrief({ ...good, keep: "x".repeat(0), blind: "Nobody knows." }, "Dave"), fallback);
+    expect(mended?.headline).toBe("Dave, your call is one story for 2027.");
+    expect(mended?.keep).toBe(fallback.keep);
+    expect(mended?.blind).toBe(fallback.blind);
+    expect(mended && briefIssues(mended)).toEqual([]);
+    expect(mendBrief(checkBrief({ ...good, headline: "" }, "Dave"), fallback)).toBeNull();
+    expect(mendBrief(checkBrief({ ...good, keep: "", days: "", blind: "" }, "Dave"), fallback)).toBeNull();
   });
 
   it("keeps every fixed fallback brief inside the rules, for every lens", () => {
@@ -380,6 +418,33 @@ describe("the pipeline", () => {
     /* Asking again returns the stored brief without another model call. */
     await runBrief(READ_ID, choice.id, deps);
     expect(deps.complete).toHaveBeenCalledTimes(3);
+  });
+
+  it("names each outlet once in the sources line", async () => {
+    const { deps } = fakes();
+    const read = await runRead("dave.rosner@permutive.com", deps, new Set());
+    const labels = read.sources.map((source) => source.label);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it("tells the model what broke on the second try, and keeps the good lines it wrote", async () => {
+    const { deps } = fakes();
+    const read = await runRead("dave.rosner@permutive.com", deps, new Set());
+    const complete = deps.complete as ReturnType<typeof vi.fn>;
+    complete.mockClear();
+    complete.mockImplementation(async () => JSON.stringify({
+      headline: "Dave, your call is one story for 2027",
+      caption: "Pick one and the other two become its evidence.",
+      carries: "One live proof file built from Halo results.",
+      keep: "The outcome Permutive becomes known for.",
+      days: "One pitch, one publisher result, three buyers.",
+      blind: "Nobody knows which story wins.",
+    }));
+    const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(complete.mock.calls[1][1]).toContain("blind: must start with I can't see");
+    expect(brief.headline).toBe("Dave, your call is one story for 2027.");
+    expect(brief.blind).toMatch(/^I can't see/);
   });
 
   it("uses a good model brief, and refuses an unknown read or choice", async () => {

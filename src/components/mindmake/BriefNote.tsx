@@ -19,6 +19,8 @@ import { anyEmailProblem } from "@/lib/workEmail";
 
 export const NOTE_TITLE = "Want to talk this through with me?";
 export const NOTE_STANDALONE_TITLE = "Tell me the call on your mind";
+/** The deep brief's note, as the approved mock drew it: one question, one box. */
+export const NOTE_COMPACT_TITLE = "What's the call on your mind?";
 export const NOTE_SEND = "Send";
 export const NOTE_SENT_TITLE = "Thank you. That's with me now.";
 export const NOTE_CALL_MAX = 200;
@@ -70,11 +72,13 @@ interface BriefNoteProps {
   arrival?: TalkArrival | null;
   /** Where the note was opened from, for the one analytics event. */
   surface: "brief" | "talk";
+  /** Under a deep brief: the mock's one question, one box and an arrow. */
+  compact?: boolean;
 }
 
 type Sending = "idle" | "sending" | "sent" | "failed";
 
-export function BriefNote({ standalone = false, company = "", email = "", firstName = "", lastName = "", arrival = null, surface }: BriefNoteProps) {
+export function BriefNote({ standalone = false, company = "", email = "", firstName = "", lastName = "", arrival = null, surface, compact = false }: BriefNoteProps) {
   const id = useId();
   const [call, setCall] = useState("");
   const [fields, setFields] = useState({ firstName, lastName, email, company });
@@ -130,6 +134,29 @@ export function BriefNote({ standalone = false, company = "", email = "", firstN
     </p>
   );
 
+  const failed = sending === "failed" && (
+    <p className="mm-form-error" role="alert">
+      That didn't send. Email me at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and I'll reply all the same.
+    </p>
+  );
+
+  if (compact && !standalone) {
+    return (
+      <form className="mm-brief-note is-compact" data-brief-note="compact" onSubmit={(event) => void submit(event)} noValidate>
+        <label htmlFor={`${id}-call`} className="mm-brief-note-question">{NOTE_COMPACT_TITLE}</label>
+        <div className="mm-brief-note-row">
+          <textarea id={`${id}-call`} rows={2} maxLength={NOTE_CALL_MAX} value={call} onChange={(event) => { setCall(event.target.value); setProblem(""); }} />
+          <button className="mm-button" type="submit" aria-label={NOTE_SEND} disabled={sending === "sending"}>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        {problem && <p className="mm-form-error" role="alert">{problem}</p>}
+        {failed}
+        <small>{REPLY_PROMISE}</small>
+      </form>
+    );
+  }
+
   return (
     <form className="mm-brief-note" data-brief-note={standalone ? "standalone" : "brief"} onSubmit={(event) => void submit(event)} noValidate>
       {standalone ? (
@@ -154,11 +181,7 @@ export function BriefNote({ standalone = false, company = "", email = "", firstN
         </>
       )}
       {problem && <p className="mm-form-error" role="alert">{problem}</p>}
-      {sending === "failed" && (
-        <p className="mm-form-error" role="alert">
-          That didn't send. Email me at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and I'll reply all the same.
-        </p>
-      )}
+      {failed}
       <p className="mm-brief-note-send">
         <button className="mm-button" type="submit" disabled={sending === "sending"}>
           {NOTE_SEND} <span aria-hidden="true">→</span>

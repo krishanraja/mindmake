@@ -56,6 +56,10 @@ export interface MindmakeBriefRequestV2 {
      its one opaque ref and its surface (src/lib/arrival.ts). Omitted for the
      brief. */
   arrival?: LeadArrival;
+  /* The deep read this brief was written from (brief-deep-read), when there
+     was one. The server checks it belongs to this address and domain before
+     it writes the emails from it. */
+  readId?: string;
 }
 
 export interface BriefLeader {
@@ -111,6 +115,7 @@ interface MindmakeBriefRequestInputV2 {
   placement?: BriefPlacement;
   leader?: Partial<BriefLeader> | null;
   arrival?: LeadArrival | null;
+  readId?: string | null;
 }
 
 interface MindmakeBriefConfirmInputV2 {
@@ -132,6 +137,7 @@ export const buildMindmakeBriefRequestV2 = ({
   placement,
   leader,
   arrival,
+  readId,
 }: MindmakeBriefRequestInputV2): MindmakeBriefRequestV2 => ({
   version: 2,
   action: "request",
@@ -156,6 +162,7 @@ export const buildMindmakeBriefRequestV2 = ({
     ...(arrival.ref ? { ref: arrival.ref } : {}),
     ...(arrival.src ? { src: arrival.src } : {}),
   } } : {}),
+  ...(readId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(readId) ? { readId } : {}),
 });
 
 /* The leader as the server accepts it: both names trimmed to 80 characters

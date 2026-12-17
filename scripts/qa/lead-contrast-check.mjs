@@ -24,7 +24,7 @@
  *
  *   node scripts/qa/lead-contrast-check.mjs [--root <checkout>] [--out <dir>]
  */
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -51,6 +51,11 @@ const dossier = {
    26 October 2026 a way in that names no door opens there); and /about's card, whose page loads mindmake-instruments.css, the
    stylesheet that turned the offer of a person pale (it stays loaded after a
    visitor moves on from /about or /case-studies to any other page). */
+/* The deep read and the brief it writes (the approved Dave Rosner mock,
+   2026-12-17), from public sources; served only to the deep walk below. The
+   main walk gets no deep read, so its fallback is what it measures. */
+const deepFixture = JSON.parse(readFileSync(resolve(root, "scripts/qa/fixtures/deep-read.json"), "utf8"));
+
 const entries = [
   { name: "home", path: "/?start=1" },
   { name: "brain", path: "/ai-brain?start=brain" },
@@ -86,7 +91,7 @@ const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
 
-async function prepare(page) {
+async function prepare(page, { deep = false } = {}) {
   /* No stored analytics answer, so the brief's first screen carries its
      analytics question and it is measured with the rest (2026-10-28). */
   await page.addInitScript(() => localStorage.removeItem("mindmake_consent"));
@@ -102,6 +107,13 @@ async function prepare(page) {
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors, body: "" });
     const json = (body) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
     if (request.url().includes("/enrich-company")) return json(dossier);
+    if (deep && request.url().includes("/brief-deep-read")) {
+      const body = request.postDataJSON();
+      /* Held a moment, so the shimmer that stands in for each is measured. */
+      await new Promise((done) => setTimeout(done, 1500));
+      if (body?.action === "read") return json(deepFixture.read);
+      if (body?.action === "brief") return json({ version: 1, readId: deepFixture.read.readId, brief: deepFixture.brief });
+    }
     /* The note: the first send fails, so its failure line is measured; the
        second is received. */
     if (request.url().includes("/mindmake-personal-read")) {
@@ -395,9 +407,9 @@ try {
       /* The three screens (the owner's ruling, 2026-12-17). */
       await dialog.locator("#mm-company-email").fill("anya.divekar@peldonrose.com");
       await dialog.getByRole("button", { name: /show me/i }).click();
-      await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().waitFor({ timeout: 15000 });
+      await dialog.locator('[data-deep="choices"] button').first().waitFor({ timeout: 15000 });
       await snapshot(page, label, "read");
-      await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().click();
+      await dialog.locator('[data-deep="choices"] button').first().click();
       await dialog.getByRole("heading", { name: /^Your brief for/ }).waitFor();
       await snapshot(page, label, "brief");
       await dialog.getByRole("button", { name: /send it to me/i }).click();
@@ -417,6 +429,48 @@ try {
       await dialog.locator(".mm-brief-note button[type=submit]").click();
       await dialog.locator('.mm-brief-note[data-brief-note="sent"]').waitFor();
       await snapshot(page, label, "note-sent");
+    } catch (error) {
+      failures.push(`${label}: the walk stopped: ${String(error?.message ?? error).split("\n")[0]}`);
+      await page.screenshot({ path: resolve(output, `${label}-stopped.png`) }).catch(() => undefined);
+    }
+    await context.close();
+  }
+
+  /* The deep read: its findings, its choices, the brief it writes and the
+     short note under it, at every door and size. */
+  for (const viewport of viewports) for (const entry of entries) {
+    const label = `deep-${entry.name}-${viewport.width}x${viewport.height}`;
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: viewport.mobile,
+      hasTouch: viewport.mobile,
+      deviceScaleFactor: viewport.mobile ? 2 : 1,
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    try {
+      await prepare(page, { deep: true });
+      await page.goto(`${origin}${entry.path}`, { waitUntil: "domcontentloaded" });
+      const dialog = page.locator('.mm-brief-panel[role="dialog"]');
+      await dialog.waitFor({ state: "visible", timeout: 30000 });
+      await page.evaluate(() => document.fonts.ready);
+      if (entry.door) await dialog.getByRole("button", { name: entry.door }).click();
+      await dialog.locator(".mm-brief-analytics").getByRole("button", { name: "Decline" }).click();
+      await dialog.locator("#mm-company-email").fill("dave@permutive.com");
+      await dialog.getByRole("button", { name: /show me/i }).click();
+      await dialog.locator(".dr-shimmer").waitFor();
+      await snapshot(page, label, "reading");
+      await dialog.locator('[data-deep="person"]').waitFor({ timeout: 15000 });
+      await snapshot(page, label, "read");
+      await dialog.locator('[data-deep="choices"] button').first().click();
+      await dialog.locator(".dr-shimmer").waitFor();
+      await snapshot(page, label, "writing");
+      await dialog.locator('[data-deep="tiles"]').waitFor({ timeout: 15000 });
+      await snapshot(page, label, "brief");
+      await dialog.locator(".mm-brief-note textarea").scrollIntoViewIfNeeded();
+      await dialog.locator(".mm-brief-note button[type=submit]").click();
+      await dialog.locator(".mm-brief-note .mm-form-error").waitFor();
+      await snapshot(page, label, "note-empty");
     } catch (error) {
       failures.push(`${label}: the walk stopped: ${String(error?.message ?? error).split("\n")[0]}`);
       await page.screenshot({ path: resolve(output, `${label}-stopped.png`) }).catch(() => undefined);

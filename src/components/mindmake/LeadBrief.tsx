@@ -386,10 +386,37 @@ function BriefReadLine() {
   );
 }
 
+/* The note (mock): one field, because the brief already knows the rest. */
+function BriefNote({ company }: { company: string }) {
+  const [sent, setSent] = useState(false);
+  const [call, setCall] = useState("");
+  if (sent) {
+    return (
+      <div className="mm-brief-note is-sent" role="status">
+        <p className="mm-brief-note-title">Thank you. That's with me now.</p>
+        <p>I'll reply myself within two working days.</p>
+      </div>
+    );
+  }
+  return (
+    <form className="mm-brief-note" onSubmit={(event) => { event.preventDefault(); if (call.trim()) setSent(true); }}>
+      <p className="mm-brief-note-title">Want to talk this through with me?</p>
+      <label htmlFor="mm-brief-note-call">Tell me the call on your mind at {company}, in a line or two. Your brief comes with it, so you won't have to explain twice.</label>
+      <textarea id="mm-brief-note-call" rows={2} maxLength={200} value={call} onChange={(event) => setCall(event.target.value)} />
+      <p className="mm-brief-note-send">
+        <button className="mm-button" type="submit">Send <span aria-hidden="true">→</span></button>
+        <small>I'll reply myself within two working days.</small>
+      </p>
+    </form>
+  );
+}
+
 export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey, arrival }: LeadBriefProps) {
   /* Opened without a door, the first thing to settle is which one. Given one,
      that question has an obvious answer and asking it would be furniture. */
-  const [step, setStep] = useState<Step>("company");
+  /* MOCK for Krish's review only (never merged): ?mocknote opens at the end. */
+  const mockNote = import.meta.env.DEV && typeof window !== "undefined" && window.location.search.includes("mocknote");
+  const [step, setStep] = useState<Step>(mockNote ? "success" : "company");
   const [door, setDoor] = useState<BriefRoute>(doorFor(route));
   /* What this dialog collected itself. On /ai-gtm the page has already asked,
      and hands them in through `visitor`; opened cold from the homepage or the
@@ -405,11 +432,11 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const [division, setDivision] = useState<Division | "">("");
   const [entryError, setEntryError] = useState("");
   const [entryErrorField, setEntryErrorField] = useState<"email" | "name" | "division" | null>(null);
-  const [domain, setDomain] = useState("");
+  const [domain, setDomain] = useState(mockNote ? "peldonrose.com" : "");
   const [companyReadState, setCompanyReadState] = useState<CompanyReadState>("idle");
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [liveRead, setLiveRead] = useState(false);
-  const [pressure, setPressure] = useState("");
+  const [pressure, setPressure] = useState(mockNote ? "We are spending on AI tools and the board cannot see what they are buying" : "");
   const [tailoredChoice, setTailoredChoice] = useState<TailoredPressure | null>(null);
   const [showGenericChoices, setShowGenericChoices] = useState(false);
   const [capacity, setCapacity] = useState("");
@@ -427,7 +454,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const [submitting, setSubmitting] = useState(false);
   /* A right code waiting for the brief behind it to finish (BRIEF_READY_*). */
   const [finishingBrief, setFinishingBrief] = useState(false);
-  const [handoffResult, setHandoffResult] = useState<MindmakeConfirmedResponseV2 | null>(null);
+  const [handoffResult, setHandoffResult] = useState<MindmakeConfirmedResponseV2 | null>(mockNote ? ({ visitorDelivery: "queued", operatorDelivery: "queued" } as unknown as MindmakeConfirmedResponseV2) : null);
   const [researchIssue, setResearchIssue] = useState("");
   const [error, setError] = useState("");
   const [draftHydratedFor, setDraftHydratedFor] = useState("");
@@ -542,7 +569,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   useEffect(() => {
     if (!open) {
       setDraftHydratedFor("");
-      resetJourney();
+      if (!mockNote) resetJourney();
       return;
     }
     const focused = document.activeElement as HTMLElement | null;
@@ -1846,6 +1873,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
             <span className="mm-success-mark"><Check aria-hidden="true" /></span>
             <h2 ref={stepHeadingRef} tabIndex={-1} id="mm-brief-title">{successTitle}</h2>
             <p>{successBody}</p>
+            <BriefNote company={company} />
             {handoffResult?.publicationInterestRecorded && (
               <p>Your request for an invitation to the publication was recorded. You have not been subscribed.</p>
             )}
@@ -1872,9 +1900,6 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
             />
             <div className="mm-success-actions">
               <button className="mm-button" type="button" onClick={downloadBrief}><Download aria-hidden="true" /> Download my brief</button>
-              {handoffEnabled && !handoffResult && email && (
-                <a className="mm-text-button" href={`mailto:${CONTACT_EMAIL}?subject=My%20Mindmake%20brief`}>Email us directly</a>
-              )}
               <button className="mm-text-button" type="button" onClick={onClose}>Return to the site</button>
             </div>
             {/* The warmest moment the site has: the reader has just been given

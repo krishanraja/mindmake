@@ -1861,3 +1861,11 @@
   .mm-folio-panel-surface { border: 1px solid CanvasText; }
   .mm-folio-leaf.is-proof { border: 2px solid CanvasText; }
 }
+/* MOCK: the note at the end of the brief. */
+.mm-brief-note { display: grid; gap: 10px; margin: 24px 0 8px; padding: 20px 22px; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 22%, transparent); border-radius: 4px; text-align: left; }
+.mm-brief-note-title { font-size: 19px; font-weight: 600; margin: 0; }
+.mm-brief-note label { font-size: 15px; opacity: .85; }
+.mm-brief-note textarea { width: 100%; min-height: 64px; padding: 12px 14px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+.mm-brief-note-send { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 0; }
+.mm-brief-note small { font-size: 13px; opacity: .7; }
+.mm-brief-panel[data-tone] .mm-brief-note label { font-family: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; line-height: 1.5; }

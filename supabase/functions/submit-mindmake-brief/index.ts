@@ -17,6 +17,7 @@ import {
   BriefValidationError,
   confirmedBriefResponse,
   createStoredBrief,
+  deepBriefFromStore,
   deliveryIdempotencyKey,
   hmacIdentifier,
   parseMindmakeBriefRequest,
@@ -28,6 +29,7 @@ import {
   safeAttachmentName,
   talkRefOf,
   verificationRequiredResponse,
+  type DeepBriefIn,
   type DeliveryKind,
   type DeliveryState,
   type MindmakeBriefConfirmActionV2,
@@ -381,7 +383,28 @@ async function assembleResearch(request: MindmakeBriefRequestActionV2): Promise<
   return researchFromDossier(request.company.domain, result.dossier);
 }
 
-function storedBriefFromRow(row: BriefRow, tailoredLabel?: string): StoredBrief {
+/**
+ * The deep brief brief-deep-read wrote for this address and company, if any
+ * (Ruling, Krish, 2026-12-17). Found by the same HMAC of the address the
+ * brief already uses for its limits, plus the domain, so nothing the browser
+ * sends can point a brief at someone else's read. Any failure means no deep
+ * brief: the fixed brief goes out exactly as before.
+ */
+async function deepBriefFor(admin: AdminClient, row: BriefRow, config: RuntimeConfig): Promise<DeepBriefIn | null> {
+  try {
+    const emailHash = await hmacIdentifier(config.rateLimitSalt, row.email);
+    const { data, error } = await admin.rpc("mindmake_deep_read_rpc", {
+      p_operation: "latest_brief",
+      p_payload: { email_hash: emailHash, domain: row.company_domain },
+    });
+    if (error || !isRecord(data) || data.outcome !== "found") return null;
+    return deepBriefFromStore(data.read, data.brief);
+  } catch {
+    return null;
+  }
+}
+
+function storedBriefFromRow(row: BriefRow, tailoredLabel?: string, deep?: DeepBriefIn | null): StoredBrief {
   if (!row.company_research) throw new StorageError();
   const reconstructed = parseMindmakeBriefRequest({
     version: 2,
@@ -411,7 +434,7 @@ function storedBriefFromRow(row: BriefRow, tailoredLabel?: string): StoredBrief 
       : {}),
   });
   if (reconstructed.action !== "request") throw new StorageError();
-  return createStoredBrief(reconstructed, row.company_research, tailoredLabel);
+  return createStoredBrief(reconstructed, row.company_research, tailoredLabel, deep);
 }
 
 async function finishDelivery(
@@ -576,7 +599,7 @@ async function deliverConfirmedBrief(
   config: RuntimeConfig,
   tailoredLabel?: string,
 ): Promise<BriefRow> {
-  const brief = storedBriefFromRow(row, tailoredLabel);
+  const brief = storedBriefFromRow(row, tailoredLabel, await deepBriefFor(admin, row, config));
   await Promise.all([
     deliverBrief(admin, row, "visitor", brief, config),
     deliverBrief(admin, row, "operator", brief, config),

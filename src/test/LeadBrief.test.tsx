@@ -21,6 +21,7 @@ import {
 } from "@/components/mindmake/LeadBrief";
 import { NOTE_STANDALONE_TITLE, NOTE_TITLE } from "@/components/mindmake/BriefNote";
 import { FREE_EMAIL_PROBLEM } from "@/lib/workEmail";
+import { DEEP_READ_TIMEOUT_MS } from "@/components/mindmake/deepRead/deepRead";
 import { REPLY_PROMISE } from "@/lib/offer";
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
@@ -91,7 +92,7 @@ describe("screen one: the work email, and nothing else", () => {
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);
     const dialog = screen.getByRole("dialog", { name: BRIEF_EMAIL_TITLE });
     expect(within(dialog).getByText(BRIEF_EMAIL_LEDE)).toBeVisible();
-    expect(within(dialog).getByText(/Nothing reaches us until you choose to send it\./)).toBeVisible();
+    expect(within(dialog).getByText(/Nothing reaches our team until you choose to send it\./)).toBeVisible();
     expect(within(dialog).getByRole("link", { name: "How we handle information" })).toHaveAttribute("href", "/privacy");
     const field = within(dialog).getByLabelText("Work email");
     expect(field).toHaveAttribute("type", "email");
@@ -160,7 +161,7 @@ describe("screen two: the read fills in, then one tap", () => {
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);
     const group = await reachRead();
     const buttons = within(group).getAllByRole("button").filter((button) => !button.classList.contains("mm-text-button"));
-    expect(buttons.map((button) => button.textContent?.replace(/^\d/, ""))).toEqual(tailored.map((item) => item.label));
+    expect(buttons.map((button) => button.textContent?.replace(/\d$/, ""))).toEqual(tailored.map((item) => item.label));
     fireEvent.click(within(group).getByRole("button", { name: BRIEF_SOMETHING_ELSE }));
     expect(within(group).getByRole("button", { name: /Customers can now do more without us/ })).toBeVisible();
   });
@@ -170,7 +171,7 @@ describe("screen two: the read fills in, then one tap", () => {
     mockFlow({ ...dossier, choices: tailored });
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);
     await reachRead();
-    expect(document.querySelectorAll(".mm-brief-choices kbd")).toHaveLength(3);
+    expect(document.querySelectorAll(".dr-choices kbd")).toHaveLength(3);
     fireEvent.keyDown(document, { key: "2" });
     expect(await screen.findByRole("heading", { name: "Your brief for Example Company." })).toBeVisible();
     expect(screen.getAllByText(new RegExp(tailored[1].label)).length).toBeGreaterThan(0);
@@ -193,6 +194,8 @@ describe("screen two: the read fills in, then one tap", () => {
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);
     fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "ada@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(BRIEF_EMAIL_ACTION) }));
+    /* The deep read gives up first, then the company read it falls back to. */
+    await act(async () => { await vi.advanceTimersByTimeAsync(DEEP_READ_TIMEOUT_MS + 50); });
     await act(async () => { await vi.advanceTimersByTimeAsync(COMPANY_READ_TIMEOUT_MS + 50); });
     expect(screen.getByText(BRIEF_RESEARCH_FAILED)).toBeVisible();
     expect(screen.getByRole("group", { name: BRIEF_CHOICE_LEGEND })).toBeVisible();

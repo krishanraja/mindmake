@@ -30,6 +30,8 @@ import {
 import { getLastPressed } from "@/lib/lastPressed";
 import { FREE_EMAIL_PROBLEM, domainFromEmail, nameFromEmail, workEmailProblem } from "@/lib/workEmail";
 import { parseTalkArrival, type LeadArrival, type TalkArrival } from "@/lib/arrival";
+import { fetchDeepBrief, fetchDeepRead, type DeepBrief, type DeepRead } from "@/components/mindmake/deepRead/deepRead";
+import { DeepBriefBody, DeepReadFindings, DeepShimmer, FromFounder, IconChoices } from "@/components/mindmake/deepRead/DeepRead";
 
 export type { BriefRoute } from "@/components/mindmake/leadDelivery";
 
@@ -74,8 +76,12 @@ interface LeadBriefProps {
  */
 type Screen = "email" | "read" | "brief" | "talk";
 type CompanyReadState = "idle" | "reading" | "ready" | "failed";
+type DeepState = "idle" | "reading" | "ready" | "failed";
 
-const SCREEN_TONES: Record<Screen, "forest" | "paper"> = { email: "paper", read: "paper", brief: "forest", talk: "paper" };
+/* Every screen in the site's own ink since the deep read (the owner,
+   2026-12-17: "It's not mindmake branded properly"); the cream paper read as
+   a form. */
+const SCREEN_TONES: Record<Screen, "ink"> = { email: "ink", read: "ink", brief: "ink", talk: "ink" };
 const STEPS = ["You", "Your company", "Your brief"] as const;
 const STEP_OF: Record<Screen, number> = { email: 1, read: 2, brief: 3, talk: 1 };
 
@@ -89,6 +95,10 @@ export const BRIEF_SEND_FAILED = "That didn't send. Try again, or save your brie
 export const BRIEF_RESEARCH_FAILED = "Our live read didn't answer, so this starts from your website alone. It doesn't pretend to know more than that.";
 export const BRIEF_RETRY = "Try the live read again";
 export const BRIEF_SOMETHING_ELSE = "Something else";
+/* The deep read's words, from the approved mock. */
+export const DEEP_READ_TITLE = "here's what I can see.";
+export const DEEP_SOURCES = "Sources:";
+export const DEEP_FINE = "An illustrative outside read, not advice.";
 
 export const COMPANY_READ_TIMEOUT_MS = 10_000;
 export const BRIEF_BLOB_REVOKE_DELAY_MS = 1_000;
@@ -310,6 +320,11 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const [announcement, setAnnouncement] = useState("");
   const [draftHydratedFor, setDraftHydratedFor] = useState("");
   const [phone, setPhone] = useState(false);
+  const [deep, setDeep] = useState<DeepRead | null>(null);
+  const [deepState, setDeepState] = useState<DeepState>("idle");
+  const [deepBrief, setDeepBrief] = useState<DeepBrief | null>(null);
+  const [deepBriefState, setDeepBriefState] = useState<DeepState>("idle");
+  const deepAbortRef = useRef<AbortController | null>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -347,8 +362,21 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       && typeof item?.lensId === "string" && LENS_LABELS[item.lensId] !== undefined
       && (choices as readonly string[]).includes(LENS_LABELS[item.lensId]))
     .slice(0, 3), [choices, dossier]);
-  const usingTailored = tailoredChoices.length >= 2 && !showGenericChoices;
-  const shownChoices: Array<{ key: string; label: string; pick: () => void }> = usingTailored
+  const usingDeep = deepState === "ready" && Boolean(deep) && !showGenericChoices;
+  const usingTailored = !usingDeep && tailoredChoices.length >= 2 && !showGenericChoices;
+  const shownChoices: Array<{ key: string; label: string; icon?: DeepRead["choices"][number]["icon"]; pick: () => void }> = usingDeep && deep
+    ? deep.choices.map((item) => ({
+      key: item.id,
+      label: item.label,
+      icon: item.icon,
+      pick: () => {
+        setTailoredChoice({ id: item.id, label: item.label, lensId: item.lensId });
+        setPressure(item.label);
+        setScreen("brief");
+        void writeDeepBrief(deep.readId, item.id);
+      },
+    }))
+    : usingTailored
     ? tailoredChoices.map((item) => ({ key: item.id, label: item.label, pick: () => { setTailoredChoice(item); setPressure(item.label); setScreen("brief"); } }))
     : choices.slice(0, usingTailored ? 3 : choices.length).map((item) => ({ key: item, label: item, pick: () => { setTailoredChoice(null); setPressure(item); setScreen("brief"); } }));
 
@@ -356,15 +384,27 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     () => pressureDetail(tailoredChoice ? LENS_LABELS[tailoredChoice.lensId] : pressure),
     [pressure, tailoredChoice],
   );
-  const brief = useMemo<PrivateBriefContent>(() => ({
-    company,
+  const deepCompany = deep?.company.name;
+  const shownCompany = deepCompany || company;
+  const brief = useMemo<PrivateBriefContent>(() => (deepBrief ? {
+    company: shownCompany,
+    domain,
+    pressure: deepBrief.headline,
+    capacityValue: DEFAULT_CAPACITY_VALUE,
+    known: deep?.company.quote?.text ?? known,
+    evidence: (deep?.company.moves ?? []).map((move) => `${move.what} (${move.when}).`),
+    carry: deepBrief.carries,
+    human: deepBrief.keep,
+    proof: deepBrief.days,
+  } : {
+    company: shownCompany,
     domain,
     pressure: pressure || "The real problem still needs a name",
     capacityValue: DEFAULT_CAPACITY_VALUE,
     known,
     evidence,
     ...detail,
-  }), [company, detail, domain, evidence, known, pressure]);
+  }), [deep, deepBrief, detail, domain, evidence, known, pressure, shownCompany]);
 
   const resetJourney = useCallback(() => {
     journeyVersionRef.current += 1;
@@ -372,6 +412,12 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     researchAbortRef.current = null;
     sendAbortRef.current?.abort();
     sendAbortRef.current = null;
+    deepAbortRef.current?.abort();
+    deepAbortRef.current = null;
+    setDeep(null);
+    setDeepState("idle");
+    setDeepBrief(null);
+    setDeepBriefState("idle");
     setScreen("email");
     setEmail("");
     setEntryError("");
@@ -465,6 +511,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         const draft = JSON.parse(raw) as {
           savedAt?: number; screen?: Screen; email?: string; domain?: string; dossier?: Dossier | null;
           companyReadState?: CompanyReadState; pressure?: string; tailoredChoice?: TailoredPressure | null; showGenericChoices?: boolean;
+          deep?: DeepRead | null; deepBrief?: DeepBrief | null;
         };
         if (typeof draft.savedAt === "number" && Date.now() - draft.savedAt < 2 * 60 * 60 * 1000) {
           if (draft.screen && draft.screen !== "talk") setScreen(draft.screen === "brief" && !draft.pressure ? "read" : draft.screen);
@@ -475,6 +522,16 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
           setPressure(draft.pressure ?? "");
           setTailoredChoice(draft.tailoredChoice ?? null);
           setShowGenericChoices(Boolean(draft.showGenericChoices));
+          if (draft.deep) {
+            setDeep(draft.deep);
+            setDeepState("ready");
+          }
+          if (draft.deepBrief) {
+            setDeepBrief(draft.deepBrief);
+            setDeepBriefState("ready");
+          } else if (draft.screen === "brief" && draft.deep) {
+            setDeepBriefState("failed");
+          }
         }
       }
     } catch {
@@ -491,8 +548,9 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     }
     window.sessionStorage.setItem(draftStorageKey, JSON.stringify({
       savedAt: Date.now(), door, screen, email, domain, dossier, companyReadState, pressure, tailoredChoice, showGenericChoices,
+      deep, deepBrief,
     }));
-  }, [companyReadState, domain, door, dossier, draftHydratedFor, draftStorageKey, email, open, pressure, screen, sending, showGenericChoices, tailoredChoice]);
+  }, [companyReadState, deep, deepBrief, domain, door, dossier, draftHydratedFor, draftStorageKey, email, open, pressure, screen, sending, showGenericChoices, tailoredChoice]);
 
   /* Analytics sees the brief open and each screen it reaches, only once the
      visitor has allowed it (trackBrief). */
@@ -542,7 +600,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         onClose();
         return;
       }
-      if (screen === "read" && companyReadState !== "reading" && /^[1-3]$/.test(event.key)
+      if (screen === "read" && companyReadState !== "reading" && deepState !== "reading" && /^[1-3]$/.test(event.key)
         && !isTextEntry(document.activeElement) && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const choice = pickRef.current[Number(event.key) - 1];
         if (choice) {
@@ -565,7 +623,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [companyReadState, onClose, open, screen]);
+  }, [companyReadState, deepState, onClose, open, screen]);
 
   const readCompany = useCallback(async (nextDomain: string) => {
     researchAbortRef.current?.abort();
@@ -612,6 +670,58 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     }
   }, []);
 
+  /* The deep read first: who they are, the company in its own words, what is
+     moving and three choices written for their job. If it fails or takes more
+     than nine seconds, the company read the brief has always made takes over. */
+  const readDeep = useCallback(async (nextEmail: string, nextDomain: string) => {
+    deepAbortRef.current?.abort();
+    const controller = new AbortController();
+    deepAbortRef.current = controller;
+    const journeyVersion = journeyVersionRef.current;
+    setDomain(nextDomain);
+    setDeep(null);
+    setDeepBrief(null);
+    setDeepBriefState("idle");
+    setDeepState("reading");
+    try {
+      const read = await fetchDeepRead(nextEmail, controller);
+      if (journeyVersion !== journeyVersionRef.current) return;
+      if (!read.choices.every((choice) => LENS_LABELS[choice.lensId] !== undefined)) throw new Error("deep-read-lens");
+      setDeep(read);
+      setDeepState("ready");
+      setCompanyReadState("ready");
+    } catch {
+      if (journeyVersion !== journeyVersionRef.current) return;
+      if (deepAbortRef.current !== controller) return;
+      setDeepState("failed");
+      void readCompany(nextDomain);
+    } finally {
+      if (deepAbortRef.current === controller) deepAbortRef.current = null;
+    }
+  }, [readCompany]);
+
+  /* The brief for the choice, written from the stored read. If it fails, the
+     lens brief the site has always shown stands in. */
+  const writeDeepBrief = useCallback(async (readId: string, choiceId: string) => {
+    deepAbortRef.current?.abort();
+    const controller = new AbortController();
+    deepAbortRef.current = controller;
+    const journeyVersion = journeyVersionRef.current;
+    setDeepBrief(null);
+    setDeepBriefState("reading");
+    try {
+      const written = await fetchDeepBrief(readId, choiceId, controller);
+      if (journeyVersion !== journeyVersionRef.current) return;
+      setDeepBrief(written);
+      setDeepBriefState("ready");
+    } catch {
+      if (journeyVersion !== journeyVersionRef.current || deepAbortRef.current !== controller) return;
+      setDeepBriefState("failed");
+    } finally {
+      if (deepAbortRef.current === controller) deepAbortRef.current = null;
+    }
+  }, []);
+
   /* A page that already holds the email or the domain opens on the read. */
   useEffect(() => {
     if (!open || screen !== "email" || domain || talkAsked) return;
@@ -619,7 +729,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       const seededEmail = initialEmail.trim().toLowerCase();
       setEmail(seededEmail);
       setScreen("read");
-      void readCompany(domainFromEmail(seededEmail));
+      void readDeep(seededEmail, domainFromEmail(seededEmail));
       return;
     }
     if (!initialDomain) return;
@@ -628,7 +738,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     if (initialEmail) setEmail(initialEmail.trim().toLowerCase());
     setScreen("read");
     void readCompany(seed);
-  }, [domain, initialDomain, initialEmail, open, readCompany, screen, talkAsked]);
+  }, [domain, initialDomain, initialEmail, open, readCompany, readDeep, screen, talkAsked]);
 
   /* Each new screen starts at the top with its heading said once. A field
      already focused keeps its focus, and with it the keyboard. */
@@ -666,7 +776,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     setEntryError("");
     setEmail(nextEmail);
     setScreen("read");
-    void readCompany(domainFromEmail(nextEmail));
+    void readDeep(nextEmail, domainFromEmail(nextEmail));
   };
 
   const sendBrief = async () => {
@@ -686,6 +796,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       placement: placementRef.current.placement,
       leader: null,
       arrival: arrival ?? null,
+      readId: deep?.readId ?? null,
     });
     sendAbortRef.current?.abort();
     const controller = new AbortController();
@@ -761,8 +872,16 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   if (!open) return null;
 
   const handoffDetails = visitor ? { ...visitor, email: email.trim().toLowerCase() || visitor.email } : null;
-  const greetingName = firstName;
+  const deepFirst = deep?.person?.firstName ? capitalise(deep.person.firstName) : "";
+  const greetingName = deepFirst || firstName;
   const step = STEP_OF[screen];
+  /* "For Dave Rosner" only when the read found the person; otherwise the brief
+     says what it is. */
+  const personKnown = Boolean(deep?.person && (deep.person.title || deep.person.titleShort));
+  const headerFor = personKnown && greetingName ? `For ${[greetingName, lastName].filter(Boolean).join(" ")}` : "Your private brief";
+  const sources = deep ? [...deep.sources, ...deep.company.moves.flatMap((move) => (move.source ? [move.source] : []))]
+    .filter((source, index, all) => all.findIndex((other) => other.url === source.url) === index)
+    .slice(0, 4) : [];
 
   return (
     <div ref={backdropRef} className={`mm-brief-backdrop${presentation === "drawer" ? " is-drawer" : ""}`} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -779,7 +898,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       >
         <div className="mm-brief-top" onTouchStart={onTopTouchStart} onTouchEnd={onTopTouchEnd}>
           <span className="mm-brief-brand"><BrandMarks instance="dialog" /></span>
-          {screen !== "talk" && <span className="mm-brief-context">Your private brief</span>}
+          {screen !== "talk" && <span className="mm-brief-context">{headerFor}</span>}
           <button type="button" aria-label="Close" onClick={onClose}><X aria-hidden="true" /></button>
         </div>
         <p className="mm-visually-hidden" aria-live="polite">{announcement}</p>
@@ -787,7 +906,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         {screen !== "talk" && (
           <ol className="mm-brief-steps" aria-label="Your progress">
             {STEPS.map((label, index) => (
-              <li key={label} aria-current={index + 1 === step ? "step" : undefined} data-done={index + 1 < step ? "true" : undefined}>{label}</li>
+              <li key={label} aria-current={index + 1 === step ? "step" : undefined} data-done={index + 1 < step ? "true" : undefined}><span className="mm-brief-step-label">{label}</span></li>
             ))}
           </ol>
         )}
@@ -829,7 +948,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
                 asTrigger
               />
             )}
-            <p className="mm-brief-fine">Nothing reaches us until you choose to send it. <a href="/privacy" target="_blank" rel="noreferrer">How we handle information</a>.</p>
+            <p className="mm-brief-fine">Nothing reaches our team until you choose to send it. <a href="/privacy" target="_blank" rel="noreferrer">How we handle information</a>.</p>
             {analyticsAsk && (
               <div className="mm-brief-analytics" data-answered={analyticsAsk === "answered" ? "true" : undefined}>
                 <p id="mm-brief-analytics-question">Can we use analytics cookies on your&nbsp;visit?</p>
@@ -843,81 +962,114 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         )}
 
         {screen === "read" && (
-          <section className="mm-brief-step mm-brief-screen is-read" aria-busy={companyReadState === "reading" || undefined}>
-            <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">
-              {greetingName ? `${greetingName}, here's` : "Here's"} what we can see about {company}.
-            </h2>
-            <div className="mm-company-read">
-              {dossier?.identity?.logoUrl && <img src={dossier.identity.logoUrl} alt={`${company} logo`} onError={(event) => { event.currentTarget.hidden = true; }} />}
-              <div>
-                <strong>{company}</strong>
-                {companyReadState === "reading" ? (
-                  <>
-                    <span className="mm-brief-shimmer" aria-hidden="true" />
-                    <span className="mm-brief-shimmer is-short" aria-hidden="true" />
-                  </>
-                ) : (
-                  <>
-                    <p>{known}</p>
-                    {evidence.length > 0 && <ul>{evidence.map((item) => <li key={item}>{item}</li>)}</ul>}
-                  </>
-                )}
-              </div>
-            </div>
-            {companyReadState === "failed" && (
-              <p className="mm-honesty-note">
-                {BRIEF_RESEARCH_FAILED}{" "}
-                <button className="mm-text-button" type="button" onClick={() => void readCompany(domain)}>{BRIEF_RETRY}</button>
-              </p>
-            )}
-            {companyReadState !== "reading" && (
-              <fieldset className="mm-brief-choices">
-                <legend>{BRIEF_CHOICE_LEGEND}</legend>
-                <div className="mm-choice-grid">
-                  {shownChoices.map((choice, index) => (
-                    <button key={choice.key} type="button" onClick={choice.pick} aria-keyshortcuts={index < 3 ? String(index + 1) : undefined}>
-                      {!phone && index < 3 && <kbd aria-hidden="true">{index + 1}</kbd>}{choice.label}
-                    </button>
-                  ))}
+          <section className="mm-brief-step mm-brief-screen is-read" aria-busy={companyReadState === "reading" || deepState === "reading" || undefined}>
+            {deepState === "reading" ? (
+              <>
+                <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">{greetingName ? `${greetingName}, ${DEEP_READ_TITLE}` : capitalise(DEEP_READ_TITLE)}</h2>
+                <DeepShimmer rows={4} />
+              </>
+            ) : usingDeep && deep ? (
+              <>
+                <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">{greetingName ? `${greetingName}, ${DEEP_READ_TITLE}` : capitalise(DEEP_READ_TITLE)}</h2>
+                <DeepReadFindings person={deep.person} company={deep.company} />
+              </>
+            ) : (
+              <>
+                <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">
+                  {greetingName ? `${greetingName}, here's` : "Here's"} what we can see about {company}.
+                </h2>
+                <div className="mm-company-read">
+                  {dossier?.identity?.logoUrl && <img src={dossier.identity.logoUrl} alt={`${company} logo`} onError={(event) => { event.currentTarget.hidden = true; }} />}
+                  <div>
+                    <strong>{company}</strong>
+                    {companyReadState === "reading" ? (
+                      <>
+                        <span className="mm-brief-shimmer" aria-hidden="true" />
+                        <span className="mm-brief-shimmer is-short" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <p>{known}</p>
+                        {evidence.length > 0 && <ul>{evidence.map((item) => <li key={item}>{item}</li>)}</ul>}
+                      </>
+                    )}
+                  </div>
                 </div>
-                {usingTailored && (
-                  <button className="mm-text-button" type="button" onClick={() => setShowGenericChoices(true)}>{BRIEF_SOMETHING_ELSE}</button>
+                {companyReadState === "failed" && (
+                  <p className="mm-honesty-note">
+                    {BRIEF_RESEARCH_FAILED}{" "}
+                    <button className="mm-text-button" type="button" onClick={() => void readCompany(domain)}>{BRIEF_RETRY}</button>
+                  </p>
                 )}
-              </fieldset>
+              </>
+            )}
+            {deepState !== "reading" && companyReadState !== "reading" && (
+              <>
+                <IconChoices legend={BRIEF_CHOICE_LEGEND} choices={shownChoices} showKeys={!phone}>
+                  {(usingDeep || usingTailored) && (
+                    <button className="mm-text-button" type="button" onClick={() => setShowGenericChoices(true)}>{BRIEF_SOMETHING_ELSE}</button>
+                  )}
+                </IconChoices>
+              </>
             )}
           </section>
         )}
 
         {screen === "brief" && (
-          <section className="mm-brief-step mm-brief-screen is-brief mm-success is-success">
-            <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">Your brief for {company}.</h2>
-            <div className="mm-brief-actions">
-              {handoffEnabled && (sending === "sent" ? (
-                <p className="mm-brief-sent" role="status"><Check aria-hidden="true" /> {BRIEF_SENT}</p>
-              ) : (
-                <button className="mm-button" data-mm-primary type="button" disabled={sending === "sending"} onClick={() => void sendBrief()}>
-                  {BRIEF_SEND} <span aria-hidden="true">→</span>
-                </button>
-              ))}
-              <button className="mm-button mm-button-quiet" type="button" onClick={() => void saveBrief()}>
-                {phone ? <><Share2 aria-hidden="true" /> Save</> : <><Download aria-hidden="true" /> Download</>}
-              </button>
-            </div>
-            {sending === "failed" && (
+          <section className="mm-brief-step mm-brief-screen is-brief mm-success is-success" aria-busy={deepBriefState === "reading" || undefined}>
+            {deep && deepBriefState !== "failed" && <FromFounder />}
+            <h2 ref={headingRef} tabIndex={-1} id="mm-brief-title">
+              {deepBriefState === "ready" && deepBrief ? deepBrief.headline : `Your brief for ${shownCompany}.`}
+            </h2>
+            {deepBriefState === "reading" && <DeepShimmer rows={5} />}
+            {deepBriefState === "ready" && deepBrief && <DeepBriefBody brief={deepBrief} />}
+            {deepBriefState !== "reading" && (
               <>
-                <p className="mm-form-error" role="alert">{BRIEF_SEND_FAILED}</p>
-                <HumanHandoff reason="code-not-sent" details={handoffDetails} asTrigger />
+                <div className="mm-brief-actions">
+                  {handoffEnabled && (sending === "sent" ? (
+                    <p className="mm-brief-sent" role="status"><Check aria-hidden="true" /> {BRIEF_SENT}</p>
+                  ) : (
+                    <button className="mm-button" data-mm-primary type="button" disabled={sending === "sending"} onClick={() => void sendBrief()}>
+                      {BRIEF_SEND} <span aria-hidden="true">→</span>
+                    </button>
+                  ))}
+                  <button className="mm-button mm-button-quiet" type="button" onClick={() => void saveBrief()}>
+                    {phone ? <><Share2 aria-hidden="true" /> Save</> : <><Download aria-hidden="true" /> Download</>}
+                  </button>
+                </div>
+                {sending === "failed" && (
+                  <>
+                    <p className="mm-form-error" role="alert">{BRIEF_SEND_FAILED}</p>
+                    <HumanHandoff reason="code-not-sent" details={handoffDetails} asTrigger />
+                  </>
+                )}
+                {!(deepBriefState === "ready" && deepBrief) && <MindmakeProposal content={{ ...brief, nextStep: "keep" }} />}
+                <BriefNote
+                  surface="brief"
+                  compact={deepBriefState === "ready" && Boolean(deepBrief)}
+                  company={shownCompany}
+                  email={email}
+                  firstName={greetingName}
+                  lastName={lastName}
+                  arrival={talkArrivalOf(arrival)}
+                />
+                {deepBriefState === "ready" && deepBrief && (
+                  <p className="dr-fine">
+                    {sources.length > 0 && (
+                      <>
+                        {DEEP_SOURCES}{" "}
+                        {sources.map((source, index) => (
+                          <span key={source.url}>
+                            <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>{index < sources.length - 1 ? "; " : ". "}
+                          </span>
+                        ))}
+                      </>
+                    )}
+                    {DEEP_FINE}
+                  </p>
+                )}
               </>
             )}
-            <MindmakeProposal content={{ ...brief, nextStep: "keep" }} />
-            <BriefNote
-              surface="brief"
-              company={company}
-              email={email}
-              firstName={firstName}
-              lastName={lastName}
-              arrival={talkArrivalOf(arrival)}
-            />
           </section>
         )}
 

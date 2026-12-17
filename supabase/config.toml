@@ -3,6 +3,9 @@ project_id = "bkyuxvschuwngtcdhsyg"
 [functions.submit-mindmake-brief]
 verify_jwt = false
 
+[functions.brief-deep-read]
+verify_jwt = false
+
 [functions.enrich-company]
 verify_jwt = true
 

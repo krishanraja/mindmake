@@ -154,12 +154,12 @@ describe("trackBrief", () => {
     expect(gtag).not.toHaveBeenCalled();
     window.mmGoogleTagLoaded = true;
     trackBrief("brief_open", "gtm");
-    trackBrief("brief_step", "brain", "preview");
+    trackBrief("brief_step", "brain", "read");
     trackBrief("brief_step", "brain", "ada@example.com");
     trackBrief("brief_submit", "somewhere");
     expect(gtag.mock.calls).toEqual([
       ["event", "brief_open", { brief_route: "gtm" }],
-      ["event", "brief_step", { brief_route: "brain", brief_step: "preview" }],
+      ["event", "brief_step", { brief_route: "brain", brief_step: "read" }],
     ]);
   });
 });

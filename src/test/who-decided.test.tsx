@@ -8,7 +8,6 @@ import {
   DECISION_HINT, DECISION_QUESTION, auditHandoff, cleanDecision,
 } from "@/features/who-decided/handoff";
 import { buildMindmakeBriefRequestV2 } from "@/components/mindmake/leadDelivery";
-import { TALK_PRIMARY_MODE } from "@/lib/offer";
 import { BriefValidationError, arrivalLine, parseMindmakeBriefRequest, routeRead } from "../../supabase/functions/submit-mindmake-brief/core";
 import WhoDecided from "@/pages/WhoDecided";
 import { resetReadLine } from "@/lib/publicationGate";
@@ -215,10 +214,9 @@ describe("bringing the measured decision to us (M6, behind its switch)", () => {
     expect(audit.queryByRole("button", { name: BRING_BUTTON })).toBeNull();
   });
 
-  it("goes to the brief before the conversion-path ruling and to /talk after, carrying the door and surface only", () => {
-    expect(TALK_PRIMARY_MODE).toBe("brief");
+  it("goes to the brief, which ends on the note, or straight to the note, carrying the door and surface only", () => {
     expect(auditHandoff()).toEqual({ kind: "brief", arrival: { from: "mm", src: "audit" } });
-    expect(auditHandoff("direct")).toEqual({ kind: "link", href: "/talk?from=mm&src=audit" });
+    expect(auditHandoff("direct")).toEqual({ kind: "link", href: "/?talk=1&from=mm&src=audit" });
     expect(cleanDecision("  Whether to   renew the\nrights deal ")).toBe("Whether to renew the rights deal");
     expect(cleanDecision("   ")).toBeNull();
     expect(cleanDecision("x".repeat(400))).toHaveLength(160);

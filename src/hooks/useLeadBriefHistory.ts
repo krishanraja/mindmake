@@ -4,6 +4,9 @@ import type { BriefRoute } from "@/components/mindmake/leadDelivery";
 import { takeEarlyStart } from "@/lib/earlyStart";
 
 const START_PARAM = "start";
+/* `?talk` (or `?talk=1`) opens the panel straight at the note (the owner's
+   ruling, 2026-12-17: one system; /talk redirects here). */
+const TALK_PARAM = "talk";
 
 /**
  * Which door the visitor came through, in the address.
@@ -36,7 +39,8 @@ export function useLeadBriefHistory() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const asked = searchParams.get(START_PARAM) ?? "";
-  const briefOpen = mounted && asked in ROUTES;
+  const talkAsked = searchParams.has(TALK_PARAM);
+  const briefOpen = mounted && (asked in ROUTES || talkAsked);
   const briefRoute: BriefRoute = ROUTES[asked] ?? "home";
 
   useEffect(() => {
@@ -65,6 +69,7 @@ export function useLeadBriefHistory() {
     }
 
     next.delete(START_PARAM);
+    next.delete(TALK_PARAM);
     navigate({
       pathname: location.pathname,
       search: next.toString() ? `?${next.toString()}` : "",
@@ -78,7 +83,7 @@ export function useLeadBriefHistory() {
   openEarly.current = { setBriefOpen, asked };
   useEffect(() => {
     const door = takeEarlyStart();
-    if (door && !(openEarly.current.asked in ROUTES)) openEarly.current.setBriefOpen(true, door);
+    if (door && !(openEarly.current.asked in ROUTES) && !new URLSearchParams(window.location.search).has(TALK_PARAM)) openEarly.current.setBriefOpen(true, door);
   }, []);
 
   return {
@@ -86,6 +91,8 @@ export function useLeadBriefHistory() {
     briefJourneyKey: briefOpen ? location.key : null,
     /** Which door, so the dialog offers that door's own four pressures. */
     briefRoute,
+    /** "talk" when the address asks for the note on its own. */
+    briefMode: (talkAsked ? "talk" : "brief") as "talk" | "brief",
     openBrief: useCallback((route: BriefRoute = "home") => setBriefOpen(true, route), [setBriefOpen]),
     closeBrief: useCallback(() => setBriefOpen(false), [setBriefOpen]),
   };

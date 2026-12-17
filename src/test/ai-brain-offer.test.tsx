@@ -8,7 +8,6 @@ import {
   DOOR_NAME,
   FIRST_STEP_LINE,
   RULINGS,
-  TALK_LINK_ON,
   TALK_PATH,
 } from "@/lib/offer";
 import { AI_BRAIN_ARRIVAL, aiBrainArrivalOf } from "@/lib/arrival";
@@ -51,12 +50,11 @@ afterEach(() => {
 const renderPage = (Page: typeof AiBrain) => render(<MemoryRouter initialEntries={["/ai-brain"]}><Page /></MemoryRouter>);
 
 /** The page with the offer's switches set as Krish's rulings would set them. */
-async function pageWith(switches: { offer: boolean; talk: boolean }) {
+async function pageWith(switches: { offer: boolean }) {
   vi.resetModules();
   vi.doMock("@/lib/offer", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@/lib/offer")>()),
     AI_BRAIN_OFFER_ON: switches.offer,
-    TALK_LINK_ON: switches.talk,
   }));
   return (await import("@/pages/AiBrainLocked")).default;
 }
@@ -64,10 +62,11 @@ async function pageWith(switches: { offer: boolean; talk: boolean }) {
 describe("the switches stay off until Krish rules", () => {
   it("ties each switch to its ruling", () => {
     expect(AI_BRAIN_OFFER_ON).toBe(RULINGS.aiBrainOffer !== null);
-    expect(TALK_LINK_ON).toBe(RULINGS.conversionPath !== null);
-    /* Neither has been ruled; when one is, its ruling date goes into RULINGS
-       and this line moves with it. */
-    expect([RULINGS.aiBrainOffer, RULINGS.conversionPath]).toEqual([null, null]);
+    /* Not ruled yet; when it is, its ruling date goes into RULINGS and this
+       line moves with it. The conversion path is ruled (the owner, 2026-12-17):
+       the note, not a link on this page. */
+    expect(RULINGS.aiBrainOffer).toBeNull();
+    expect(RULINGS.conversionPath).toBe("2026-12-17");
   });
 
   it("leaves /ai-brain as it is: no first step, no calls, no link to the Talk door", () => {
@@ -134,7 +133,7 @@ describe("every brief opened on /ai-brain says where it came from", () => {
 
 describe("once Krish's material review turns the offer on", () => {
   it("opens the Sprint's trace with the first step, in the canon's own sentence", async () => {
-    const Page = await pageWith({ offer: true, talk: false });
+    const Page = await pageWith({ offer: true });
     const { container } = renderPage(Page);
     const rows = [...container.querySelectorAll(".sprint-trace .mm-trace-row")];
     expect(rows).toHaveLength(7);
@@ -148,7 +147,7 @@ describe("once Krish's material review turns the offer on", () => {
   });
 
   it("shows the three calls by DECISION_IDS, each with its published quote", async () => {
-    const Page = await pageWith({ offer: true, talk: false });
+    const Page = await pageWith({ offer: true });
     const { container } = renderPage(Page);
     const calls = container.querySelector<HTMLElement>("[data-brain-calls]")!;
     expect(calls).not.toBeNull();
@@ -169,7 +168,7 @@ describe("once Krish's material review turns the offer on", () => {
   });
 
   it("keeps the brief as the close's one primary action, with the publication beside it", async () => {
-    const Page = await pageWith({ offer: true, talk: false });
+    const Page = await pageWith({ offer: true });
     const { container } = renderPage(Page);
     const close = container.querySelector<HTMLElement>(".journey-end")!;
     expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
@@ -179,17 +178,14 @@ describe("once Krish's material review turns the offer on", () => {
   });
 });
 
-describe("once Krish rules the conversion path", () => {
-  it("adds a link at the close, to the Talk door, and the brief stays primary", async () => {
-    const Page = await pageWith({ offer: false, talk: true });
-    const { container } = renderPage(Page);
+describe("the conversion path, as the owner ruled it (2026-12-17)", () => {
+  it("adds no link to a Talk page at the close: the note lives in the brief", () => {
+    const { container } = renderPage(AiBrain);
     const close = container.querySelector<HTMLElement>(".journey-end")!;
-    const link = close.querySelector<HTMLAnchorElement>("[data-talk-link]")!;
-    expect(link).toHaveAttribute("href", TALK_PATH);
-    expect(link.textContent).toContain(DOOR_NAME);
-    expect(link).not.toHaveAttribute("data-mm-primary");
+    expect(close.querySelector("[data-talk-link]")).toBeNull();
     expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
-    /* The brief, the publication, the toolkit (Krish, 2026-12-16), then Talk. */
-    expect(close.children).toHaveLength(4);
+    /* The brief, the publication and the toolkit (Krish, 2026-12-16). */
+    expect(close.children).toHaveLength(3);
   });
 });
+

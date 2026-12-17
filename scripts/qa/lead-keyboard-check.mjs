@@ -164,7 +164,7 @@ async function measure(page, fieldSelector, actionSelector, panelSelector = BRIE
     const viewport = window.visualViewport;
     const visibleBottom = Math.min(panel.getBoundingClientRect().bottom, viewport.offsetTop + viewport.height);
     const top = panel.querySelector(".mm-brief-top");
-    const rail = panel.querySelector(".mm-brief-path");
+    const rail = panel.querySelector(".mm-brief-steps");
     const sticky = (element) => element && getComputedStyle(element).position === "sticky" && getComputedStyle(element).display !== "none";
     const chromeBottom = Math.max(
       panel.getBoundingClientRect().top,
@@ -249,11 +249,11 @@ try {
     if (entry.door) await dialog.getByRole("button", { name: entry.door }).click();
 
     await dialog.locator("#mm-company-email").fill("anya.divekar@peldonrose.com");
-    await checkField(page, label, "company-email", "#mm-company-email", '.is-company [data-mm-primary]', viewport.keyboard, viewport.pan);
+    await checkField(page, label, "company-email", "#mm-company-email", '.is-email [data-mm-primary]', viewport.keyboard, viewport.pan);
 
     /* A personal address, the offer of a person, and its three fields. */
     await dialog.locator("#mm-company-email").fill("anya@gmail.com");
-    await dialog.getByRole("button", { name: /get building/i }).click();
+    await dialog.getByRole("button", { name: /show me/i }).click();
     await dialog.locator(".mm-handoff-trigger").click();
     await dialog.locator(".mm-handoff .mm-details").waitFor();
     const handoffInputs = await page.locator(".mm-handoff .mm-details input").evaluateAll((inputs) => inputs.map((input) => input.id));
@@ -272,45 +272,52 @@ try {
     fail(!stayed, `${label}: pressing the offer's button did not answer in place (url ${page.url()})`);
     if (!stayed) throw new Error("the offer's button left the dialog");
 
+    /* The three screens (the owner's ruling, 2026-12-17): the email, the read
+       with its choices, then the brief with the note under it. */
     await dialog.locator("#mm-company-email").fill("anya.divekar@peldonrose.com");
-    await dialog.getByRole("button", { name: /get building/i }).click();
-    await dialog.getByRole("heading", { name: "Who is this for?" }).waitFor();
-
-    const filled = [await dialog.locator("#mm-first-name").inputValue(), await dialog.locator("#mm-last-name").inputValue()];
-    fail(filled[0] !== "Anya" || filled[1] !== "Divekar", `${label}: anya.divekar@ did not arrive as Anya / Divekar (got ${filled.join(" / ")})`);
-    /* Typed in when the address did not fill them, so the rest of the walk
-       still measures the keyboard rather than stopping at the name error. */
-    if (!filled[0]) await dialog.locator("#mm-first-name").fill("Anya");
-    if (!filled[1]) await dialog.locator("#mm-last-name").fill("Divekar");
-    observations.push({ viewport: label, step: "profile", prefilled: filled });
-    await page.screenshot({ path: resolve(output, `${label}-profile-prefilled.png`) });
-    await checkField(page, label, "first-name", "#mm-first-name", '.is-profile [data-mm-primary]', viewport.keyboard, viewport.pan);
-    await checkField(page, label, "last-name", "#mm-last-name", '.is-profile [data-mm-primary]', viewport.keyboard, viewport.pan);
-
-    const select = dialog.locator(".mm-brief-role-select");
-    if (await select.isVisible()) await select.selectOption("leadership");
-    else await dialog.getByRole("button", { name: "Leadership" }).click();
-    await dialog.getByRole("button", { name: /see the company read/i }).click();
-    await dialog.getByRole("heading", { name: "This is what I can see so far." }).waitFor({ timeout: 15000 });
-    await dialog.locator(".mm-choice-grid button").first().click();
-    await dialog.getByRole("button", { name: "Grow this business" }).click();
-    await page.locator('.mm-brief-panel[data-step="preview"] .mm-folio').waitFor({ state: "visible" });
-    await page.screenshot({ path: resolve(output, `${label}-preview-header.png`) });
-    for (let leaf = 0; leaf < 3; leaf += 1) {
-      const next = dialog.getByRole("button", { name: /next leaf/i });
-      if (await next.isVisible()) await next.click();
-    }
-    await dialog.getByRole("button", { name: /keep the private brief/i }).click();
-
-    await dialog.locator("#mm-work-email").waitFor();
-    await checkField(page, label, "contact-email", "#mm-work-email", ".is-contact .mm-button", viewport.keyboard, viewport.pan);
-    await dialog.getByRole("button", { name: /send the code/i }).click();
-    await dialog.locator("#mm-verification-code").waitFor();
-    await checkField(page, label, "code", "#mm-verification-code", ".is-verify .mm-button", viewport.keyboard, viewport.pan);
+    await dialog.getByRole("button", { name: /show me/i }).click();
+    const greeting = dialog.getByRole("heading", { name: /^Anya, here's what we can see about/ });
+    await greeting.waitFor({ timeout: 15000 });
+    observations.push({ viewport: label, step: "read", greeting: await greeting.textContent() });
+    await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().waitFor({ timeout: 15000 });
+    await page.screenshot({ path: resolve(output, `${label}-read.png`) });
+    await dialog.locator(".mm-brief-choices .mm-choice-grid button").first().click();
+    await dialog.getByRole("heading", { name: /^Your brief for/ }).waitFor();
+    await page.screenshot({ path: resolve(output, `${label}-brief.png`) });
+    await checkField(page, label, "note-call", ".mm-brief-note textarea", ".mm-brief-note-send .mm-button", viewport.keyboard, viewport.pan);
     await context.close();
     } catch (error) {
       failures.push(`${label}: the walk stopped: ${String(error?.message ?? error).split("\n")[0]}`);
     }
+  }
+
+  /* The note on its own (`/?talk=1`, where /talk now goes): five fields. */
+  for (const viewport of viewports) {
+    const label = `talk-${viewport.width}x${viewport.height}`;
+    if (only && !label.includes(only)) continue;
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+      reducedMotion: "reduce",
+    });
+    try {
+      const page = await context.newPage();
+      await prepare(page);
+      await page.goto(`${origin}/?talk=1`, { waitUntil: "domcontentloaded" });
+      const dialog = page.locator('.mm-brief-panel[role="dialog"]');
+      await dialog.waitFor({ state: "visible", timeout: 30000 });
+      await page.evaluate(() => document.fonts.ready);
+      const ids = await dialog.locator(".mm-brief-note input, .mm-brief-note textarea").evaluateAll((fields) => fields.map((field) => field.id));
+      fail(ids.length !== 5, `${label}: the note on its own has ${ids.length} fields, not 5`);
+      for (const [index, id] of ids.entries()) {
+        await checkField(page, label, `note-${index + 1}`, `[id="${id}"]`, ".mm-brief-note-send .mm-button", viewport.keyboard, viewport.pan);
+      }
+    } catch (error) {
+      failures.push(`${label}: the walk stopped: ${String(error?.message ?? error).split("\n")[0]}`);
+    }
+    await context.close();
   }
 
   /* The other dialog on the site that asks for text before the lead dialog:

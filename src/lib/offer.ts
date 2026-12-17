@@ -116,9 +116,15 @@ export const OFFER_SPOKEN = {
   whatIWontDo: "What I won't do: sell you tools, hand you a strategy deck, or loiter.",
 } as const;
 
-/** The Talk door's page. Unlisted, noindex and linked from nowhere until the
- *  conversion path is ruled (RULINGS.conversionPath). */
-export const TALK_PATH = "/talk";
+/**
+ * Where the note opens on its own: the homepage with `?talk=1`, which opens
+ * the brief's panel straight at the note (src/components/mindmake/BriefNote.tsx).
+ *
+ * Ruling (Krish, 2026-12-17): one system. The note asks for the first
+ * conversation from the end of the brief, the day-14 email, the dead ends and
+ * links like this one; the separate /talk page retired and redirects here.
+ */
+export const TALK_PATH = "/?talk=1";
 
 /**
  * How many days the direct Talk form keeps the call a leader typed before it
@@ -127,7 +133,7 @@ export const TALK_PATH = "/talk";
  * null: src/test/talk-request.test.ts holds the two together, and /privacy
  * states the number only once it exists.
  */
-export const TALK_CALL_RETENTION_DAYS: number | null = null;
+export const TALK_CALL_RETENTION_DAYS: number | null = 90;
 
 /**
  * Words still waiting on Krish. Each stays null until he rules, and no surface
@@ -137,7 +143,7 @@ export const TALK_CALL_RETENTION_DAYS: number | null = null;
  * REPLY_PROMISE: what a leader is promised after they write in, and by when.
  */
 export const PAYER_LEAD: string | null = null;
-export const REPLY_PROMISE: string | null = null;
+export const REPLY_PROMISE = "I'll reply myself within two working days.";
 
 /**
  * Where the Talk door's primary action goes.
@@ -148,7 +154,7 @@ export const REPLY_PROMISE: string | null = null;
  * conversion path; the test fails if it flips before that ruling is recorded in
  * RULINGS below.
  */
-export const TALK_PRIMARY_MODE: "brief" | "direct" = "brief";
+export const TALK_PRIMARY_MODE: "brief" | "direct" = "direct";
 
 /**
  * Which parts of the ruling pack Krish has made, by date. A null part has not
@@ -159,8 +165,11 @@ export const RULINGS = {
   buyer: "2026-12-08",
   /* The offer as it is spoken (OFFER_SPOKEN), approved by Krish. */
   offerSpoken: "2026-12-10",
-  conversionPath: null,
-  replyPromise: null,
+  /* Ruling (Krish, 2026-12-17): a leader asks for the first meeting with a
+     short note, and Krish replies himself (option B). */
+  conversionPath: "2026-12-17",
+  /* Ruling (Krish, 2026-12-17): "I'll reply myself within two working days." */
+  replyPromise: "2026-12-17",
   payerLead: null,
   firstSessionFee: null,
   firstSessionDeliverable: null,
@@ -171,7 +180,11 @@ export const RULINGS = {
   buyerLinePublic: null,
   /* How long the direct Talk form keeps the call a leader typed
      (TALK_CALL_RETENTION_DAYS). */
-  callTextRetention: null,
+  /* Ruling (Krish, 2026-12-17): the call a leader types is deleted after 90 days. */
+  callTextRetention: "2026-12-17",
+  /* Ruling (Krish, 2026-12-17): price stays out of conversations and pages
+     until the buyer raises it; lead with capability and the first meeting. */
+  priceUntilAsked: "2026-12-17",
   /* Krish's material review of the rendered /ai-brain with the first step
      before day 1 of the Sprint and the three calls (M5). Only Krish approves a
      material surface (website-redesign/STATE.md); until he does, /ai-brain
@@ -188,13 +201,6 @@ export const RULINGS = {
  * RULINGS.firstSessionDeliverable is ruled.
  */
 export const AI_BRAIN_OFFER_ON: boolean = RULINGS.aiBrainOffer !== null;
-
-/**
- * Whether the close of /ai-brain carries a third link, to the Talk door. Only
- * once Krish rules the conversion path; /talk stays linked from nowhere until
- * then.
- */
-export const TALK_LINK_ON: boolean = RULINGS.conversionPath !== null;
 
 /*
  * The paid first session's terms (its fee, what it delivers, and whether the fee

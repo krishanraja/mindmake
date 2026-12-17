@@ -29,10 +29,13 @@ export type MindmakeEvent =
   | "compare_pick"
   | "compare_board_open"
   | "compare_nudge_open"
-  /* The Talk page (/talk): an arrival, with its door and surface only, and a
-     direct request sent from it. Never a ref, a name or anything typed. */
-  | "talk_open"
-  | "talk_request";
+  /* The note (BriefNote): a request for a conversation sent from it, with
+     its door only. Never a ref, a name or anything typed. */
+  | "talk_request"
+  /* The brief saved on screen: shared from a phone or downloaded. */
+  | "brief_save"
+  /* The confirm page: the visitor pressed Confirm. */
+  | "brief_confirm";
 
 type EventProps = Record<string, string | number | boolean>;
 
@@ -65,7 +68,8 @@ export function track(event: MindmakeEvent, props?: EventProps): void {
  */
 export type BriefEvent = "brief_open" | "brief_step" | "brief_submit";
 export const BRIEF_ROUTES = ["home", "brain", "gtm"] as const;
-export const BRIEF_STEPS = ["company", "profile", "reading", "pressure", "capacity", "preview", "contact", "verify", "success"] as const;
+/* The three screens of the brief, and the note on its own (`?talk`). */
+export const BRIEF_STEPS = ["email", "read", "brief", "talk"] as const;
 export type BriefStepId = (typeof BRIEF_STEPS)[number];
 
 declare global {

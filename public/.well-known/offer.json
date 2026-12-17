@@ -16,14 +16,14 @@
     "C-18"
   ],
   "payer_lead": null,
-  "reply_promise": null,
-  "talk_primary_mode": "brief",
+  "reply_promise": "I'll reply myself within two working days.",
+  "talk_primary_mode": "direct",
   "price": "private",
   "rulings": {
     "door_name": "2026-12-08",
     "buyer": "2026-12-08",
-    "conversion_path": null,
-    "reply_promise": null,
+    "conversion_path": "2026-12-17",
+    "reply_promise": "2026-12-17",
     "payer_lead": null,
     "first_session_fee": null,
     "first_session_deliverable": null,

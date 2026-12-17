@@ -817,7 +817,7 @@ export interface DeepReadDeps {
   person(email: string, domain: string): Promise<PdlPerson | null>;
   site(domain: string): Promise<string | null>;
   news(company: string, domain: string): Promise<NewsItem[]>;
-  complete(system: string, user: string): Promise<string | null>;
+  complete(system: string, user: string, timeoutMs?: number): Promise<string | null>;
   findRecent(emailHash: string): Promise<DeepRead | null>;
   save(record: StoredRead): Promise<void>;
   load(readId: string): Promise<StoredRead | null>;
@@ -833,6 +833,21 @@ export class DeepReadRefused extends Error {
 const domainOf = (email: string) => email.slice(email.indexOf("@") + 1).toLowerCase();
 
 /** The read: one email to who, what, what is moving, the category and three choices. */
+/* Time budgets, under the page's own limits (14 s for the read, 12 s for the
+   brief) so the visitor sees the real read and never the fallback for want of
+   a second. The gathering step and each model call get only what is left. */
+export const READ_GATHER_MS = 6_000;
+export const READ_BUDGET_MS = 12_000;
+export const BRIEF_BUDGET_MS = 10_500;
+const MIN_MODEL_MS = 2_500;
+
+/** Settle with `fallback` when `work` takes longer than `ms`. Never rejects. */
+export function within<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => { timer = setTimeout(() => resolve(fallback), Math.max(0, ms)); });
+  return Promise.race([work.catch(() => fallback), late]).finally(() => clearTimeout(timer));
+}
+
 export async function runRead(
   email: string,
   deps: DeepReadDeps,
@@ -848,11 +863,12 @@ export async function runRead(
      search uses the domain's own name, which is the brand for nearly every
      company, so it no longer waits on the company lookup. */
   const guessedName = domain.split(".")[0].replace(/^./, (c) => c.toUpperCase());
+  const started = Date.now();
   const [company, pdl, html, rawNews] = await Promise.all([
-    deps.company(domain, email),
-    isRoleMailbox(email) ? Promise.resolve(null) : deps.person(email, domain),
-    deps.site(domain),
-    deps.news(guessedName, domain).catch(() => [] as NewsItem[]),
+    within(deps.company(domain, email), READ_GATHER_MS, null),
+    isRoleMailbox(email) ? Promise.resolve(null) : within(deps.person(email, domain), READ_GATHER_MS, null),
+    within(deps.site(domain), READ_GATHER_MS, null),
+    within(deps.news(guessedName, domain), READ_GATHER_MS, [] as NewsItem[]),
   ]);
   if (!company?.name && !html) throw new DeepReadRefused("not_found");
   const name = company?.name ?? guessedName;
@@ -860,7 +876,8 @@ export async function runRead(
   const quote = extractSiteQuote(html, name, domain, company?.tagline);
   const person = personFrom(email, pdl, domain, name);
 
-  const modelRaw = await deps.complete(READ_SYSTEM, readPrompt({
+  const modelMs = Math.max(MIN_MODEL_MS, READ_BUDGET_MS - (Date.now() - started));
+  const modelRaw = await within(deps.complete(READ_SYSTEM, readPrompt({
     company: name,
     domain,
     descriptor: company?.descriptor,
@@ -868,7 +885,7 @@ export async function runRead(
     industry: company?.industry,
     title: person?.title,
     news,
-  }));
+  }), modelMs), modelMs, null);
   const model = parseJsonObject(modelRaw) ?? {};
   const ownWords = [company?.descriptor, company?.tagline, quote?.text].filter(Boolean).join(" ");
   const sector = guardSector(ownWords, model.sector);
@@ -912,10 +929,14 @@ export async function runBrief(readId: string, choiceId: string, deps: DeepReadD
   let brief: DeepBrief | null = null;
   let best: BriefCheck | null = null;
   let issues: string[] = [];
+  const started = Date.now();
   for (let attempt = 0; attempt < 2 && !brief; attempt += 1) {
+    /* A second try only when there is still time for one. */
+    const left = BRIEF_BUDGET_MS - (Date.now() - started);
+    if (left < MIN_MODEL_MS) break;
     const prompt = briefPrompt(stored.read, choice)
       + (issues.length ? `\nYour last draft broke these rules, so fix each one: ${issues.join("; ")}.` : "");
-    const check = checkBrief(parseJsonObject(await deps.complete(BRIEF_SYSTEM, prompt)), firstName);
+    const check = checkBrief(parseJsonObject(await within(deps.complete(BRIEF_SYSTEM, prompt, left), left, null)), firstName);
     if (!check.issues.length) brief = { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: fallback.proofId };
     else {
       /* Rules only, never the visitor's details. */

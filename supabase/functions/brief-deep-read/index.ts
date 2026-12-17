@@ -183,7 +183,10 @@ function depsFor(admin: SupabaseClient, salt: string, secret: string): DeepReadD
       }, runtime);
       return items.map((item) => ({ text: item.text, url: item.sourceUrl, date: item.date, source: item.source }));
     },
-    complete: (system, user) => completeText({ system, user, format: "json", maxTokens: 700, temperature: 0.4, timeoutMs: MODEL_TIMEOUT_MS }, runtime),
+    /* The first model gets most of what is left and the fallback model the rest;
+       core.ts stops waiting once the budget is spent either way. */
+    complete: (system, user, timeoutMs = MODEL_TIMEOUT_MS) =>
+      completeText({ system, user, format: "json", maxTokens: 700, temperature: 0.4, timeoutMs: Math.min(MODEL_TIMEOUT_MS, Math.round(timeoutMs * 0.7)) }, runtime),
     async findRecent(emailHash) {
       const out = await callRpc(admin, "find_recent", { email_hash: emailHash });
       return out.outcome === "found" ? out.read as DeepRead : null;

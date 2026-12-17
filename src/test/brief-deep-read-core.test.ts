@@ -8,6 +8,9 @@ import {
   acceptChoice,
   briefIssues,
   careerFrom,
+  BRIEF_BUDGET_MS,
+  READ_BUDGET_MS,
+  READ_GATHER_MS,
   checkBrief,
   extractSiteQuote,
   fallbackBrief,
@@ -36,6 +39,7 @@ import {
   DeepReadRefused,
   type DeepRead,
   type DeepReadDeps,
+  type NewsItem,
   type StoredRead,
 } from "../../supabase/functions/brief-deep-read/core";
 import { voiceIssues, wordCount } from "../../supabase/functions/_shared/voice/lint";
@@ -400,6 +404,39 @@ describe("the pipeline", () => {
     };
     return { deps, store };
   }
+
+  it("answers inside its time budget when a source or the model hangs", async () => {
+    vi.useFakeTimers();
+    try {
+      const hang = <T,>() => new Promise<T>(() => {});
+      const { deps } = fakes({
+        news: vi.fn(() => hang<NewsItem[]>()),
+        company: vi.fn(() => hang<null>()),
+        complete: vi.fn(() => hang<string | null>()),
+      });
+      let done = false;
+      const pending = runRead("dave.rosner@permutive.com", deps, new Set()).then((read) => { done = true; return read; });
+      await vi.advanceTimersByTimeAsync(READ_GATHER_MS);
+      expect(done).toBe(false);
+      await vi.advanceTimersByTimeAsync(READ_BUDGET_MS - READ_GATHER_MS);
+      const read = await pending;
+      expect(done).toBe(true);
+      expect(read.company.moves).toEqual([]);
+      expect(read.choices).toHaveLength(3);
+      expect((deps.complete as ReturnType<typeof vi.fn>).mock.calls[0][2]).toBe(READ_BUDGET_MS - READ_GATHER_MS);
+
+      const startBrief = Date.now();
+      const brief = runBrief(READ_ID, read.choices[0].id, deps);
+      await vi.advanceTimersByTimeAsync(BRIEF_BUDGET_MS);
+      const result = await brief;
+      expect(Date.now() - startBrief).toBeLessThanOrEqual(BRIEF_BUDGET_MS);
+      expect(result.brief.headline).toMatch(/^Dave, here's a first read/);
+      /* One hung try uses the whole budget, so no second try. */
+      expect((deps.complete as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it("builds Dave's read from the sources and caches it for the next call", async () => {
     const { deps } = fakes();

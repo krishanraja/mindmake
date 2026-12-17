@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-15
-head: 34281225
+as_of: 2026-12-17
+head: d45669da
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-15)
+## Where it is right now (as of 2026-12-17)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -70,21 +70,26 @@ by six wishes: eighteen use cases and twelve labelled illustrative examples.
 `/new-age-leadership` keeps its pinned chapters. Generate the adapter from the
 immutable R3 source, never reconstruct it from older components.
 
-Since 26 October 2026 the brief takes 8 clicks from the homepage hero to
-"Check your email." and sends the code before the research behind it. The last
-end-to-end delivery proof is from 24 September 2026; a code confirmed by a person
-since the 26 October deploy is not recorded. It is not permission for more sends.
+Since 17 December 2026 the brief is three screens: the work email, a deep
+read of the person and their company with three choices written for them,
+then a brief "From Krish" on screen at once, with Send it to me (a confirm
+link; nothing reaches Mindmake until the visitor presses Confirm), Save and
+the note ("I'll reply myself within two working days."). `/talk` redirects to
+`/?talk=1`, which opens the note. Price stays out until the buyer raises it
+(Ruling, Krish, 2026-12-17). Proven end to end on Krish's own mailbox and by
+live reads of Permutive and Dave Rosner at Permutive (read about 5 s, brief
+about 3 s); a real visitor's confirmed brief is not yet recorded. How it works
+is in [05_LEAD_DELIVERY_SPEC.md](project-documentation/05_LEAD_DELIVERY_SPEC.md),
+"The deep read"; versions and limits in 06.
 
 `src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and
 `/.well-known/offer.json` is built from it with `buyer_line` null until Krish
-rules it public. Since 10 December it also holds the offer as it is spoken
-(`OFFER_SPOKEN`): an embedded AI chief of staff, trust before price; no page
-renders it yet. `/talk` is an unlisted page (#382, noindex, in no sitemap or
-link) whose one action opens the brief. Every switch is still off
-(`TALK_PRIMARY_MODE` "brief", `TALK_DIRECT_ON`, `TALK_LINK_ON`,
-`AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON`, `AUDIT_READ_LINE_ON`); `PAYER_LEAD`,
-`REPLY_PROMISE` and `TALK_CALL_RETENTION_DAYS` are null. Unverified here:
-whether the migrations are applied and the edge functions deployed (see Waiting).
+rules it public. It also holds the offer as it is spoken (`OFFER_SPOKEN`): an
+embedded AI chief of staff, trust before price. `REPLY_PROMISE`,
+`TALK_CALL_RETENTION_DAYS` (90) and `TALK_PRIMARY_MODE` ("direct") are set;
+`PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON` and
+`AUDIT_READ_LINE_ON` are off. The wave 1, note and price-count migrations are
+applied and their functions deployed (read back 17 December 2026, see 06).
 
 The homepage "Before you go" sheet (the judgement audit and the brain modules)
 also shows when a reader who has read past half the page scrolls back up, on a
@@ -95,6 +100,15 @@ hand and the note below says what is gated.
 
 ## What changed recently
 
+- 2026-12-17: the brief in three screens with a confirm link and the note
+  (#404), then the deep read of the person and their company (#406), and
+  fixes forward from live reads (#408 to #414): sharper sector, tags and
+  news, the brief mended line by line, the career row fitting a phone,
+  plainer wording written from outside the company, and time budgets under
+  the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
+  path, the two-working-day reply, 90 days for a call's text, and price kept
+  out until asked. The operator mailbox moved to the new address on his
+  instruction.
 - 2026-12-14: Imaginarium (#393, #394). The Artificial Analysis price snapshot
   now keeps retrieval, recording and source times apart and reconciles trend
   acknowledgements. `aa-price-snapshot` (v18) and `brief-pressure-counts` (v5)
@@ -128,43 +142,38 @@ hand and the note below says what is gated.
 - In play: CTRL, now framed as the toolkit used with clients inside the Sprint
   (25 November 2026), and ten outreach notes (3 Gmail drafts, 7 LinkedIn) that
   Krish sends himself, 1 to 5 by 11 December and 6 to 10 by 15 December.
-- Waiting on Krish (2026-12-10), each as his own yes. Wave 1 (#381): apply
-  migrations `20261208120000_mindmake_lead_inbound.sql` and
-  `20261209120000_follow_up_brief_ref.sql`; deploy `submit-mindmake-brief` first
-  (the live one rejects fields it does not know), `send-follow-ups`,
-  `kits-webhook` and `kits-members`; apply
-  Control Center migration `20261231243000_mindmake_leads.sql` and set its two
-  Mindmake settings; Stripe payment links set `talk_ref` or `ask_ref` metadata;
-  rule the buyer line (public or null in `offer.json`), buyer groups, reply
-  promise, payer lead, first-session fee, deliverable and Sprint credit, the
+- Waiting on Krish, each as his own yes. Wave 1 (#381): apply Control
+  Center migration `20261231243000_mindmake_leads.sql` and set its two
+  Mindmake settings; Stripe payment links set `talk_ref` or `ask_ref`
+  metadata; rule the buyer line (public or null in `offer.json`), buyer
+  groups, payer lead, first-session fee, deliverable and Sprint credit, the
   day-14 and audit words, the privacy sentence on the sales row, the Vision and
   Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed
   on his phone; Brain Food sending.
-- Also waiting, from `/talk` and the `/ai-brain` offer: their words and the
-  illustrative call record as a material change; `RULINGS.aiBrainOffer`; how
-  many days a typed call is kept (`TALK_CALL_RETENTION_DAYS`, needs a purge job
-  calling `private.mindmake_purge_talk_calls`); apply
-  `20261210120000_mindmake_talk_requests.sql` and deploy `mindmake-personal-read`;
-  whether a direct request confirms its email first; whether old buying routes
-  redirect to `/talk` (turns on the three `TALK_*` switches together); a
-  heading over the three calls; `RULINGS.firstSessionDeliverable`.
-- Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts` are
-  deployed; before the next retrieval, Control Center's trends receiver must be
-  live, any backfill stopped and stored snapshots reconciled; verify the granted
-  panel and a same-day replay. Still to apply:
-  `20261203120000_mindmake_brief_pressure_counts.sql`, then approve the backfill.
+- Control Center's lead sweep may have read the 17 December test briefs and
+  note before they were deleted; clear them there if they show.
+- Also waiting (2026-12-17): the brief's new words as a material change: the
+  fallback and error lines from #404, the deep read's labels and C-17 and C-18
+  lines, the C-15 line now using the case study's approved heading, and the
+  brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three
+  calls; `RULINGS.firstSessionDeliverable`.
+- Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts`
+  are deployed and `20261203120000` is applied; before the next retrieval,
+  Control Center's trends receiver must be live, any backfill stopped and
+  stored snapshots reconciled; verify the granted panel and a same-day replay;
+  then approve the backfill.
 - Also waiting (2026-12-10): which named offer the working session is,
   `RULINGS.sprintCreditPublic`, and the private rate card that has sat in
   `01_CANON.md` in this public repository since 20 November (Krish decides).
-- Next: compare audit and brain-module starts from the exit sheet in the week
-  after release with the week before. Then Krish says yes or no to `/talk`'s
-  words and the illustrative call record; then Change 3, the brief names one
-  thing AI could carry in the reader's own week, shown rendered before it is
-  built ([STATE.md](project-documentation/website-redesign/STATE.md), "Open").
+- Next: watch for the first real visitor's confirmed brief and note, and
+  reply within two working days; compare brief starts and notes in the week
+  after 17 December with the week before. Change 3 (the brief names one thing
+  AI could carry in the reader's own week) is now carried by the deep read's
+  "AI carries" tile.
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-14): holds.
+- North Star check (2026-12-17): U5, unmeasured here (revenue is read in Control Center). The brief now ends on the note, so the number moves when a note becomes a first conversation and a paid session.
 
 ## Read next
 

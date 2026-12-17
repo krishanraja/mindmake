@@ -40,7 +40,19 @@ behaviour and any effect on conversion require separate evidence.
 - Vercel project: prj_GqamX3psD0cGpGCDXRu0ljET7zap; team: team_iXZBozK4Ss7NHuyNk8L9wmO6.
 - Production follows main, so every commit there deploys, documentation
   included; GitHub's deployment record names the deployment for each commit.
-- Latest application release: the creative repositioning, PRs #337 to #343,
+- Latest brief release, 17 December 2026: the brief in three screens with a
+  confirm link and the note (#404), the deep read of the person and their
+  company (#406), then fixes forward from live reads of Mindmake, Permutive
+  and Dave Rosner at Permutive (#408 to #414): sector, tags and news, one
+  story per move and one outlet per source, the page accepting one to three
+  tags, a mostly good brief kept and mended, the career row fitting a phone,
+  plainer wording written from outside the company, a fresh headline, and
+  time budgets under the page's limits. Head `d45669d` (#414), each merge read
+  back on mindmake.co. Rollback: `6c73320` (#406) for the fixes, `52106f2`
+  (#404) for the deep read, `246cef8` (#403) for the whole brief change; the
+  functions roll back by redeploying the matching commit. Merges by other
+  sessions between 11 and 17 December (#395 to #403) are on GitHub.
+- Earlier application release: the creative repositioning, PRs #337 to #343,
   merged on 26 November 2026 (merge `19c81d25`, PR #343; GitHub's production
   deployment record for that commit reports success at 04:30 UTC). Positioning
   and copy approved by Krish on 25 November 2026 (`00_NORTH_STAR.md`). #337
@@ -219,18 +231,17 @@ detail and `01_CANON.md` the exact copy.
 
 ## Visitor journey
 
-Every way in opens the same company-first LeadBrief. A button that names no
-door opens it at the AI brain's door. The steps: "Let’s get started." with a work email and **Get
-building** (and "Not ready yet? Subscribe to Make Your Mind Up, free" beneath);
-name and business role (a first.last or first_last address fills both names);
-the corroborated company read; the problem and the returned-time choice, each
-one tap that moves on; the brief preview; **Keep the private brief**, straight
-to the address and the optional, unticked publication-interest box; the
-six-digit code; the delivered brief, on screen and downloadable as
-self-contained HTML. On a phone the brief's leaves turn with two arrows beside
-"1 of 4" in its header. On a phone the focused field stays between the header
-and the keyboard (`npm run qa:lead-keyboard`, 390x844 and 320x568).
-`05_LEAD_DELIVERY_SPEC.md` owns the payloads, privacy and failure paths.
+Every way in opens the same LeadBrief, in three screens since 17 December
+2026: the work email and **Show me**; the deep read of the person and their
+company with "Which is closest to your week?"; then the brief "From Krish",
+on screen at once, with **Send it to me** (a confirm link by email; nothing
+reaches Mindmake until the visitor presses Confirm on `/confirm`), **Save**
+(the phone's share sheet, or a download) and the note ("I'll reply myself
+within two working days."). `?talk=1` opens the note on any page that mounts
+the brief, and `/talk` redirects there. On a phone the focused field stays
+between the header and the keyboard (`npm run qa:lead-keyboard`).
+`05_LEAD_DELIVERY_SPEC.md` owns the payloads, the deep read, privacy and
+failure paths.
 
 Publication interest in the brief subscribes nobody. "Subscribe for free" does,
 from six places: a badge beside Media in both menus, a Subscribe button beside
@@ -320,44 +331,39 @@ Technical eligibility is not evidence of indexing, ranking or AI citation.
 
 ## Backend
 
-Project bkyuxvschuwngtcdhsyg. Versions read back 26 October 2026 with the
-Supabase CLI (`functions list`), and `submit-mindmake-brief` again on 28
-October 2026, the only function deployed since; its source was read back and
-matches the PR #255 head file for file:
+The production Supabase project is the one in `supabase/config.toml`.
+Versions read back from the Management API on 17 December 2026:
 
 | Function | Version | JWT | Scope |
 |---|---|---|---|
-| enrich-company | 45 | on | Domain-bound, corroborated literal company evidence |
-| submit-mindmake-brief | 24 | off | Verified brief, visitor/operator delivery, truthful day-14 disclosure/enqueue; sends the code before the company research behind the brief (26 October 2026); records a growth placement's tag (28 October 2026) |
-| mindmake-personal-read | 26 | off | Retained personal read and human handoff |
-| get-ai-news | 71 | off | Retained cache API |
-| send-follow-ups | 6 | off | Cron sender; not invoked in release testing. M7's rewrite (company, pressure, Read line) is built, not deployed |
-| aa-price-snapshot | 4 | off | Daily price recorder |
+| brief-deep-read | 7 | off | The deep read and the brief written for a choice (`05`, "The deep read"); deployed before each merge from #406 to #414, its source read back each time |
+| submit-mindmake-brief | 39 | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
+| mindmake-personal-read | 40 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
+| enrich-company | 57 | on | Domain-bound, corroborated literal company evidence |
+| send-follow-ups | 20 | off | Cron sender for the day-14 email |
+| get-ai-news | 83 | off | Retained cache API |
+| aa-price-snapshot | 19 | off | Daily price recorder |
+| brief-pressure-counts | 6 | off | Brief pressure counts |
+| kits-webhook / kits-members | 28 / 9 | off | Brain modules purchase and membership |
 
-`submit-mindmake-brief` v24 was deployed on 28 October 2026 from the PR #255
-branch commit `5f31a69`, before that PR's merge, because the function rejects
-unknown keys and had to accept `placement` before the site sends it (Krish:
-"Yes do number two"). All 15 downloaded files match that commit. It runs after
-the migration `mindmake_brief_placement` (repository file
-`20261028120000_mindmake_brief_placement.sql`), which added the two nullable
-columns and their CHECK constraints and redefined the RPC's insert only;
-both were read back. Rollback: v23, which matched main `c03b21c` file for file
-on 28 October 2026; the two columns are nullable and v23 ignores them. A live
-proof the same day: a request carrying `growth-podcast` recorded
-`growth-podcast` and `referral`, one with no tag recorded two nulls, and one
-with `growth-Podcast` was refused 400 with no row. Both codes went to the
-designated inbox only and neither was confirmed; the two synthetic rows were
-deleted by request id and zero read back (their two one-way rate-limit
-records expire within 48 hours).
+Applied migrations since 1 December 2026, read back from
+`supabase_migrations.schema_migrations`: `20261203120000`, `20261208120000`,
+`20261209120000`, `20261210120000`, `20261217120000` (the confirm link lasts
+24 hours), `20261217130000` (the note's call text purged after 90 days, daily
+at 02:23 UTC) and `20261218120000` (deep reads, 7-day purge, 24-hour reuse).
+The operator digest goes to the operator mailbox (a secret, changed on
+Krish's instruction on 17 December 2026 and proven by a digest arriving).
 
-v23 was deployed from main `6b86220` on 26 October 2026 on Krish's approval
-("Approved. Merge #250, deploy the brief function, and read both back."). Read back the same day on
-https://mindmake.co: "Send the code" answered in 2.5 s on desktop and 1.5 s on a
-phone (34.6 s before), the code reached the designated inbox, and the same
-request replayed 45 s later answered `verification_required` without a new
-email (assembly no longer in progress and not failed).
+On 17 December 2026 the confirm-link brief, the note and the deep brief were
+proven end to end on Krish's approved mailbox: the confirm email arrived,
+Confirm returned confirmed, the visitor email carried the deep brief and the
+operator digest arrived. Live reads of Permutive's general address and of Dave
+Rosner at Permutive (Krish's go each time, nothing sent) proved the read and
+brief for an outside company and a named leader: the last one read in about
+5 s and wrote the brief in about 3 s. Every synthetic row was deleted by exact
+id and zero read back.
 
-The last end-to-end delivery proof is older: on 24 September 2026 a
+The older end-to-end proof, before the confirm link: on 24 September 2026 a
 frontend canary on submit v20 completed research, verification, visitor
 results and operator digest in INBOX, one ready brief and exactly one correctly
 due follow-up, and a download matching the visible brief; exact synthetic rows
@@ -372,13 +378,15 @@ privacy, retention, email and failure-path contracts.
 
 ## Gates for the latest release
 
-The repositioning (PRs #337 to #343) passed main's post-merge route lock on
-`19c81d25` (run 45755491040): approved-routes and browser-verification in
-Chromium, Firefox and WebKit. Local gate results for each of the seven pull
-requests are not read here; each pull request's own checks are on GitHub. The
-docs steward's validate job failed on the first run for that commit
-(45755491446) and passed on a later run (45930560310). The required gate list
-is in `CLAUDE.md`.
+Each of #404 to #414 passed, before merge and in Chromium only, the gates
+`CLAUDE.md` requires for what it touched: typecheck, lint, the full unit
+suite (1,086 tests at #414), build, `qa:plain-language`, `qa:approved-routes`
+and its self-test, `qa:homepage-handoff`, `qa:website-feedback`,
+`qa:material-review:self-test`, `qa:line-breaks` and
+`qa:homepage-release:pre-merge`, plus `qa:lead-keyboard` and
+`qa:lead-contrast` where the brief's page changed, then the pull request's own
+checks. The route lock was regenerated in #404, #406 and #411 for intended
+edits only.
 
 The active source lock is `quality/route-lock/approved-production.lock.json`,
 generated by `npm run qa:approved-routes:update` and checked by
@@ -388,11 +396,17 @@ Preserve the deterministic adapter and accepted source.
 
 ## Open work and evidence limits
 
-- A person confirming a brief code since `submit-mindmake-brief` v23 has not
-  been observed; it is the remaining end-to-end proof of the 26 October
-  release. Follow-up enqueue and due time are proven; an actual future
+- A real visitor (not Krish's own mailbox) confirming a brief has not been
+  observed. Follow-up enqueue and due time are proven; an actual future
   scheduled delivery is not. Preserve the transactional email cap and truthful
   follow-up disclosure in 05.
+- The deep read rests on outside data: the person lookup finds nobody for
+  some addresses (it found nobody for Krish's own), news coverage varies by
+  company, and the model's wording is checked by rules, not read by a person
+  before it shows. The function's logs were not readable from the session on
+  17 December 2026, so the cause of one 24 s read was worked out from the
+  code's limits; budgets now bound it. The new wording of the C-15 proof line
+  and the brief rules wait on Krish's review like any material change.
 - Physical iPhone VoiceOver and Android TalkBack have never been run. Krish's
   exception covered the 24 September 2026 release only; every later release,
   #337 to #343 included, shipped without them. Automated WebKit on macOS now

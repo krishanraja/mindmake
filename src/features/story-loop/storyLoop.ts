@@ -56,12 +56,13 @@ export const CONSENT_CHOICES: readonly ConsentChoice[] = ["named", "anonymised",
 /**
  * The words are versioned. A record carries the version its client saw, and a
  * story can only be told under a version Krish has approved. `approved` stays
- * false until his ruling on the words is recorded; while it is false no story
+ * true since Krish approved consent-v1 on 17 December 2026; any change to the
+ * words is a new version, approved afresh. While it is false no story
  * passes the gate, whatever the switches say.
  */
 export const CONSENT_WORDS = {
   version: "consent-v1",
-  approved: false,
+  approved: true,
   question: "Your 30 days are done. Can we tell the story of what changed?",
   choices: {
     named: {

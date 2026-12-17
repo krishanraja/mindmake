@@ -46,9 +46,10 @@ const ALL_ON: Record<StoryLoopSwitch, boolean> = {
 const APPROVED = { version: CONSENT_WORDS.version, approved: true };
 
 describe("story loop: defaults", () => {
-  it("ships with every switch off and the words unapproved", () => {
+  it("ships with every switch off and consent-v1 approved by Krish", () => {
     expect(Object.values(STORY_LOOP).every((on) => on === false)).toBe(true);
-    expect(CONSENT_WORDS.approved).toBe(false);
+    expect(CONSENT_WORDS.version).toBe("consent-v1");
+    expect(CONSENT_WORDS.approved).toBe(true);
   });
 
   it("holds every hand-off by default, even for a whole record with Krish's yes", () => {

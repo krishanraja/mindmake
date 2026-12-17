@@ -204,7 +204,8 @@ to tell.
 - **The consent step.** At Sprint day 30 the client chooses named, anonymised
   or private and sees the exact words in `CONSENT_WORDS` (version
   `consent-v1`, printed by `node scripts/story-loop/story-loop.mjs words`).
-  The words are a draft until Krish approves them; while `approved` is false
+  Krish approved these words on 17 December 2026; any change to them is a new
+  version that needs his approval again, and while `approved` is false
   no story passes, whatever the switches say.
 - **The record stays private.** A story record names a real client, so it
   never sits in this repository; the command refuses a record path inside it.
@@ -223,7 +224,7 @@ to tell.
   it in `from_surface`, and `tallyStoryLeads` counts briefs and payments per
   story across doors (mm for the use case, ctrl for a CTRL Brain that saved
   it).
-- **Waiting on rulings.** The consent words; content-engine's intake taking a
+- **Waiting on rulings.** Content-engine's intake taking a
   new `sprint_pattern` source, which is its editorial rule to change; and
   CTRL's day-30 record asking the question and carrying `src=story-s<nn>` on
   its link to mindmake.co.

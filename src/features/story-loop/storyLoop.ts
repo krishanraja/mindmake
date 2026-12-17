@@ -214,7 +214,7 @@ export function screen(text: string, banned: readonly string[]): string[] {
 
 export type Draft<T> = { ok: true; draft: T } | { ok: false; reasons: string[] };
 
-/** content-engine's intake row (POST /api/content-ideas), pending its own ruling on the source name. */
+/** content-engine's intake row (POST /api/content-ideas): the sprint_pattern source Krish allowed on 17 December 2026. */
 export interface IdeaCandidate {
   raw_text: string;
   source_type: "sprint_pattern";

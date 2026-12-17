@@ -224,9 +224,11 @@ to tell.
   it in `from_surface`, and `tallyStoryLeads` counts briefs and payments per
   story across doors (mm for the use case, ctrl for a CTRL Brain that saved
   it).
-- **Waiting on rulings.** Content-engine's intake taking a
-  new `sprint_pattern` source, which is its editorial rule to change; and
-  CTRL's day-30 record asking the question and carrying `src=story-s<nn>` on
+- **Content-engine takes the pattern.** Krish allowed it on 17 December
+  2026: content-engine's intake has a `sprint_pattern` source (branch
+  `claude/sprint-pattern-source` there), which needs `source_ref`
+  `story:S-<nn>` and refuses a pattern naming Mindmake, CTRL or Krish.
+- **Waiting.** CTRL's day-30 record asking the question and carrying `src=story-s<nn>` on
   its link to mindmake.co.
 
 ## Guardrails

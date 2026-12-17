@@ -60,11 +60,12 @@ export const FROM_FOUNDER = "From Krish";
 
 /**
  * Where Krish has seen the call before: one short line per consented story,
- * in DECISION_IDS order. C-15's line is the approved mock's; the other two are
- * the same story as OFFER_SPOKEN.whatItBecame, cut to the mock's length.
+ * in DECISION_IDS order. C-15's line is the case study's own approved heading
+ * (src/data/useCases.ts); the other two are the same story as
+ * OFFER_SPOKEN.whatItBecame, cut to the mock's length.
  */
 export const SEEN_LINES: Record<string, string> = {
-  "C-15": "A CRO refereed build or partner for two quarters. One room, one day.",
+  "C-15": "Two quarters of argument over build or partner ended in one day.",
   "C-17": "A publisher had fourteen AI suppliers. Three decisions the board could back.",
   "C-18": "Eleven of fourteen tools stopped, and the budget stayed.",
 };

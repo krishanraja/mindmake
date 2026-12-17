@@ -948,7 +948,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
                 asTrigger
               />
             )}
-            <p className="mm-brief-fine">Nothing reaches us until you choose to send it. <a href="/privacy" target="_blank" rel="noreferrer">How we handle information</a>.</p>
+            <p className="mm-brief-fine">Nothing reaches our team until you choose to send it. <a href="/privacy" target="_blank" rel="noreferrer">How we handle information</a>.</p>
             {analyticsAsk && (
               <div className="mm-brief-analytics" data-answered={analyticsAsk === "answered" ? "true" : undefined}>
                 <p id="mm-brief-analytics-question">Can we use analytics cookies on your&nbsp;visit?</p>

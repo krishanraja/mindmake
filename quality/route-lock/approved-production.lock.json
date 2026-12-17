@@ -139,7 +139,7 @@
     "src/components/leadership-chapters/storyFinder.ts": "61be70c21b7dc830a9b16f27e4fcd28610500a7ee93698e3434808844126f862",
     "src/components/mindmake/BrainStage.tsx": "a010d4b81b0ba7af564437fcb3462a3d98d132fd20726fc2706569e6405cc323",
     "src/components/mindmake/JourneyEnd.tsx": "d997993b2ea3a237c64c24ecfb78e046424cae702fc0c1cea175d45c2a870f0c",
-    "src/components/mindmake/LeadBrief.tsx": "7a56129107dfeacbb25c42e4ce30b41d4457a10bf627325edb9664b5e602e941",
+    "src/components/mindmake/LeadBrief.tsx": "0598845c4caaaf4b39ea920719d9d89c651607b2c8975a29113962429d7a2a0a",
     "src/components/mindmake/LiquidBrain.tsx": "a5ce2d4beada125f21326664e01511794029477da277e5ed61e9e2039155ef98",
     "src/components/mindmake/MindmakeShell.tsx": "df4dbf075edf0a81563e6552a36f63b3655352c4e7c1e207b92448ef73cfddd9",
     "src/components/mindmake/PairingBridge.tsx": "0e258356d98d81c81b5b69117de13e51d09a9adc1c15c21b4f91e1c92d89d426",

@@ -92,7 +92,7 @@ describe("screen one: the work email, and nothing else", () => {
     render(<LeadBrief open onClose={() => undefined} route="gtm" />);
     const dialog = screen.getByRole("dialog", { name: BRIEF_EMAIL_TITLE });
     expect(within(dialog).getByText(BRIEF_EMAIL_LEDE)).toBeVisible();
-    expect(within(dialog).getByText(/Nothing reaches us until you choose to send it\./)).toBeVisible();
+    expect(within(dialog).getByText(/Nothing reaches our team until you choose to send it\./)).toBeVisible();
     expect(within(dialog).getByRole("link", { name: "How we handle information" })).toHaveAttribute("href", "/privacy");
     const field = within(dialog).getByLabelText("Work email");
     expect(field).toHaveAttribute("type", "email");

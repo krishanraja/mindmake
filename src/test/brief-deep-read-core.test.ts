@@ -298,6 +298,22 @@ describe("the brief", () => {
     expect(acceptBrief({ ...good, blind: "Nobody knows which story wins." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
   });
 
+  it("refuses a line that speaks from inside their company, uses jargon, or names the leader in the third person", () => {
+    expect(checkBrief({ ...good, blind: "I can't see if our reach gains stick when the market cools." }, "Dave").issues).toEqual(["blind: speaks as if Krish works there (we, our, us)"]);
+    expect(checkBrief({ ...good, carries: "AI tracks adoption patterns across media groups." }, "Dave").issues).toEqual(["carries: uses jargon"]);
+    expect(checkBrief({ ...good, headline: "Dave owns publisher platform adoption velocity." }, "Dave").issues).toEqual(['headline: must start with "Dave,"']);
+    expect(checkBrief({ ...good, caption: "Three publisher deals across the US and UK this year." }, "Dave").issues).toEqual([]);
+  });
+
+  it("keeps every fixed fallback brief clear of the brief checks", () => {
+    for (const lens of Object.keys(TAILORED_LENSES) as TailoredLensId[]) {
+      for (const name of ["Dave", undefined]) {
+        const brief = fallbackBrief(name, "Permutive", "adtech", lens);
+        expect(checkBrief(brief, name).issues, `${lens} ${name}`).toEqual([]);
+      }
+    }
+  });
+
   it("drops a broken figure without refusing the brief", () => {
     expect(acceptBrief({ ...good, figure: { from: ["Curation"], to: "One story" } }, "Dave", "adtech", "team-has-too-many-possible-moves")?.figure).toBeNull();
   });

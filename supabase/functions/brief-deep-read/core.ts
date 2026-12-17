@@ -580,6 +580,10 @@ const sentence = (value: unknown): string => {
   return /[.?]$/.test(text) ? text : `${text}.`;
 };
 
+/* Krish writes from outside the leader's company, in words they would say aloud. */
+const INSIDER = /\b(?:[Ww]e|[Ww]e're|[Oo]urs?|us)\b/;
+const BRIEF_JARGON = /\b(velocity|at scale|leverag\w*|unlock\w*|ecosystems?|synerg\w*|holistic|robust|seamless\w*|addressable|adoption patterns?)\b/i;
+
 type BriefField = keyof typeof LIMITS;
 const BRIEF_FIELDS: BriefField[] = ["headline", "caption", "carries", "keep", "days", "blind"];
 
@@ -589,7 +593,9 @@ function fieldIssue(key: BriefField, text: string, firstName: string | undefined
   if (wordCount(text) > LIMITS[key]) return `over ${LIMITS[key]} words`;
   if (!passesVoice(text)) return "breaks the voice rules";
   if (isBrokenList(text)) return "reads as a bare list";
-  if (key === "headline" && firstName && !text.startsWith(firstName)) return `must start with ${firstName}`;
+  if (key === "headline" && firstName && !text.startsWith(`${firstName},`)) return `must start with "${firstName},"`;
+  if (INSIDER.test(text)) return "speaks as if Krish works there (we, our, us)";
+  if (BRIEF_JARGON.test(text)) return "uses jargon";
   if (key === "blind" && !/^I can['’]t see\b/.test(text)) return "must start with I can't see";
   return null;
 }
@@ -748,11 +754,14 @@ export function readPrompt(input: {
 }
 
 export const BRIEF_SYSTEM = [
-  "You write a first read from Krish Raja at Mindmake to one leader. Krish speaks in the first person.",
-  "British English. Short, plain, specific. No em dashes, no exclamation marks, no 'not X, Y' contrasts, no hype words, no price, fee or money amounts.",
-  "Use only the facts given. Never invent a fact, number, client or date.",
+  "You write a first read from Krish Raja at Mindmake to one leader. Krish speaks in the first person and sits outside their company.",
+  "Call the leader and their company 'you' and 'your'. Never 'we', 'our' or 'us' for their company: Krish does not work there.",
+  "British English. Short, plain words a leader would say out loud to a colleague. Active voice. One idea per line.",
+  "No jargon: no 'velocity', 'at scale', 'leverage', 'unlock', 'ecosystem', 'synergy', 'holistic', 'robust', 'seamless', 'addressable', 'adoption patterns'.",
+  "No em dashes, no exclamation marks, no 'not X, Y' contrasts, no lists of three, no hype words, no price, fee or money amounts.",
+  "Use only the facts given. Never invent a fact, number, client or date. Name a real move from the facts where it makes a line specific.",
   "Return STRICT JSON only: {headline, figure, caption, carries, keep, days, blind}.",
-  "headline: at most 10 words, starting with the leader's first name when given, naming the one call that is theirs to make.",
+  "headline: at most 10 words. When a first name is given, start with it and a comma, then name the one call that is theirs to make, e.g. \"Dave, your call is one story for 2027.\" Without a name, start with 'Your call'.",
   "figure: when the call is a choice between 2 or 3 named options from the facts, {\"from\": [2 or 3 items of at most 2 words], \"to\": at most 3 words}; otherwise null.",
   "caption: at most 12 words. carries: at most 10 words, what AI can carry for them. keep: at most 10 words, what stays theirs. days: at most 10 words, a first proof in 30 days.",
   "blind: at most 14 words, starting 'I can't see', the one private thing a public read cannot know.",

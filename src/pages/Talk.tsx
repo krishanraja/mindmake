@@ -20,10 +20,27 @@ import {
   SPRINT_NAME,
   TALK_PATH,
   TALK_PRIMARY_MODE,
+  OFFER_SPOKEN,
 } from "@/lib/offer";
 import { START_LABEL } from "@/lib/publicLinks";
 import { TALK_DIRECT_ACTION } from "@/content/handoff";
 import "@/styles/mindmake.css";
+
+/* MOCK: new words for Krish's review, not yet approved. */
+const REPLY_PROMISE = "I'll reply myself within two working days.";
+const NOTE_WORDS = {
+  firstHeading: "The first conversation",
+  becameHeading: "What it became",
+  noteHeading: "Tell me the call on your mind",
+  firstName: "First name",
+  lastName: "Last name",
+  email: "Work email",
+  company: "Company",
+  call: "The call on your mind",
+  callHint: "A line or two is enough. I read it before I reply.",
+  send: "Send",
+  sentTitle: "Thank you. That's with me now.",
+};
 
 /** The words on each call's story button, as M3 wrote them. */
 const TALK_STORY_ACTION = "Read the story";
@@ -102,35 +119,31 @@ export default function Talk() {
 
   const start = () => (direct ? setDirectOpen(true) : setBriefOpen(true));
 
+  const [note, setNote] = useState<"idle" | "sent">("idle");
+  const noteRef = useRef<HTMLElement>(null);
+  const goToNote = () => noteRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  const [wontHead, wontBody] = OFFER_SPOKEN.whatIWontDo.split(": ");
+
   return (
-    <MindmakeShell onStart={start}>
-      <SEO title={DOOR_NAME} description={FIRST_STEP_LINE} canonical={TALK_PATH} ogType="website" noindex />
+    <MindmakeShell onStart={goToNote}>
+      <SEO title={DOOR_NAME} description={OFFER_SPOKEN.whoIAm} canonical={TALK_PATH} ogType="website" noindex />
       <article className="mm-legal-page mm-talk-page">
         <header className="mm-container mm-legal-hero">
           <h1>{DOOR_NAME}</h1>
-          {PAYER_LEAD && <p>{PAYER_LEAD}</p>}
+          <p>{OFFER_SPOKEN.whoIAm}</p>
         </header>
 
         <div className="mm-container mm-legal-sections">
           <section>
-            <h2>{FIRST_STEP_NAME}</h2>
-            <div><p>{FIRST_STEP_LINE}</p></div>
+            <h2>{NOTE_WORDS.firstHeading}</h2>
+            <div><p>{OFFER_SPOKEN.firstConversation}</p></div>
           </section>
           <section>
-            <h2>{SPRINT_NAME}</h2>
+            <h2>{NOTE_WORDS.becameHeading}</h2>
             <div>
-              <p>{SPRINT_LINE}</p>
-              <p>{CLIENT_KEEPS_TITLE}</p>
-              <ul>{CLIENT_KEEPS.map((line) => <li key={line}>{line}</li>)}</ul>
-              <p>{FEE_LINE}</p>
-            </div>
-          </section>
-          <section>
-            {calls ? <h2>{calls}</h2> : <div aria-hidden="true" />}
-            <div>
-              {rows.map(({ id, entry, quote }) => (
+              {rows.map(({ id, entry, quote }, index) => (
                 <div key={id} data-talk-call={id}>
-                  <h3>{entry.heading}</h3>
+                  <h3>{OFFER_SPOKEN.whatItBecame[index]}</h3>
                   <p>&ldquo;{quote.text}&rdquo;</p>
                   <p><small>{quote.name ? `${quote.name}, ${quote.role}` : quote.role}</small></p>
                   <p>
@@ -140,14 +153,33 @@ export default function Talk() {
                   </p>
                 </div>
               ))}
+              <p>{OFFER_SPOKEN.whatItBecame[3]}</p>
             </div>
           </section>
-          {direct && directOpen && (
-            <section>
-              <h2>{TALK_DIRECT_ACTION}</h2>
-              <div ref={directRef}><TalkDirect arrival={talk} /></div>
-            </section>
-          )}
+          <section>
+            <h2>{wontHead}</h2>
+            <div><p>{wontBody.charAt(0).toUpperCase() + wontBody.slice(1)}</p></div>
+          </section>
+          <section ref={noteRef} className="mm-talk-note" data-talk-note>
+            <h2>{NOTE_WORDS.noteHeading}</h2>
+            {note === "sent" ? (
+              <div role="status"><p>{NOTE_WORDS.sentTitle}</p><p>{REPLY_PROMISE}</p></div>
+            ) : (
+              <form onSubmit={(event) => { event.preventDefault(); setNote("sent"); }}>
+                <p className="mm-talk-field-pair">
+                  <label>{NOTE_WORDS.firstName}<input autoComplete="given-name" required /></label>
+                  <label>{NOTE_WORDS.lastName}<input autoComplete="family-name" required /></label>
+                </p>
+                <label>{NOTE_WORDS.email}<input type="email" autoComplete="email" required /></label>
+                <label>{NOTE_WORDS.company}<input autoComplete="organization" required maxLength={120} /></label>
+                <label>{NOTE_WORDS.call}<textarea rows={3} required maxLength={200} /><small>{NOTE_WORDS.callHint}</small></label>
+                <p className="mm-talk-send">
+                  <button className="mm-button" data-mm-primary type="submit">{NOTE_WORDS.send} <span aria-hidden="true">→</span></button>
+                  <small>{REPLY_PROMISE}</small>
+                </p>
+              </form>
+            )}
+          </section>
         </div>
 
         <dialog
@@ -166,17 +198,7 @@ export default function Talk() {
             </div>
           )}
         </dialog>
-
-        <div className="mm-container mm-talk-actions">
-          <button className="mm-button mm-button-quiet" type="button" onClick={openCallRecord}>
-            {CALL_RECORD_ACTION}
-          </button>
-          <button className="mm-button" data-mm-primary type="button" onClick={start}>
-            {direct ? TALK_DIRECT_ACTION : START_LABEL} <span aria-hidden="true">→</span>
-          </button>
-        </div>
       </article>
-      {!direct && <LeadBrief open={briefOpen} onClose={() => setBriefOpen(false)} arrival={brief} />}
     </MindmakeShell>
   );
 }

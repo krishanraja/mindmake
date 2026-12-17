@@ -368,3 +368,34 @@ describe("the pipeline", () => {
     await expect(runBrief(READ_ID, "f".repeat(64), deps)).rejects.toBeInstanceOf(DeepReadRefused);
   });
 });
+
+describe("the voice lint reads the vendored krish-voice kill list", () => {
+  it("catches the kill list's own words, phrases, spellings and contrasts", async () => {
+    const { voiceIssues } = await import("../../supabase/functions/_shared/voice/lint");
+    const { KILL_LIST } = await import("../../supabase/functions/_shared/voice/kill-list");
+    expect(KILL_LIST.source.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(voiceIssues("An innovative way to grow.")).toContain("banned-word");
+    expect(voiceIssues("At the end of the day it ships.")).toContain("banned-word");
+    expect(voiceIssues("We monetize the archive.")).toContain("us-spelling");
+    expect(voiceIssues("It's a strategy, not a tool.")).toContain("contrast");
+    expect(voiceIssues("Less noise, more signal.")).toContain("contrast");
+    expect(voiceIssues("One story \u2015 two proofs.")).toContain("dash");
+    /* An exempt proper name never counts. */
+    expect(voiceIssues("Booked through Control Center.")).not.toContain("banned-word");
+  });
+
+  it("passes the approved Dave Rosner mock lines, which check_voice passed", async () => {
+    const { voiceIssues } = await import("../../supabase/functions/_shared/voice/lint");
+    for (const line of [
+      "Dave, your call is one story for 2027.",
+      "Pick one and the other two become its evidence.",
+      "One live proof file built from Halo results.",
+      "The outcome Permutive becomes known for.",
+      "One pitch, one publisher result, three buyers.",
+      "I can't see which story your best seller believes wins.",
+      "Three stories, and the board wants one",
+      "Buyers still see a data tool",
+      "Agentic sounds like everyone else",
+    ]) expect(voiceIssues(line), line).toEqual([]);
+  });
+});

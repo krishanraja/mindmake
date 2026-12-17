@@ -155,11 +155,9 @@ async function failureScreenshot(page, record) {
 async function menuCheck(page, record) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   const opener = page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true });
-  /* /new-age-leadership used to be exempt here, because it drew its own
-     masthead with a home link and a motion control instead of the shared
-     navigation. It now wears the same shell as every other route, so the
-     exemption is gone and the route takes the check below. */
-  if (!await opener.count()) { assert(record, false, 'Navigation opener missing'); return; }
+  // The shell has no menu since 16 December 2026 (the owner): the masthead and
+  // footer carry the links. Check the menu only where one is drawn.
+  if (!await opener.count()) return;
   await opener.first().click();
   const openStarted = performance.now();
   let openReady = true;
@@ -270,13 +268,11 @@ async function navigation(browser, engine, viewport) {
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
-    // One journey since 2 December 2026: the homepage menu carries Home and
-    // Build your AI brain, and its way in ("Explore your AI brain") leads to
-    // the same page. Core navigation follows both links that exist.
-    for (const [link, destination] of [['.primary-routes', '/ai-brain'], ['.start-action', '/ai-brain']]) {
+    // The menu is gone (the owner, 16 December 2026). Core navigation follows
+    // the masthead's two links: the AI brain and the toolkit.
+    for (const [link, destination] of [['.hs-mast-brain', '/ai-brain'], ['.hs-mast-toolkit', '/2-minute-ai-upgrade-toolkit']]) {
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' }); await ready(page, record);
-      await page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true }).click();
-      await page.locator(link === '.start-action' ? `.r3-navigation a.start-action[href="${destination}"]:visible` : `.r3-navigation ${link} a[href="${destination}"]:visible`).click();
+      await page.locator(`header ${link}:visible`).first().click();
       await page.waitForURL(url => url.pathname.replace(/\/$/, '') === destination);
       await ready(page, record);
       record.destinations.push({ expected: destination, actual: new URL(page.url()).pathname, heading: await page.locator('h1:visible').allTextContents(), homepageCleanup: await page.evaluate(() => !document.documentElement.classList.contains('mm-homepage-active')) });

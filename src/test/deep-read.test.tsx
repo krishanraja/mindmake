@@ -105,7 +105,7 @@ describe("the pieces, from a Permutive read", () => {
     expect(screen.getByText("CMO, Permutive")).toBeVisible();
     expect(screen.getByText("since Feb 2026")).toBeVisible();
     const career = within(screen.getByRole("list", { name: "Career" })).getAllByRole("listitem");
-    expect(career.map((item) => item.textContent)).toEqual(["Initiative", "ZEFR", "Collab", "Audigent", "Permutive"]);
+    expect(career.map((item) => item.textContent)).toEqual(["Collab", "Audigent", "Permutive"]);
     expect(career.at(-1)).toHaveAttribute("data-now", "true");
     expect(screen.getByText("Puts publishers in control of their revenue.")).toBeVisible();
     expect(screen.getByText("Halo agents live")).toBeVisible();

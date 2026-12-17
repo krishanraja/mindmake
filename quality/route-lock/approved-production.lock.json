@@ -202,12 +202,12 @@
     "src/test/fixtures/stories-export-2026-11-11.json": "94fca219ac981fe4520466831549526d44ef6d6ee7b226d27a14dcd187e8d0d2",
     "src/test/homepage-leadership-chapters.test.ts": "e6ca9ca0d4c15b4240e15ee52d649b5edad783454c6b05eac5da770f1eefd065",
     "src/test/leadership-stories.test.ts": "b6e906938a41c925599cb7a514ef061be58c4f435577b9896f394cc5f8dad5c0",
-    "src/test/mindmake-brief-backend-core.test.ts": "4da2e12e9331404669c0760b535492a4ce58526f865cda53e237d7b9e98f7c79",
+    "src/test/mindmake-brief-backend-core.test.ts": "b821f3900aefd85d6e4c58c1dbf0e0ecc88089f39f39655a3cf0f1c4fd3438e4",
     "src/test/seo-navigation.test.tsx": "df5fdc636cde34d682bec1b9ed80d5e4e47d412e8ca4af8d64bac2719722bb15",
     "src/test/seo-prerender.test.tsx": "06d41cda8cfb44a845cc8e6932d0c846224d6e4ac29069a87aac12c576e32443",
     "src/test/use-case-parity.test.ts": "5e2cb36b0fb6cafc2c445a37c5ddf004163239ae8b54be631c3458d09e68ec9a",
-    "supabase/functions/submit-mindmake-brief/core.ts": "073c9510456e7ba3a67a2e328f004590ad33f4484c9fa0c0ea185d08c467e578",
-    "supabase/functions/submit-mindmake-brief/core_test.ts": "402bd774ef0ec4bf2359720b228cd24ab611e28806fbe77a66847df9ca4c1971",
+    "supabase/functions/submit-mindmake-brief/core.ts": "ee3f72aa2f1fae2d2e056d02a366714a895fe9f029386e173c937289b2ece2da",
+    "supabase/functions/submit-mindmake-brief/core_test.ts": "56f019e6292dc370b6245e2768d3c1eb629e15a33721500b0165f825a8995dea",
     "vercel.json": "d3992f50d98d7f9ac280d125cc34f25e24c2287189575dc74559cdbd65d471f9",
     "vite.config.ts": "025dce05e5d03f86929ac84c9878a910740e6da4d40c88c08a8d3f433eb364a2"
   }

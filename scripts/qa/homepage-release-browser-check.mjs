@@ -66,11 +66,33 @@ try {
           console.log(`Testing ${label}`);
           const observed = { label, viewport };
 
+          // Read the first line before the hero rotates during the dialog test.
+          assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
+          // The only entrance is a deliberate activation of the uncovered
+          // artwork. It must never replace the primary link or enter a menu.
+          const roomLinks = 'a[href="/visionary"], a[href="/creative"]';
+          assert(await page.locator(roomLinks).count() === 0, label + ': no ordinary room links');
+          const artwork = page.locator('.mm-film-detail:visible');
+          if (viewport.width < 701) {
+            const area = await artwork.boundingBox();
+            const heading = await page.locator('.mm-home-approved h1:visible').boundingBox();
+            assert(area.height >= 40 && area.y + area.height <= heading.y + 1, label + ': text stays clear of artwork trigger');
+          }
+          await artwork.click();
+          const discovery = page.getByRole('dialog', { name: 'Choose a brain' });
+          await discovery.waitFor();
+          await page.evaluate(() => Promise.all(document.querySelector('.mm-discovery').getAnimations().map(a => a.finished)));
+          assert(await page.locator(roomLinks).count() === 2, label + ': exactly two artwork links');
+          for (const route of ['/visionary', '/creative']) {
+            const link = discovery.locator('a[data-mm-native][rel=nofollow][href="' + route + '"]');
+            assert(await link.isVisible(), label + ': reachable through artwork ' + route);
+          }
+          assert(await page.locator('header, nav, footer').locator(roomLinks).count() === 0, label + ': rooms absent from navigation');
+          await page.keyboard.press('Escape');
+          await discovery.waitFor({ state: 'detached' });
+          assert(await artwork.evaluate(el => document.activeElement === el), label + ': focus restored after Escape');
+          await page.evaluate(() => document.activeElement?.blur());
           if (viewport.width < 768) {
-            /* One page on every screen (2026-12-02): a phone reads the same
-               opening and sections as a desktop; the entrance sheet and its
-               Vision and Creative doors left the homepage, and both rooms
-               keep their own links. */
             assert(await page.locator('.mm-ms-home').count() === 0, label + ': no entrance sheet on the homepage');
             assert(await page.locator('#site').isVisible(), label + ': the homepage itself is on screen');
             assert(await page.locator('a[href="/visionary"], a[href="/creative"]').count() === 0, label + ': the rooms are not linked from the homepage');
@@ -90,7 +112,6 @@ try {
             observed.phoneHomepage = true;
           }
 
-          assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
           const order = await page.evaluate(() => ['#opening', '#hs-problem-title', '#traps-title', '#ways-title', '#hs-get-title', '#footer'].map(selector => {
             const node = document.querySelector(selector);
             return node ? node.getBoundingClientRect().top + scrollY : null;

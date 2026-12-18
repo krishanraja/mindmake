@@ -1,4 +1,5 @@
-// Run after the build, optionally against a supplied origin.
+// Mobile history, deep links and early input on the two standalone Brain pages.
+// Run after the build or pass a release origin. Use real assets and native Back.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startServer } from './serve-dist.mjs';
@@ -12,86 +13,102 @@ async function check(width, height, room, scenario) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true,
     serviceWorkers: 'block', reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(15000);
   const path = '/' + room;
   const sibling = room === 'visionary' ? '/creative' : '/visionary';
-  const story = room === 'visionary' ? '#possibility' : '#opening';
+  const meet = page.locator('#meet');
+  const dialog = page.locator('#letter');
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  // Keep both the poster and its replacement pending so an early tap cannot
+  // accidentally be handled by the fully loaded page. Routing disables cache.
   let blocking = false;
-  let unblock, notify;
-  const pending = new Promise(resolve => { notify = resolve; });
+  let unblock;
   const gate = new Promise(resolve => { unblock = resolve; });
-  const delayed = new Set();
+  const delayed = new Map();
   const loaded = new Set();
-  // Delay only real fonts/artwork on the returning document. Preserve the
-  // actual JS, native Back behaviour and reader input throughout the test.
-  await context.route('**/brain-rooms/**', async route => {
+  await context.route('**/*', async route => {
     const request = route.request();
-    if (blocking && ['image', 'font'].includes(request.resourceType())) {
-      delayed.add(request.url());
-      notify();
+    const type = request.resourceType();
+    if (blocking && ['script', 'image', 'font'].includes(type)) {
+      delayed.set(request.url(), type);
       await gate;
     }
     await route.continue();
   });
-  page.on('response', r => { if (delayed.has(r.url()) && r.ok()) loaded.add(r.url()); });
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  let previousY;
+  page.on('response', response => {
+    if (delayed.has(response.url()) && response.ok()) loaded.add(delayed.get(response.url()));
+  });
+
   try {
     if (scenario !== 'direct') {
       await page.goto(origin + path);
-      await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-      previousY = await page.evaluate(() => scrollY);
-      assert(previousY > 100);
-      await page.locator('footer a[href="' + sibling + '"]').tap();
+      await page.locator('#object.live').waitFor();
+      assert.equal(await page.locator('#swap').getAttribute('href'), sibling);
+      await page.locator('#swap').tap();
       await page.waitForURL(origin + sibling);
+      await page.locator('#object.live').waitFor();
+      assert.equal(await page.locator('#swap').getAttribute('href'), path);
     }
     blocking = true;
-    if (scenario === 'direct') await page.goto(origin + path + '#next', { waitUntil: 'domcontentloaded' });
-    else await page.goBack({ waitUntil: 'domcontentloaded' });
-    await Promise.race([pending, page.waitForTimeout(3000)]);
-    assert(delayed.size > 0 && loaded.size === 0, 'Expected a pending font or illustration.');
+    // Old shared fragments must still reach a usable opening. The new rooms
+    // have one screen, so Back should restore the whole scene at the top.
+    const fragment = scenario === 'direct' ? '#next' : '';
+    if (scenario === 'direct') await page.goto(origin + path + fragment, { waitUntil: 'commit' });
+    else await page.goBack({ waitUntil: 'commit' });
+    await page.locator('html.starting:not(.assembling) #meet').waitFor();
+    for (const kind of ['script', 'image', 'font']) {
+      assert([...delayed.values()].includes(kind), 'Missing delayed ' + kind);
+    }
+    assert.equal(loaded.size, 0);
     if (scenario === 'early tap') {
-      // The new header opens email. The story link is now the in-page action.
-      await page.locator('.opening a[href="' + story + '"]').tap();
-      await page.waitForURL(origin + path + story, { waitUntil: 'commit' });
+      await meet.tap();
+      assert.equal(await dialog.isVisible(), false, 'Expected the bundle still to be pending');
     }
     unblock();
     await page.waitForLoadState('load');
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(450);
-    assert(loaded.size > 0, 'Expected at least one delayed asset to load.');
-    assert.deepEqual(errors, []);
-    const url = new URL(page.url());
-    assert.equal(url.pathname, path);
-    const y = await page.evaluate(() => scrollY);
-    if (scenario === 'untouched Back') {
-      assert.equal(url.hash, '');
-      assert(Math.abs(previousY - y) <= 5, 'Back lost the footer reading position.');
-    } else {
-      const fragment = scenario === 'direct' ? '#next' : story;
-      assert.equal(url.hash, fragment);
-      const box = await page.locator(fragment + ' h2').first().boundingBox();
-      assert(box && box.y >= -2 && box.y + box.height <= height + 2,
-        fragment + ' heading left the viewport ' + JSON.stringify(box));
+    await page.locator('html.running:not(.starting) #object.live').waitFor();
+    for (const kind of ['script', 'image', 'font']) {
+      assert(loaded.has(kind), 'Missing recovered ' + kind);
     }
+
+    assert.equal(page.url(), origin + path + fragment);
+    assert.equal(await page.locator('html').getAttribute('data-kind'), room);
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex,\s*nofollow/);
     assert.equal(await page.locator('meta[name=referrer]').getAttribute('content'), 'no-referrer');
-    assert.match(await page.locator('#next a').first().getAttribute('href'), /^mailto:krish@mindmake\.co\?/);
-    console.log(JSON.stringify({room,width,scenario,previousY,y,loaded:loaded.size}));
+    if (scenario !== 'early tap') {
+      assert.equal(await dialog.isVisible(), false, 'Unexpected dialog on arrival');
+      await meet.tap();
+    }
+    await dialog.locator('#friend.live').waitFor();
+    const contact = dialog.locator('a.mail');
+    assert.match(await contact.getAttribute('href'), /^mailto:krish@mindmake\.co\?/);
+    await dialog.getByRole('button', { name: 'Challenge' }).tap();
+    assert.equal(await dialog.locator('#modes [aria-pressed=true]').innerText(), 'Challenge');
+    await dialog.getByRole('button', { name: 'Close' }).tap();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    for (const selector of ['#swap', '#object', '#meet']) {
+      const box = await page.locator(selector).boundingBox();
+      assert(box && box.y >= -1 && box.y + box.height <= height + 1,
+        selector + ' left the viewport ' + JSON.stringify(box));
+    }
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ room, width, scenario, loaded: [...loaded] }));
   } finally {
     unblock();
     await context.close();
   }
 }
 try {
-  browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? {executablePath: process.env.PLAYWRIGHT_CHROMIUM} : {});
-  for (const [width,height] of [[320,568],[390,844]]) {
-    for (const scenario of ['early tap','untouched Back','direct']) {
-      await Promise.all(['visionary','creative'].map(async room => {
-        try { await check(width,height,room,scenario); }
-        catch (e) { console.error('FAIL',room,width,scenario,e.message); process.exitCode = 1; }
+  browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {});
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    for (const scenario of ['early tap', 'untouched Back', 'direct']) {
+      await Promise.all(['visionary', 'creative'].map(async room => {
+        try { await check(width, height, room, scenario); }
+        catch (e) { console.error('FAIL', room, width, scenario, e.message); process.exitCode = 1; }
       }));
     }
   }

@@ -153,11 +153,10 @@ edge functions are deployed by hand.
 - Also waiting (2026-12-10): which named offer the working session is,
   `RULINGS.sprintCreditPublic`, and the private rate card that has sat in
   `01_CANON.md` in this public repository since 20 November (Krish decides).
-- Waiting (2026-12-18): story loop, CTRL's day-30 record must ask the
-  approved words and carry `src=story-s<nn>`; content-engine must merge its
-  `sprint_pattern` branch and apply its migration; after the AI answers
-  release, set `AEO_CRAWLER_TOKEN` on Vercel and read back
-  `https://mindmake.co/ai-brain.md` headers.
+- Waiting (2026-12-18): CTRL's day-30 record must ask the story loop's
+  approved words with `src=story-s<nn>`; content-engine must merge its
+  `sprint_pattern` branch and apply its migration; set `AEO_CRAWLER_TOKEN`
+  on Vercel and read back `https://mindmake.co/ai-brain.md` headers.
 - Next: watch for the first real visitor's confirmed brief and note, and
   reply within two working days; compare brief starts and notes in the week
   after 17 December with the week before. Change 3 (the brief names one thing

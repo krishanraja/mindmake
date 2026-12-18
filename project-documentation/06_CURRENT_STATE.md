@@ -21,8 +21,9 @@ nofollow and no-referrer. Anyone with the link can open the experience.
 The Vision eye and Creative silk use the approved private studio build
 `872968f`. Only the two room documents and their supporting art ship.
 The public documents use clean links, a home label, a favicon and separate
-share cards. Reuse the original inline opening script and its CSP hash.
-The room switch keeps the chosen type pair on a quick round trip.
+share cards. Keep the public opening scripts and their CSP hashes in sync.
+They keep the chosen type pair on a quick round trip, handle an interrupted
+fade on Back and preserve the next tap after a drag on the artwork.
 
 Check a touch drag, open Meet your AI brain, try Remember, Challenge and
 Surprise, close it and switch rooms. The email link still opens a draft.

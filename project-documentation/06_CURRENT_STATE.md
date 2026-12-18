@@ -22,6 +22,10 @@ The homepage includes two compact previews at the end of the HTML.
 Opening the chooser reuses the decoded artwork. The two links are
 created only when someone activates the entrance. The original WebPs
 cover browsers without AVIF and arrivals via the client-side router.
+Each picture moves independently while the chooser is open. The silent
+loops were rendered from the eye and silk meshes at their opening poses.
+They load only on discovery. Reduced motion keeps both pictures still,
+and data saving skips the video downloads.
 
 The Vision eye and Creative silk use the approved private studio build
 `872968f`. Only the two room documents and their supporting art ship.

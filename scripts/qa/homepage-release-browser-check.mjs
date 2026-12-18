@@ -116,6 +116,14 @@ try {
             assert(previews.reduce((sum, i) => sum + i.length, 0) < 36 * 1024,
               `${label}: keep both previews under 36 KiB combined in HTML`);
           }
+          const animations = await discovery.locator('.mm-discovery-art').evaluateAll(frames =>
+            frames.map(frame => getComputedStyle(frame).animationName));
+          const expected = reducedMotion === 'reduce' ? ['none', 'none'] : ['mm-eye-orbit', 'mm-silk-lift'];
+          assert(animations.length === 2 && animations.every((name, i) => name === expected[i]),
+            `${label}: independent artwork motion respects the visitor's preference`);
+          if (reducedMotion === 'reduce') {
+            assert(await discovery.locator('video').count() === 0, `${label}: no motion clips when reduced`);
+          }
           await page.evaluate(() => Promise.all(document.querySelector('.mm-discovery').getAnimations().map(a => a.finished)));
           assert(await page.locator(roomLinks).count() === 2, label + ': exactly two artwork links');
           for (const route of ['/visionary', '/creative']) {

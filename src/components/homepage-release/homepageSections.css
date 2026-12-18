@@ -1307,18 +1307,40 @@ html:has(.mm-discovery[open]) { overflow: hidden; }
   text-decoration: none;
 }
 .mm-discovery a:last-child { background: #f7efdf; color: #301d19; }
-.mm-discovery img {
-  display: block;
+.mm-discovery-art {
+  position: relative;
   width: 96%;
   height: min(34vw, 235px, 44svh);
-  object-fit: contain;
   margin-bottom: clamp(16px, 4vw, 28px);
+  pointer-events: none;
 }
+.mm-discovery-art :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mm-discovery-art video { opacity: 0; }
 .mm-discovery :is(button, a):focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
 @media (prefers-reduced-motion: no-preference) {
   .mm-discovery[open] { animation: mm-reveal-rooms .32s cubic-bezier(.2,.8,.25,1.16); }
-  .mm-discovery img { transition: transform .36s cubic-bezier(.2,.85,.3,1.4); }
-  .mm-discovery a:is(:hover, :focus-visible) img { transform: scale(1.07) rotate(-4deg); }
-  .mm-discovery a:active img { transform: scale(.96); }
+  .mm-discovery-art {
+    transition: transform .36s cubic-bezier(.2,.85,.3,1.4);
+    animation: mm-eye-orbit 7.6s ease-in-out infinite;
+  }
+  .mm-discovery a:last-child .mm-discovery-art { animation: mm-silk-lift 6.4s ease-in-out infinite; }
+  .mm-discovery-art video.playing { opacity: 1; transition: opacity .22s ease; }
+  .mm-discovery a:is(:hover, :focus-visible) .mm-discovery-art { transform: scale(1.07) rotate(-4deg); }
+  .mm-discovery a:active .mm-discovery-art { transform: scale(.96); }
+}
+/* Move the whole frame gently even before playback, without moving the labels. */
+@keyframes mm-eye-orbit {
+  25% { translate: 1.2% -1%; }
+  50% { translate: 0 -1.7%; }
+  75% { translate: -1.2% -1%; }
+}
+@keyframes mm-silk-lift {
+  50% { translate: 0 -2.3%; rotate: 1.6deg; }
 }
 @keyframes mm-reveal-rooms { from { opacity: 0; transform: scale(.92) translateY(12px); } }

@@ -46,6 +46,14 @@ const launchOptions = name => name === 'chromium' && process.env.PLAYWRIGHT_CHRO
 
 try {
   for (let i = 0; i < 100; i++) { try { if ((await fetch(origin)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
+  if (process.argv.includes('--built')) {
+    // A late opt-in works from cache but drops the return fade on a cold phone.
+    const source = await (await fetch(origin)).text();
+    const firstSheet = source.search(/<link\b[^>]*\brel=["']stylesheet["']/i);
+    const head = source.slice(0, source.indexOf('</head>'));
+    const optIn = head.search(/<style[^>]*>\s*@view-transition\s*\{\s*navigation:\s*auto\b/i);
+    assert(optIn >= 0 && optIn < firstSheet, 'Homepage must opt into room transitions before linked styles load');
+  }
   for (const [engine, launcher] of Object.entries({ chromium, firefox, webkit }).filter(([name]) => engines.includes(name) && (!process.env.QA_ENGINE || process.env.QA_ENGINE === name))) {
     const browser = await launcher.launch(launchOptions(engine));
     try {

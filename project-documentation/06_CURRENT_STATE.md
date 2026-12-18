@@ -12,25 +12,24 @@ Accepted surface and change guards: website-redesign/STATE.md.
 
 ## Unlisted Vision Brain and Creative Brain pages
 
-The clean paths `/visionary` and `/creative` are accessible to anyone
-with the link. The rooms link to one another. They keep their indexing and
-referrer restrictions. Neither is linked from the main site. Both contact
-links open the existing private-session email. No data is submitted when
-a visitor changes an example. A fresh load resets the choices.
+The two public links are https://mindmake.co/visionary and
+https://mindmake.co/creative. A tap or click on the exposed opening film
+reveals both choices. Keyboard users can focus Explore the artwork and
+press Enter. The menu and sitemap omit the rooms. Both retain noindex,
+nofollow and no-referrer. Anyone with the link can open the experience.
 
-For a quick check, start at 17:24 in Vision. Allow ten minutes to download
-the interview before the 17:30 train. Six minutes to spare becomes four
-minutes short. In Creative, keep the breath, then change the reason. The
-theatre opening should change from a whisper to a key and applause.
-These are scripted examples. The visitor controls the judgement.
+The Vision eye and Creative silk use the approved private studio build
+`872968f`. Only the two room documents and their supporting art ship.
+The public documents use clean links, a home label, a favicon and separate
+share cards. Reuse the original inline opening script and its CSP hash.
+The room switch keeps the chosen type pair on a quick round trip.
 
-Check the radio's smile and the sculpture's movement with a pointer, then
-enable reduced motion. Keep the ordinary reading position on Back and
-honour a deliberate jump while the illustrations are still loading.
-Run `node scripts/qa/room-anchor-history-check.mjs` against the built
-site or supply the production origin as its argument. The check reads
-the email links without opening a mail client. Physical screen reader
-behaviour and any effect on conversion require separate evidence.
+Check a touch drag, open Meet your AI brain, try Remember, Challenge and
+Surprise, close it and switch rooms. The email link still opens a draft.
+There is no submission on a tap. Run
+`node scripts/qa/room-anchor-history-check.mjs` against a local build or
+pass the production origin to check recovery from delayed assets, an
+early tap and Back. Physical screen reader behaviour remains unverified.
 
 ## Live release
 
@@ -209,12 +208,9 @@ detail and `01_CANON.md` the exact copy.
   top of the window or scrolls back up 600px fast from past half the page.
   On the homepage that scroll must come from a wheel, trackpad or finger, so
   the menu, keyboard and in-page links stay quiet (Krish, 11 December 2026).
-  A phone reads the same homepage (2 December 2026): the
-  entrance sheet from #358 left it, and the Vision and Creative Brain rooms
-  (`/visionary`, `/creative`) stay live at their links with no link to them.
-  Their session presses still open an email to Krish; moving them to the
-  brief, or retiring the rooms, waits on Krish (the 2 December ruling keeps
-  them "accessible via their links until further notice").
+  A phone reads the same homepage as a desktop. The opening artwork
+  reveals the room choices on request (Krish, 18 December 2026). The
+  original mobile entrance sheet stays retired.
 - Every homepage heading and every curtained card's claim sits in two fixed
   rows on every screen; the heading size scales down on narrow phones so the
   longest row fits (Krish, 2 December 2026).

@@ -8,6 +8,7 @@ import type { HomepageRuntime } from "@/components/homepage-release/runtime";
 import { homepageMarkup } from "@/components/homepage-release/markup";
 import { mountHomepageRuntime } from "@/components/homepage-release/runtime";
 import { mountHomepageSections } from "@/components/homepage-release/homepageSections";
+import { mountBrainDiscovery } from "@/components/homepage-release/brainDiscovery";
 import { mountHeroRotation } from "@/components/homepage-release/heroRotation";
 import "@/styles/mindmake.css";
 import "@/styles/new-age-leadership-r5.css";
@@ -24,12 +25,8 @@ import "@/styles/journey.css";
  * between them (the owner's ruling of 2026-10-24). React owns the lead journey; the
  * bounded adapter owns the opening and menu. Nothing on the page pins.
  *
- * One page on every screen (the owner's ruling of 2026-12-02: "Mobile needs
- * to be a mobile first consideration always"; "Vision and creative brain will
- * remain hidden from the user but accessible via their links until further
- * notice"): the
- * phone's own entrance sheet left the homepage, so a phone reads the same
- * opening and sections as a desktop. /visionary and /creative keep their pages.
+ * One homepage on every screen. As of 18 December, the opening artwork
+ * reveals the two unlisted Brain rooms on request. No menu or entry sheet.
  */
 export default function Index() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -56,6 +53,7 @@ export default function Index() {
     runtimeRef.current = runtime;
     const unmountSections = mountHomepageSections(root);
     const unrotate = mountHeroRotation(root);
+    const undiscover = mountBrainDiscovery(root);
     /* The generated markup's own links: the hero doors go to their pages and
        the subscribe links leave for the publication. Measured here because
        the adapter only owns chapter interaction. */
@@ -69,6 +67,7 @@ export default function Index() {
     root.addEventListener("click", measure);
     return () => {
       root.removeEventListener("click", measure);
+      undiscover();
       unrotate();
       unmountSections();
       runtimeRef.current = null;
@@ -97,6 +96,12 @@ export default function Index() {
         description="The AI brain company for the people who shape creative work, culture and sport."
         canonical="/"
       />
+      {/* Match the standalone rooms on native Back, including before hydration. */}
+      <style>{`@view-transition { navigation: auto; }
+        @media (prefers-reduced-motion: reduce) {
+          ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+          ::view-transition-old(*) { display: none; }
+        }`}</style>
       <div ref={rootRef} className="mm-homepage-release mm-home-approved" dangerouslySetInnerHTML={{ __html: homepageMarkup }} />
       <div className="mm-site"><div>
         <LeadBrief

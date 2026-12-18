@@ -2,7 +2,7 @@
 
 Status: approved-r3-live
 Working-copy status: AI Brain decision example on design/brain-decision-story, draft for review
-Updated: 1 December 2026.
+Updated: 18 December 2026.
 
 The current design baseline is the creative repositioning (positioning approved
 by Krish on 25 November 2026, PRs #337 to #343, main at `19c81d25` on 26
@@ -14,18 +14,15 @@ relabel old receipts as new verification.
 
 This is the single current accepted-design and change-guard route for the website. [06_CURRENT_STATE.md](../06_CURRENT_STATE.md) owns current production identity and operational truth. The numbered canon owns business, brand and proof authority. [NOW.md](../../NOW.md) is the arrival router, not another authority. Historical decisions and evidence live only in [history/LOG.md](../history/LOG.md#2026-09-24-redesign-documentation-consolidation).
 
-## Mobile homepage and Brain rooms, 1 December 2026
+## Homepage artwork and Brain rooms, 18 December 2026
 
-On phones the homepage opens into one private Brain service through Vision
-and Creative. A stable toolbar frames the artwork. A rounded sheet follows
-the reader's normal scroll, and a button lets them reveal the artwork using a
-keyboard or a tap. The same motion carries through both single-page rooms.
-Visitors can contact Krish before choosing a door, or leave with the weekly
-digest. Links to the existing client stories, examples and legal footer still
-resolve on phones. The original desktop compositions begin at 768 pixels.
-
-The two room paths are public by direct link and from the mobile entrance.
-They carry robots exclusions and stay out of the public sitemap.
+Krish approved both interactive experiences for public sharing at
+`/visionary` and `/creative`. The opening on every screen is the main
+homepage. Only activating the exposed artwork reveals the two choices.
+Keep both pages out of the menu and sitemap. The former mobile entrance
+sheet stays retired. Maintain the indexing and referrer exclusions on
+the two direct links. Their email action and the homepage's main action
+are unchanged. See 06 for the source revision and checks.
 
 ## Creative repositioning, 25 November 2026: the current surface
 

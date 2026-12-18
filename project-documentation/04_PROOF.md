@@ -225,11 +225,48 @@ to tell.
   story across doors (mm for the use case, ctrl for a CTRL Brain that saved
   it).
 - **Content-engine takes the pattern.** Krish allowed it on 17 December
-  2026: content-engine's intake has a `sprint_pattern` source (branch
-  `claude/sprint-pattern-source` there), which needs `source_ref`
+  2026: content-engine's intake has a `sprint_pattern` source (live since
+  content-engine #1154 and its migration), which needs `source_ref`
   `story:S-<nn>` and refuses a pattern naming Mindmake, CTRL or Krish.
-- **Waiting.** CTRL's day-30 record asking the question and carrying `src=story-s<nn>` on
-  its link to mindmake.co.
+- **CTRL asks the question.** Live since 17 December 2026 (CTRL #137): from
+  day 30 the client chooses under consent-v1 beside the "How we decided"
+  record. The draft shown at consent (CTRL branch
+  `claude/story-draft-at-consent`, switches off) adds "How we would tell it", a
+  first draft from the client's own record that they can change before
+  choosing; a named or anonymised choice keeps the draft they confirmed. The
+  consent words are unchanged.
+- **Still open.** CTRL's link to mindmake.co does not carry
+  `src=story-s<nn>`, because the story id is set in the private record.
+
+### How and when to use it
+
+1. **Before day 30.** Check in the advisor's session paper that the client
+   answered the call's 7-day check and confirmed at least one Decide read as
+   changing what they will do. That is what the draft is built from.
+2. **In the day-30 session.** Run the step with the client sharing their
+   screen, as CTRL's guide says (`docs/current/advisor-practice.md`, "The
+   day-30 story"). Read the draft aloud, ask what they would tell a peer
+   facing the same call, and let them type it, change any line and choose.
+   Never choose for them.
+3. **The same day.** Ask a Claude session to read the client's choice and
+   confirmed draft from CTRL, and write the private story record outside this
+   repository: a new story id (`S-<nn>`), the choice and words version, role,
+   sector, the identifiers to screen against, and the confirmed draft as the
+   pattern (tension, move, lesson).
+4. **Check it.** `node scripts/story-loop/story-loop.mjs check <record.json>`
+   says, for each hand-off, whether it may pass and why not.
+5. **Say yes per hand-off.** Krish adds his yes and date for each hand-off he
+   wants to that story's record. Then, with that hand-off's switch on,
+   `story-loop.mjs draft <record.json> <idea|use-case|proof-record>` prints the
+   draft for its owner: the idea goes to content-engine's intake as
+   `sprint_pattern`, the use case through the material-review gate, the proof
+   record into `04_PROOF_RECORDS.md` by pull request.
+6. **Measure.** Every surface carrying the story links with
+   `src=story-s<nn>`; `tallyStoryLeads` counts the briefs and payments each
+   story brings.
+
+A private choice ends the loop at step 1 for that client: nothing is
+written, told or counted.
 
 ## Guardrails
 

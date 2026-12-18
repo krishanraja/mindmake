@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
+import sharp from "sharp";
 import { fileURLToPath, pathToFileURL } from "url";
 import { loadBlogPosts } from "./lib/blog-posts-loader.mjs";
 import { loadAnswers } from "./lib/answers-loader.mjs";
@@ -342,13 +343,31 @@ function build(page, { unlisted = false } = {}) {
 
 }
 
+// The chooser is up to 235 CSS pixels tall per illustration. Include a
+// double-density print of each at the end of / only, outside the React tree.
+// No extra first-tap requests or image bytes in the shared site JS.
+async function chooserArt(file, background) {
+  const bytes = await sharp(resolve(distDir, "art", file))
+    .resize({ height: 480 })
+    .flatten({ background })
+    .avif({ quality: 54, chromaSubsampling: "4:4:4", effort: 6 })
+    .toBuffer();
+  return "data:image/avif;base64," + bytes.toString("base64");
+}
+const [eye, silk] = await Promise.all([
+  chooserArt("start13-eye-1.webp", "#090d10"),
+  chooserArt("start12-silk.webp", "#f7efdf"),
+]);
+const chooser = `<template id="mm-chooser-art" data-eye="${eye}" data-silk="${silk}"></template>`;
+
 const renderedPaths = new Set();
 for (const page of pages) {
   if (renderedPaths.has(page.path)) throw new Error(`Duplicate prerender path: ${page.path}`);
   renderedPaths.add(page.path);
   const html = build(page);
-  if (page.path === "/") writeFileSync(resolve(distDir, "index.html"), html);
-  else {
+  if (page.path === "/") {
+    writeFileSync(resolve(distDir, "index.html"), html.replace("</body>", chooser + "\n</body>"));
+  } else {
     const out = resolve(distDir, page.path.slice(1));
     if (!existsSync(out)) mkdirSync(out, { recursive: true });
     writeFileSync(resolve(out, "index.html"), html);

@@ -105,6 +105,17 @@ try {
           await artwork.click();
           const discovery = page.getByRole('dialog', { name: 'Choose a brain' });
           await discovery.waitFor();
+          if (process.argv.includes('--built')) {
+            const previews = await discovery.locator('img').evaluateAll(images => images.map(image => ({
+              embedded: image.src.startsWith('data:image/avif;base64,'),
+              loaded: image.complete && image.naturalHeight >= 470,
+              length: image.src.length,
+            })));
+            assert(previews.length === 2 && previews.every(i => i.embedded && i.loaded),
+              `${label}: both chooser images ready without a network request`);
+            assert(previews.reduce((sum, i) => sum + i.length, 0) < 36 * 1024,
+              `${label}: keep both previews under 36 KiB combined in HTML`);
+          }
           await page.evaluate(() => Promise.all(document.querySelector('.mm-discovery').getAnimations().map(a => a.finished)));
           assert(await page.locator(roomLinks).count() === 2, label + ': exactly two artwork links');
           for (const route of ['/visionary', '/creative']) {

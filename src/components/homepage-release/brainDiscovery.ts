@@ -1,8 +1,25 @@
+// Resolve the images before the entrance is interactive. Keep the decoded
+// elements across dismissals. Older browsers and client-side arrivals from
+// another route can use the original WebPs.
+function preview(source: string | undefined, fallback: string) {
+  const image = new Image();
+  image.alt = "";
+  if (source) {
+    image.addEventListener("error", () => { image.src = fallback; }, { once: true });
+  }
+  image.src = source || fallback;
+  void image.decode?.().catch(() => {});
+  return image;
+}
+
 /** An entrance in the uncovered part of the opening film. The site menu,
  * hero text, scrolling and primary action keep their usual behaviour. */
 export function mountBrainDiscovery(root: HTMLElement) {
   const lifetime = new AbortController();
   const { signal } = lifetime;
+  const art = document.getElementById("mm-chooser-art")?.dataset;
+  const eye = preview(art?.eye, "/art/start13-eye-1.webp");
+  const silk = preview(art?.silk, "/art/start12-silk.webp");
   let choice: HTMLDialogElement | undefined;
 
   function openChoice(event: MouseEvent) {
@@ -14,20 +31,20 @@ export function mountBrainDiscovery(root: HTMLElement) {
     choice = dialog;
     dialog.className = "mm-discovery";
     dialog.setAttribute("aria-label", "Choose a brain");
-    // Only load the two illustrations on discovery. Both destinations are
-    // standalone documents and must bypass the site's client-side router.
+    // Create the links only on discovery. Both pages use native navigation.
     dialog.innerHTML = `
       <button type="button" aria-label="Close" autofocus>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 3 14 14M17 3 3 17"/></svg>
       </button>
       <a data-mm-native rel="nofollow" href="/visionary">
-        <img src="/art/start13-eye-1.webp" alt="">
         <span>Vision Brain</span>
       </a>
       <a data-mm-native rel="nofollow" href="/creative">
-        <img src="/art/start12-silk.webp" alt="">
         <span>Creative Brain</span>
       </a>`;
+    const [vision, creative] = dialog.querySelectorAll("a");
+    vision.prepend(eye);
+    creative.prepend(silk);
     dialog.addEventListener("close", () => {
       dialog.remove();
       if (choice === dialog) choice = undefined;

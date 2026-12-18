@@ -315,13 +315,16 @@ function build(page, { unlisted = false } = {}) {
      class that is already there, which is a no-op, and a client-side
      navigation away still removes it. */
   if (page.path === "/") {
+    // On a cold return from a Brain room Chromium decides whether to
+    // animate before blocking stylesheets finish. Declare the same opt-in
+    // as Index.tsx here too, ahead of the first linked sheet on / only.
     const grounded = html
       .replace('<html lang="en-GB">', '<html lang="en-GB" class="mm-homepage-active">')
       .replace("<body>", '<body class="mm-homepage-active">');
     if (grounded === html) {
       throw new Error("dist/index.html no longer carries the html and body tags the homepage ground is written onto.");
     }
-    html = grounded;
+    html = grounded.replace("<head>", "<head>\n    <style>@view-transition { navigation: auto; }</style>");
   }
 
   const routeModule = moduleFor(page.path);

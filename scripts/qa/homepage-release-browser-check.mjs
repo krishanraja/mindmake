@@ -46,6 +46,14 @@ const launchOptions = name => name === 'chromium' && process.env.PLAYWRIGHT_CHRO
 
 try {
   for (let i = 0; i < 100; i++) { try { if ((await fetch(origin)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
+  if (process.argv.includes('--built')) {
+    // A late opt-in works from cache but drops the return fade on a cold phone.
+    const source = await (await fetch(origin)).text();
+    const firstSheet = source.search(/<link\b[^>]*\brel=["']stylesheet["']/i);
+    const head = source.slice(0, source.indexOf('</head>'));
+    const optIn = head.search(/<style[^>]*>\s*@view-transition\s*\{\s*navigation:\s*auto\b/i);
+    assert(optIn >= 0 && optIn < firstSheet, 'Homepage must opt into room transitions before linked styles load');
+  }
   for (const [engine, launcher] of Object.entries({ chromium, firefox, webkit }).filter(([name]) => engines.includes(name) && (!process.env.QA_ENGINE || process.env.QA_ENGINE === name))) {
     const browser = await launcher.launch(launchOptions(engine));
     try {
@@ -59,6 +67,16 @@ try {
           page.on('pageerror', error => errors.push(error.message));
           const checkUnansweredFooter = viewport.width === 390 && reducedMotion === 'reduce';
           if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
+          // The headline turns after two seconds. A cold font can finish
+          // later, so sample the first visible heading in the page itself.
+          await page.addInitScript(() => {
+            function readOpening() {
+              const heading = [...document.querySelectorAll('.mm-home-approved h1')].find(h => h.getClientRects().length);
+              if (heading) window.__qaOpening = heading.textContent;
+              else requestAnimationFrame(readOpening);
+            }
+            document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(readOpening), { once: true });
+          });
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
           await page.waitForSelector('.hs-section', { timeout: 60000 });
@@ -66,8 +84,14 @@ try {
           console.log(`Testing ${label}`);
           const observed = { label, viewport };
 
-          // Read the first line before the hero rotates during the dialog test.
-          assert(await page.locator('.mm-home-approved h1:visible').textContent() === 'AI can copy almost anything except your taste.', `${label}: approved opening`);
+          const opening = 'AI can copy almost anything except your taste.';
+          const heading = page.locator('.mm-home-approved h1:visible');
+          observed.opening = await page.evaluate(() => window.__qaOpening);
+          assert(observed.opening === opening, `${label}: approved opening (saw ${observed.opening})`);
+          assert(await heading.getAttribute('aria-label') === opening, `${label}: stable accessible headline`);
+          if (reducedMotion === 'reduce') {
+            assert(await heading.textContent() === opening, `${label}: reduced motion retains opening`);
+          }
           // The only entrance is a deliberate activation of the uncovered
           // artwork. It must never replace the primary link or enter a menu.
           const roomLinks = 'a[href="/visionary"], a[href="/creative"]';
@@ -75,8 +99,8 @@ try {
           const artwork = page.locator('.mm-film-detail:visible');
           if (viewport.width < 701) {
             const area = await artwork.boundingBox();
-            const heading = await page.locator('.mm-home-approved h1:visible').boundingBox();
-            assert(area.height >= 40 && area.y + area.height <= heading.y + 1, label + ': text stays clear of artwork trigger');
+            const bounds = await heading.boundingBox();
+            assert(area.height >= 40 && area.y + area.height <= bounds.y + 1, label + ': text stays clear of artwork trigger');
           }
           await artwork.click();
           const discovery = page.getByRole('dialog', { name: 'Choose a brain' });

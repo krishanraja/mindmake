@@ -109,21 +109,6 @@ hand and the note below says what is gated.
   path, the two-working-day reply, 90 days for a call's text, and price kept
   out until asked. The operator mailbox moved to the new address on his
   instruction.
-- 2026-12-14: Imaginarium (#393, #394). The Artificial Analysis price snapshot
-  now keeps retrieval, recording and source times apart and reconciles trend
-  acknowledgements. `aa-price-snapshot` (v18) and `brief-pressure-counts` (v5)
-  are deployed by hand from main with JWT off; no retrieval was started. Rechecked:
-  59 tests across the three affected files pass.
-- 2026-12-11: the exit offer returns on scroll-back (#388). #357 had limited it
-  to a desktop mouse leaving through the top, so "a phone never saw it". Ruling
-  (Krish, 2026-12-11). The same day CI was red: the route smoke still expected
-  `/ai-gtm` to go to `/?start=1` after its 28 November retirement (#389).
-- 2026-12-10 to 12-11: `/brain-modules` rebuilt from the mock Krish approved,
-  then three modules added beside the eight (#385, #386). Krish: "I dont like
-  it being called a "Check" that does not seem worth $59", so actions say brain
-  module. CTRL went into the privacy policy and terms (#387). The offer as it is
-  spoken reached the canon and `offer.ts` (#384): "open ended and idea based, I
-  dont want to hard pitch anyone".
 
 ## What is next and what is waiting on Krish
 
@@ -169,11 +154,12 @@ hand and the note below says what is gated.
   reply within two working days; compare brief starts and notes in the week
   after 17 December with the week before. Change 3 (the brief names one thing
   AI could carry in the reader's own week) is now carried by the deep read's
-  "AI carries" tile.
+  "AI carries" tile. The number (U5, read in Control Center, not here) moves
+  when a note becomes a first conversation and a paid session.
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-17): U5, unmeasured here (revenue is read in Control Center). The brief now ends on the note, so the number moves when a note becomes a first conversation and a paid session.
+- North Star check (2026-12-19): holds.
 
 ## Read next
 

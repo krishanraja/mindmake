@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-17
-head: d45669da
+as_of: 2026-12-19
+head: 44caf42d
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-17)
+## Where it is right now (as of 2026-12-19)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -61,11 +61,10 @@ History lives only in [history/LOG.md](project-documentation/history/LOG.md).
 Keep the accepted composition, copy, imagery, controls and responsive choices.
 Since 2 December 2026 (Krish) the homepage between the R3 opening and the footer
 runs the eras, "What AI without a brain will do to your judgement.", the ways
-cards and one closing section; every way forward leads to `/ai-brain`, which
-closes on the brief or the publication: one journey.
+cards and one closing section; every way forward leads to `/ai-brain`.
 `/ai-brain` has the homepage's sheets, the hero film and the AI brain in 3D.
 `/case-studies` and `/ai-gtm` retired on 28 November 2026 (redirects to `/#ways`
-and `/ai-brain`). The menu is Home and Build your AI brain. Stories are grouped
+and `/ai-brain`). Stories are grouped
 by six wishes: eighteen use cases and twelve labelled illustrative examples.
 `/new-age-leadership` keeps its pinned chapters. Generate the adapter from the
 immutable R3 source, never reconstruct it from older components.
@@ -82,33 +81,44 @@ about 3 s); a real visitor's confirmed brief is not yet recorded. How it works
 is in [05_LEAD_DELIVERY_SPEC.md](project-documentation/05_LEAD_DELIVERY_SPEC.md),
 "The deep read"; versions and limits in 06.
 
-`src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and
+`src/lib/offer.ts` is the one home for the offer's words (#381), and
 `/.well-known/offer.json` is built from it with `buyer_line` null until Krish
-rules it public. It also holds the offer as it is spoken (`OFFER_SPOKEN`): an
-embedded AI chief of staff, trust before price. `REPLY_PROMISE`,
-`TALK_CALL_RETENTION_DAYS` (90) and `TALK_PRIMARY_MODE` ("direct") are set;
-`PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON` and
-`AUDIT_READ_LINE_ON` are off. The wave 1, note and price-count migrations are
-applied and their functions deployed (read back 17 December 2026, see 06).
+rules it public. `OFFER_SPOKEN` holds the offer as spoken: an embedded AI chief
+of staff, trust before price. `REPLY_PROMISE`, `TALK_CALL_RETENTION_DAYS` (90)
+and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and
+`AI_BRAIN_OFFER_ON`, `AUDIT_HANDOFF_ON` and `AUDIT_READ_LINE_ON` are off. The
+wave 1, note and price-count migrations are applied (read back 17 December).
 
 The homepage "Before you go" sheet (the judgement audit and the brain modules)
-also shows when a reader who has read past half the page scrolls back up, on a
-phone too (#388). `/brain-modules` sells eleven modules at $59 with a worked
-example each, and the two unlisted Brain rooms can be tried (#390). The price
-snapshot work (Imaginarium, #393) is merged; its edge functions are deployed by
-hand and the note below says what is gated.
+also shows when a reader past half the page scrolls back up (#388).
+`/brain-modules` sells eleven modules at $59, and the two unlisted Brain rooms
+can be tried (#390). Imaginarium's price snapshot work (#393) is merged; its
+edge functions are deployed by hand.
 
 ## What changed recently
 
+- 2026-12-19: the docs steward's validator passes on main again; it had failed
+  every push since 17 December (NOW.md over 200 lines, North Star check line
+  in no allowed form). GitHub refuses Actions-opened pull requests here, so
+  `steward/2026-12-11` to `steward/2026-12-18` sit unmerged (#422).
+- 2026-12-18: both immersive Brain rooms are published through the homepage
+  artwork as an Easter egg, out of the menu and sitemap (Ruling, Krish,
+  2026-12-18; #418), with fixes forward the same day (#419 to #421).
+- 2026-12-18: the story loop is written down (#417); step 5 is built behind
+  `STORY_LOOP`, every switch off, consent-v1 approved 17 December. Not done:
+  CTRL's day-30 link carrying `src=story-s<nn>`, and content-engine merging
+  its `sprint_pattern` branch and migration.
+- 2026-12-16: the toolkit returned to the menus and exit sheet (#397), then the
+  hamburger menu went: every masthead carries the next step and "Toolkit".
+- 2026-12-15: every indexed page gets a Markdown copy at build time, checked
+  sentence by sentence against its page, plus an AI crawler counter inert until
+  `AEO_CRAWLER_TOKEN` is set. Branch `claude/gallant-heisenberg-dki52y`, not
+  merged as of its note; read back `/ai-brain.md` headers after merge.
 - 2026-12-17: the brief in three screens with a confirm link and the note
-  (#404), then the deep read of the person and their company (#406), and
-  fixes forward from live reads (#408 to #414): sharper sector, tags and
-  news, the brief mended line by line, the career row fitting a phone,
-  plainer wording written from outside the company, and time budgets under
-  the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
-  path, the two-working-day reply, 90 days for a call's text, and price kept
-  out until asked. The operator mailbox moved to the new address on his
-  instruction.
+  (#404), the deep read of the person and their company (#406), and fixes
+  forward from live reads (#408 to #414). Rulings (Krish, 2026-12-17): the note
+  as the conversion path, a two-working-day reply, 90 days for a call's text,
+  price kept out until asked.
 
 ## What is next and what is waiting on Krish
 
@@ -122,11 +132,10 @@ hand and the note below says what is gated.
   since shipped without them.
 - Search-console, indexing, ranking and AI citation outcomes are not established
   by technical checks. Dependency advisories remain upgrade work.
-- The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence
-  trail compiled before it is used beyond the approved brand-grid line.
-- In play: CTRL, now framed as the toolkit used with clients inside the Sprint
-  (25 November 2026), and ten outreach notes (3 Gmail drafts, 7 LinkedIn) that
-  Krish sends himself, 1 to 5 by 11 December and 6 to 10 by 15 December.
+- The 4000+ attendance count (`04_PROOF.md`) needs its section 6 evidence trail
+  compiled before use beyond the approved brand-grid line.
+- In play: CTRL, the toolkit used with clients inside the Sprint, and ten outreach
+  notes (3 Gmail drafts, 7 LinkedIn) that Krish sends himself.
 - Waiting on Krish, each as his own yes. Wave 1 (#381): apply Control
   Center migration `20261231243000_mindmake_leads.sql` and set its two
   Mindmake settings; Stripe payment links set `talk_ref` or `ask_ref`
@@ -135,28 +144,25 @@ hand and the note below says what is gated.
   day-14 and audit words, the privacy sentence on the sales row, the Vision and
   Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed
   on his phone; Brain Food sending.
-- Control Center's lead sweep may have read the 17 December test briefs and
-  note before they were deleted; clear them there if they show.
+- Control Center's lead sweep may have read the 17 December test briefs; clear
+  them there if they show.
 - Also waiting (2026-12-17): the brief's new words as a material change: the
   fallback and error lines from #404, the deep read's labels and C-17 and C-18
   lines, the C-15 line now using the case study's approved heading, and the
   brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three
   calls; `RULINGS.firstSessionDeliverable`.
-- Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts`
-  are deployed and `20261203120000` is applied; before the next retrieval,
-  Control Center's trends receiver must be live, any backfill stopped and
-  stored snapshots reconciled; verify the granted panel and a same-day replay;
-  then approve the backfill.
+- Also waiting (2026-12-14): before the next price retrieval, Control Center's
+  trends receiver must be live and stored snapshots reconciled; then approve
+  the backfill (`aa-price-snapshot`, `brief-pressure-counts` deployed).
 - Also waiting (2026-12-10): which named offer the working session is,
   `RULINGS.sprintCreditPublic`, and the private rate card that has sat in
   `01_CANON.md` in this public repository since 20 November (Krish decides).
-- Next: watch for the first real visitor's confirmed brief and note, and
-  reply within two working days; compare brief starts and notes in the week
-  after 17 December with the week before. Change 3 (the brief names one thing
-  AI could carry in the reader's own week) is now carried by the deep read's
-  "AI carries" tile. The number (U5, read in Control Center, not here) moves
-  when a note becomes a first conversation and a paid session.
-
+- Krish decides whether GitHub Actions may create pull requests in this
+  repository (Settings, Actions, General, Workflow permissions), or deletes the
+  stale `steward/*` branches.
+- Next: watch for the first real visitor's confirmed brief and note, and reply
+  within two working days. The number (U5, read in Control Center) moves when a
+  note becomes a first conversation and a paid session.
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
 - North Star check (2026-12-19): holds.

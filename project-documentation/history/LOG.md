@@ -5,6 +5,14 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-19: NOW.md back inside the docs steward's limits
+
+The docs steward's validator had failed on every push to main since #415 (17 December): `NOW.md` was 209 lines against a limit of 200, and its North Star check line was not one of the two allowed forms. The nightly steward could not repair either, so its branches (`steward/2026-12-18` and earlier) never reached main. The three bullets below were rolled out of `NOW.md` to make room, word for word.
+
+- rolled from NOW.md: 2026-12-14, Imaginarium (#393, #394). The Artificial Analysis price snapshot now keeps retrieval, recording and source times apart and reconciles trend acknowledgements. `aa-price-snapshot` (v18) and `brief-pressure-counts` (v5) are deployed by hand from main with JWT off; no retrieval was started. Rechecked: 59 tests across the three affected files pass.
+- rolled from NOW.md: 2026-12-11, the exit offer returns on scroll-back (#388). #357 had limited it to a desktop mouse leaving through the top, so "a phone never saw it". Ruling (Krish, 2026-12-11). The same day CI was red: the route smoke still expected `/ai-gtm` to go to `/?start=1` after its 28 November retirement (#389).
+- rolled from NOW.md: 2026-12-10 to 12-11, `/brain-modules` rebuilt from the mock Krish approved, then three modules added beside the eight (#385, #386). Krish: "I dont like it being called a "Check" that does not seem worth $59", so actions say brain module. CTRL went into the privacy policy and terms (#387). The offer as it is spoken reached the canon and `offer.ts` (#384): "open ended and idea based, I dont want to hard pitch anyone".
+
 ## 2026-12-17: the brief in three screens, the deep read, and fixes from live reads
 
 Folded from the closeout notes `now-notes/2026-12-17-three-screen-brief.md` and `now-notes/2026-12-17-deep-read.md` (originals in git history).

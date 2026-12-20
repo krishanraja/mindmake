@@ -189,6 +189,16 @@ async function smoke(browser, engine, viewport, route) {
     const local = await readFile(path.join(root, 'dist', route.replace(/^\//, ''), 'index.html'));
     assert(record, record.documentSha256 === digest(local), 'Served route bytes do not match built HTML');
     await ready(page, record);
+    if (route === '/ai-brain' && engine === 'webkit' && process.platform === 'darwin') {
+      // The heading can appear before WebKit stalls on the first film frame.
+      await page.waitForFunction(() => {
+        const film = document.querySelector('.product-hero-film video');
+        return film && !film.paused && film.currentTime > 0.5;
+      });
+      record.heroFilm = await page.locator('.product-hero-film video').evaluate(film => ({
+        path: new URL(film.currentSrc).pathname, playedSeconds: film.currentTime,
+      }));
+    }
     record.hydration = await page.evaluate(() => ({ serverHeadingCaptured: Boolean(window.__routeSmoke.serverHeading), serverHeadingPreserved: Boolean(window.__routeSmoke.serverHeading?.isConnected) }));
     assert(record, record.hydration.serverHeadingCaptured && record.hydration.serverHeadingPreserved, 'Server heading was not preserved through hydration');
     const headings = page.locator('h1:visible');

@@ -111,7 +111,6 @@ hand and the note below says what is gated.
   Playwright WebKit is not a physical iPhone.
 - 2026-12-18: both immersive Brain rooms publish through homepage artwork,
   preview at once and animate on discovery (#418 to #421).
-
 ## What is next and what is waiting on Krish
 
 - Brain modules: live and on sale at mindmake.co/brain-modules ($59 one-off,

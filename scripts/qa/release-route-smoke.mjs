@@ -152,37 +152,29 @@ async function failureScreenshot(page, record) {
   catch (error) { record.screenshotFailure = error.message; delete record.screenshot; }
 }
 
-async function menuCheck(page, record) {
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  const opener = page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true });
-  /* /new-age-leadership used to be exempt here, because it drew its own
-     masthead with a home link and a motion control instead of the shared
-     navigation. It now wears the same shell as every other route, so the
-     exemption is gone and the route takes the check below. */
-  if (!await opener.count()) { assert(record, false, 'Navigation opener missing'); return; }
-  await opener.first().click();
-  const openStarted = performance.now();
-  let openReady = true;
-  await page.waitForFunction(() => Boolean(document.querySelector('.r3-navigation.is-open, .mm-menu.is-open')) && Boolean(document.activeElement.closest('.r3-navigation, .mm-menu, .mm-header')), null, { timeout: 3000 }).catch(() => { openReady = false; });
-  record.menu = await page.evaluate(() => ({
-    open: Boolean(document.querySelector('.r3-navigation.is-open, .mm-menu.is-open')),
-    focusInside: Boolean(document.activeElement.closest('.r3-navigation, .mm-menu, .mm-header')),
-  }));
-  record.menu.openReadyWithinBound = openReady;
-  record.menu.openWaitMs = Math.round(performance.now() - openStarted);
-  assert(record, openReady, 'Menu open/focus state did not settle within 3000ms');
-  assert(record, record.menu.open, 'Menu did not open');
-  assert(record, record.menu.focusInside, 'Menu did not receive keyboard focus');
-  await page.keyboard.press('Escape');
-  const closeStarted = performance.now();
-  let closeReady = true;
-  await page.waitForFunction(() => !document.querySelector('.r3-navigation.is-open, .mm-menu.is-open') && document.activeElement.getAttribute('aria-label') === 'Open navigation', null, { timeout: 3000 }).catch(() => { closeReady = false; });
-  record.menu.closeReadyWithinBound = closeReady;
-  record.menu.closeWaitMs = Math.round(performance.now() - closeStarted);
-  assert(record, closeReady, 'Menu close/focus state did not settle within 3000ms');
-  record.menu.closed = await page.locator('.r3-navigation.is-open, .mm-menu.is-open').count() === 0;
-  record.menu.focusRestored = await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Open navigation');
-  assert(record, record.menu.closed && record.menu.focusRestored, 'Menu Escape did not close and restore focus');
+// Since 16 December the masthead exposes direct actions. The footer carries
+// the remaining destinations. Check the rendered controls and keyboard access.
+const toolkit = '/2-minute-ai-upgrade-toolkit';
+async function navigationCheck(page, record) {
+  const isHome = record.route === '/';
+  const isBrain = record.route === '/ai-brain';
+  const next = isHome ? '.r3-opening .route-doors a[href="/ai-brain"]'
+    : isBrain ? 'header button.mm-nav-next' : 'header a.mm-nav-next[href="/ai-brain"]';
+  const action = page.locator(next).filter({ visible: true });
+  const kit = page.locator(`header a[href="${toolkit}"]:visible`);
+  assert(record, !await page.getByRole('button', { name: 'Open navigation', exact: true }).count(), 'Retired menu returned');
+  record.navigation = { actions: await action.count(), toolkit: await kit.count() };
+  assert(record, record.navigation.actions === 1, 'Expected one visible next step');
+  assert(record, record.navigation.toolkit === 1, 'Expected one visible toolkit link');
+  for (const control of [action, kit]) {
+    if (await control.count() !== 1) continue;
+    await control.focus();
+    assert(record, await control.evaluate(el => el.tabIndex >= 0 && document.activeElement === el), 'Navigation action is not keyboard accessible');
+  }
+  const footer = page.locator('footer:visible').last();
+  for (const path of ['/', '/ai-brain', toolkit, '/faq', '/about', '/privacy', '/terms']) {
+    assert(record, await footer.locator(`a[href="${path}"]:visible`).count() > 0, 'Missing footer destination ' + path);
+  }
 }
 
 async function smoke(browser, engine, viewport, route) {
@@ -209,7 +201,7 @@ async function smoke(browser, engine, viewport, route) {
     assert(record, record.heading && record.heading.y >= record.fixedHeaderBottom - 2, 'Main heading overlaps fixed navigation');
     record.initialOverflow = await page.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth }));
     assert(record, record.initialOverflow.document <= viewport.width + 1, 'Horizontal overflow at entry');
-    await menuCheck(page, record);
+    await navigationCheck(page, record);
     // Traverse unloaded lazy images through the rendered page before judging them.
     for (const image of await page.locator('img:visible').elementHandles()) {
       if (await image.evaluate(node => !node.isConnected || !node.getClientRects().length || node.complete)) continue;
@@ -270,13 +262,11 @@ async function navigation(browser, engine, viewport) {
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
-    // One journey since 2 December 2026: the homepage menu carries Home and
-    // Build your AI brain, and its way in ("Explore your AI brain") leads to
-    // the same page. Core navigation follows both links that exist.
-    for (const [link, destination] of [['.primary-routes', '/ai-brain'], ['.start-action', '/ai-brain']]) {
+    // Exercise real keyboard activation on the hero, masthead and footer.
+    for (const [link, destination] of [['.r3-opening .route-doors', '/ai-brain'], ['header', toolkit], ['footer', '/about']]) {
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' }); await ready(page, record);
-      await page.getByRole('button', { name: 'Open navigation', exact: true }).filter({ visible: true }).click();
-      await page.locator(link === '.start-action' ? `.r3-navigation a.start-action[href="${destination}"]:visible` : `.r3-navigation ${link} a[href="${destination}"]:visible`).click();
+      const target = page.locator(`${link} a[href="${destination}"]:visible`);
+      await target.press('Enter');
       await page.waitForURL(url => url.pathname.replace(/\/$/, '') === destination);
       await ready(page, record);
       record.destinations.push({ expected: destination, actual: new URL(page.url()).pathname, heading: await page.locator('h1:visible').allTextContents(), homepageCleanup: await page.evaluate(() => !document.documentElement.classList.contains('mm-homepage-active')) });

@@ -179,6 +179,7 @@ async function navigationCheck(page, record) {
 
 async function smoke(browser, engine, viewport, route) {
   const record = { id: `${engine}-${viewport.width}x${viewport.height}-${route}`, engine, viewport, route, at: new Date().toISOString(), failures: [], pageerrors: [], hydrationConsoleErrors: [], blockedRequests: [], directoryIndexMappings: [] };
+  console.log(JSON.stringify({ starting: record.id }));
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
@@ -254,11 +255,12 @@ async function smoke(browser, engine, viewport, route) {
       await page.screenshot({ path: path.join(evidence, record.screenshot) });
     }
   } catch (error) { assert(record, false, error.message); await failureScreenshot(page, record); }
-  finally { cases.push(record); await persistObservation('route-case', record); await page.close(); }
+  finally { cases.push(record); await persistObservation('route-case', record); if (engine !== 'webkit') await page.close(); }
 }
 
 async function navigation(browser, engine, viewport) {
   const record = { id: `${engine}-${viewport.width}x${viewport.height}-core-navigation`, engine, viewport, failures: [], pageerrors: [], hydrationConsoleErrors: [], blockedRequests: [], directoryIndexMappings: [], destinations: [] };
+  console.log(JSON.stringify({ starting: record.id }));
   const page = await browser.newPage({ viewport });
   try {
     await prepare(page, record);
@@ -275,7 +277,7 @@ async function navigation(browser, engine, viewport) {
     }
     assert(record, !record.pageerrors.length && !record.hydrationConsoleErrors.length, 'Core navigation raised browser errors');
   } catch (error) { assert(record, false, error.message); await failureScreenshot(page, record); }
-  finally { supplemental.push(record); await persistObservation('core-navigation', record); await page.close(); }
+  finally { supplemental.push(record); await persistObservation('core-navigation', record); if (engine !== 'webkit') await page.close(); }
 }
 
 async function routerPatterns(browser) {
@@ -308,17 +310,38 @@ async function routerPatterns(browser) {
   finally { supplemental.push(record); await persistObservation('router-patterns', record); await page.close(); }
 }
 
+// WebKit on macOS repeatedly stopped between the home observation and the
+// next route. Isolate the process as well as the context, including teardown.
+// Navigation still visits every destination in a single page. A non-responsive
+// process must produce a failed gate, never a partial green report.
+async function isolatedWebKitCase(run, label) {
+  const browser = await webkit.launch();
+  let deadline;
+  try {
+    await Promise.race([
+      run(browser),
+      new Promise((_, reject) => {
+        deadline = setTimeout(() => reject(new Error(`WebKit stalled: ${label}`)), 90000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(deadline);
+    await browser.close();
+  }
+}
+
 for (const [engine, viewports] of activeMatrix) {
   const launcher = { chromium, firefox, webkit }[engine];
-  const browser = await launcher.launch();
+  const browser = engine === 'webkit' ? null : await launcher.launch();
   try {
     for (const viewport of viewports) {
-      for (const route of activeRoutes) await smoke(browser, engine, viewport, route);
-      if (!process.env.QA_ROUTE) await navigation(browser, engine, viewport);
+      const run = (label, check) => browser ? check(browser) : isolatedWebKitCase(check, `${viewport.width} ${label}`);
+      for (const route of activeRoutes) await run(route, instance => smoke(instance, engine, viewport, route));
+      if (!process.env.QA_ROUTE) await run('core-navigation', instance => navigation(instance, engine, viewport));
       console.log(JSON.stringify({ completed: `${engine}-${viewport.width}x${viewport.height}`, cases: cases.length, failures: failures.length }));
     }
     if (engine === 'chromium' && !process.env.QA_ROUTE) await routerPatterns(browser);
-  } finally { await browser.close(); }
+  } finally { await browser?.close(); }
 }
 const actualCounts = {
   routeCases: cases.length,

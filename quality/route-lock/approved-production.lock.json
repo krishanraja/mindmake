@@ -107,7 +107,7 @@
     "scripts/qa/new-age-r5-production-check.mjs": "b034389732f8482ab1c4d086a05506833593ffe842ae578994d39697b659b04b",
     "scripts/qa/plain-language-check.mjs": "639c62446bf7f3a01693ba1fc20e446e23ba8fbc8d17bc429e41da951fafd9a8",
     "scripts/qa/record-route-lock-r47.mjs": "a3687c7a5effe1d4de5a1dac8847178bc253b384df1c8760ccc951f0282be7db",
-    "scripts/qa/release-route-smoke.mjs": "dd802f1e26844d8f2c46846677756117bfc0a31d6ddbe84a3ee40fff53ac015b",
+    "scripts/qa/release-route-smoke.mjs": "ed4f1efd12dc137d5200b780835fc0c6f8b74e99521cfaa565e4a3715a9d7d88",
     "scripts/qa/scroll-build-evidence-selftest.mjs": "1e82f4d67511254bdb3e41740d57a4b7b1dff1e6e30790e0f935c6c4bc898e99",
     "scripts/qa/scroll-build-evidence.mjs": "1ae4a330c831d6accbfba3ba869c0c9a1d259e2b8258b524e2aa74408bbbabbc",
     "scripts/qa/website-feedback-ledger-check.mjs": "66520939db0aee662ede06de88ddc777959729ed65a1d6ae031578b85f27abec",

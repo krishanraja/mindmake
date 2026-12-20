@@ -3496,3 +3496,28 @@ characters of the page's copy reaching a reader with JavaScript disabled.
 ## 2026-08-11
 
 - rolled from NOW.md: 2026-08-11 to 12, pre-rebuild (`cda3c70`, pull requests #136, #137): one 21-day Sprint and a fit-call action retired, ten orphaned routes redirected, dead Builder Economy links retired. Every offer named in those commits is retired by canon and stays retired.
+
+## 2026-12-20
+
+- folded: ten closeout notes (9 to 20 December) into NOW.md "What changed recently" and "What is next"; the fold did not run on main, so the steward folded and removed them.
+- rolled from NOW.md: 2026-12-16 to 2026-12-09 bullets, kept here for length (NOW.md limit 200 lines):
+  - 2026-12-16: the toolkit returned to the menus and exit sheet (#397), then
+    Krish asked for no hamburger menu: mastheads carry next step and "Toolkit",
+    footers carry every page, `/ai-brain` closes on brief, publication, toolkit.
+  - 2026-12-15: every indexed page has a build-time Markdown copy (`<path>.md`),
+    and a root middleware counts AI crawler visits once `AEO_CRAWLER_TOKEN` is
+    set in Vercel (built on a branch; confirm it merged).
+  - 2026-12-09, approved 17 December: story loop step 5 is built behind
+    `STORY_LOOP`, every switch off: consent words consent-v1, a gate needing
+    client consent and Krish's yes per hand-off, and a `src=story-s<nn>` measure
+    (04_PROOF.md, "The story loop"). CTRL's day-30 record does not yet ask the
+    question; content-engine's `sprint_pattern` branch is not merged.
+  - 2026-12-17: the brief in three screens with a confirm link and the note
+    (#404), then the deep read of the person and their company (#406), and
+    fixes forward from live reads (#408 to #414): sharper sector, tags and
+    news, the brief mended line by line, the career row fitting a phone,
+    plainer wording written from outside the company, and time budgets under
+    the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
+    path, the two-working-day reply, 90 days for a call's text, and price kept
+    out until asked. The operator mailbox moved to the new address on his
+    instruction.

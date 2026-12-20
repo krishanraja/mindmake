@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-17
-head: d45669da
+as_of: 2026-12-20
+head: 2387495b
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -49,7 +49,7 @@ approved copy; read them before writing anything public. The site is the front
 door to both doors and to the proof, so every public word here is a claim the
 business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-17)
+## Where it is right now (as of 2026-12-20)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":"private","current":"private","current_as_of":"2026-12-04","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement in 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target (figures private). Everything else pauses unless it moves the number.
 
@@ -65,7 +65,7 @@ cards and one closing section; every way forward leads to `/ai-brain`, which
 closes on the brief or the publication: one journey.
 `/ai-brain` has the homepage's sheets, the hero film and the AI brain in 3D.
 `/case-studies` and `/ai-gtm` retired on 28 November 2026 (redirects to `/#ways`
-and `/ai-brain`). The menu is Home and Build your AI brain. Stories are grouped
+and `/ai-brain`). There is no hamburger menu (16 December, Krish): every masthead carries the page's next step and Toolkit. Stories are grouped
 by six wishes: eighteen use cases and twelve labelled illustrative examples.
 `/new-age-leadership` keeps its pinned chapters. Generate the adapter from the
 immutable R3 source, never reconstruct it from older components.
@@ -100,15 +100,17 @@ hand and the note below says what is gated.
 
 ## What changed recently
 
-- 2026-12-17: the brief in three screens with a confirm link and the note
-  (#404), then the deep read of the person and their company (#406), and
-  fixes forward from live reads (#408 to #414): sharper sector, tags and
-  news, the brief mended line by line, the career row fitting a phone,
-  plainer wording written from outside the company, and time budgets under
-  the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
-  path, the two-working-day reply, 90 days for a call's text, and price kept
-  out until asked. The operator mailbox moved to the new address on his
-  instruction.
+- 2026-12-20: the hosted macOS WebKit check hung on the AI Brain opening film
+  (#429). On the same build, disabling WebGL or waiting 50 seconds still
+  failed; the no-film control stayed responsive. Putting the existing MP4
+  first restored playback and return navigation at both widths, WebM kept as
+  fallback. The route verifier now starts a fresh WebKit process per case and
+  fails a case silent for 90 seconds (#428). Public route and leadership
+  checks follow the current masthead with the keyboard and reject the retired
+  menu (#426, #427); the homepage check reads the mounted headline (#425).
+  Playwright WebKit is not a physical iPhone.
+- 2026-12-18: both immersive Brain rooms publish through homepage artwork,
+  preview at once and animate on discovery (#418 to #421).
 
 ## What is next and what is waiting on Krish
 
@@ -135,8 +137,7 @@ hand and the note below says what is gated.
   day-14 and audit words, the privacy sentence on the sales row, the Vision and
   Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed
   on his phone; Brain Food sending.
-- Control Center's lead sweep may have read the 17 December test briefs and
-  note before they were deleted; clear them there if they show.
+- Clear any 17 December test briefs from Control Center's lead sweep.
 - Also waiting (2026-12-17): the brief's new words as a material change: the
   fallback and error lines from #404, the deep read's labels and C-17 and C-18
   lines, the C-15 line now using the case study's approved heading, and the
@@ -159,7 +160,13 @@ hand and the note below says what is gated.
 
 No new public prices, durations, claims, sections or routes without scope.
 Do not ask the owner to reapprove settled selections or quietly choose new ones.
-- North Star check (2026-12-19): holds.
+- Open: story loop (`STORY_LOOP`, all off) needs CTRL's day-30 question and
+  content-engine's `sprint_pattern` merge. Set `AEO_CRAWLER_TOKEN` on Vercel and
+  read back `https://mindmake.co/ai-brain.md` headers; confirm both Mac WebKit
+  widths and the live film source; check the full navigation matrix on main.
+- GitHub Actions cannot open pull requests here, so `steward/2026-12-11` to
+  `steward/2026-12-18` sit unmerged; Krish decides the setting or deletes them.
+- North Star check (2026-12-20): holds.
 
 ## Read next
 

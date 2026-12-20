@@ -1,14 +1,20 @@
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+const file='dist/assets/'+readdirSync('dist/assets').find(v=>v.startsWith('AiBrainLocked-')&&v.endsWith('.js'));
+const before=readFileSync(file,'utf8');
+const after=before.replace(/(\w+\.jsx\("source",\{src:\w+,type:"video\/webm"\}\)),(\w+\.jsx\("source",\{src:\w+,type:"video\/mp4"\}\))/, '$2,$1');
+if (before===after) throw Error('no source change');
+writeFileSync(file,after);
 import { webkit } from 'playwright';
 import { spawn } from 'node:child_process';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4344','--strictPort'],{stdio:'inherit'});
 const origin='http://127.0.0.1:4344';
 try {
   await new Promise(r=>setTimeout(r,2000));
-  for (const mode of ['full','native-media','no-gl','no-film','hold','full']) {
+  for (const mode of ['mp4','mp4-phone']) {
     console.log('BEGIN',mode);
     const browser = await webkit.launch();
     try {
-      const page=await browser.newPage({viewport:{width:1440,height:900}});
+      const page=await browser.newPage({viewport:{width:mode==='mp4'?1440:390,height:mode==='mp4'?900:844}});
       page.setDefaultTimeout(12000);
       await page.addInitScript(m=>{
         localStorage.setItem('mindmake_consent','accepted');
@@ -35,8 +41,11 @@ try {
         await page.locator('h1:visible').first().boundingBox({timeout:mode==='hold'?50000:12000});
         console.log('measured ms',Date.now()-start);
       }
-      console.log('PASS',mode);
-    } catch(e){console.log('FAIL',mode,e.message.slice(0,120))}
+      const played = await page.evaluate(()=>{const video=document.querySelector('video');return {src:video?.currentSrc,time:video?.currentTime,paused:video?.paused};});
+      if(!played.src?.endsWith('.mp4')||!played.time||played.paused) throw Error(JSON.stringify(played));
+      await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      console.log('PASS',mode,played);
+    } catch(e){console.log('FAIL',mode,e.message.slice(0,120));process.exitCode=1}
     finally {await browser.close()}
   }
 } finally {server.kill()}

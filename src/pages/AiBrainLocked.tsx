@@ -63,8 +63,9 @@ function HeroFilm() {
     </picture>
     {play && <video className="mm-plate-media mm-plate-loop" poster={heroImage} autoPlay muted loop playsInline preload="auto"
       onPlaying={(event) => event.currentTarget.classList.add("is-live")}>
-      <source src={heroLoopWebm} type="video/webm" />
+      {/* macOS WebKit can stall on the WebM even when it advertises support. */}
       <source src={heroLoop} type="video/mp4" />
+      <source src={heroLoopWebm} type="video/webm" />
     </video>}
   </div>;
 }

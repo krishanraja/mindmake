@@ -214,7 +214,13 @@ for (const engineName of asked) {
     fail(opening.ownMasthead !== 0, `${label}: the route still draws its own masthead`);
     fail(!opening.header || !opening.brand, `${label}: the shared site header is missing`);
     fail(opening.footers !== 1, `${label}: expected exactly one site footer, found ${opening.footers}`);
-    fail(await page.getByRole("button", { name: "Open navigation", exact: true }).count() !== 1, `${label}: the shared navigation control is missing`);
+    // The shared header replaced the menu with direct links on 16 December.
+    const header = page.locator("header.mm-header");
+    fail(await header.getByRole("button", { name: "Open navigation" }).count() !== 0, `${label}: retired menu returned`);
+    for (const path of ["/ai-brain", "/2-minute-ai-upgrade-toolkit"]) {
+      const link = header.locator(`a[href="${path}"]:visible`);
+      fail(await link.count() !== 1 || !await link.evaluate(node => node.tabIndex >= 0), `${label}: missing keyboard link to ${path}`);
+    }
     fail(!opening.brand || !opening.content || Math.abs(opening.brand.left - opening.content.left) > 2, `${label}: wordmark and story share no gutter (${JSON.stringify({ brand: opening.brand?.left, content: opening.content?.left })})`);
 
     fail(!opening.hero || Math.abs(opening.hero.top) > 1 || Math.abs(opening.hero.height - height) > 2, `${label}: hero does not own the opening viewport`);

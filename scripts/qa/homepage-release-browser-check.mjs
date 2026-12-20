@@ -67,15 +67,16 @@ try {
           page.on('pageerror', error => errors.push(error.message));
           const checkUnansweredFooter = viewport.width === 390 && reducedMotion === 'reduce';
           if (!checkUnansweredFooter) await page.addInitScript(() => localStorage.setItem('mindmake_consent', 'accepted'));
-          // The headline turns after two seconds. A cold font can finish
-          // later, so sample the first visible heading in the page itself.
+          // Sample at the initial mount. DOMContentLoaded and its first animation
+          // frame can come after the two-second rotation on a busy WebKit runner.
           await page.addInitScript(() => {
-            function readOpening() {
-              const heading = [...document.querySelectorAll('.mm-home-approved h1')].find(h => h.getClientRects().length);
-              if (heading) window.__qaOpening = heading.textContent;
-              else requestAnimationFrame(readOpening);
-            }
-            document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(readOpening), { once: true });
+            const opening = new MutationObserver(() => {
+              const heading = [...document.querySelectorAll('.mm-home-approved h1[aria-label]')].find(h => h.getClientRects().length);
+              if (!heading) return;
+              window.__qaOpening = heading.textContent;
+              opening.disconnect();
+            });
+            opening.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
           });
           await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
           await page.evaluate(() => document.fonts.ready);
@@ -132,7 +133,9 @@ try {
           }
           assert(await page.locator('header, nav, footer').locator(roomLinks).count() === 0, label + ': rooms absent from navigation');
           await page.keyboard.press('Escape');
-          await discovery.waitFor({ state: 'detached' });
+          // A closed native dialog loses its role before the close event
+          // removes its room links. Wait for removal from the DOM itself.
+          await page.locator('dialog.mm-discovery').waitFor({ state: 'detached' });
           assert(await artwork.evaluate(el => document.activeElement === el), label + ': focus restored after Escape');
           await page.evaluate(() => document.activeElement?.blur());
           if (viewport.width < 768) {
@@ -272,8 +275,18 @@ try {
 
           /* The way in at the top; where to start at the end. */
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-          /* A frame for the masthead to answer, and its fade (homepageSections.css). */
-          await page.waitForTimeout(400);
+          // A scroll schedules a frame, then a CSS fade. Check both the
+          // controller and the paint, including the close button's geometry.
+          const waitForMast = async (visible, atClose = false) => {
+            await page.waitForFunction(({ visible, atClose }) => {
+              const links = [...document.querySelectorAll('.r3-opening .hs-mast-brain')].filter(link => link.getClientRects().length);
+              const end = document.querySelector('.journey-end a')?.getBoundingClientRect();
+              if (atClose && !(end && end.bottom > 0 && end.top < innerHeight)) return false;
+              return links.length === 1 && links[0].dataset.hsMast === (visible ? 'on' : 'off')
+                && getComputedStyle(links[0]).visibility === (visible ? 'visible' : 'hidden');
+            }, { visible, atClose }, { timeout: 4000 });
+          };
+          await waitForMast(false);
           assert(await page.locator('.r3-opening .route-doors a:visible').count() === 1, `${label}/hero: one way in`);
           assert(await page.locator('.r3-opening .route-doors a:visible').first().getAttribute('href') === '/ai-brain', `${label}/hero: the way in leads to /ai-brain`);
           assert(await page.locator('.r3-opening .hs-mast-brain:visible').count() === 0, `${label}/hero: the masthead's way in waits while the door is on screen`);
@@ -283,10 +296,10 @@ try {
           const mastState = () => page.evaluate(() => [...document.querySelectorAll('.r3-opening .hs-mast-brain')].filter(node => node.getClientRects().length).map(node => getComputedStyle(node).visibility).join());
           assert(await mastState() === 'hidden', `${label}/masthead: no way in beside the menu at the top (${await mastState()})`);
           await page.evaluate(() => document.querySelector('#today')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
-          await page.waitForTimeout(450);
+          await waitForMast(true);
           assert(await mastState() === 'visible', `${label}/masthead: the way to /ai-brain shows once the door has gone (${await mastState()})`);
           await page.evaluate(() => document.querySelector('.journey-end a')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
-          await page.waitForTimeout(450);
+          await waitForMast(false, true);
           assert(await mastState() === 'hidden', `${label}/masthead: it stands aside beside the close's own button (${await mastState()})`);
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
           await page.waitForTimeout(300);

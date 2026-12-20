@@ -20,6 +20,7 @@ import {
   SWIPE_CLOSE_PX,
 } from "@/components/mindmake/LeadBrief";
 import { NOTE_STANDALONE_TITLE, NOTE_TITLE } from "@/components/mindmake/BriefNote";
+import { dropVisitTag } from "@/lib/visitTag";
 import { FREE_EMAIL_PROBLEM } from "@/lib/workEmail";
 import { DEEP_READ_TIMEOUT_MS } from "@/components/mindmake/deepRead/deepRead";
 import { REPLY_PROMISE } from "@/lib/offer";
@@ -261,6 +262,20 @@ describe("screen three: the brief, at once", () => {
     expect(request.choices.tailored).toEqual({ id: tailored[0].id, label: tailored[0].label });
     expect(request.placement).toEqual({ source: "growth-podcast", medium: "referral" });
     expect(request.arrival).toEqual({ from: "ctrl", ref: "dec_abcd", src: "call" });
+    delete window.mmVisitTag;
+  });
+
+  it("drops referral attribution if the visitor declines before sending the brain brief", async () => {
+    vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+    mockFlow();
+    window.mmVisitTag = { campaign_source: "growth-podcast", campaign_medium: "referral" };
+    render(<LeadBrief open onClose={() => undefined} route="brain" />);
+    await reachBrief("Too much important context lives in my head");
+    dropVisitTag();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(BRIEF_SEND) }));
+    await screen.findByText(BRIEF_SENT);
+    expect(submitCalls()).toHaveLength(1);
+    expect(submitCalls()[0].placement).toBeUndefined();
     delete window.mmVisitTag;
   });
 

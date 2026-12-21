@@ -5,6 +5,14 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-21: documentation sweep
+
+Ruling (Krish, 2026-12-21): every repository's documentation is up to date, consistent, and as pushy as it can be in terms of achieving outcomes.
+
+- moved ten closeout notes of 9 to 20 December from `now-notes/` to `history/now-notes/`, word for word, after folding what is still true into `NOW.md`. This repository has no fold job, so notes are folded by hand.
+- corrected against the code and the live site: `README.md` (two doors, `/ai-gtm`, `/case-studies`, the old menu and the eight-click brief), `02_PUBLICATION.md`, `06_CURRENT_STATE.md` and `website-redesign/STATE.md` (six subscribe places, two of them in menus that no longer exist), `07_DEPLOYMENT.md` (a migration called "not applied" that was read back as applied on 17 December) and `07_DEPLOY_RUNBOOK.md` (the brain modules launch sequence, still headed "test-only").
+- corrected: `06_CURRENT_STATE.md` said no feedback-ledger row was awaiting review; the ledger holds 3 open rows and 35 awaiting Krish.
+
 ## 2026-12-19: NOW.md back inside the docs steward's limits
 
 The docs steward's validator had failed on every push to main since #415 (17 December): `NOW.md` was 209 lines against a limit of 200, and its North Star check line was not one of the two allowed forms. The nightly steward could not repair either, so its branches (`steward/2026-12-18` and earlier) never reached main. The three bullets below were rolled out of `NOW.md` to make room, word for word.

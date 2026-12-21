@@ -12,7 +12,11 @@ This repository's North Star is [`project-documentation/00_NORTH_STAR.md`](proje
 - Only Krish changes it.
 <!-- north-star:end -->
 
-Reviewed 26 October 2026; accepted surface updated 27 November 2026. Read AGENTS.md and NOW.md first. Numbered project
+**Outcome:** paid sessions, counted as cash collected by Mindmake over the
+trailing four weeks (`project-documentation/00_NORTH_STAR.md`; reading and gap
+in `NOW.md`). Pick the change that turns more briefs and notes into them.
+
+Reviewed 21 December 2026. Read AGENTS.md and NOW.md first. Numbered project
 documentation owns business truth; this is execution guidance, not its duplicate.
 
 ## Accepted surface
@@ -28,7 +32,8 @@ repositioning approved on 25 November 2026 and live since PR #337 (00 and 01
 own the words). Between the R3 opening and footer the homepage carries
 src/components/homepage-release/homepageSections.ts, injected by the
 generator; nothing on it pins. /ai-brain is src/pages/AiBrainLocked.tsx
-(src/pages/AiBrain.tsx is not routed). Stories never pin: eighteen use cases
+(src/pages/AiBrain.tsx is not routed). /ai-gtm and /case-studies retired on
+28 November 2026 and redirect. Stories never pin: eighteen use cases
 and twelve labelled examples grouped by six wishes (src/data/useCases.ts,
 src/data/examples.ts), the whole story in a sheet. /new-age-leadership keeps its pinned chapters from
 src/components/leadership-chapters/. No word may sit alone on a line and no
@@ -66,8 +71,8 @@ Node22.x >=22.18 and npm ci. Required gates:
   text cut off across or down by an edge that hides it, no control under fixed
   chrome and no swapping component that changes size when clicked, at
   1440x900, 1280x800, 390x844 and 360x780 (Krish, 2026-09-25 and 2026-10-24).
-  It clicks every tab, toggle, step, seat and carousel on /, /ai-brain, /ai-gtm
-  and /new-age-leadership.
+  It clicks every tab, toggle, step, seat and carousel on /, /ai-brain and
+  /new-age-leadership.
 - qa:homepage-release:pre-merge: rendered scroll/fallback states and negative
   controls, Chromium only.
 - Only when the change touches them: qa:card-contrast for the homepage's

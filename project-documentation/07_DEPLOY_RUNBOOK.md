@@ -118,6 +118,13 @@ a recovery path. Verify the affected public flow again after recovery.
 
 ## AI brain parts test and launch sequence
 
+**Dated record, 17 November 2026.** The parts went live for sale the next day
+(Krish, 2026-11-18; `supabase/functions/_shared/kits/core.ts` now takes its mode
+from the installed Stripe key) and are sold as brain modules at
+`/brain-modules`. The steps below are kept as the original launch sequence;
+"test-only", "seven" and `/parts` in them describe that day. Still unproven
+today: a real card purchase and a clean-machine install (NOW.md).
+
 The separate research pilot follows [Research Pack Contract v1](research-pack-contract.md) and the [parts research runner and bundle instructions](parts-research.md). Do not wire it into fulfilment as part of this source-only task.
 
 The 17 November 2026 AI brain parts candidate is source-only, test-only and unapproved.

@@ -11,16 +11,24 @@ November 2026 (PRs #337 to #343, live at `19c81d25`), the site speaks to the
 people who make the calls first and the people who make the work second.
 Music is outside v1.
 
-Two doors. **Build your AI brain** (`/ai-brain`): *Put your taste and
-judgement to work on your next call.* **Build your AI business** (`/ai-gtm`):
-*Make, share and earn from your work with AI.* The offers are **AI Immersion**
-and the **30-day Sprint**; the price is agreed privately and the only public
-length is the 30-day shape. CTRL is the toolkit we use with clients inside the
-Sprint, with no signup, waitlist or standalone use.
+**What this repository has to get:** paying clients. Its North Star number is
+cash collected by Mindmake over the trailing four weeks, set in
+[00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md); the latest reading,
+the gap and the one next step are in [NOW.md](NOW.md). The site earns its place
+when a leader confirms a brief or leaves a note and that becomes a paid
+session.
 
-The way in is **Start building your AI brain** (`/?start=1`; **Start building
-your AI business** on `/ai-gtm`), a free, private brief. For readers not ready
-yet, the publication is **Make Your Mind Up** at
+One door, **Build your AI brain** (`/ai-brain`): *Put your taste and judgement
+to work on your next call.* Making, sharing and earning from the work is what an
+AI brain leads to; the separate business page `/ai-gtm` retired on 28 November
+2026. The offers are **AI Immersion** and the **30-day Sprint**; the price is
+agreed privately and the only public length is the 30-day shape. CTRL is the
+toolkit we use with clients inside the Sprint, with no signup, waitlist or
+standalone use. The brain modules at `/brain-modules` are the one public price,
+$59 each.
+
+The way in is **Start building your AI brain** (`/?start=1`), a free, private
+brief. For readers not ready yet, the publication is **Make Your Mind Up** at
 [makeyourmindup.ai](https://makeyourmindup.ai).
 
 ## Read first
@@ -42,37 +50,41 @@ immutable source and use its deterministic production adapter.
 
 | Route | Purpose |
 |---|---|
-| / | The R3 opening (film, six-line headline, both doors, the way in), then "Every new technology asks us to change how we think." (four eras carousel), "What AI is doing to your judgement." (five curtained cards), "Ways an AI brain can level you up." (tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Explore your AI brain"); every way forward leads to /ai-brain; nothing pins |
-| /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the liquid Brain (North Star and five parts) under "Your AI brain knows how you think.", then the 30-day Sprint and the stories by wish |
-| /ai-gtm | Build your AI business: "Make it, share it, and get paid for it.", production, distribution and monetisation, then one decision from brief to return in the 30-day Sprint |
+| / | The R3 opening (film, six-line headline, one door), then "Every new technology asks us to change how we think." (four eras carousel), "What AI without a brain will do to your judgement." (five curtained cards), "Ways an AI brain can level you up." (tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Explore your AI brain"); every way forward leads to /ai-brain; nothing pins |
+| /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the AI brain in 3D beside "Your AI brain knows how you think.", the 30-day Sprint and the stories by wish; it closes on the brief, the publication and the toolkit |
 | /new-age-leadership | The people and AI companion narrative, with its own pinned history, reach and practice chapters and the stories |
-| /case-studies | What you can do with it: the eighteen use cases and twelve labelled illustrative examples, narrowed by wish, industry, role, result or search, then the client quotes |
+| /brain-modules and /brain-modules/:slug | Eleven paid brain modules, $59 each, with a worked example; receipts at /brain-modules/download |
+| /measure-your-ai-judgement | The free AI judgement audit |
+| /visionary and /creative | Vision Brain and Creative Brain: two noindex rooms, reached from the homepage artwork or a direct link |
 | /2-minute-ai-upgrade-toolkit | Your 2-minute AI upgrade toolkit: the free judgement check and the brain modules |
 | /blog | Ideas you can use: every quick tip and longer read, newest first, filtered by kind and subject; indexed but no longer in the menu |
 | /blog/:slug | A longer read |
 | /answers/:slug | A quick tip, one page per question; /answers itself redirects to /blog |
 | /faq | Questions we get asked |
 | /about | About us: who runs the practice and why |
+| /confirm | Unlisted, noindex: the visitor confirms the brief from the email link |
 | /contact | General contact |
 | /privacy and /terms | Website policies |
 | /alumni | Unlisted, noindex surface |
 | /feedback/dtd | Unlisted, noindex DoThinkDo staff feedback form; `submit-dtd-feedback` emails each response to the operator |
 
-The menu (`PRIMARY_ROUTES` in src/lib/publicLinks.ts) reads Home and Build
-your AI brain: one journey, homepage to `/ai-brain` to the brief or the
-publication (Krish, 2026-12-02).
+There is no menu (Krish, 2026-12-16). Every masthead carries the page's next
+step and "Toolkit"; the footer carries every page (`FOOTER_ROUTES` in
+src/lib/publicLinks.ts). One journey: homepage to `/ai-brain` to the brief or
+the publication (Krish, 2026-12-02).
 
-Retired routes keep the compatibility redirects declared in vercel.json and
-src/App.tsx. Do not use redirecting aliases as canonical or sitemap URLs.
+`/onboarding` and `/optout/<token>` are rewrites to other projects (06 names
+them). Retired routes, `/ai-gtm` and `/case-studies` among them, keep the
+compatibility redirects declared in vercel.json and src/App.tsx. Do not use redirecting aliases as canonical or sitemap URLs.
 
 ## Conversion
 
-Every "Start building your AI brain", "Start building your AI business" and
-"Start your brief" control opens the same LeadBrief: company email, person/role,
-company read, problem, returned time, brief, explicit keep action and
-verification, 8 clicks from the homepage hero to the code (26 October 2026).
-Results remain visible and downloadable; the operator receives a private digest.
-Publication interest is separate and unticked. Payload, delivery, privacy and
+Every "Start building your AI brain" and "Start your brief" control opens the
+same LeadBrief, three screens since 17 December 2026: the work email, a deep
+read of the person and their company, then the brief on screen at once. The
+visitor can send it to themselves by a confirm link, save it, or leave a note
+that Krish answers within two working days. Nothing reaches Mindmake until the
+visitor confirms. Payload, delivery, privacy and
 failure guarantees belong to [05_LEAD_DELIVERY_SPEC.md](project-documentation/05_LEAD_DELIVERY_SPEC.md).
 
 ## Source owners
@@ -112,4 +124,5 @@ sitemap and crawler text. Keep private environment values out of git.
 Use the exact built candidate for browser checks; a dev page is not release proof.
 [CLAUDE.md](CLAUDE.md) lists execution guards and the
 [release runbook](project-documentation/07_DEPLOY_RUNBOOK.md) owns release order.
-A merge to main auto-publishes. Require exact-head tests and authority first.
+A merge to main auto-publishes. Require exact-head tests first; merging
+itself is pre-authorised (CLAUDE.md, "Release and external actions").

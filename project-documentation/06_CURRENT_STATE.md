@@ -1,6 +1,6 @@
 # Mindmake current state
 
-Current as of 27 November 2026. This file owns live identities, what was
+Current as of 21 December 2026. This file owns live identities, what was
 verified and when, and the known limits. It is current delivery truth, not a
 changelog: superseded lines live only in [history/LOG.md](history/LOG.md), and
 the whole text this file replaced on 26 October 2026 is kept verbatim in
@@ -15,7 +15,7 @@ Accepted surface and change guards: website-redesign/STATE.md.
 The two public links are https://mindmake.co/visionary and
 https://mindmake.co/creative. A tap or click on the exposed opening film
 reveals both choices. Keyboard users can focus Explore the artwork and
-press Enter. The menu and sitemap omit the rooms. Both retain noindex,
+press Enter. The footer and sitemap omit the rooms. Both retain noindex,
 nofollow and no-referrer. Anyone with the link can open the experience.
 
 The homepage includes two compact previews at the end of the HTML.
@@ -49,18 +49,35 @@ early tap and Back. Physical screen reader behaviour remains unverified.
 - Vercel project: prj_GqamX3psD0cGpGCDXRu0ljET7zap; team: team_iXZBozK4Ss7NHuyNk8L9wmO6.
 - Production follows main, so every commit there deploys, documentation
   included; GitHub's deployment record names the deployment for each commit.
-- Latest brief release, 17 December 2026: the brief in three screens with a
+- Latest site release, 20 December 2026: `2387495` (#429). The AI Brain opening
+  film offers its existing MP4 first, which keeps WebKit on macOS responsive.
+  #424 to #428 changed checks, tests and internal notes only: the browser verifiers follow today's
+  masthead and footer, and WebKit routes run one process each. GitHub's
+  deployment record names `2387495` for production, and all four route-lock
+  jobs passed on it (run 50640262690: approved routes, Chromium, Firefox and
+  WebKit) after five red runs on main that day. Rollback: `44caf42` (#422).
+- 18 December 2026: Vision Brain and Creative Brain reached from the homepage
+  artwork (#418 to #421). 15 and 16 December: Markdown copies of every indexed
+  page and crawler counts (#395, #396), the toolkit back and the menu gone
+  (#397 to #400). 17 December: homepage sheets open with the scroll (#402) and
+  the story loop, every switch off (#403).
+- Read on 21 December 2026 over HTTPS: `/`, `/ai-brain`, `/visionary`,
+  `/creative`, `/brain-modules`, `/measure-your-ai-judgement`, `/onboarding`,
+  `/ai-brain.md`, `/answers/feed.xml` and `/.well-known/offer.json` answer 200;
+  `/ai-gtm`, `/case-studies` and `/answers` redirect (308) and `/talk` (307) to
+  the addresses below; the sitemap lists 35 pages.
+- Brief release, 17 December 2026: the brief in three screens with a
   confirm link and the note (#404), the deep read of the person and their
-  company (#406), then fixes forward from live reads of Mindmake, Permutive
-  and Dave Rosner at Permutive (#408 to #414): sector, tags and news, one
+  company (#406), then fixes forward from live reads of Mindmake, an outside
+  company and a leader there (#408 to #414): sector, tags and news, one
   story per move and one outlet per source, the page accepting one to three
   tags, a mostly good brief kept and mended, the career row fitting a phone,
   plainer wording written from outside the company, a fresh headline, and
   time budgets under the page's limits. Head `d45669d` (#414), each merge read
   back on mindmake.co. Rollback: `6c73320` (#406) for the fixes, `52106f2`
   (#404) for the deep read, `246cef8` (#403) for the whole brief change; the
-  functions roll back by redeploying the matching commit. Merges by other
-  sessions between 11 and 17 December (#395 to #403) are on GitHub.
+  functions roll back by redeploying the matching commit. The
+  code behind it is unchanged under `supabase/` since.
 - Earlier application release: the creative repositioning, PRs #337 to #343,
   merged on 26 November 2026 (merge `19c81d25`, PR #343; GitHub's production
   deployment record for that commit reports success at 04:30 UTC). Positioning
@@ -118,8 +135,7 @@ early tap and Back. Physical screen reader behaviour remains unverified.
 
 ## What the live site is
 
-Read from the source at `19c81d25` on 27 November 2026; a live readback after
-the merge is not recorded. `website-redesign/STATE.md` owns the accepted
+Read from the source; dates beside each line say when it changed. `website-redesign/STATE.md` owns the accepted
 detail and `01_CANON.md` the exact copy.
 
 - `/`: the R3 opening (film, a headline that turns through six lines and rests
@@ -148,11 +164,10 @@ detail and `01_CANON.md` the exact copy.
   AI brain in 3D, lighting the part each passage is about as the reader
   scrolls (North Star, Vision, Taste, Judgement, Preferences, Standards).
 - `/ai-gtm` retired on 28 November 2026 and redirects to `/ai-brain`; its
-  three levers are the last three ways cards on the homepage. M7 (built 9
-  December 2026, not deployed): the app redirects an in-app click too, and
+  three levers are the last three ways cards on the homepage. Since #381 the app redirects an in-app click too, and
   the Decision Balance on `/new-age-leadership` no longer links to it (a click
   there used to show "There is nothing here.").
-- The Read line (M7, built 9 December 2026, not deployed): "Make Your Mind
+- The Read line (M7, live since #381): "Make Your Mind
   Up: Brain Food, free", linking to makeyourmindup with `from=mm` and the
   surface, on the brief email, the brief's success step, the site-wide exit
   sheet and the day-14 email, and on the audit's close once Krish switches it
@@ -174,8 +189,7 @@ detail and `01_CANON.md` the exact copy.
 - Shell pages: `/2-minute-ai-upgrade-toolkit`,
   `/blog` with `/blog/:slug` (indexed, absent from the menu), the answers at
   `/answers/:slug` (`/answers` redirects to `/blog`), `/faq`, `/about`,
-  `/contact`, `/privacy`, `/terms` and the unlisted, noindex `/alumni`. Sitemap
-  count at this head: not read.
+  `/contact`, `/privacy`, `/terms` and the unlisted, noindex `/alumni`.
 - `/optout/<token>` (Ruling, Krish, 2026-11-15: the opt-out link lives on a mindmake.co path that forwards to
   Control Center): the one-click opt-out link under every cold email. `vercel.json` rewrites it, token unchanged and
   method kept, to Control Center's `/api/optout`, which owns the page and the deletion; it is noindex, never cached
@@ -217,7 +231,7 @@ detail and `01_CANON.md` the exact copy.
   shows once a visit, after 8 seconds, when the reader leaves through the
   top of the window or scrolls back up 600px fast from past half the page.
   On the homepage that scroll must come from a wheel, trackpad or finger, so
-  the menu, keyboard and in-page links stay quiet (Krish, 11 December 2026).
+  the keyboard and in-page links stay quiet (Krish, 11 December 2026).
   A phone reads the same homepage as a desktop. The opening artwork
   reveals the room choices on request (Krish, 18 December 2026). The
   original mobile entrance sheet stays retired.
@@ -249,11 +263,10 @@ between the header and the keyboard (`npm run qa:lead-keyboard`).
 `05_LEAD_DELIVERY_SPEC.md` owns the payloads, the deep read, privacy and
 failure paths.
 
-Publication interest in the brief subscribes nobody. "Subscribe for free" does,
-from six places: a badge beside Media in both menus, a Subscribe button beside
-the menu in every masthead, a footer button, the brief's first step, its success
-step and a line at the foot of the homepage opening naming one issue. Each opens
-https://makeyourmindup.ai, where its own Subscribe free button is.
+Publication interest in the brief subscribes nobody. Where the site offers the
+publication is in [02_PUBLICATION.md](02_PUBLICATION.md), "How mindmake.co
+connects to it"; every one of those links opens https://makeyourmindup.ai, where
+its own Subscribe free button is.
 
 The personal-read API remains deployed, but is not a second form in this
 frontend. The retained daily-news API is not evidence that a live board is
@@ -363,8 +376,8 @@ Krish's instruction on 17 December 2026 and proven by a digest arriving).
 On 17 December 2026 the confirm-link brief, the note and the deep brief were
 proven end to end on Krish's approved mailbox: the confirm email arrived,
 Confirm returned confirmed, the visitor email carried the deep brief and the
-operator digest arrived. Live reads of Permutive's general address and of Dave
-Rosner at Permutive (Krish's go each time, nothing sent) proved the read and
+operator digest arrived. Live reads of an outside company's general address and
+of a named leader there (Krish's go each time, nothing sent) proved the read and
 brief for an outside company and a named leader: the last one read in about
 5 s and wrote the brief in about 3 s. Every synthetic row was deleted by exact
 id and zero read back.
@@ -417,10 +430,6 @@ Preserve the deterministic adapter and accepted source.
   exception covered the 24 September 2026 release only; every later release,
   #337 to #343 included, shipped without them. Automated WebKit on macOS now
   passes on main; neither it nor emulation is physical proof.
-- A live readback of `/`, `/ai-brain`, `/ai-gtm` and `/case-studies` after the
-  26 November 2026 merge is not recorded.
-- Under review and not yet live: a Vision/Craft discovery concept awaiting Krish's
-  approval. Nothing of it is in `src/`.
 - A phone held sideways with the keyboard up has too little height for the
   brief, and a physical phone keyboard is unproven until Krish repeats the walk
   on a phone.
@@ -442,9 +451,11 @@ Preserve the deterministic adapter and accepted source.
   chapters). The Brain's current proof is `src/test/brain-narrative.test.ts`
   and `qa:line-breaks`.
 - The feedback ledger (`website-redesign/feedback-ledger.json`, a record, not a
-  merge gate) has two open rows waiting on Krish,
-  `LEAD-BRIEF-INTELLIGENCE-001` and `LEAD-BRIEF-DELIVERABLE-001`, and none
-  awaiting review: the 31 implemented rows (25 `S6-*` and six older ones) were
+  merge gate) counted on 21 December 2026: three open rows
+  (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`,
+  `S9-AUDIT-001`) and 35 built and awaiting Krish's review, most of them from
+  S7 to S9 in November. One message from Krish accepting them clears the rows,
+  as it did in October: the 31 implemented rows (25 `S6-*` and six older ones) were
   accepted on 26 October 2026 (Krish: "Yes, mark all 31 feedback ledger rows
   as accepted, citing this message.").
 

@@ -57,7 +57,7 @@ immutable source and use its deterministic production adapter.
 | /measure-your-ai-judgement | The free AI judgement audit |
 | /visionary and /creative | Vision Brain and Creative Brain: two noindex rooms, reached from the homepage artwork or a direct link |
 | /2-minute-ai-upgrade-toolkit | Your 2-minute AI upgrade toolkit: the free judgement check and the brain modules |
-| /blog | Ideas you can use: every quick tip and longer read, newest first, filtered by kind and subject; indexed but no longer in the menu |
+| /blog | Ideas you can use: every quick tip and longer read, newest first, filtered by kind and subject; indexed, with no link in the masthead or footer |
 | /blog/:slug | A longer read |
 | /answers/:slug | A quick tip, one page per question; /answers itself redirects to /blog |
 | /faq | Questions we get asked |

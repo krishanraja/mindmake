@@ -38,6 +38,7 @@ The production project is the one in `supabase/config.toml`. Versions/source evi
 | aa-price-snapshot | off | Cron-secret-guarded daily price recorder; append-only, and posts the day's figures to Control Center's trend store |
 | brief-pressure-counts | off | Cron-secret-guarded; posts yesterday's AI-pressure counts (3 and over only) to Control Center's trend store |
 | kits-checkout, kits-webhook, kits-download, kits-members | off | Brain modules: Stripe checkout, purchase and refund events, signed downloads, membership; the Stripe mode follows the installed key |
+| parts-ai-stack | off | Service role only: builds one company's AI-stack research file by hand; never called from a browser |
 | submit-dtd-feedback | off | The unlisted DoThinkDo feedback form; emails the operator, stores nothing |
 
 Deploy full import closures, preserve JWT flags and independently read back

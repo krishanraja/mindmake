@@ -44,7 +44,7 @@ a claim the business stands behind. Everything in `never_publish` above stays of
 
 ## Where it is right now (as of 2026-12-21)
 
-<!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). The deadline is 29 March 2027. Everything else pauses unless it moves the number.
+<!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
 The approved R3 homepage and companion surfaces are live at https://mindmake.co. The canonical live deployment,
 rollback, backend versions and evidence limits are in
@@ -91,8 +91,8 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
   notes folded here, kept in `project-documentation/history/now-notes/`.
-- 2026-12-20: the route checks had failed on main since the menu went (five red runs in one day); they now test
-  the masthead and footer people see (#424 to #428). WebKit on macOS stopped responding when the opening film
+- 2026-12-20: the route checks had no green run on main from 14 December until that afternoon (five red runs that
+  day); they now test the masthead and footer people see (#424 to #428). WebKit on macOS stopped responding when the opening film
   loaded; offering the existing MP4 first fixed it (#429).
 - 2026-12-17: the story loop, a finished Sprint back to content, is merged with every switch off (#403). Krish
   approved the day-30 consent words that day.

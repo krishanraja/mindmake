@@ -187,7 +187,7 @@ detail and `01_CANON.md` the exact copy.
 - `/case-studies` retired on 28 November 2026 and redirects to `/#ways`
   (`/testimonials` to `/#words`).
 - Shell pages: `/2-minute-ai-upgrade-toolkit`,
-  `/blog` with `/blog/:slug` (indexed, absent from the menu), the answers at
+  `/blog` with `/blog/:slug` (indexed, not in the footer), the answers at
   `/answers/:slug` (`/answers` redirects to `/blog`), `/faq`, `/about`,
   `/contact`, `/privacy`, `/terms` and the unlisted, noindex `/alumni`.
 - `/optout/<token>` (Ruling, Krish, 2026-11-15: the opt-out link lives on a mindmake.co path that forwards to

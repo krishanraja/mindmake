@@ -290,9 +290,12 @@ async function deliver(
  * this whole path exists to prevent.
  *
  * What is capped is the operator's inbox, at one notice per address per hour,
- * read off the rows this same function writes. Over the cap the request is
- * still stored and the visitor is still told the truth, because it is with us
- * either way; only the second email is skipped.
+ * read off the rows this same function writes. Only a notice that really left
+ * counts (notice_sent_at, migration 20261222110000), so a refused one never
+ * silences the next try. Over the cap the request is still stored and the
+ * visitor is still told the truth, because it is with us either way; only the
+ * second email is skipped. A request that could not be stored is always sent,
+ * because the email is then the only record of it.
  */
 async function handleHandoff(
   config: Config,
@@ -304,16 +307,24 @@ async function handleHandoff(
   /* A direct Talk request is counted only against earlier direct requests: a
      dead end an hour before must not swallow the notice that carries the call
      and its talk_ref, the only way the operator sees the payment line. */
-  const prior = supabase
-    .from("mindmake_personal_reads")
-    .select("id", { count: "exact", head: true })
-    .eq("email", parsed.email)
-    .gt("created_at", since);
-  const { count, error: countError } = parsed.reason === TALK_REASON
-    ? await prior.eq("handoff_reason", TALK_REASON)
-    : await prior.not("handoff_reason", "is", null);
+  const countPrior = (sentOnly: boolean) => {
+    let prior = supabase
+      .from("mindmake_personal_reads")
+      .select("id", { count: "exact", head: true })
+      .eq("email", parsed.email)
+      .gt("created_at", since);
+    if (sentOnly) prior = prior.not("notice_sent_at", "is", null);
+    return parsed.reason === TALK_REASON
+      ? prior.eq("handoff_reason", TALK_REASON)
+      : prior.not("handoff_reason", "is", null);
+  };
+  let { count, error: countError } = await countPrior(true);
+  /* Before migration 20261222110000 the column is missing: count what was
+     stored, as this did before. A head request carries no message, so any
+     error is asked again that way. */
+  if (countError) ({ count, error: countError } = await countPrior(false));
   if (countError) console.error("[mindmake-personal-read] handoff count", countError.message);
-  const alreadyToldToday = (count ?? 0) > 0;
+  const toldThisHour = (count ?? 0) > 0;
 
   /* A direct Talk request (reason ask-direct, the Talk page behind
      TALK_PRIMARY_MODE) carries the company, the call in one line, when it has
@@ -340,7 +351,7 @@ async function handleHandoff(
   const talkRef = talk && stored?.id ? await talkRefOf(String(stored.id)) : null;
 
   let notified = false;
-  if (!alreadyToldToday) {
+  if (storeError || !toldThisHour) {
     const notice = renderHandoffNotice(parsed, talkRef);
     const result = await sendResendEmail(
       {
@@ -355,13 +366,23 @@ async function handleHandoff(
     );
     notified = result.ok;
     if (!result.ok) console.error("[mindmake-personal-read] handoff notice not sent");
+    if (result.ok && stored?.id) {
+      const { error: markError } = await supabase
+        .from("mindmake_personal_reads")
+        .update({ notice_sent_at: new Date().toISOString() })
+        .eq("id", stored.id);
+      if (markError) console.error("[mindmake-personal-read] handoff notice not marked", markError.message);
+    }
   }
 
-  /* Reported even when the notice was skipped or refused. The row is written
-     first and the request really is with us, and a visitor who has already been
-     let down once is not told a second time that the machinery failed. The
-     failure is ours to find in the log, not theirs to carry. */
+  /* Reported even when the notice was skipped or refused, as long as the row
+     is written: the request really is with us, and a visitor who has already
+     been let down once is not told a second time that the machinery failed.
+     The failure is ours to find in the log, not theirs to carry. Neither
+     stored nor sent is the one case where nothing of it exists anywhere, and
+     the page then hands them an address instead. */
   console.error("[mindmake-personal-read] handoff", parsed.reason, parsed.email.slice(parsed.email.lastIndexOf("@") + 1), `notified=${notified}`);
+  if (storeError && !notified) return json({ error: "handoff_not_recorded" }, 502, allowed);
   return json({ status: "received" }, 200, allowed);
 }
 

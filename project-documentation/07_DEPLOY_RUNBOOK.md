@@ -158,7 +158,8 @@ owns its design state and links the material-review manifest.
    before final acceptance. The seven report checks and human-judgement
    sentences are supplied verbatim; no copy fallback remains.
 5. With separate authority for the named test project, apply
-   `supabase/migrations/20261116110417_kits_commerce.sql`. Verify the three
+   `supabase/migrations/20261116110417_kits_commerce.sql`, then
+   `20261222100000_kits_settled_bank_payment.sql`. Verify the three
    tables, service-role-only RPC access, RLS, the private `kits` bucket and
    absence of client policies exposing its objects. Upload versioned files
    privately; deploy `kits-checkout`, `kits-webhook` and `kits-download` with
@@ -167,7 +168,8 @@ owns its design state and links the material-review manifest.
    5900 cents USD. Set `STRIPE_SECRET_KEY` to an `sk_test_` key,
    `KITS_STRIPE_PRICES_JSON` to a slug-to-Price map and `KITS_FILES_JSON` to
    a slug-to-private-object-path map. Register snapshot events
-   `checkout.session.completed` and `charge.refunded` at `kits-webhook`;
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+   and `charge.refunded` at `kits-webhook`;
    configure its `STRIPE_WEBHOOK_SECRET`. Live keys/events are rejected.
 7. Configure server-only `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, a separate
    random `KITS_DOWNLOAD_SECRET` of at least 32 characters, `RESEND_API_KEY`,

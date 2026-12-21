@@ -7,6 +7,7 @@ import { blogPosts } from "@/data/blogPosts";
 import corpus from "@/content/answers.json";
 import { answers } from "@/lib/answers";
 import { ANSWER_FEED_PATH, answerJsonLd, answerPath } from "@/lib/answerFormat";
+import { standing, superseded, weeksMissed } from "../../scripts/lib/answers-brief.mjs";
 
 const ROOT = resolve(__dirname, "../..");
 const read = (relative: string) => readFileSync(resolve(ROOT, relative), "utf8").replaceAll("\r\n", "\n");
@@ -238,6 +239,26 @@ describe("the weekly brief", () => {
     expect(workflow).toMatch(/permissions:\s*\n\s*contents: read\s*\n\s*issues: write/);
     /* No model, no secret, no install: the brief is a checklist and a list. */
     expect(workflow).not.toMatch(/secrets\.|ANTHROPIC|OPENAI|npm (ci|install)|claude-code-action/i);
+  });
+
+  it("says how many weeks were missed, and replaces the briefs before it", () => {
+    expect(weeksMissed("2026-10-21", "2026-12-21")).toBe(8);
+    expect(weeksMissed("2026-12-16", "2026-12-21")).toBe(0);
+    expect(weeksMissed("2026-12-21", "2026-12-21")).toBe(0);
+    expect(weeksMissed("unknown", "2026-12-21")).toBeNull();
+    expect(standing({ slug: "a-page", date: "2026-10-21" }, 12, "2026-12-21")).toMatch(/^\*\*8 weeks missed: no page since 2026-10-21\.\*\*/);
+
+    const bot = { login: "github-actions[bot]" };
+    const issue = (number: number, title: string, more = {}) => ({ number, title, state: "open", user: bot, ...more });
+    expect(superseded([
+      issue(1, "Answer hub brief: week of 2026-12-07"),
+      issue(2, "Answer hub brief: week of 2026-12-21"),
+      issue(3, "Answer hub brief: week of 2026-12-14", { user: { login: "a-person" } }),
+      issue(4, "Something else"),
+      issue(5, "Answer hub brief: week of 2026-11-30", { state: "closed" }),
+    ], "2026-12-21").map((item) => item.number)).toEqual([1]);
+    expect(workflow).toContain("standing(latest, published.length, week)");
+    expect(workflow.match(/await closeReplaced\(/g)).toHaveLength(2);
   });
 
   it("offers real questions, each grounded in the canon and tracked to its page", () => {

@@ -16,11 +16,15 @@
  * joins each row to its brief for the company and the pressure. Before that
  * migration is applied the RPC is missing, and the plain queue read stands in:
  * every row then gets the generic version.
+ *
+ * First, and apart from the visitor's emails, it tries again any operator
+ * notice for a confirmed brief that was refused (migration 20261222110000).
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendResendEmail } from "../_shared/http/resend.ts";
 import { readLineFor, readLineOpen, readPublication } from "../_shared/publication.ts";
+import { resendOperatorNotices } from "../submit-mindmake-brief/stored.ts";
 import { followUpFor, parseDueRows, type DueRow } from "./core.ts";
 
 const BATCH = 50;
@@ -54,6 +58,16 @@ Deno.serve(async (request) => {
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+
+  /* A lead nobody was told about comes before a follow-up, and never stops one. */
+  const operatorNotices = await resendOperatorNotices(supabase, {
+    from,
+    operatorEmail,
+    rateLimitSalt: Deno.env.get("MINDMAKE_RATE_LIMIT_SALT")?.trim(),
+  }).catch((error) => {
+    console.error("[send-follow-ups] operator notices", (error as Error).message);
+    return null;
+  });
 
   let rows: DueRow[] | null = null;
   const due = await supabase.rpc("mindmake_follow_ups_due", { p_limit: BATCH, p_max_attempts: MAX_ATTEMPTS });
@@ -125,7 +139,7 @@ Deno.serve(async (request) => {
   const { error: purgeError } = await supabase.rpc("mindmake_purge_follow_ups");
   if (purgeError) console.error("[send-follow-ups] purge", purgeError.message);
 
-  return new Response(JSON.stringify({ due: rows.length, sent, failed, personal, read_line: Boolean(readLine) }), {
+  return new Response(JSON.stringify({ due: rows.length, sent, failed, personal, read_line: Boolean(readLine), operator_notices: operatorNotices }), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });

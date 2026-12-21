@@ -33,7 +33,7 @@ Krish's newer words on who he wants to work with (18 November 2026, not yet a ru
 | Repository | Its number (owner: its own `NORTH_STAR.md` and `NOW.md`) | How it feeds Mindmake |
 |---|---|---|
 | growth-mindmake | Good meetings a week, each marked good by Krish and traced to its path: 11 (week of 16 Nov), 15, then 20 by 30 Nov 2026 | Fills the meetings that become paid proofs. Owns his personal LinkedIn since 13 Nov 2026 |
-| ctrl-mindmake (CTRL) | Leaders whose Brain changed what they did this week: 40 a week by 29 Mar 2027, not yet instrumented | The product the Brain runs on, and Mindmake's proof that Krish ships what he teaches |
+| ctrl (CTRL) | Leaders whose Brain changed what they did this week: 40 a week by 29 Mar 2027, not yet instrumented | The product the Brain runs on, and Mindmake's proof that Krish ships what he teaches |
 | makeyourmindup | New subscribers (its own number) | Builds trust and reach; never names Krish or Mindmake in its editorial (its `01_MEDIA_KIT.md`, Ruling, Krish, 2026-10-28) |
 | ai-harness | No number of its own | Holds the doctrine every writer reads, including the brand profile |
 | inspirationhouse | Not set | Learns his taste and proposes rules he approves |

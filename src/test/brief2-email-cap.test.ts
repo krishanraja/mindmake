@@ -40,8 +40,10 @@ describe("what can send mail", () => {
       .sort();
 
     expect(senders).toEqual([
-      // The results email, its verification code and the operator's digest.
+      // The results email and its confirm link.
       "supabase/functions/submit-mindmake-brief/index.ts",
+      // The operator's digest, which the confirm path and the daily retry share.
+      "supabase/functions/submit-mindmake-brief/stored.ts",
       // The personal read's results email.
       "supabase/functions/_shared/kits/handler.ts",
       "supabase/functions/mindmake-personal-read/index.ts",
@@ -55,8 +57,15 @@ describe("what can send mail", () => {
     ].sort());
   });
 
+  it("sends the shared digest to the operator and nobody else", () => {
+    const source = read("supabase/functions/submit-mindmake-brief/stored.ts");
+    expect(source.match(/sendResendEmail\(/g)).toHaveLength(1);
+    expect([...source.matchAll(/\bto: (.*)$/gm)].map((match) => match[1])).toEqual(["[config.operatorEmail],"]);
+  });
+
   it("keeps the brief's three messages and adds none", () => {
-    const source = read("supabase/functions/submit-mindmake-brief/index.ts");
+    const source = read("supabase/functions/submit-mindmake-brief/index.ts")
+      + read("supabase/functions/submit-mindmake-brief/stored.ts");
     const kinds = [...source.matchAll(/deliveryIdempotencyKey\(\s*"([a-z-]+)"/g)].map((match) => match[1]);
     const labels = [...source.matchAll(/label:\s*"mindmake-brief:([a-z]+)"/g)].map((match) => match[1]);
     for (const kind of [...kinds, ...labels]) {

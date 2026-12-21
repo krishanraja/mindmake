@@ -7,6 +7,7 @@ import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
 import { buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
 import { track } from "@/lib/analytics";
 import "@/styles/mindmake.css";
+import "@/styles/mindmake-instruments.css";
 
 /**
  * Where the brief's email lands (the owner's ruling, 2026-12-17: a confirm link
@@ -64,7 +65,10 @@ const errorOf = async (error: unknown): Promise<{ status: number; code: string }
 export default function Confirm() {
   const [link, setLink] = useState<ConfirmLink | null>(null);
   const [state, setState] = useState<State>("ready");
+  /* Confirmed, but the email service refused the visitor's brief. */
+  const [undelivered, setUndelivered] = useState(false);
   const attempts = useRef(0);
+  const counted = useRef(false);
   /* Read once: the fragment is cleared as soon as it is read, and a second
      run of this effect (React's development double run) must not see an
      empty address and call a good link incomplete. */
@@ -82,6 +86,7 @@ export default function Confirm() {
 
   const confirm = async (): Promise<void> => {
     if (!link) return;
+    setUndelivered(false);
     setState((current) => (current === "finishing" ? current : "confirming"));
     try {
       const { supabase } = await import("@/integrations/supabase/client");
@@ -101,8 +106,14 @@ export default function Confirm() {
         throw error;
       }
       if (!isMindmakeBriefResponseV2(data) || data.status !== "confirmed") throw new Error("not-confirmed");
-      setState("done");
-      track("brief_confirm");
+      if (!counted.current) {
+        counted.current = true;
+        track("brief_confirm");
+      }
+      /* Confirmed is not sent. A refused email is said plainly, and pressing
+         again tries it again (the server allows three). */
+      setUndelivered(data.visitorDelivery === "failed");
+      setState(data.visitorDelivery === "failed" ? "failed" : "done");
     } catch {
       setState("failed");
     }
@@ -132,7 +143,18 @@ export default function Confirm() {
               {state === "finishing" ? CONFIRM_FINISHING : CONFIRM_ACTION} <span aria-hidden="true">→</span>
             </button>
           )}
-          {state === "failed" && <p className="mm-form-error" role="alert">{CONFIRM_FAILED}</p>}
+          {state === "failed" && (
+            <>
+              <p className="mm-form-error" role="alert">{CONFIRM_FAILED}</p>
+              <HumanHandoff
+                key={undelivered ? "undelivered" : "failed"}
+                reason={undelivered ? "delivery-failed" : "read-failed"}
+                prefill={{ email: link?.email }}
+                sorryOnly={undelivered}
+                asTrigger
+              />
+            </>
+          )}
           {state === "refused" && (
             <>
               <p role="alert">{CONFIRM_REFUSED}</p>

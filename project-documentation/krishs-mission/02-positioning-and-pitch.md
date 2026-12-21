@@ -14,7 +14,7 @@ By him (LinkedIn, his own voice): "Most leaders now ask one AI chat about everyt
 
 By the company (mindmake.co, "we"): "Most leaders now ask one AI chat about everything and get roughly the answer everyone else gets. We spend 30 days building you an AI Brain that lays out each big decision, shows its sources and carries your standards into every tool you use."
 
-Why it holds: it answers "I already use Claude for that" with what a single chat cannot do, and it frames the gap as a common habit rather than a personal failing. "Roughly the answer everyone else gets" is Krish's own diagnosis, recorded in ctrl-mindmake `docs/current/sales-pack/positioning.md` as a view with no number; never put a figure on it.
+Why it holds: it answers "I already use Claude for that" with what a single chat cannot do, and it frames the gap as a common habit rather than a personal failing. "Roughly the answer everyone else gets" is Krish's own diagnosis, recorded in ctrl `docs/current/sales-pack/positioning.md` as a view with no number; never put a figure on it.
 
 ## The proposed second line (awaiting Krish)
 

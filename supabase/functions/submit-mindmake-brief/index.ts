@@ -17,26 +17,23 @@ import {
   BriefValidationError,
   confirmedBriefResponse,
   createStoredBrief,
-  deepBriefFromStore,
   deliveryIdempotencyKey,
   hmacIdentifier,
   parseMindmakeBriefRequest,
   payloadHash,
-  renderOperatorEmail,
   confirmLinkUrl,
   renderVerificationEmail,
   renderVisitorEmail,
   safeAttachmentName,
   talkRefOf,
   verificationRequiredResponse,
-  type DeepBriefIn,
   type DeliveryKind,
-  type DeliveryState,
   type MindmakeBriefConfirmActionV2,
   type MindmakeBriefRequestActionV2,
   type StoredBrief,
   type StoredCompanyResearch,
 } from "./core.ts";
+import { claimStalledBrief, deepBriefFor, sendOperatorNotice, storedBriefFromRow, type BriefRow } from "./stored.ts";
 
 const RPC_NAME = "mindmake_brief_rpc";
 const RPC_STALE_SECONDS = 120;
@@ -54,42 +51,6 @@ interface RuntimeConfig {
   allowedOrigins: ReadonlySet<string>;
   /** The site the confirm link opens (MINDMAKE_PUBLIC_URL's origin). */
   publicOrigin: string;
-}
-
-interface BriefRow {
-  id: string;
-  created_at: string;
-  request_id: string;
-  request_payload_sha256: string;
-  email: string;
-  company_domain: string;
-  pressure_id: MindmakeBriefRequestActionV2["choices"]["pressureId"];
-  returned_time_id: MindmakeBriefRequestActionV2["choices"]["returnedTimeId"];
-  entry_route: MindmakeBriefRequestActionV2["choices"]["entryRoute"];
-  utm_source: string | null;
-  utm_medium: "referral" | null;
-  /* Migration 20261208120000: who the brief is for, the door it came from and
-     its payment ref. Null on rows made before it (or before the browser sent
-     them); undefined until the migration is applied. */
-  first_name?: string | null;
-  last_name?: string | null;
-  division?: string | null;
-  from_source?: string | null;
-  from_ref?: string | null;
-  /* The surface of that door (src=, such as audit). */
-  from_surface?: string | null;
-  talk_ref?: string | null;
-  publication_requested: boolean;
-  consent_wording_version: MindmakeBriefRequestActionV2["consent"]["wordingVersion"];
-  company_research: StoredCompanyResearch | null;
-  assembly_state: "pending" | "sending" | "ready" | "failed";
-  verification_nonce: string;
-  verification_code_hash: string;
-  verification_expires_at: string;
-  verified_at: string | null;
-  verification_delivery: DeliveryState;
-  visitor_delivery: DeliveryState;
-  operator_delivery: DeliveryState;
 }
 
 interface RpcEnvelope {
@@ -383,60 +344,6 @@ async function assembleResearch(request: MindmakeBriefRequestActionV2): Promise<
   return researchFromDossier(request.company.domain, result.dossier);
 }
 
-/**
- * The deep brief brief-deep-read wrote for this address and company, if any
- * (Ruling, Krish, 2026-12-17). Found by the same HMAC of the address the
- * brief already uses for its limits, plus the domain, so nothing the browser
- * sends can point a brief at someone else's read. Any failure means no deep
- * brief: the fixed brief goes out exactly as before.
- */
-async function deepBriefFor(admin: AdminClient, row: BriefRow, config: RuntimeConfig): Promise<DeepBriefIn | null> {
-  try {
-    const emailHash = await hmacIdentifier(config.rateLimitSalt, row.email);
-    const { data, error } = await admin.rpc("mindmake_deep_read_rpc", {
-      p_operation: "latest_brief",
-      p_payload: { email_hash: emailHash, domain: row.company_domain },
-    });
-    if (error || !isRecord(data) || data.outcome !== "found") return null;
-    return deepBriefFromStore(data.read, data.brief);
-  } catch {
-    return null;
-  }
-}
-
-function storedBriefFromRow(row: BriefRow, tailoredLabel?: string, deep?: DeepBriefIn | null): StoredBrief {
-  if (!row.company_research) throw new StorageError();
-  const reconstructed = parseMindmakeBriefRequest({
-    version: 2,
-    action: "request",
-    requestId: row.request_id,
-    contact: { email: row.email },
-    company: { domain: row.company_domain },
-    choices: {
-      pressureId: row.pressure_id,
-      returnedTimeId: row.returned_time_id,
-      entryRoute: row.entry_route,
-    },
-    consent: {
-      publicationRequested: row.publication_requested,
-      wordingVersion: row.consent_wording_version,
-    },
-    website: "",
-    ...(row.first_name && row.last_name && row.division
-      ? { leader: { firstName: row.first_name, lastName: row.last_name, division: row.division } }
-      : {}),
-    ...(row.from_source
-      ? { arrival: {
-        from: row.from_source,
-        ...(row.from_ref ? { ref: row.from_ref } : {}),
-        ...(row.from_surface ? { src: row.from_surface } : {}),
-      } }
-      : {}),
-  });
-  if (reconstructed.action !== "request") throw new StorageError();
-  return createStoredBrief(reconstructed, row.company_research, tailoredLabel, deep);
-}
-
 async function finishDelivery(
   admin: AdminClient,
   rowId: string,
@@ -526,8 +433,8 @@ async function deliverBrief(
 
   let result: { ok: boolean; id?: string } = { ok: false };
   try {
-    const idempotencyKey = await deliveryIdempotencyKey(kind, row.request_id);
     if (kind === "visitor") {
+      const idempotencyKey = await deliveryIdempotencyKey("visitor", row.request_id);
       /* The Read line (M7), only while Brain Food is sending. A slow or
          failed read leaves it out; it never holds the brief back. */
       const readLine = readLineFor("brief-email", readLineOpen(await readPublication(), Date.now()));
@@ -545,15 +452,7 @@ async function deliverBrief(
         }],
       }, { label: "mindmake-brief:visitor", idempotencyKey });
     } else {
-      const email = renderOperatorEmail(brief, row.talk_ref ?? await talkRefOf(row.request_id));
-      result = await sendResendEmail({
-        from: config.from,
-        to: [config.operatorEmail],
-        reply_to: row.email,
-        subject: email.subject,
-        html: email.html,
-        text: email.text,
-      }, { label: "mindmake-brief:operator", idempotencyKey });
+      result = await sendOperatorNotice(row, brief, config);
     }
   } catch {
     console.error(`[mindmake-brief] ${kind} rendering or delivery failed`);
@@ -599,7 +498,7 @@ async function deliverConfirmedBrief(
   config: RuntimeConfig,
   tailoredLabel?: string,
 ): Promise<BriefRow> {
-  const brief = storedBriefFromRow(row, tailoredLabel, await deepBriefFor(admin, row, config));
+  const brief = storedBriefFromRow(row, tailoredLabel, await deepBriefFor(admin, row, config.rateLimitSalt));
   await Promise.all([
     deliverBrief(admin, row, "visitor", brief, config),
     deliverBrief(admin, row, "operator", brief, config),
@@ -784,6 +683,30 @@ async function handleRequestAction(
   return responseJson(verificationRequiredResponse(parsed.requestId), 200, origin);
 }
 
+/**
+ * Research that failed, or whose worker stopped part way, never finishes on
+ * its own, and a brief waiting on it could never be confirmed. The visitor is
+ * here now, so nothing is read again: the brief is finished with the one a
+ * company we cannot read already gets. The deep read, when there is one, is
+ * added at delivery either way. False means the research is still running (or
+ * migration 20261222110000 is not applied yet), and the browser asks again.
+ */
+async function finishStalledBrief(
+  admin: AdminClient,
+  confirmPayload: { request_id: string; email: string; verification_code_hash: string },
+): Promise<boolean> {
+  const claim = await claimStalledBrief(admin, { ...confirmPayload, stale_seconds: RPC_STALE_SECONDS });
+  if (!claim) return false;
+  const finished = await callRpc(admin, "finish_assembly", {
+    row_id: claim.row.id,
+    claim_token: claim.claimToken,
+    ok: true,
+    company_research: researchFromDossier(claim.row.company_domain, null),
+  });
+  console.error("[mindmake-brief] stalled research finished without it, at confirm");
+  return finished.outcome === "finished";
+}
+
 async function handleConfirmAction(
   admin: AdminClient,
   parsed: MindmakeBriefConfirmActionV2,
@@ -796,11 +719,15 @@ async function handleConfirmAction(
     parsed.contact.email,
     parsed.code,
   );
-  const envelope = await callRpc(admin, "confirm", {
+  const confirmPayload = {
     request_id: parsed.requestId,
     email: parsed.contact.email,
     verification_code_hash: codeHash,
-  });
+  };
+  let envelope = await callRpc(admin, "confirm", confirmPayload);
+  if (envelope.outcome === "not_ready" && await finishStalledBrief(admin, confirmPayload)) {
+    envelope = await callRpc(admin, "confirm", confirmPayload);
+  }
 
   if (["invalid", "not_found"].includes(envelope.outcome)) {
     return responseJson({ success: false, error: "verification_invalid" }, 400, origin);

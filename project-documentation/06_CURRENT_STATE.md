@@ -197,7 +197,7 @@ detail and `01_CANON.md` the exact copy.
 - `/onboarding` (Krish, 2026-12-03): Mindmake onboarding, the client setup tool reached only by a
   personal signed link. `vercel.json` rewrites `/onboarding` and `/onboarding/:path*`, prefix and
   method kept, to the `mindmake-onboarding` Vercel project, built from
-  `krishanraja/onboarding-to-ai-brain`, which owns the page, its API and its documentation. It is
+  `krishanraja/mindmake-brain-onboarding`, which owns the page, its API and its documentation. It is
   noindex, never cached and sends no referrer, with no menu link and no `pages.mjs` entry.
 - `/feedback/dtd` (Krish, 2026-11-02): an unlisted, noindex feedback form for
   DoThinkDo staff, one screen at a time (Krish, 2026-11-02): pick what they
@@ -343,7 +343,8 @@ Read the same day:
   to the one `#organization` node; `/faq` carries an FAQPage; `/about` carries
   the practice as a ProfessionalService and its founder as a Person.
 - `.github/workflows/answers-weekly.yml` opens the weekly brief issue from
-  `answer-backlog.json`. Cadence and the quality bar are in `01_CANON.md`,
+  `answer-backlog.json`, with the weeks missed since the last page, and closes
+  the briefs it replaces. Cadence and the quality bar are in `01_CANON.md`,
   "The answer pages".
 
 Technical eligibility is not evidence of indexing, ranking or AI citation.
@@ -370,6 +371,14 @@ Applied migrations since 1 December 2026, read back from
 `20261209120000`, `20261210120000`, `20261217120000` (the confirm link lasts
 24 hours), `20261217130000` (the note's call text purged after 90 days, daily
 at 02:23 UTC) and `20261218120000` (deep reads, 7-day purge, 24-hour reuse).
+Merged by the sweep of 21 December 2026 and not applied: `20261222100000` (a brain module
+paid for by bank transfer is recorded and delivered; until it is applied such a
+buyer is charged and gets nothing) and `20261222110000` (stalled briefs,
+operator notice retries and the honest hourly limit). The functions that use
+them, `submit-mindmake-brief`, `send-follow-ups`, `mindmake-personal-read` and
+`brief-pressure-counts`, are deployed by hand and work on either side of the
+migrations. Stripe held no settled or failed bank payment event for the 30 days
+to 21 December 2026 (read-only), so no such buyer is known to be waiting.
 The operator digest goes to the operator mailbox (a secret, changed on
 Krish's instruction on 17 December 2026 and proven by a digest arriving).
 
@@ -437,10 +446,12 @@ Preserve the deterministic adapter and accepted source.
   Indexing, search traffic, ranking and AI citation need external measurement;
   no ranking or citation is claimed. Social platform cache refreshes were not
   externally verified.
-- Dependency audit on 26 October 2026: 25 package entries (17 high, 7 moderate,
-  1 low, none critical). No visitor-reachable blocker was confirmed in the
-  bounded review of 24 September 2026 (then 23 entries); this is not a clean
-  audit, and compatibility-tested upgrades remain.
+- Dependency audit on 21 December 2026: 7 package entries (1 critical, 2 high,
+  4 moderate), down from 28 after every update that needed no new major
+  version. Two of the seven ship to visitors: react-router and
+  react-router-dom, whose open range runs to 7.18.2. The rest are build tools
+  (vite, esbuild, vitest, sharp). Each needs its own tested upgrade: router 7,
+  vite 8, vitest and sharp.
 - `main` has no branch protection and no rulesets (read 26 October 2026).
   Checked workflows fail closed; privileged bypass remains possible, so a
   violation is not claimed impossible.

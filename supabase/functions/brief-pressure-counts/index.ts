@@ -9,8 +9,10 @@
  * any count under 3 before it answers; counts.ts drops them again. The
  * function stores nothing, sends no email and changes no row.
  *
- * When CONTROL_CENTER_URL or TREND_INGEST_TOKEN is absent the post is skipped
- * with a logged reason and the run still answers 200.
+ * When CONTROL_CENTER_URL or TREND_INGEST_TOKEN is absent, or there is nothing
+ * to send, the post is skipped with a logged reason and the run still answers
+ * 200. A post that was made and refused answers 502: the source rows are purged
+ * later, so the day has to be run again, with {"day": "YYYY-MM-DD"}, first.
  *
  * Deploy with verify_jwt false and guard on the cron header, as the project's
  * other scheduled functions do.
@@ -18,7 +20,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { postTrendMeasurements, trendConfig } from "../_shared/trends/post.ts";
-import { dayToCount, suppressSmallCounts, toPressureMeasurements } from "./counts.ts";
+import { dayToCount, postWasRefused, suppressSmallCounts, toPressureMeasurements } from "./counts.ts";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -57,5 +59,7 @@ Deno.serve(async (request) => {
     fetch,
   );
 
-  return json(200, { day, groups: kept.length, suppressed, trends });
+  const refused = postWasRefused(trends);
+  if (refused) console.error(`[brief-pressure-counts] ${day} was not recorded (${trends.reason}); run it again before the purge`);
+  return json(refused ? 502 : 200, { day, groups: kept.length, suppressed, trends });
 });

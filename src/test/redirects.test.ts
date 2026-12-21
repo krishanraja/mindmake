@@ -145,7 +145,7 @@ describe("public route contract", () => {
   });
 
   it("serves Mindmake onboarding at /onboarding from its own project, never cached or indexed", () => {
-    /* Krish, 2026-12-03: the client onboarding tool (krishanraja/onboarding-to-ai-brain) lives at
+    /* Krish, 2026-12-03: the client onboarding tool (krishanraja/mindmake-brain-onboarding) lives at
        mindmake.co/onboarding. A rewrite, never a redirect: the page POSTs its answers to
        /onboarding/api/..., and a redirect would turn that POST into a GET. The prefix is kept, because
        the tool serves itself under /onboarding and strips it there. */

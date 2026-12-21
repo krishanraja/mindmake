@@ -97,3 +97,10 @@ export function toPressureMeasurements(rows: PressureCountRow[], day: string, re
     collector: COLLECTOR,
   }));
 }
+
+/** The reasons a post is skipped on purpose. Anything else means the day was not recorded. */
+const SKIPPED = ["control_center_url_missing", "trend_ingest_token_missing", "nothing_to_send"];
+
+/** True when a post that should have been recorded was not, so the day has to be run again. */
+export const postWasRefused = (trends: { posted: boolean; reason?: string }): boolean =>
+  !trends.posted && !SKIPPED.includes(trends.reason ?? "");

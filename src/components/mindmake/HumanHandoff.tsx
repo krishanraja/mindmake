@@ -42,6 +42,11 @@ interface HumanHandoffProps {
    * second door beside a working one, and the site's rule is one way in.
    */
   asTrigger?: boolean;
+  /**
+   * Leaves out the second line, where it is not true of this page: the
+   * delivery line offers a download, and /confirm has none to give.
+   */
+  sorryOnly?: boolean;
 }
 
 type Sending = "idle" | "sending" | "sent" | "failed";
@@ -64,7 +69,7 @@ type Sending = "idle" | "sending" | "sent" | "failed";
  * in the canon and a handoff is neither of them: the operator is told, and a
  * person replies as a person.
  */
-export function HumanHandoff({ reason, details, prefill, onRetry, retryLabel, asTrigger }: HumanHandoffProps) {
+export function HumanHandoff({ reason, details, prefill, onRetry, retryLabel, asTrigger, sorryOnly }: HumanHandoffProps) {
   const [open, setOpen] = useState(!asTrigger);
   const [sending, setSending] = useState<Sending>("idle");
   const copy = HANDOFF_COPY[reason];
@@ -124,7 +129,7 @@ export function HumanHandoff({ reason, details, prefill, onRetry, retryLabel, as
       <div className="mm-handoff-say" role="alert">
         <Instrument kind="flap" />
         <p className="mm-handoff-sorry">{copy.sorry}</p>
-        <p className="mm-handoff-aside">{copy.aside}</p>
+        {!sorryOnly && <p className="mm-handoff-aside">{copy.aside}</p>}
       </div>
 
       {details ? (

@@ -174,6 +174,9 @@ export function operatorNote(purchase: Pick<Purchase, "email" | "kit_slug">, cat
   return { subject: `New parts buyer: ${name}`, text: `${purchase.email} bought ${name}.\n\nCheck in with them personally by ${due}. They were promised: ${BUYER_PROMISE}\n\nNothing is sent to them automatically. They are saved as a lead in kit_purchases, with the check-in in kit_concierge_queue.${todo ? `\n\nTo do now: ${todo}` : ""}` };
 }
 
+/** The Stripe events kits_record_event is handed. Its SQL must name every one of them, or the buyer is charged and gets nothing. */
+export const RECORDED_EVENTS: readonly string[] = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "charge.refunded"];
+
 export async function webhook(raw: string, signature: string | null, deps: WebhookDeps) {
   if (!signature) throw new KitError(400, "Missing signature");
   let event: KitEvent;
@@ -181,7 +184,7 @@ export async function webhook(raw: string, signature: string | null, deps: Webho
   if (event.livemode !== deps.live) throw new KitError(400, "Event mode does not match this checkout");
   // A bank payment (US bank account) completes the checkout unpaid and settles days later, as
   // async_payment_succeeded; the module goes out only then (2026-11-20, when more payment methods were turned on).
-  if (!["checkout.session.completed", "checkout.session.async_payment_succeeded", "charge.refunded"].includes(event.type)) return { received: true };
+  if (!RECORDED_EVENTS.includes(event.type)) return { received: true };
   const object = event.data.object;
   let purchase: PurchaseInput | null = null;
   let refundIntent: string | null = null;

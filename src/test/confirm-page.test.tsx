@@ -5,13 +5,16 @@ import Confirm, {
   CONFIRM_ACTION,
   CONFIRM_DONE,
   CONFIRM_EXPIRED,
+  CONFIRM_FAILED,
   CONFIRM_FINISHING,
   CONFIRM_INCOMPLETE,
   CONFIRM_REFUSED,
   CONFIRM_RETRY_MS,
   CONFIRM_TITLE,
   parseConfirmFragment,
+  CONFIRM_RETRY_ATTEMPTS,
 } from "@/pages/Confirm";
+import { HANDOFF_COPY, HANDOFF_TRIGGER } from "@/content/handoff";
 
 /**
  * The confirm link (the owner's ruling, 2026-12-17): the email carries
@@ -108,6 +111,42 @@ describe("the page", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(CONFIRM_RETRY_MS); });
     await waitFor(() => expect(screen.getByText(CONFIRM_DONE)).toBeVisible());
     expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not say the brief is on its way when its email was refused, and tries again on a second press", async () => {
+    invoke.mockResolvedValueOnce({ data: { ...confirmed, visitorDelivery: "failed" }, error: null }).mockResolvedValue({ data: confirmed, error: null });
+    open();
+    const button = () => screen.getByRole("button", { name: new RegExp(CONFIRM_ACTION) });
+    await waitFor(() => expect(button()).toBeEnabled());
+    fireEvent.click(button());
+    expect(await screen.findByText(CONFIRM_FAILED)).toBeVisible();
+    expect(screen.queryByText(CONFIRM_DONE)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: HANDOFF_TRIGGER }));
+    expect(screen.getByText(HANDOFF_COPY["delivery-failed"].sorry)).toBeVisible();
+    // This page has no download, so the line that offers one is not said.
+    expect(screen.queryByText(HANDOFF_COPY["delivery-failed"].aside)).toBeNull();
+    fireEvent.click(button());
+    expect(await screen.findByText(CONFIRM_DONE)).toBeVisible();
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not hold back a good confirm because only the operator's notice was refused", async () => {
+    invoke.mockResolvedValue({ data: { ...confirmed, operatorDelivery: "failed" }, error: null });
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(CONFIRM_ACTION) }));
+    expect(await screen.findByText(CONFIRM_DONE)).toBeVisible();
+  });
+
+  it("offers a person when the brief never finishes", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    invoke.mockImplementation(async () => refusal(409, "request_in_progress"));
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(CONFIRM_ACTION) }));
+    for (let attempt = 0; attempt < CONFIRM_RETRY_ATTEMPTS; attempt += 1) {
+      await act(async () => { await vi.advanceTimersByTimeAsync(CONFIRM_RETRY_MS); });
+    }
+    expect(await screen.findByText(CONFIRM_FAILED)).toBeVisible();
+    expect(screen.getByRole("button", { name: HANDOFF_TRIGGER })).toBeVisible();
   });
 
   it("says plainly when the link is incomplete, with nothing to press", async () => {

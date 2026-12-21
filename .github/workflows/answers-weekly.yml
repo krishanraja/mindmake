@@ -4,12 +4,14 @@
 # publishing checklist and the next three open questions from the committed
 # backlog, project-documentation/answer-backlog.json. It writes no page, calls
 # no model and spends nothing: a person (or a session they start) picks a
-# question, writes the markdown file and opens the change. Cadence, sourcing
+# question, writes the markdown file and opens the change. Each brief opens
+# with the weeks missed since the last page, and closes the earlier briefs it
+# replaces with a link to itself. Cadence, sourcing
 # and the quality bar live in 01_CANON.md under "The answer pages".
 #
 # Cron is UTC. 20:37 UTC on Sunday is 06:37 on Monday in Brisbane. The week is
 # named by that Monday. Re-running in the same week finds the issue it already
-# opened and does nothing.
+# opened and opens no other.
 
 name: Answer hub weekly brief
 
@@ -40,6 +42,8 @@ jobs:
             const fs = require("fs");
             const path = require("path");
 
+            const { standing, superseded } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/answers-brief.mjs`);
+
             // The Monday of this week in Brisbane (UTC+10, no daylight saving).
             const local = new Date(Date.now() + 10 * 60 * 60 * 1000);
             const back = (local.getUTCDay() + 6) % 7;
@@ -51,8 +55,23 @@ jobs:
               owner: context.repo.owner, repo: context.repo.repo, state: "all", per_page: 100,
               since: new Date(monday.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
             });
-            if (existing.some((issue) => issue.title === title)) {
-              core.notice(`"${title}" already exists; nothing to do.`);
+            // Earlier briefs still open are replaced by this week's, never left beside it.
+            const closeReplaced = async (current) => {
+              const open = await github.paginate(github.rest.issues.listForRepo, {
+                owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100,
+              });
+              for (const issue of superseded(open, week)) {
+                const target = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+                await github.rest.issues.createComment({ ...target, body: `Replaced by #${current}, this week's brief.` });
+                await github.rest.issues.update({ ...target, state: "closed", state_reason: "not_planned" });
+                core.notice(`Closed #${issue.number}, replaced by #${current}.`);
+              }
+            };
+
+            const already = existing.find((issue) => issue.title === title);
+            if (already) {
+              core.notice(`"${title}" already exists.`);
+              await closeReplaced(already.number);
               return;
             }
 
@@ -80,7 +99,9 @@ jobs:
 
             const latest = published[0];
             const body = [
-              `One answer page this week, or a deliberate skip. ${published.length} pages are live; the newest is \`${latest.slug}\` (${latest.date}).`,
+              standing(latest, published.length, week),
+              "",
+              "One answer page this week, or a deliberate skip.",
               "",
               "## Candidates",
               "",
@@ -100,8 +121,9 @@ jobs:
               "- [ ] Krish reads the page before it merges: a new public claim waits for him (`01_CANON.md`).",
               "- [ ] Set the candidate's `status` to `published` with its `slug` in the backlog, in the same change.",
               "",
-              "This issue was opened by `.github/workflows/answers-weekly.yml`. It spends nothing and writes nothing else.",
+              "This issue was opened by `.github/workflows/answers-weekly.yml`. It spends nothing, and writes nothing else beyond closing the briefs this one replaces.",
             ].join("\n");
 
             const issue = await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body });
             core.notice(`Opened ${issue.data.html_url}`);
+            await closeReplaced(issue.data.number);

@@ -10,7 +10,7 @@ This folder gathers, in one place, how Krish's mission ladders from humans and s
 
 1. Read `01-north-star-ladder.md`, then `02-positioning-and-pitch.md`.
 2. Read `11-open-decisions.md`: nothing below moves until Krish answers what is his.
-3. Pick the file for the job, and read its owners live before writing (the mindmake canon in `../00_NORTH_STAR.md` and `../01_CANON.md`, growth-mindmake's `docs/RULINGS.md` and `docs/EVIDENCE.md`, ai-harness `skills/krish-voice` and `skills/mindmake/references/brand-profile.md`, ctrl-mindmake `docs/current/`).
+3. Pick the file for the job, and read its owners live before writing (the mindmake canon in `../00_NORTH_STAR.md` and `../01_CANON.md`, growth-mindmake's `docs/RULINGS.md` and `docs/EVIDENCE.md`, ai-harness `skills/krish-voice` and `skills/mindmake/references/brand-profile.md`, ctrl `docs/current/`).
 4. Read his approved taste first (`get_approved_taste`, repository `krishanraja/mindmake`) and send any correction he types to `report_to_taste_engine`, word for word.
 5. Every word in his name passes Control Center's `check_voice` before he sees it.
 

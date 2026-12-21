@@ -581,7 +581,8 @@ documented in `src/lib/answerFormat.ts`.
 - **Cadence.** One page a week, or a deliberate skip. Every Monday morning
   (Brisbane), `.github/workflows/answers-weekly.yml` opens an issue, "Answer hub
   brief: week of <date>", with the checklist and the next three open questions
-  from `answer-backlog.json`. It writes nothing else and spends nothing.
+  from `answer-backlog.json`, and closes the briefs it replaces. It writes
+  nothing else and spends nothing.
 - **Sourcing.** A question comes from a real buyer conversation or from the
   backlog, in the words a buyer uses. Every sentence of the answer comes from
   what is already public: this file, `00_NORTH_STAR.md` and `04_PROOF.md`.

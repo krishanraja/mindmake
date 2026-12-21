@@ -1,8 +1,7 @@
 # Approved website state
 
 Status: approved-r3-live
-Working-copy status: AI Brain decision example on design/brain-decision-story, draft for review
-Updated: 18 December 2026.
+Updated: 21 December 2026.
 
 The current design baseline is the creative repositioning (positioning approved
 by Krish on 25 November 2026, PRs #337 to #343, main at `19c81d25` on 26
@@ -19,7 +18,7 @@ This is the single current accepted-design and change-guard route for the websit
 Krish approved both interactive experiences for public sharing at
 `/visionary` and `/creative`. The opening on every screen is the main
 homepage. Only activating the exposed artwork reveals the two choices.
-Keep both pages out of the menu and sitemap. The former mobile entrance
+Keep both pages out of the footer and sitemap. The former mobile entrance
 sheet stays retired. Maintain the indexing and referrer exclusions on
 the two direct links. Their email action and the homepage's main action
 are unchanged. See 06 for the source revision and checks.
@@ -48,8 +47,8 @@ section supersedes them.
   `scripts/qa/build-homepage-release.mjs`. The footer
   statement reads "Keep the final say on your best work."
 - Homepage sections (`homepageSections.ts`, 2 December 2026): "Every new
-  technology asks us to change how we think." (the four eras); "What AI is
-  doing to your judgement." (five curtained cards that lift as each rises
+  technology asks us to change how we think." (the four eras); "What AI
+  without a brain will do to your judgement." (3 December 2026; five curtained cards that lift as each rises
   into view); "Ways an AI brain can level you up." (the tilt cards); "We
   build yours with you in 30 days." (its line, the client quotes one at a
   time, the 4000+ count and the logo rail, "Explore your AI brain →"). The floating Brain
@@ -63,12 +62,11 @@ section supersedes them.
   taught you.", "The questions only you can answer.", "Your AI brain knows how
   you think." with the liquid Brain (North Star and five parts), then the
   30-day Sprint (`ProductSprint.tsx`). `src/pages/AiBrain.tsx` is not routed.
-- `/ai-gtm` (`src/pages/AiGtm.tsx`), title "Build your AI business": "Make it,
-  share it, and get paid for it.", production, distribution and monetisation,
-  then the Sprint as "One decision, from brief to return."
+- `/ai-gtm` retired on 28 November 2026 and redirects to `/ai-brain`; its three
+  levers are the last three ways cards on the homepage.
 - Stories: six wishes in `src/data/useCases.ts` replace the five situations
   everywhere; twelve labelled examples in `src/data/examples.ts`;
-  `/case-studies` filters by wish through `?wish=`.
+  `/case-studies` retired on 28 November 2026 and redirects to `/#ways`.
 - One motion system across the site (shared easings and reveals), and one next
   step at the end of every page (`JourneyEnd.tsx`).
 - Cookie notice: under the masthead on a phone (Krish, 24 October 2026,
@@ -79,8 +77,6 @@ section supersedes them.
   what AI or Mindmake does. Since 8 December 2026 "AI Chief of Staff" is the
   name of Mindmake's Talk door (Ruling, Krish, 2026-12-08), written only through
   `DOOR_NAME` in `src/lib/offer.ts` (01_CANON.md, "Current public contract").
-- Under review and not yet live: a Vision/Craft discovery concept awaiting Krish's
-  approval.
 
 ## AI Brain decision example, 21 November 2026
 
@@ -536,7 +532,7 @@ Krish set these on 25 September 2026; `quality/route-lock/approved-production-r3
 - Both offer pages end with the 30-day Sprint (`ProductSprint.tsx`, since 25 November 2026): one trace from the Sprint's name through four weeks to "What stays with you" (since 3 December 2026), "Explore the stories", "Prefer to …?" and `JourneyEnd`, "Start your brief" with one onward link. The button is `data-mm-primary`, so one way in holds. S6's `PairingBridge` and `Receipt.tsx` close are no longer what these pages render.
 - Surfaces explain nothing about themselves and hold still under interaction (r43, Krish, 2026-09-25). `/ai-brain` carries no caveats, status lines or source labels; its hero orbit is the decorative ground behind the whole opening; its ideas keep one size, its titles one line, and its panels one height. Since r48 its stepped instruments (questions, decision, levers and, since S5, the month) light by colour and opacity only, forward and back with scroll, and show whole without script or motion. `/ai-brain` corrections live in `src/styles/mindmake-brain-refinements.css` and the S4 and S5 chapters in `src/styles/mindmake-brain-narrative.css`, both loaded after the generated locked stylesheet, which stays reproducible from its prototype sources.
 - `/blog`, Ideas you can use, lists every quick tip and every longer read in one list, newest first, in the tips' entry form, under a kind filter (All, Quick tips, Longer reads) and a subject filter (Krish, 2026-09-25; `/answers` redirects there and the tips keep their pages under `/answers/:slug`). It never opens on an idea marked `lead: false` (the adtech answer); the newest idea allowed to lead goes first and the rest keep date order (`orderIdeas` in `src/lib/ideaFormat.ts`). Tip titles are in sentence case, and each tip entry shows the question it answers as a sentence-case question.
-- Every Media link, and the old `/signal` and `/builder-economy` redirects, land on the publication's own site, https://makeyourmindup.ai (Krish, 2026-09-26; `PUBLICATION_URL`). Subscribing appears in six places: a hairline badge beside Media in both menus, a Subscribe button beside the menu in every masthead (Krish, 2026-10-24), a footer button, the brief's first step (for a reader not ready to build) and its success step, and since S6 one line at the foot of the homepage hero naming an issue; every "Subscribe for free" link goes to https://makeyourmindup.ai too (Krish, 2026-09-26: "Every single subscribe link should go to makeyourmindup.ai"; `SUBSCRIBE_URL` is `PUBLICATION_URL`). There is no band, pop-up or modal. It never outweighs the brief's filled mint.
+- Every Media link, and the old `/signal` and `/builder-economy` redirects, land on the publication's own site, https://makeyourmindup.ai (Krish, 2026-09-26; `PUBLICATION_URL`). Where subscribing appears today is in `../02_PUBLICATION.md`; the menus went on 16 December 2026.
 - No word or link sits alone on a new line at 1440x900, 1280x800, 390x844 or 360x780 on any page, and no swapping component changes size when a reader makes a choice (`qa:line-breaks`, which clicks every tab, toggle, step, seat and carousel on `/`, `/ai-brain`, `/ai-gtm` and `/new-age-leadership`, and since 24 October 2026 also fails text cut off at the top or bottom of a box that hides overflow; Krish, 2026-10-24: "we don't ever get one word sprawl over to a second line and change the entire component size"; the rule is in `03_DESIGN_CONTRACT.md`).
 - Every page carries the homepage's masthead and footer, identical within 1px at 360, 390, 412, 768, 1024 and 1440 (Krish, 2026-09-26: "The logo in the top left nav bar changes size depending on what page you're on, which is unacceptable"; "the bottom nav bar is super inconsistent across pages"). The footer is the brand, "Keep the final say on your best work." (since 25 November 2026), Subscribe, the route rail on wider screens, Privacy and Terms as two separate 44px links, and "© 2026 Mindmake." on the left edge. On phones it fills the width on the masthead's gutter; there is no Contact link (the address is on /about, /privacy and /terms).
 - The homepage hero turns its headline once through six lines and rests on the first (Krish, 2026-09-27; reordered 2026-10-15, "the most impactful first"; the closing chapter's headline joined second with S6; reset on 25 November 2026): "AI can copy almost anything except your taste.", "Own your judgement, and amplify it.", "High standards deserve an AI that knows yours.", "Keep the final say on your best work.", "Amplify your judgement, and the business follows." and "Build the human + AI business that augments your vision." A unit test holds the first to the generated h1 (`src/test/hero-rotation.test.ts`). The second and third screen for standards and taste early in the turn ("the headlines need to filter out people that don't self-identify with this"). Each is set in the same three fixed lines at every width ("every headline takes exactly the same amount of lines on mobile and desktop"), underlines its "you" or "your" as it arrives, and the h1 keeps the approved headline as its accessible name; reduced motion, no script and crawlers see only that one (`heroRotation.ts`). On a phone the headline and lede sit just above the doors ("close the gap on mobile"). Since 25 November 2026 the lede reads "So we build your AI brain out of it, for the people who shape creative work, culture and sport."
@@ -546,14 +542,14 @@ Krish set these on 25 September 2026; `quality/route-lock/approved-production-r3
 
 ## Non-regression contract
 
-1. Between the opening and the footer the homepage carries three sections (25 November 2026): "Every new technology asks us to change how we think.", with the four eras as a carousel of tiles on their pictures that turn in place; "We build yours with you in 30 days.", with "A rule worth keeping" and the six-wish chooser "What would you do more of?"; and "What the work made possible.", with three results on their stories' pictures, two client voices and the way to explore and start. The opening is at least one screen tall and grows to hold everything it carries. Nothing on the homepage pins. The stories are eighteen use cases and twelve labelled examples grouped by six wishes, and never pin; `/new-age-leadership` keeps its own reach, practice and story chapters from the shared source. R3's history pin, authority, leadership-dividend and route chapters are retired from `/`. The two-section homepage and the five situations it replaced are recorded in `../history/LOG.md` (27 November 2026).
+1. "Between the opening and the footer the homepage carries three sections (25 November 2026)" was this rule's first form; since 2 December 2026 it carries the four sheets named under "Creative repositioning" at the top of this file. The opening is at least one screen tall and grows to hold everything it carries. Nothing on the homepage pins. The stories are eighteen use cases and twelve labelled examples grouped by six wishes, and never pin; `/new-age-leadership` keeps its own reach, practice and story chapters from the shared source. R3's history pin, authority, leadership-dividend and route chapters are retired from `/`. The two-section homepage and the five situations it replaced are recorded in `../history/LOG.md` (27 November 2026).
 2. No wheel/touch cancellation anywhere. No swapping component changes size when a reader makes a choice: every panel that swaps holds all its states in one place. Without scripts every state reads in flow (the eras show question and answer, the beats one after another, the team as a document). Every state stays reachable from its direct controls on reduced-motion and short screens. `/new-age-leadership` keeps its pinned chapters and their r46 phone sweep.
 3. Proof of a swapping state observes visible text after each actual control and the height of the component around it. A screenshot, state attribute or entrance reveal alone is not proof.
 4. Preserve the selected masthead/content alignment: every section takes the fixed masthead's gutter, and `/new-age-leadership`'s chapters pin under its masthead. Device-specific compositions remain distinct. No clipping, collisions, hidden actions, blank substitute panels or fixed-nav/cookie overlap.
-5. Menu and LeadBrief retain visible focus entry, Escape/Back recovery, a visible restored opener and no stale inert background. Route transitions retain hydration and lifecycle cleanup. Hidden states must not remain keyboard-reachable or falsely current.
+5. The LeadBrief and every sheet retain visible focus entry, Escape/Back recovery, a visible restored opener and no stale inert background. Route transitions retain hydration and lifecycle cleanup. Hidden states must not remain keyboard-reachable or falsely current.
 6. Keep the existing company-first LeadBrief, route history, validation, data and sending boundaries. A useful preview is not a sent email; actual delivery and persistence require their own evidence.
 7. Keep all public route families, editorial/detail routes, answers, FAQ, contact, legal destinations and Media reachable. `/new-age-leadership` remains a companion route; the R3 homepage does not authorise its deletion or redirect.
-8. Preserve accepted labels: Home, Build your AI brain, Build your AI business, What you can do, Your 2-minute AI upgrade toolkit, Questions we get asked, About us, Media and Start building your AI brain (`PRIMARY_ROUTES`; Krish renamed the four content routes and added Home and About us on 25 September 2026, r47; the toolkit joined and Ideas you can use left the menu on 19 November 2026, with `/blog` still indexed; the earlier labels are preserved in `history/LOG.md`). On a phone the footers carry no route list; the menu does. Each page's title matches its label. Keep exact R3 wording, selected supporting labels and evidence boundaries rather than applying superseded blanket rules as a redesign instruction.
+8. Preserve accepted labels: Home, Build your AI brain, Your 2-minute AI upgrade toolkit, Questions we get asked, About us, Our media channel and Start building your AI brain (`FOOTER_ROUTES`; Krish renamed the four content routes and added Home and About us on 25 September 2026, r47; the toolkit joined and Ideas you can use left the menu on 19 November 2026, with `/blog` still indexed; the earlier labels are preserved in `history/LOG.md`). Since 16 December 2026 there is no menu and the footer carries the route list at every size; Build your AI business and What you can do retired with their pages on 28 November 2026. Each page's title matches its label. Keep exact R3 wording, selected supporting labels and evidence boundaries rather than applying superseded blanket rules as a redesign instruction.
 9. Proof families remain separate. Generated imagery is not client evidence. Brain fixture meaning and GTM evidence freshness/recovery must remain truthful. No invented claims, public price/duration, new product or public diary route.
 10. Rejected surfaces remain evidence, never implementation foundations. Preserve the rejection and supersession chain rather than asking Krish to repeat settled choices.
 

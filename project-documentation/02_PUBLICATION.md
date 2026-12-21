@@ -1,7 +1,7 @@
 # 02. The publication
 
 *Reviewed 16 October 2026 against makeyourmindup.ai; how the site connects to
-it, 26 October 2026 against mindmake.co. This file says what the
+it, 21 December 2026 against the live pages and the source. This file says what the
 publication is to Mindmake and how the site connects to it. It is not evidence
 of cadence, subscriber counts or which pieces are live; read those from the
 publication itself. Operational state: `06_CURRENT_STATE.md`.*
@@ -32,14 +32,13 @@ Wednesdays and **mind.the.gap** on Fridays.
   page (`PUBLICATION_URL` and `SUBSCRIBE_URL` in `src/lib/publicLinks.ts`;
   Krish, 26 September 2026). `/signal` and `/builder-economy` redirect there
   too.
-- Subscribing appears in six places: a badge beside Media in both menus, a
-  Subscribe button beside the menu in every masthead, one button in every
-  footer, one line under the brief's first button for a reader not ready to
-  build ("Not ready yet?"), one line with a button in the brief's success
-  step, and one line at the foot of the homepage hero that names an issue ("From Make
-  Your Mind Up", read from the publication's feed at build time and never
-  called "latest") beside "Get it free, three times a week" (S6, Krish,
-  24 October 2026). There is no band, pop-up or modal.
+- Subscribing appears where a reader is not ready for the brief: the footer
+  button ("Our media channel") on every page but the homepage, the close of
+  `/ai-brain` ("Subscribe to Make Your Mind Up, free"), and the Read line in the
+  exit sheet, the brief's success step and the brief and day-14 emails, which
+  shows only while Brain Food has sent in the last seven days. The homepage
+  carries no subscribe of its own (Krish, 2 December 2026) and there is no menu
+  (Krish, 16 December 2026).
 - Subscribing never competes with **Start building your AI brain**. The brief is for a
   reader who is ready; the publication is for one who is not ready yet.
 - The brief's optional, unticked publication choice records interest only. It

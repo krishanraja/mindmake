@@ -1,6 +1,6 @@
 # Deployment topology and operating contract
 
-Reviewed 26 October 2026; the topology is unchanged since 24 September. Current
+Reviewed 21 December 2026. Current
 deployment/version/rollback identities:
 [06_CURRENT_STATE.md](06_CURRENT_STATE.md). Procedure:
 [07_DEPLOY_RUNBOOK.md](07_DEPLOY_RUNBOOK.md). History: history/LOG.md only.
@@ -37,6 +37,9 @@ The production project is the one in `supabase/config.toml`. Versions/source evi
 | send-follow-ups | off | Cron-secret-guarded scheduled sender |
 | aa-price-snapshot | off | Cron-secret-guarded daily price recorder; append-only, and posts the day's figures to Control Center's trend store |
 | brief-pressure-counts | off | Cron-secret-guarded; posts yesterday's AI-pressure counts (3 and over only) to Control Center's trend store |
+| kits-checkout, kits-webhook, kits-download, kits-members | off | Brain modules: Stripe checkout, purchase and refund events, signed downloads, membership; the Stripe mode follows the installed key |
+| parts-ai-stack | off | Service role only: builds one company's AI-stack research file by hand; never called from a browser |
+| submit-dtd-feedback | off | The unlisted DoThinkDo feedback form; emails the operator, stores nothing |
 
 Deploy full import closures, preserve JWT flags and independently read back
 source. Browser endpoints enforce origin/body allowlists and rate limits.
@@ -57,8 +60,8 @@ Read live cron configuration before changing it.
 The trend post (aa-price-snapshot, brief-pressure-counts) reads CONTROL_CENTER_URL
 and TREND_INGEST_TOKEN from the function environment and is skipped with a logged
 reason when either is absent. The pressure-count schedule
-(20261203120000_mindmake_brief_pressure_counts.sql, not applied) builds its URL
-from the Vault secret mindmake_project_url, which must exist before it is applied.
+(20261203120000_mindmake_brief_pressure_counts.sql, applied; read back 17
+December 2026, see 06) builds its URL from the Vault secret mindmake_project_url.
 
 ## Delivery and privacy
 

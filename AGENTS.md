@@ -12,6 +12,11 @@ This repository's North Star is [`project-documentation/00_NORTH_STAR.md`](proje
 - Only Krish changes it.
 <!-- north-star:end -->
 
+**Outcome:** cash collected by Mindmake, trailing four weeks (the number in
+`project-documentation/00_NORTH_STAR.md`; the reading and the gap are in
+`NOW.md`). It moves when a leader's brief or note becomes a paid session, so
+put work on that path first and say so when a task does not touch it.
+
 Entry file for coding agents working in Mindmake. Codex reads this file natively;
 Claude Code and Cursor are routed here by their own rules.
 
@@ -23,7 +28,7 @@ that every statement is fresh. Chronology lives only in
 
 ## Approved website release and future revisions
 
-Before touching the homepage, AI Brain, AI GTM, the brief (the free first step), proof, case studies
+Before touching the homepage, AI Brain, the brief (the free first step), proof, case studies
 or their shared visual system, read `project-documentation/website-redesign/STATE.md`
 and `quality/website-redesign/continuity-contract.v1.json` completely. They are the
 single resumable state and feedback contract for the website.

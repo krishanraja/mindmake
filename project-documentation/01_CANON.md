@@ -70,7 +70,7 @@ begins with what the last one taught you.", the old GTM promise beginning "AI
 is changing what customers pay for" and the route control "AI brain or AI
 revenue engine".
 
-Public route labels in order are **Home**, **Build your AI brain**, **Your 2-minute AI upgrade toolkit**, **Questions we get asked** and **About us** (Krish, 28 November 2026; Media left the menus and keeps the masthead's Subscribe and the hero's publication line). The badge reads **Our media channel**. The main action is **Start building your AI brain**, or **Start building your AI business** on the business page. The footer reads **Keep the final say on your best work.**
+Public route labels in order are **Home**, **Build your AI brain**, **Your 2-minute AI upgrade toolkit**, **Questions we get asked** and **About us** (Krish, 28 November 2026). Since 16 December 2026 they sit in the footer, with no menu. The publication's footer button reads **Our media channel**. The main action is **Start building your AI brain**; the business page and its own action retired on 28 November 2026. The footer reads **Keep the final say on your best work.**
 
 The four underlying GTM levers remain **product, price, positioning and people**.
 This approved shorter door sentence is not permission to remove product from

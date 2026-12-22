@@ -93,7 +93,7 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   charged and given nothing; a brief whose research stalled answered "in progress" until purged; a refused
   operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
   answers honestly. Two migrations are merged and not applied (06). The same change cleared 21 dependency
-  advisories, 28 down to 7.
+  advisories, 28 down to 7; vitest 4.1.12 took it to 5 on 22 December.
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
   notes folded here, kept in `project-documentation/history/now-notes/`.
@@ -117,27 +117,31 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   fails its 44px rule on the BuiltBy credit (older than this work).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The owner's exception covered the 24
   September 2026 release only; every release since shipped without them.
-- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Seven
-  dependency advisories remain (one critical), each needing its own tested upgrade (06).
+- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Five
+  dependency advisories remain (one critical), each needing a breaking version and its own tested upgrade (06).
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence trail compiled before it is used
   beyond the approved brand-grid line.
 - Missed: ten outreach notes were due from Krish by 11 December (1 to 5) and 15 December (6 to 10). All ten were
   still open on the actions ledger on 21 December. Recovery is the Next line below.
-- Story loop: CTRL's day-30 record must ask the approved consent words and link with `src=story-s<nn>`, and
-  content-engine must merge its `sprint_pattern` source; sessions in those repositories do that. It waits on a
-  finished Sprint.
-- Crawler counts stay off until Krish sets `AEO_CRAWLER_TOKEN` on the Vercel project (not checked here).
-  `steward/*` branches pile up (six on 21 December) because GitHub Actions may not open pull requests here:
-  Krish allows it in Settings, Actions, General, or the branches are deleted on Krish's yes.
+- Story loop: CTRL's day-30 consent step is live and content-engine's `sprint_pattern` source is merged (both read
+  22 December). It waits on a finished Sprint; links that carry a story use `src=story-s<nn>`.
+- Crawler counts are on: Control Center holds mindmake.co visits for every day from 15 December (read
+  there on 22 December), so nobody needs to set `AEO_CRAWLER_TOKEN` again. They count visits, not citations.
+- The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch only when its own checks
+  refuse a run; six from 14 to 20 December remain, and are deleted on Krish's yes. Opening those as pull requests
+  would need Krish to allow it in Settings, Actions, General.
 - Private advisory discovery prompts are drafted (#424); each waits for one private evidence reference to be
   reviewed by its decision owner.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
   those 35.
-- Waiting on Krish: apply migrations `20261222100000` and `20261222110000` (merged, not applied; 06 says what
-  waits until then).
-- Waiting on Krish, each as its own yes. Wave 1 (#381): apply Control Center migration
-  `20261231243000_mindmake_leads.sql` and set its two Mindmake settings; Stripe payment links set `talk_ref` or
-  `ask_ref` metadata; rule the buyer line (public or null in `offer.json`), buyer groups, payer lead,
+- First, before anything else here that waits on a yes (#432, merged and not live): a buyer who pays for a brain
+  module by bank transfer is charged and gets nothing until Krish applies `20261222100000_kits_settled_bank_payment.sql`
+  to the site's database. Then `20261222110000_mindmake_lead_recovery.sql`, then deploy `submit-mindmake-brief`,
+  `send-follow-ups`, `mindmake-personal-read` and `brief-pressure-counts`.
+- Waiting on Krish, each as its own yes. Wave 1 (#381): Control Center's leads table is already live (applied 9
+  December, read back 22 December), so nothing is left to apply there. Whether its two Mindmake settings are set was not
+  checked. A Stripe payment link made for a lead must carry that lead's `talk_ref` or `ask_ref` in its payment
+  intent metadata. Rule the buyer line (public or null in `offer.json`), buyer groups, payer lead,
   first-session fee, deliverable and Sprint credit, the day-14 and audit words, the privacy sentence on the
   sales row, the Vision and Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed on Krish's
   phone; Brain Food sending.

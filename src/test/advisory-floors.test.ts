@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 const floors: Record<string, string> = {
   "react-router": "7.18.3",
   sharp: "0.35.5",
+  vite: "6.4.6",
+  esbuild: "0.25.0",
 };
 
 const packages = JSON.parse(readFileSync("package-lock.json", "utf8")).packages as Record<string, { version?: string }>;

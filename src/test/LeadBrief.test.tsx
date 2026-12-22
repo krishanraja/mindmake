@@ -488,3 +488,30 @@ it("recognises work in progress and an email confirmed in another tab on retry",
   expect(await screen.findByText("Done. Your brief is on its way to your inbox.")).toBeVisible();
   expect(new Set(submitCalls().map(body => body.requestId)).size).toBe(1);
 });
+
+it("rechecks permission before replaying an initially attributed brief", async () => {
+  vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+  localStorage.setItem("mindmake_consent", "analytics");
+  window.mmVisitTag = { campaign_source: "growth-podcast", campaign_medium: "referral" };
+  try {
+    mockFlow();
+    render(<LeadBrief open onClose={() => undefined} route="gtm" arrival={{ from: "ask", ref: "test" }} />);
+    await reachBrief();
+    const send = screen.getByRole("button", { name: BRIEF_SEND });
+    invoke.mockResolvedValueOnce({ error: new Error("acknowledgement lost") });
+    fireEvent.click(send);
+    await screen.findByText(BRIEF_SEND_FAILED);
+    // A different tab withdraws permission. This page still has the tag in memory.
+    localStorage.setItem("mindmake_consent", "essential");
+    fireEvent.click(send);
+    await screen.findByText(BRIEF_SENT);
+    const [first, retry] = submitCalls();
+    expect(first.placement.source).toBe("growth-podcast");
+    expect(first.arrival.ref).toBe("test");
+    expect(retry).toEqual({ ...first, placement: undefined, arrival: undefined });
+    expect(retry).not.toHaveProperty("placement");
+    expect(retry).not.toHaveProperty("arrival");
+  } finally {
+    delete window.mmVisitTag;
+  }
+});

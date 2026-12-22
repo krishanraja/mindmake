@@ -60,7 +60,7 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     await assert.rejects(() => receiptState(input, true, lookup), /Invalid receipt/);
     assert.deepEqual(await receiptState(input, false, lookup), { state: "sent" });
     assert.deepEqual(await receiptState(input, false, async () => null), { state: "pending" });
-    assert.deepEqual(await receiptState(input, false, async () => ({ status: "paid", email_sent_at: null })), { state: "pending" });
+    assert.deepEqual(await receiptState(input, false, async () => ({ status: "paid", email_sent_at: null })), { state: "recorded" });
     assert.deepEqual(await receiptState(input, false, async () => ({ status: "refunded", email_sent_at: "earlier" })), { state: "refunded" });
   }],
   ["parts routes match in client and SSR and stay outside indexed pages", async () => {
@@ -254,6 +254,9 @@ export const kitTests: [string, () => void | Promise<void>][] = [
       const text = state.purchase!.delivery_payload!.text;
       assert.equal(state.sends, 1);
       assert.equal(/Download your brain module/.test(text), delivered, text);
+      const status = await receiptState({ sessionId: "cs_test_syntheticLocal123", slug: ready.slug }, false,
+        async () => ({ status: "paid", email_sent_at: new Date().toISOString(), owed: state.purchase!.delivery_payload!.owed }));
+      assert.equal(status.state, delivered ? "sent" : "repeat");
       assert.equal(state.signed.length, 0, "the email carries a page link, never a signed storage address");
       if (!delivered) { assert(text.includes("MAKEMYMINDUP covers one free brain module")); assert(notes[0].includes("To do now") && notes[0].includes("second free module")); }
     }

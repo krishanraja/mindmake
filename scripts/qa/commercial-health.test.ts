@@ -93,6 +93,9 @@ describe("a private commercial snapshot", () => {
     ], now)).toEqual({ count: 1, usdCents: 123 });
     expect(settledCash([paid, refunded], now)).toEqual(zero);
     expect(settledCash([refunded, paid], now)).toEqual(zero);
+    expect(settledCash([{ ...paid, amount_refunded: 1 }], now)).toBeNull();
+    expect(settledCash([{ ...paid, amount_refunded: 0 }], now)).toEqual({ count: 1, usdCents: 123 });
+    expect(settledCash([{ ...paid, status: "refunded", amount_refunded: 1 }], now)).toBeNull();
     for (const bad of [{ amount_received: 9 }, { currency: "gbp" }, { session_id: "cs_2" },
       { payment_intent: "pi_2" }, { settled_at: ago(-1) }, { settled_at: null }]) {
       expect(settledCash([paid, { ...paid, ...bad }], now)).toBeNull();

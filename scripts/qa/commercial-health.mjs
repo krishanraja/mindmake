@@ -35,6 +35,12 @@ export function settledCash(receipts, asOf) {
     if (typeof intent !== "string") return null;
     if (/^(member|founding)_cs_/.test(intent)) continue;
     if (!/^pi_[a-zA-Z0-9_]+$/.test(intent)) return null;
+    // Do not interpret a partial or contradictory refund as a gross receipt.
+    if (row.amount_refunded !== undefined) {
+      const amount = row.amount_refunded;
+      if (!Number.isSafeInteger(amount) || amount < 0) return null;
+      if (status === "refunded" ? amount === 0 || amount !== row.amount_received : amount !== 0) return null;
+    }
     if (status === "refunded") {
       refunded.add(intent);
       continue;

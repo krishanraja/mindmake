@@ -58,14 +58,18 @@ export async function checkout(input: unknown, deps: CheckoutDeps) {
 /** Only the webhook owns fulfilment. The return page gets no buyer or file data. */
 export async function receiptState(input: Record<string, unknown>, live: boolean, lookup: (
   sessionId: string, slug: string,
-) => Promise<{ status: string; email_sent_at: string | null } | null>) {
+) => Promise<{ status: string; email_sent_at: string | null; owed?: string | null } | null>) {
   const { sessionId, slug } = input;
   if (typeof sessionId !== "string" || !/^cs_(live|test)_[a-zA-Z0-9]{16,200}$/.test(sessionId)
     || !sessionId.startsWith(live ? "cs_live_" : "cs_test_")
     || typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug)) throw new KitError(400, "Invalid receipt");
   const row = await lookup(sessionId, slug);
   if (row?.status === "refunded") return { state: "refunded" };
-  return { state: row?.status === "paid" && row.email_sent_at ? "sent" : "pending" };
+  if (row?.status !== "paid") return { state: "pending" };
+  // The second-claim email explains the offer and contains no module.
+  if (row.owed === "repeat") return { state: "repeat" };
+  // A paid row can also be a free member entitlement. Do not imply a charge.
+  return { state: row.email_sent_at ? "sent" : "recorded" };
 }
 
 /** What a company brain module asks at checkout: the company and its website. */

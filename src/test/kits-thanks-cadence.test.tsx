@@ -72,3 +72,36 @@ it("does not promise a delivery after a refund", async () => {
   await screen.findByText("Order refunded");
   expect(screen.queryByText("ORDER CONFIRMED")).toBeNull();
 });
+
+it("separates a recorded order from an email handoff, even after a failed recheck", async () => {
+  thanks("recorded");
+  await screen.findByText("We have your order.");
+  expect(screen.queryByText("ORDER CONFIRMED")).toBeNull();
+  const retry = screen.getByRole("button", { name: "Check again" });
+  retry.focus();
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
+  fireEvent.click(retry);
+  await screen.findByText(/couldn’t refresh/);
+  expect(retry).toHaveFocus();
+  expect(screen.getByText("We have your order.")).toBeVisible();
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ state: "refunded" }));
+  fireEvent.click(retry);
+  await screen.findByText("Order refunded");
+  expect(screen.queryByText("ORDER CONFIRMED")).toBeNull();
+});
+
+it("offers help instead of a dead retry when the tab cannot identify the order", async () => {
+  thanks("sent", "unrelated");
+  await screen.findByText(/can’t confirm delivery/);
+  expect(screen.queryByRole("button", { name: "Check again" })).toBeNull();
+  expect(document.querySelector(".kit-thanks a[href^='mailto:']")).not.toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("never promises a module when the email only explains a repeat claim", async () => {
+  thanks("repeat");
+  await screen.findByText("About your free brain module");
+  expect(screen.getByText(/already used it/)).toBeVisible();
+  expect(screen.queryByText("ORDER CONFIRMED")).toBeNull();
+  expect(screen.queryByText("Check again")).toBeNull();
+});

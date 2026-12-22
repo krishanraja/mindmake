@@ -73,41 +73,94 @@ function Buy({ kit, code }: { kit: Kit; code?: string }) {
   </button><PartsFaqDrawer /></div><p className="kit-refund">{refund}</p><p className="kit-promise">{promise}</p><div className="kit-buy-status" role="status">{state === "sample" ? "This brain module is not available." : state === "error" ? (code ? "That code does not work here. Reply to the email it came in and we will sort it out." : "Checkout is unavailable. Please try again.") : ""}</div></div>;
 }
 
-/** The confirmation a buyer lands on after paying: sincere, and exact about what happens next. */
+type ReceiptState = "repeat" | "checking" | "unmatched" | "pending" | "recorded" | "sent" | "refunded";
+
+function returnSession(slug: string, fragment: string): string | null {
+  try {
+    const token = new URLSearchParams(fragment.slice(1)).get("return");
+    const stored = JSON.parse(sessionStorage.getItem(`kit-return:${slug}`) ?? "null");
+    const age = Date.now() - stored?.created;
+    if (token && token === stored?.requestId && age >= 0 && age < 86_400_000
+      && typeof stored.sessionId === "string" && stored.sessionId) return stored.sessionId;
+  } catch {
+    // An unreadable tab cannot identify an order. Never create one here.
+  }
+  return null;
+}
+
+/** A return URL alone proves neither settlement nor delivery. */
 function Receipt({ kit, member, fragment }: { kit: Kit; member: boolean; fragment: string }) {
-  const [state, setState] = useState<"checking" | "pending" | "sent" | "refunded">("checking");
+  const [state, setState] = useState<ReceiptState>("checking");
+  const [checking, setChecking] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 8000);
     let active = true;
-    const check = async () => {
+    const check = async (): Promise<ReceiptState> => {
       const base = import.meta.env.VITE_SUPABASE_URL;
-      const token = new URLSearchParams(fragment.slice(1)).get("return");
-      const stored = JSON.parse(sessionStorage.getItem(`kit-return:${kit.slug}`) ?? "null");
-      const age = Date.now() - stored?.created;
-      if (!base || !token || token !== stored?.requestId || !stored.sessionId || !(age >= 0 && age < 86400000)) return "pending";
+      const sessionId = returnSession(kit.slug, fragment);
+      if (!sessionId || !base) return "unmatched";
       const response = await fetch(`${base}/functions/v1/kits-checkout`, {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-        body: JSON.stringify({ action: "receipt", slug: kit.slug, sessionId: stored.sessionId }),
+        body: JSON.stringify({ action: "receipt", slug: kit.slug, sessionId }),
       });
-      if (!response.ok) return "pending";
+      if (!response.ok) throw new Error("Receipt unavailable");
       const { state } = await response.json();
-      return state === "sent" || state === "refunded" ? state : "pending";
+      if (state === "repeat" || state === "sent" || state === "refunded" || state === "recorded" || state === "pending") return state;
+      throw new Error("Unknown receipt state");
     };
-    void check().catch(() => "pending").then(next => {
+    void check().then(next => {
+      if (!active) return;
+      // A read lagging behind the webhook cannot undo a known order.
+      setState(prior => prior === "recorded" && next === "pending" ? prior : next);
+    }).catch(() => {
+      if (!active) return;
+      setFailed(true);
+      setState(prior => prior === "checking" ? "pending" : prior);
+    }).finally(() => {
       window.clearTimeout(timer);
-      if (active) setState(next);
+      if (active) setChecking(false);
     });
     return () => { active = false; window.clearTimeout(timer); controller.abort(); };
   }, [attempt, fragment, kit.slug]);
+
+  useEffect(() => {
+    if (state === "repeat" || state === "refunded" || state === "unmatched") heading.current?.focus();
+  }, [state]);
+
   if (state === "sent") return <Thanks kit={kit} member={member} />;
+  const titles = {
+    repeat: "About your free brain module",
+    checking: "Checking your order…",
+    refunded: "Order refunded",
+    recorded: "We have your order.",
+    pending: "We can’t confirm delivery yet.",
+    unmatched: "We can’t confirm delivery yet.",
+  };
   return <section className="kit-thanks" aria-label="Checkout">
     <div className="kit-thanks-card">
-      <h2 role="status">{state === "checking" ? "Checking your order…" : state === "refunded" ? "Order refunded" : "We can’t confirm delivery yet."}</h2>
-      {state === "pending" && <>
-        <p className="kit-thanks-lead">Check your email before ordering again. If you need help, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
-        <button className="kit-button" onClick={() => { setState("checking"); setAttempt(value => value + 1); }}>Check again</button>
+      <h2 ref={heading} tabIndex={-1} aria-live="polite">{titles[state]}</h2>
+      {state === "repeat" && <p className="kit-thanks-lead">
+        MAKEMYMINDUP covers one free brain module, and this email address has already used it.
+        {" "}If you need help, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>}
+      {state !== "checking" && state !== "refunded" && state !== "repeat" && <>
+        <p className="kit-thanks-lead">
+          {state === "recorded" ? "There’s no need to order again. We’re waiting for confirmation that your email has been sent." : "Check your email before ordering again."}
+          {" "}If you need help, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
+        {state !== "unmatched" && <>
+          <button className="kit-button" aria-disabled={checking} aria-busy={checking} onClick={() => {
+            if (checking) return;
+            setFailed(false);
+            setChecking(true);
+            setAttempt(value => value + 1);
+          }}>{checking ? "Checking…" : "Check again"}</button>
+          <p className="kit-buy-status" role="status">{failed ? "We couldn’t refresh your order. Please try again." : ""}</p>
+        </>}
       </>}
     </div>
   </section>;

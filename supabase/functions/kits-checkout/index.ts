@@ -14,7 +14,7 @@ serve(async request => {
     try { input = JSON.parse(await limitedBody(request, 2048)); } catch (error) { if (error instanceof KitError) throw error; throw new KitError(400, "Invalid request"); }
     if (input && typeof input === "object" && "action" in input && input.action === "receipt") {
       const state = await receiptState(input, stripeMode(env("KITS_STRIPE_SECRET_KEY")), async (sessionId, slug) => {
-        const { data, error } = await database().from("kit_purchases").select("status,email_sent_at")
+        const { data, error } = await database().from("kit_purchases").select("status,email_sent_at,owed:delivery_payload->>owed")
           .eq("session_id", sessionId).eq("kit_slug", slug).maybeSingle();
         if (error) throw new KitError(503, "Receipt unavailable");
         return data;

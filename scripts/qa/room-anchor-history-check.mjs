@@ -102,8 +102,35 @@ async function check(width, height, room, scenario) {
     await context.close();
   }
 }
+// Chromium may decline the fade between the rooms before any page code can hold
+// its promise, which failed this check at random. The rooms ignore those two
+// rejections and nothing else, so prove both halves here on every run.
+async function checkDeclinedFade(room) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(origin + '/' + room);
+    await page.evaluate(() => {
+      Promise.reject(new DOMException('Transition was skipped', 'AbortError'));
+      Promise.reject(new DOMException('Transition was aborted because of invalid state. Page already revealed', 'InvalidStateError'));
+      Promise.reject(new DOMException('The operation was aborted', 'AbortError'));
+      Promise.reject(new DOMException('Transition was aborted because of invalid state', 'InvalidStateError'));
+      Promise.reject(new Error('Transition was skipped'));
+    });
+    await page.waitForFunction(() => new Promise(resolve => setTimeout(() => resolve(true), 250)));
+    assert.deepEqual(errors, ['The operation was aborted', 'Transition was aborted because of invalid state', 'Transition was skipped']);
+    console.log(JSON.stringify({ room, scenario: 'declined fade' }));
+  } finally {
+    await page.close();
+  }
+}
 try {
   browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {});
+  for (const room of ['visionary', 'creative']) {
+    try { await checkDeclinedFade(room); }
+    catch (e) { console.error('FAIL', room, 'declined fade', e.message); process.exitCode = 1; }
+  }
   for (const [width, height] of [[320, 568], [390, 844]]) {
     for (const scenario of ['early tap', 'untouched Back', 'direct']) {
       await Promise.all(['visionary', 'creative'].map(async room => {

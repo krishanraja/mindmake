@@ -53,6 +53,15 @@ export function consentStored(): boolean {
   }
 }
 
+/** Legacy consent and unavailable storage never authorise attribution. */
+export function analyticsAllowed(): boolean {
+  try {
+    return localStorage.getItem(CONSENT_KEY) === ALLOW;
+  } catch {
+    return false;
+  }
+}
+
 function remember(choice: string) {
   try {
     localStorage.setItem(CONSENT_KEY, choice);

@@ -200,3 +200,7 @@ export const isMindmakeBriefResponseV2 = (value: unknown): value is MindmakeBrie
     && validDelivery(response.operatorDelivery)
     && typeof response.publicationInterestRecorded === "boolean";
 };
+
+export const CONFIRM_FINISHING = "Finishing your brief";
+
+export const CONFIRM_DONE = "Done. Your brief is on its way to your inbox.";

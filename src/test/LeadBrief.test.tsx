@@ -252,6 +252,7 @@ describe("screen three: the brief, at once", () => {
   it("carries a signed choice and a held placement with the request", async () => {
     vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
     window.mmVisitTag = { campaign_source: "growth-podcast", campaign_medium: "referral" };
+    window.localStorage.setItem("mindmake_consent", "analytics");
     mockFlow({ ...dossier, choices: tailored });
     render(<LeadBrief open onClose={() => undefined} route="gtm" arrival={{ from: "ctrl", ref: "dec_abcd", src: "call" }} />);
     await reachRead();
@@ -414,4 +415,76 @@ describe("the stylesheet", () => {
     const css = readFileSync(resolve("src/styles/mindmake-brief.css"), "utf8");
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.mm-brief-shimmer \{ animation: none; \} \}/);
   });
+});
+
+describe("interrupted submission", () => {
+  it("reuses the stored key after a lost response, without tracking or duplicate sends", async () => {
+    vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+    localStorage.removeItem("mindmake_consent");
+    window.mmVisitTag = { campaign_source: "growth-podcast", campaign_medium: "referral" };
+    const rows = new Set<string>();
+    invoke.mockImplementation(async (name, { body }) => {
+      if (name === "enrich-company") return { data: dossier };
+      if (name !== "submit-mindmake-brief") throw new Error("unavailable");
+      if (!rows.has(body.requestId)) {
+        rows.add(body.requestId);
+        throw new Error("lost response");
+      }
+      return { data: verificationResponse(body.requestId) };
+    });
+    const mount = () => render(<LeadBrief open journeyKey="retry" onClose={() => undefined} route="gtm" arrival={{ from: "ask", ref: "test" }} />);
+    const first = mount();
+    await reachBrief();
+    const send = screen.getByRole("button", { name: BRIEF_SEND });
+    send.focus();
+    fireEvent.click(send);
+    fireEvent.click(send);
+    await screen.findByText(BRIEF_SEND_FAILED);
+    expect(send).toHaveAccessibleDescription(BRIEF_SEND_FAILED);
+    expect(submitCalls()).toHaveLength(1);
+    expect(sessionStorage.getItem("mindmake-brief-draft:retry")).not.toContain("growth-podcast");
+    first.unmount();
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: BRIEF_SEND }));
+    await screen.findByText(BRIEF_SENT);
+    expect(rows.size).toBe(1);
+    expect(submitCalls()).toHaveLength(2);
+    expect(submitCalls()[1]).toEqual(submitCalls()[0]);
+    expect(submitCalls()[0].placement).toBeUndefined();
+    expect(submitCalls()[0].arrival).toBeUndefined();
+    expect(sessionStorage.getItem("mindmake-brief-draft:retry")).toBeNull();
+    delete window.mmVisitTag;
+  });
+
+  it("survives unavailable storage and rejects an unrelated acknowledgement", async () => {
+    vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+    vi.stubGlobal("sessionStorage", { getItem() { throw new Error("blocked"); } });
+    mockFlow();
+    render(<LeadBrief open journeyKey="private" onClose={() => undefined} route="gtm" />);
+    await reachBrief();
+    invoke.mockResolvedValueOnce({ data: verificationResponse("different") });
+    fireEvent.click(screen.getByRole("button", { name: BRIEF_SEND }));
+    expect(await screen.findByText(BRIEF_SEND_FAILED)).toBeVisible();
+    expect(screen.queryByText(BRIEF_SENT)).toBeNull();
+  });
+});
+
+it("recognises work in progress and an email confirmed in another tab on retry", async () => {
+  vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+  mockFlow();
+  render(<LeadBrief open onClose={() => undefined} route="gtm" />);
+  await reachBrief();
+  const send = screen.getByRole("button", { name: BRIEF_SEND });
+  invoke.mockResolvedValueOnce({ error: { context: Response.json({ error: "request_in_progress" }, { status: 409 }) } });
+  fireEvent.click(send);
+  expect(await screen.findByText("Finishing your brief")).toBeVisible();
+  const confirmed = { version: 2, success: true, status: "confirmed", leadId: "synthetic",
+    operatorDelivery: "queued", publicationInterestRecorded: false };
+  invoke.mockResolvedValueOnce({ data: { ...confirmed, visitorDelivery: "failed" } });
+  fireEvent.click(send);
+  await screen.findByText(BRIEF_SEND_FAILED);
+  invoke.mockResolvedValueOnce({ data: { ...confirmed, visitorDelivery: "queued" } });
+  fireEvent.click(send);
+  expect(await screen.findByText("Done. Your brief is on its way to your inbox.")).toBeVisible();
+  expect(new Set(submitCalls().map(body => body.requestId)).size).toBe(1);
 });

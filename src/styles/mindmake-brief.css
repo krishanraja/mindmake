@@ -400,6 +400,7 @@
 }
 /* Dimmed, so it reads as not yet, but still readable: at .45 its label was
    2.6:1 on paper. At .6 it is 4.0:1 on paper and 5.0:1 on ink. */
+.mm-brief-step .mm-button[aria-disabled="true"],
 .mm-brief-step .mm-button:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
 
 .mm-capacity-grid { margin-top: 28px; }
@@ -1666,3 +1667,10 @@
 .mm-brief-note-row { display: flex; gap: 8px; }
 .mm-brief-note-row textarea { flex: 1; min-height: 56px; }
 .mm-brief-note-row .mm-button { flex: none; min-width: 56px; min-height: 56px; justify-content: center; }
+
+/* A sideways phone can have just 160px left above the keyboard. Let the
+   masthead scroll with the form while typing so the label and hint fit too. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .mm-brief-backdrop[data-keyboard="open"] .mm-brief-panel .mm-brief-top { position: static; }
+  .mm-brief-backdrop[data-keyboard="open"] .mm-brief-note textarea { height: 64px; }
+}

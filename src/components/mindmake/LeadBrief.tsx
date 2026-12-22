@@ -3,6 +3,8 @@ import { Check, Download, Share2, X } from "lucide-react";
 import type { CompanyDossier as Dossier } from "@/components/mindmake/companyRead";
 import {
   buildMindmakeBriefRequestV2,
+  CONFIRM_DONE,
+  CONFIRM_FINISHING,
   isMindmakeBriefResponseV2,
   PRESSURE_IDS,
   type BriefRoute,
@@ -17,8 +19,8 @@ import "@/styles/mindmake-brief.css";
 import { READ_LINE_LABEL, readLineHref, useReadLine } from "@/lib/publicationGate";
 import { PUBLICATION_CADENCE } from "@/lib/offer";
 import { track, trackBrief } from "@/lib/analytics";
-import { allowAnalytics, consentStored, declineAnalytics, setBriefOpen } from "@/lib/consent";
-import { heldPlacement, type BriefPlacement } from "@/lib/visitTag";
+import { analyticsAllowed, allowAnalytics, consentStored, declineAnalytics, setBriefOpen } from "@/lib/consent";
+import { heldPlacement } from "@/lib/visitTag";
 import {
   KEYBOARD_OPEN_THRESHOLD_PX,
   fieldAction,
@@ -30,7 +32,7 @@ import {
 import { getLastPressed } from "@/lib/lastPressed";
 import { FREE_EMAIL_PROBLEM, domainFromEmail, nameFromEmail, workEmailProblem } from "@/lib/workEmail";
 import { parseTalkArrival, type LeadArrival, type TalkArrival } from "@/lib/arrival";
-import { fetchDeepBrief, fetchDeepRead, type DeepBrief, type DeepRead } from "@/components/mindmake/deepRead/deepRead";
+import { fetchDeepBrief, fetchDeepRead, isDeepBrief, isDeepRead, type DeepBrief, type DeepRead } from "@/components/mindmake/deepRead/deepRead";
 import { DeepBriefBody, DeepReadFindings, DeepShimmer, FromFounder, IconChoices } from "@/components/mindmake/deepRead/DeepRead";
 
 export type { BriefRoute } from "@/components/mindmake/leadDelivery";
@@ -118,11 +120,11 @@ const doorFor = (route: BriefRoute): BriefRoute => (route === "home" ? "brain" :
 
 const createRequestId = () => {
   const cryptoApi = globalThis.crypto;
-  if (typeof cryptoApi?.randomUUID === "function") return cryptoApi.randomUUID();
+  if (typeof cryptoApi?.randomUUID === "function") return `mindmake-retry-${cryptoApi.randomUUID()}`;
   const randomParts = new Uint32Array(4);
   if (typeof cryptoApi?.getRandomValues === "function") cryptoApi.getRandomValues(randomParts);
   else randomParts.forEach((_, index) => { randomParts[index] = Math.floor(Math.random() * 0xffffffff); });
-  return `mindmake-${Date.now().toString(36)}-${Array.from(randomParts, (part) => part.toString(36)).join("")}`;
+  return `mindmake-retry-${Date.now().toString(36)}-${Array.from(randomParts, (part) => part.toString(36)).join("")}`;
 };
 
 /* Two doors carry their own pressures; the homepage falls back to the generic set. */
@@ -303,7 +305,7 @@ export function BriefReadLine() {
   );
 }
 
-type Sending = "idle" | "sending" | "sent" | "failed";
+type Sending = "idle" | "sending" | "processing" | "sent" | "confirmed" | "failed";
 
 export function LeadBrief({ open, onClose, route = "home", presentation = "modal", initialDomain, initialEmail, initialContext, onConfirmed, visitor, journeyKey, arrival, mode }: LeadBriefProps) {
   const [screen, setScreen] = useState<Screen>("email");
@@ -317,6 +319,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const [tailoredChoice, setTailoredChoice] = useState<TailoredPressure | null>(null);
   const [showGenericChoices, setShowGenericChoices] = useState(false);
   const [sending, setSending] = useState<Sending>("idle");
+  const completed = sending === "sent" || sending === "confirmed";
   const [announcement, setAnnouncement] = useState("");
   const [draftHydratedFor, setDraftHydratedFor] = useState("");
   const [phone, setPhone] = useState(false);
@@ -333,7 +336,6 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const researchAbortRef = useRef<AbortController | null>(null);
   const sendAbortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(createRequestId());
-  const placementRef = useRef<{ requestId: string; placement?: BriefPlacement } | null>(null);
   const journeyVersionRef = useRef(0);
   const swipeStartRef = useRef<number | null>(null);
   const handoffEnabled = import.meta.env.VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED === "true";
@@ -509,16 +511,26 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       const raw = window.sessionStorage.getItem(draftStorageKey);
       if (raw) {
         const draft = JSON.parse(raw) as {
-          savedAt?: number; screen?: Screen; email?: string; domain?: string; dossier?: Dossier | null;
+          requestId?: string; door?: BriefRoute; savedAt?: number; screen?: Screen; email?: string; domain?: string; dossier?: Dossier | null;
           companyReadState?: CompanyReadState; pressure?: string; tailoredChoice?: TailoredPressure | null; showGenericChoices?: boolean;
           deep?: DeepRead | null; deepBrief?: DeepBrief | null;
         };
-        if (typeof draft.savedAt === "number" && Date.now() - draft.savedAt < 2 * 60 * 60 * 1000) {
+        if (typeof draft.savedAt === "number" && draft.savedAt <= Date.now()
+          && Date.now() - draft.savedAt < 2 * 60 * 60 * 1000 && draft.door === door
+          && ["email", "read", "brief"].includes(draft.screen ?? "") && !talkAsked
+          && typeof draft.email === "string" && typeof draft.domain === "string"
+          && typeof draft.pressure === "string"
+          && (!draft.deep || isDeepRead(draft.deep)) && (!draft.deepBrief || isDeepBrief(draft.deepBrief))) {
+          // Restore the same logical submission, never the campaign tag.
+          if (typeof draft.requestId === "string" && /^mindmake-retry-[a-z0-9-]{8,100}$/.test(draft.requestId)) {
+            requestIdRef.current = draft.requestId;
+          }
           if (draft.screen && draft.screen !== "talk") setScreen(draft.screen === "brief" && !draft.pressure ? "read" : draft.screen);
           setEmail(draft.email ?? "");
           setDomain(draft.domain ?? "");
           setDossier(draft.dossier ?? null);
-          setCompanyReadState(draft.companyReadState === "reading" ? "failed" : (draft.companyReadState ?? "idle"));
+          setCompanyReadState(draft.screen === "read" && !draft.deep && !draft.dossier
+            ? "failed" : (draft.companyReadState ?? "idle"));
           setPressure(draft.pressure ?? "");
           setTailoredChoice(draft.tailoredChoice ?? null);
           setShowGenericChoices(Boolean(draft.showGenericChoices));
@@ -535,22 +547,26 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
         }
       }
     } catch {
-      window.sessionStorage.removeItem(draftStorageKey);
+      // A private browser may block both reads and removals.
     }
     setDraftHydratedFor(draftStorageKey);
-  }, [draftHydratedFor, draftStorageKey, open]);
+  }, [door, draftHydratedFor, draftStorageKey, open, talkAsked]);
 
   useEffect(() => {
     if (!open || !draftStorageKey || draftHydratedFor !== draftStorageKey) return;
-    if (sending === "sent") {
-      window.sessionStorage.removeItem(draftStorageKey);
-      return;
+    try {
+      if (completed) {
+        window.sessionStorage.removeItem(draftStorageKey);
+        return;
+      }
+      window.sessionStorage.setItem(draftStorageKey, JSON.stringify({
+        requestId: requestIdRef.current, savedAt: Date.now(), door, screen, email, domain, dossier,
+        companyReadState, pressure, tailoredChoice, showGenericChoices, deep, deepBrief,
+      }));
+    } catch {
+      // Storage denied or full. Keep the current in-memory journey usable.
     }
-    window.sessionStorage.setItem(draftStorageKey, JSON.stringify({
-      savedAt: Date.now(), door, screen, email, domain, dossier, companyReadState, pressure, tailoredChoice, showGenericChoices,
-      deep, deepBrief,
-    }));
-  }, [companyReadState, deep, deepBrief, domain, door, dossier, draftHydratedFor, draftStorageKey, email, open, pressure, screen, sending, showGenericChoices, tailoredChoice]);
+  }, [companyReadState, completed, deep, deepBrief, domain, door, dossier, draftHydratedFor, draftStorageKey, email, open, pressure, screen, sending, showGenericChoices, tailoredChoice]);
 
   /* Analytics sees the brief open and each screen it reaches, only once the
      visitor has allowed it (trackBrief). */
@@ -780,10 +796,8 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   };
 
   const sendBrief = async () => {
-    if (sending === "sending") return;
-    if (placementRef.current?.requestId !== requestIdRef.current) {
-      placementRef.current = { requestId: requestIdRef.current, placement: heldPlacement() };
-    }
+    if (sendAbortRef.current || completed) return;
+    const attribute = analyticsAllowed();
     const request = buildMindmakeBriefRequestV2({
       domain,
       capacityChoice: DEFAULT_CAPACITY,
@@ -793,29 +807,41 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       requestId: requestIdRef.current,
       route: door,
       tailored: tailoredChoice ? { id: tailoredChoice.id, label: tailoredChoice.label } : undefined,
-      placement: placementRef.current.placement,
+      placement: attribute ? heldPlacement() : undefined,
       leader: null,
-      arrival: arrival ?? null,
+      arrival: attribute ? arrival ?? null : null,
       readId: deep?.readId ?? null,
     });
-    sendAbortRef.current?.abort();
     const controller = new AbortController();
     sendAbortRef.current = controller;
     const journeyVersion = journeyVersionRef.current;
     setSending("sending");
     try {
       const { supabase } = await import("@/integrations/supabase/client");
-      const { data, error: invokeError } = await supabase.functions.invoke("submit-mindmake-brief", { body: request, signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const { data, error: invokeError } = await supabase.functions.invoke("submit-mindmake-brief", { body: request, signal: controller.signal, timeout: 30_000 });
       if (controller.signal.aborted || journeyVersion !== journeyVersionRef.current) return;
-      if (invokeError || !isMindmakeBriefResponseV2(data) || data.status !== "verification_required") {
-        throw invokeError || new Error("not-sent");
+      const context = invokeError?.context;
+      if (context instanceof Response && context.status === 409) {
+        const reply = await context.json().catch(() => null);
+        if (controller.signal.aborted || journeyVersion !== journeyVersionRef.current) return;
+        if (reply?.error === "request_in_progress") {
+          setSending("processing");
+          return;
+        }
       }
-      requestIdRef.current = data.requestId;
-      setSending("sent");
+      if (invokeError || !isMindmakeBriefResponseV2(data)) throw new Error("not-sent");
+      if (data.status === "confirmed") {
+        if (data.visitorDelivery !== "queued") throw new Error("not-queued");
+        setSending("confirmed");
+      } else {
+        if (data.requestId !== request.requestId) throw new Error("wrong-request");
+        setSending("sent");
+      }
       trackBrief("brief_submit", door);
       onConfirmed?.();
     } catch {
-      if (controller.signal.aborted && journeyVersion !== journeyVersionRef.current) return;
+      if (controller.signal.aborted || journeyVersion !== journeyVersionRef.current) return;
       setSending("failed");
     } finally {
       if (sendAbortRef.current === controller) sendAbortRef.current = null;
@@ -872,6 +898,29 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   if (!open) return null;
 
   const handoffDetails = visitor ? { ...visitor, email: email.trim().toLowerCase() || visitor.email } : null;
+  const briefActions = (
+    <>
+      <div className="mm-brief-actions">
+        {handoffEnabled && (completed ? (
+          <p className="mm-brief-sent" role="status"><Check aria-hidden="true" /> {sending === "confirmed" ? CONFIRM_DONE : BRIEF_SENT}</p>
+        ) : (
+          <button className="mm-button" data-mm-primary type="button" aria-disabled={sending === "sending"} aria-busy={sending === "sending"} aria-describedby={sending === "failed" ? "mm-send-error" : undefined} onClick={() => void sendBrief()}>
+            {BRIEF_SEND} <span aria-hidden="true">→</span>
+          </button>
+        ))}
+        <button className="mm-button mm-button-quiet" type="button" onClick={() => void saveBrief()}>
+          {phone ? <><Share2 aria-hidden="true" /> Save</> : <><Download aria-hidden="true" /> Download</>}
+        </button>
+      </div>
+      {sending === "processing" && <p role="status">{CONFIRM_FINISHING}</p>}
+      {sending === "failed" && (
+        <>
+          <p id="mm-send-error" className="mm-form-error" role="alert">{BRIEF_SEND_FAILED}</p>
+          <HumanHandoff reason="code-not-sent" details={handoffDetails} asTrigger />
+        </>
+      )}
+    </>
+  );
   const deepFirst = deep?.person?.firstName ? capitalise(deep.person.firstName) : "";
   const greetingName = deepFirst || firstName;
   const step = STEP_OF[screen];
@@ -1025,24 +1074,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
             {deepBriefState === "ready" && deepBrief && <DeepBriefBody brief={deepBrief} />}
             {deepBriefState !== "reading" && (
               <>
-                <div className="mm-brief-actions">
-                  {handoffEnabled && (sending === "sent" ? (
-                    <p className="mm-brief-sent" role="status"><Check aria-hidden="true" /> {BRIEF_SENT}</p>
-                  ) : (
-                    <button className="mm-button" data-mm-primary type="button" disabled={sending === "sending"} onClick={() => void sendBrief()}>
-                      {BRIEF_SEND} <span aria-hidden="true">→</span>
-                    </button>
-                  ))}
-                  <button className="mm-button mm-button-quiet" type="button" onClick={() => void saveBrief()}>
-                    {phone ? <><Share2 aria-hidden="true" /> Save</> : <><Download aria-hidden="true" /> Download</>}
-                  </button>
-                </div>
-                {sending === "failed" && (
-                  <>
-                    <p className="mm-form-error" role="alert">{BRIEF_SEND_FAILED}</p>
-                    <HumanHandoff reason="code-not-sent" details={handoffDetails} asTrigger />
-                  </>
-                )}
+                {briefActions}
                 {!(deepBriefState === "ready" && deepBrief) && <MindmakeProposal content={{ ...brief, nextStep: "keep" }} />}
                 <BriefNote
                   surface="brief"

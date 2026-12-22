@@ -40,7 +40,7 @@ vi.mock("@/lib/personalReadClient", () => ({ postPersonalRead: post }));
 const received = () => new Response(JSON.stringify({ status: "received" }), { status: 200 });
 
 beforeEach(() => post.mockReset());
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); localStorage.removeItem("mindmake_consent"); });
 
 const TALK_QUERY = "talk=1&from=ctrl&src=call&decision=dec_abcd&a=ask_x1y2";
 
@@ -113,7 +113,7 @@ describe("what the note sends", () => {
 describe("the note at the end of the brief", () => {
   it("asks for the call alone, sends it with what the brief knows, then promises the ruled reply", async () => {
     post.mockResolvedValue(received());
-    render(<BriefNote surface="brief" company="Peldon Rose" email="anya.divekar@peldonrose.com" firstName="Anya" lastName="Divekar" />);
+    render(<BriefNote surface="brief" arrival={parseTalkArrival(TALK_QUERY)} company="Peldon Rose" email="anya.divekar@peldonrose.com" firstName="Anya" lastName="Divekar" />);
     expect(screen.getByText(NOTE_TITLE)).toBeVisible();
     expect(screen.getByText(REPLY_PROMISE)).toBeVisible();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
@@ -149,6 +149,7 @@ describe("the note at the end of the brief", () => {
 describe("the note on its own (?talk)", () => {
   it("asks for the name, the email and the company as well, and checks each", async () => {
     post.mockResolvedValue(received());
+    localStorage.setItem("mindmake_consent", "analytics");
     render(<BriefNote standalone surface="talk" arrival={parseTalkArrival(TALK_QUERY)} />);
     const send = () => fireEvent.click(screen.getByRole("button", { name: /Send/ }));
     expect(screen.getByLabelText("Work email")).toHaveAttribute("inputmode", "email");

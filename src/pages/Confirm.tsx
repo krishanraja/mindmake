@@ -4,7 +4,7 @@ import { SEO } from "@/components/SEO";
 import { HumanHandoff } from "@/components/mindmake/HumanHandoff";
 import { BriefReadLine } from "@/components/mindmake/LeadBrief";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
-import { buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
+import { CONFIRM_DONE, CONFIRM_FINISHING, buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
 import { track } from "@/lib/analytics";
 import "@/styles/mindmake.css";
 import "@/styles/mindmake-instruments.css";
@@ -19,13 +19,12 @@ import "@/styles/mindmake-instruments.css";
  * as soon as it is read, so the code is not left in history or a shared tab.
  */
 
+export { CONFIRM_DONE, CONFIRM_FINISHING };
 export const CONFIRM_TITLE = "Confirm your email";
 export const CONFIRM_ACTION = "Confirm";
-export const CONFIRM_DONE = "Done. Your brief is on its way to your inbox.";
 export const CONFIRM_EXPIRED = "This link has expired. Start again and it takes a minute.";
 export const CONFIRM_START_AGAIN = "Start again";
 export const CONFIRM_REFUSED = "That link didn't work. A person can pick it up from here.";
-export const CONFIRM_FINISHING = "Finishing your brief";
 export const CONFIRM_FAILED = "That didn't go through. Press Confirm again.";
 export const CONFIRM_INCOMPLETE = "This link is incomplete. Open it again from the email.";
 export const CONFIRM_RETRY_MS = 2_000;

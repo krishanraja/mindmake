@@ -352,18 +352,19 @@ Technical eligibility is not evidence of indexing, ranking or AI citation.
 ## Backend
 
 The production Supabase project is the one in `supabase/config.toml`.
-Versions read back from the Management API on 17 December 2026:
+Versions read back from the Management API on 17 December 2026, and the four that
+22 December changed on that day:
 
 | Function | Version | JWT | Scope |
 |---|---|---|---|
 | brief-deep-read | 7 | off | The deep read and the brief written for a choice (`05`, "The deep read"); deployed before each merge from #406 to #414, its source read back each time |
-| submit-mindmake-brief | 39 | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
-| mindmake-personal-read | 40 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
+| submit-mindmake-brief | 41 | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
+| mindmake-personal-read | 42 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
 | enrich-company | 57 | on | Domain-bound, corroborated literal company evidence |
-| send-follow-ups | 20 | off | Cron sender for the day-14 email |
+| send-follow-ups | 22 | off | Cron sender for the day-14 email |
 | get-ai-news | 83 | off | Retained cache API |
 | aa-price-snapshot | 19 | off | Daily price recorder |
-| brief-pressure-counts | 6 | off | Brief pressure counts |
+| brief-pressure-counts | 8 | off | Brief pressure counts |
 | kits-webhook / kits-members | 28 / 9 | off | Brain modules purchase and membership |
 
 Applied migrations since 1 December 2026, read back from
@@ -371,13 +372,16 @@ Applied migrations since 1 December 2026, read back from
 `20261209120000`, `20261210120000`, `20261217120000` (the confirm link lasts
 24 hours), `20261217130000` (the note's call text purged after 90 days, daily
 at 02:23 UTC) and `20261218120000` (deep reads, 7-day purge, 24-hour reuse).
-Merged by the sweep of 21 December 2026 and not applied: `20261222100000` (a brain module
-paid for by bank transfer is recorded and delivered; until it is applied such a
-buyer is charged and gets nothing) and `20261222110000` (stalled briefs,
-operator notice retries and the honest hourly limit). The functions that use
-them, `submit-mindmake-brief`, `send-follow-ups`, `mindmake-personal-read` and
-`brief-pressure-counts`, are deployed by hand and work on either side of the
-migrations. Stripe held no settled or failed bank payment event for the 30 days
+Applied on 22 December 2026 with Krish's yes: `20261222100000` (a brain module
+paid for by bank transfer is recorded and delivered) and `20261222110000`
+(stalled briefs, operator notice retries and the honest hourly limit). The
+functions that use them, `submit-mindmake-brief`, `send-follow-ups`,
+`mindmake-personal-read` and `brief-pressure-counts`, were then deployed from
+`ef50105` with their JWT flags unchanged. Each one's source was read back and
+matches the repository, and each refuses an empty or unsigned request. No
+operator notice or follow-up was waiting, and nothing was sent. Neither a real
+bank payment nor a real stalled brief has gone through yet.
+Stripe held no settled or failed bank payment event for the 30 days
 to 21 December 2026 (read-only), so no such buyer is known to be waiting.
 The operator digest goes to the operator mailbox (a secret, changed on
 Krish's instruction on 17 December 2026 and proven by a digest arriving).

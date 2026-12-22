@@ -258,7 +258,7 @@ export function ToStart() {
 
 function AppRoutes() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <ScrollToLocation />
       <RouteTransitions preload={preloadPage} />
       <MediaArrival />

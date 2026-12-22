@@ -446,12 +446,14 @@ Preserve the deterministic adapter and accepted source.
   Indexing, search traffic, ranking and AI citation need external measurement;
   no ranking or citation is claimed. Social platform cache refreshes were not
   externally verified.
-- Dependency audit on 21 December 2026: 7 package entries (1 critical, 2 high,
-  4 moderate), down from 28 after every update that needed no new major
-  version. Two of the seven ship to visitors: react-router and
-  react-router-dom, whose open range runs to 7.18.2. The rest are build tools
-  (vite, esbuild, vitest, sharp). Each needs its own tested upgrade: router 7,
-  vite 8, vitest and sharp.
+- Dependency audit on 22 December 2026: 5 package entries (1 critical, 2 high,
+  2 moderate), down from 28, with `package.json` unchanged. The 21 December
+  count of 7 included vitest and its mocker, which did not need a new major
+  version: 4.1.12 was already inside the allowed range. Two of the five ship to
+  visitors: react-router and react-router-dom, whose open range runs to 7.18.2.
+  The other three are build tools (vite, esbuild and sharp). All five need a
+  breaking version, each with its own tested upgrade: router 7, vite 8 (which
+  also clears esbuild) and sharp 0.35.
 - `main` has no branch protection and no rulesets (read 26 October 2026).
   Checked workflows fail closed; privileged bypass remains possible, so a
   violation is not claimed impossible.

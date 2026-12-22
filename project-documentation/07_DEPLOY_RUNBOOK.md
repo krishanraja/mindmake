@@ -18,6 +18,11 @@ Publication, real sends, backend and account changes require explicit scope.
 ## Source and build
 
 Use Node 22.x (at least 22.18), npm ci and the committed package-lock.json.
+npm 10 can crash on `npm update` here (`edgesOut`). Use
+`npx npm@11 update <package> --package-lock-only`, then npm 10's
+`npm install --package-lock-only`, then prove it with `npm ci`: npm 11 alone
+leaves out entries that npm 10, which CI uses, refuses to install without.
+
 Vercel installCommand is npm ci. Keep vercel.json compact: the platform
 normalizes it and exact configuration bytes are release-bound.
 

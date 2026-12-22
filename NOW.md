@@ -92,7 +92,7 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   bank transfer failed in the database function, which knew only card payments, so the buyer would have been
   charged and given nothing; a brief whose research stalled answered "in progress" until purged; a refused
   operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
-  answers honestly. Two migrations are merged and not applied (06). The same change cleared 21 dependency
+  answers honestly. Live since 22 December, both migrations and four functions, with Krish's yes (06). The same change cleared 21 dependency
   advisories, 28 down to 7; vitest 4.1.12 took it to 5 on 22 December.
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
@@ -134,10 +134,6 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   reviewed by its decision owner.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
   those 35.
-- First, before anything else here that waits on a yes (#432, merged and not live): a buyer who pays for a brain
-  module by bank transfer is charged and gets nothing until Krish applies `20261222100000_kits_settled_bank_payment.sql`
-  to the site's database. Then `20261222110000_mindmake_lead_recovery.sql`, then deploy `submit-mindmake-brief`,
-  `send-follow-ups`, `mindmake-personal-read` and `brief-pressure-counts`.
 - Waiting on Krish, each as its own yes. Wave 1 (#381): Control Center's leads table is already live (applied 9
   December, read back 22 December), so nothing is left to apply there. Whether its two Mindmake settings are set was not
   checked. A Stripe payment link made for a lead must carry that lead's `talk_ref` or `ask_ref` in its payment

@@ -1,8 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { renderToString } from "react-dom/server";
-import { Route, Routes } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { Route, Routes, StaticRouter } from "react-router-dom";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SEOCollector, type SEOProps } from "@/lib/seoCollector";
 import { PageLoading, RouteConsent, ScrollToLocation } from "@/App";

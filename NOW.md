@@ -92,8 +92,9 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   bank transfer failed in the database function, which knew only card payments, so the buyer would have been
   charged and given nothing; a brief whose research stalled answered "in progress" until purged; a refused
   operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
-  answers honestly. Live since 22 December, both migrations and four functions, with Krish's yes (06). The same change cleared 21 dependency
-  advisories, 28 down to 7; vitest 4.1.12 took it to 5 on 22 December.
+  answers honestly. Live since 22 December, both migrations and four functions, with Krish's yes (06). The same
+  change cleared 21 dependency advisories, 28 down to 7; on 22 December vitest 4.1.12 took it to 5 and
+  react-router-dom 7 to 3.
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
   notes folded here, kept in `project-documentation/history/now-notes/`.
@@ -117,8 +118,8 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   fails its 44px rule on the BuiltBy credit (older than this work).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The owner's exception covered the 24
   September 2026 release only; every release since shipped without them.
-- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Five
-  dependency advisories remain (one critical), each needing a breaking version and its own tested upgrade (06).
+- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Three
+  dependency advisories remain (one critical), in the image tool and the build tool, each its own tested upgrade.
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence trail compiled before it is used
   beyond the approved brand-grid line.
 - Missed: ten outreach notes were due from Krish by 11 December (1 to 5) and 15 December (6 to 10). All ten were

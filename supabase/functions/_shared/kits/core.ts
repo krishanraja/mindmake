@@ -18,7 +18,7 @@ export interface Price { id: string; active: boolean; livemode: boolean; currenc
 export interface CheckoutDeps {
   key: string; origin: string; catalogue: readonly Kit[]; prices: Record<string, string>;
   retrievePrice: (id: string) => Promise<Price>;
-  createSession: (params: Record<string, unknown>, options: { idempotencyKey: string }) => Promise<{ url: string | null; livemode: boolean }>;
+  createSession: (params: Record<string, unknown>, options: { idempotencyKey: string }) => Promise<{ id: string; url: string | null; livemode: boolean }>;
   /** Looks up an active promotion code by what the member typed or followed a link with. */
   findPromotion?: (code: string) => Promise<{ id: string; active: boolean; coupon: string | null } | null>;
 }
@@ -49,10 +49,23 @@ export async function checkout(input: unknown, deps: CheckoutDeps) {
     metadata: { kit_slug: slug, kit_price: priceId }, payment_intent_data: { metadata: { kit_slug: slug } },
     custom_text: { submit: { message: BUYER_PROMISE } },
     ...(kit.asksFor === "company" ? { custom_fields: COMPANY_FIELDS } : {}),
-    success_url: `${deps.origin}/brain-modules/${slug}?checkout=success${typeof code === "string" ? "&member=1" : ""}`, cancel_url: `${deps.origin}/brain-modules/${slug}?checkout=cancelled`,
+    success_url: `${deps.origin}/brain-modules/${slug}?checkout=success${typeof code === "string" ? "&member=1" : ""}#return=${requestId}`, cancel_url: `${deps.origin}/brain-modules/${slug}?checkout=cancelled`,
   }, { idempotencyKey: `kit-${slug}-${requestId}${typeof code === "string" ? "-member" : ""}` });
   if (session.livemode !== live || !session.url || new URL(session.url).origin !== "https://checkout.stripe.com") throw new KitError(502, "Checkout is unavailable");
-  return { url: session.url };
+  return { url: session.url, sessionId: session.id };
+}
+
+/** Only the webhook owns fulfilment. The return page gets no buyer or file data. */
+export async function receiptState(input: Record<string, unknown>, live: boolean, lookup: (
+  sessionId: string, slug: string,
+) => Promise<{ status: string; email_sent_at: string | null } | null>) {
+  const { sessionId, slug } = input;
+  if (typeof sessionId !== "string" || !/^cs_(live|test)_[a-zA-Z0-9]{16,200}$/.test(sessionId)
+    || !sessionId.startsWith(live ? "cs_live_" : "cs_test_")
+    || typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug)) throw new KitError(400, "Invalid receipt");
+  const row = await lookup(sessionId, slug);
+  if (row?.status === "refunded") return { state: "refunded" };
+  return { state: row?.status === "paid" && row.email_sent_at ? "sent" : "pending" };
 }
 
 /** What a company brain module asks at checkout: the company and its website. */
@@ -177,6 +190,10 @@ export function operatorNote(purchase: Pick<Purchase, "email" | "kit_slug">, cat
 /** The Stripe events kits_record_event is handed. Its SQL must name every one of them, or the buyer is charged and gets nothing. */
 export const RECORDED_EVENTS: readonly string[] = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "charge.refunded"];
 
+function isPaymentIntent(value: unknown): value is string {
+  return typeof value === "string" && /^pi_[a-zA-Z0-9_]+$/.test(value);
+}
+
 export async function webhook(raw: string, signature: string | null, deps: WebhookDeps) {
   if (!signature) throw new KitError(400, "Missing signature");
   let event: KitEvent;
@@ -185,6 +202,9 @@ export async function webhook(raw: string, signature: string | null, deps: Webho
   // A bank payment (US bank account) completes the checkout unpaid and settles days later, as
   // async_payment_succeeded; the module goes out only then (2026-11-20, when more payment methods were turned on).
   if (!RECORDED_EVENTS.includes(event.type)) return { received: true };
+  if (typeof event.id !== "string" || !event.id.trim() || !event.data?.object || typeof event.data.object !== "object") {
+    throw new KitError(400, "Incomplete event");
+  }
   const object = event.data.object;
   let purchase: PurchaseInput | null = null;
   let refundIntent: string | null = null;
@@ -205,7 +225,11 @@ export async function webhook(raw: string, signature: string | null, deps: Webho
     // A member redemption costs nothing, so Stripe makes no PaymentIntent; the session id stands in for it, marked
     // by which code it used, so a second claim on the one-module code can be seen.
     const intent = member && object.payment_intent == null && typeof object.id === "string" ? `${coupon === FOUNDING_COUPON ? "founding" : "member"}_${object.id}` : object.payment_intent;
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof intent !== "string" || typeof object.id !== "string") throw new KitError(400, "Incomplete purchase");
+    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      || typeof object.id !== "string" || !/^cs_[a-zA-Z0-9_]+$/.test(object.id)
+      || typeof intent !== "string" || (member ? object.payment_intent != null : !isPaymentIntent(intent))) {
+      throw new KitError(400, "Incomplete purchase");
+    }
     if (!file || file.includes("..") || file.startsWith("/")) throw new KitError(503, "Part file unavailable");
     // A free code is for makeyourmindup members only: paid or founding members for MAKEMYMINDUP, founding members for
     // MAKEMYMINDUP-FOREVER. The address typed at checkout must be on the loaded list (Ruling, Krish, 2026-11-20).
@@ -223,13 +247,25 @@ export async function webhook(raw: string, signature: string | null, deps: Webho
     // Only kit charges carry this metadata; it is set on the PaymentIntent.
     const metadata = object.metadata as Record<string, string> | undefined;
     if (!metadata?.kit_slug) return { received: true };
-    if (typeof object.payment_intent !== "string" || typeof object.amount_refunded !== "number" || object.amount_refunded <= 0 || object.livemode !== deps.live) throw new KitError(400, "Invalid refund");
+    if (!isPaymentIntent(object.payment_intent) || object.livemode !== deps.live
+      || (object.currency !== undefined && object.currency !== KIT_CURRENCY)
+      || typeof object.amount_refunded !== "number" || !Number.isSafeInteger(object.amount_refunded)
+      || object.amount_refunded !== KIT_PRICE_CENTS) {
+      throw new KitError(400, "Invalid refund");
+    }
     refundIntent = object.payment_intent;
   }
   const id = await deps.record(event, purchase, refundIntent);
   if (!id || !purchase) return { received: true };
   const claimed = await deps.claimDelivery(id);
   if (!claimed) return { received: true };
+  // The recorder returns the original purchase on a session conflict. A later event
+  // must not prepare a different module's receipt or research against that purchase.
+  if (claimed.session_id !== purchase.session_id || claimed.payment_intent !== purchase.payment_intent
+    || claimed.kit_slug !== purchase.kit_slug || claimed.email !== purchase.email) {
+    await deps.finishDelivery(id, false);
+    throw new KitError(409, "Conflicting purchase details; reconcile this event");
+  }
   try {
     let prepared = claimed;
     let todo: string | undefined;

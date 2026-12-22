@@ -58,6 +58,13 @@ function Buy({ kit, code }: { kit: Kit; code?: string }) {
       });
       const result = await response.json();
       if (!response.ok || typeof result.url !== "string" || new URL(result.url).origin !== "https://checkout.stripe.com") throw new Error("Unavailable");
+      // The Stripe session stays out of URLs and analytics. An opaque fragment
+      // binds this return to this tab's checkout, even after a second purchase.
+      try {
+        sessionStorage.setItem(`kit-return:${kit.slug}`, JSON.stringify({
+          requestId: requestId.current, sessionId: result.sessionId, created: Date.now(),
+        }));
+      } catch { /* Checkout still works when storage is blocked. */ }
       window.location.assign(result.url);
     } catch { setState("error"); }
   };
@@ -67,6 +74,45 @@ function Buy({ kit, code }: { kit: Kit; code?: string }) {
 }
 
 /** The confirmation a buyer lands on after paying: sincere, and exact about what happens next. */
+function Receipt({ kit, member, fragment }: { kit: Kit; member: boolean; fragment: string }) {
+  const [state, setState] = useState<"checking" | "pending" | "sent" | "refunded">("checking");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    let active = true;
+    const check = async () => {
+      const base = import.meta.env.VITE_SUPABASE_URL;
+      const token = new URLSearchParams(fragment.slice(1)).get("return");
+      const stored = JSON.parse(sessionStorage.getItem(`kit-return:${kit.slug}`) ?? "null");
+      const age = Date.now() - stored?.created;
+      if (!base || !token || token !== stored?.requestId || !stored.sessionId || !(age >= 0 && age < 86400000)) return "pending";
+      const response = await fetch(`${base}/functions/v1/kits-checkout`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
+        body: JSON.stringify({ action: "receipt", slug: kit.slug, sessionId: stored.sessionId }),
+      });
+      if (!response.ok) return "pending";
+      const { state } = await response.json();
+      return state === "sent" || state === "refunded" ? state : "pending";
+    };
+    void check().catch(() => "pending").then(next => {
+      window.clearTimeout(timer);
+      if (active) setState(next);
+    });
+    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
+  }, [attempt, fragment, kit.slug]);
+  if (state === "sent") return <Thanks kit={kit} member={member} />;
+  return <section className="kit-thanks" aria-label="Checkout">
+    <div className="kit-thanks-card">
+      <h2 role="status">{state === "checking" ? "Checking your order…" : state === "refunded" ? "Order refunded" : "We can’t confirm delivery yet."}</h2>
+      {state === "pending" && <>
+        <p className="kit-thanks-lead">Check your email before ordering again. If you need help, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+        <button className="kit-button" onClick={() => { setState("checking"); setAttempt(value => value + 1); }}>Check again</button>
+      </>}
+    </div>
+  </section>;
+}
+
 function Thanks({ kit, member }: { kit: Kit; member: boolean }) {
   /* The cadence is a promise of a weekly email, so it shows only while Brain
      Food is really sending (src/lib/publicationGate.ts, M7). */
@@ -92,12 +138,12 @@ function Thanks({ kit, member }: { kit: Kit; member: boolean }) {
 }
 
 function Detail({ kit, code, catalogueHref }: { kit: Kit; code?: string; catalogueHref: string }) {
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const [returned, setReturned] = useState<string | null>(null);
   useEffect(() => setReturned(new URLSearchParams(search).get("checkout")), [search]);
   const member = new URLSearchParams(search).get("member") === "1";
   return <>
-    {returned === "success" && <Thanks kit={kit} member={member} />}
+    {returned === "success" && <Receipt key={hash} kit={kit} member={member} fragment={hash} />}
     <section className="kit-section kit-hero" id="kit-hero"><div><Link className="kit-back" to={catalogueHref}><ArrowLeft size={16} aria-hidden="true" /> All parts</Link><p className="kit-label">PART OF YOUR AI BRAIN</p><h1>{kit.name}</h1><ClaudeOnlyBadge /><p className="kit-lede">{kit.problem}</p>{kit.slug === "audit-a-decision" && <p className="kit-audit">Try it free first: <Link to="/measure-your-ai-judgement">Measure your AI judgement</Link> is the same six questions for one decision.</p>}<Buy key={kit.slug} kit={kit} code={code} />{returned === "cancelled" && <p role="status">Checkout cancelled. You can try again when you are ready.</p>}</div><Strengthens kit={kit} /></section>
     <section className="kit-section kit-detail-content">
       <div><h2>What you get</h2><ul className="kit-checks">{kit.does.map(text => <li key={text}><Check size={18} aria-hidden="true" />{text}</li>)}</ul><Link className="kit-back" to={`/${kit.door}`}>Build your AI brain<ArrowRight size={16} aria-hidden="true" /></Link></div>

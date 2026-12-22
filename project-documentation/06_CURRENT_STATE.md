@@ -450,11 +450,13 @@ Preserve the deterministic adapter and accepted source.
   Indexing, search traffic, ranking and AI citation need external measurement;
   no ranking or citation is claimed. Social platform cache refreshes were not
   externally verified.
-- Dependency audit on 22 December 2026: 2 package entries (1 critical,
-  1 moderate), down from 28. react-router-dom moved from 6 to 7.18.8, which
-  cleared the only two that shipped to visitors, and sharp from 0.34 to 0.35.6.
-  The two left are the build tool, vite, and the esbuild inside it, which clear
-  together. `src/test/advisory-floors.test.ts` stops a cleared one coming back.
+- Dependency audit on 22 December 2026: no known advisories, down from 28
+  package entries. react-router-dom moved from 6 to 7.18.8, which cleared the
+  only two that shipped to visitors, sharp from 0.34 to 0.35.6, and vite from 5
+  to 6.4.6, which also brings a fixed esbuild. vite 7 and 8 are not needed for
+  security and both drop older browsers by default (Safari 14 and 15 among
+  them), so that move is a choice about visitors, not a routine update.
+  `src/test/advisory-floors.test.ts` stops a cleared one coming back.
 - `main` has no branch protection and no rulesets (read 26 October 2026).
   Checked workflows fail closed; privileged bypass remains possible, so a
   violation is not claimed impossible.

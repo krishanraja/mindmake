@@ -93,7 +93,7 @@
     "scripts/qa/build-homepage-release.mjs": "037193f99d89171bfced27ba45285598b5a8cd80de46126f41d16ee047e6c4dc",
     "scripts/qa/build-new-age-r5-styles.mjs": "e50939a2552f4aa55d3045bed433a593b1aefc2923e5a015af75e5bf37b6c097",
     "scripts/qa/card-contrast-check.mjs": "bef376782c6e9915b6632395696b95b6d2850749e2598cd64eb4d85740705b52",
-    "scripts/qa/current-documentation-check.mjs": "74e5bdd034580920cea9aa793a43728bb2996ad6766dfa3dafc87427ddde70d2",
+    "scripts/qa/current-documentation-check.mjs": "3153c2f0089d1c751926a50afee0f332fdcccc5bc86333e03456b4ec09eabf18",
     "scripts/qa/discoverability-check.mjs": "3df8fb684a766d908fce60e2af7f0a60368130d21a6bac9843896d0f6b79ad0c",
     "scripts/qa/full-route-continuity-check.mjs": "1a86c67744e3e10a8c181a3d7021e68b164029c2d7669c023c69e49252a192ef",
     "scripts/qa/homepage-release-adapter-check.mjs": "2a7e2f1d516af64fc4d0821220f19ef7897fda3b7478af6622994fb0b1367a5e",

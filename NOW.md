@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-21
-head: d45669da
+as_of: 2026-12-22
+head: 9025dbd9
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-21)
+## Where it is right now (as of 2026-12-22)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -88,6 +88,12 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
 
 ## What changed recently
 
+- 2026-12-21: buyers and leads were being lost in silence, and #432 closed the gaps. A brain module paid for by
+  bank transfer failed in the database function, which knew only card payments, so the buyer would have been
+  charged and given nothing; a brief whose research stalled answered "in progress" until purged; a refused
+  operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
+  answers honestly. Two migrations are merged and not applied (06). The same change cleared 21 dependency
+  advisories, 28 down to 7.
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
   notes folded here, kept in `project-documentation/history/now-notes/`.
@@ -111,8 +117,8 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   fails its 44px rule on the BuiltBy credit (older than this work).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The owner's exception covered the 24
   September 2026 release only; every release since shipped without them.
-- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Dependency
-  advisories remain upgrade work.
+- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks. Seven
+  dependency advisories remain (one critical), each needing its own tested upgrade (06).
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence trail compiled before it is used
   beyond the approved brand-grid line.
 - Missed: ten outreach notes were due from Krish by 11 December (1 to 5) and 15 December (6 to 10). All ten were
@@ -127,6 +133,8 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   reviewed by its decision owner.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
   those 35.
+- Waiting on Krish: apply migrations `20261222100000` and `20261222110000` (merged, not applied; 06 says what
+  waits until then).
 - Waiting on Krish, each as its own yes. Wave 1 (#381): apply Control Center migration
   `20261231243000_mindmake_leads.sql` and set its two Mindmake settings; Stripe payment links set `talk_ref` or
   `ask_ref` metadata; rule the buyer line (public or null in `offer.json`), buyer groups, payer lead,

@@ -51,6 +51,28 @@ for (const [path, text] of docs) {
   }
 }
 
+// 06 owns which database changes are live. The lead delivery spec went on saying
+// "not deployed" and "not applied" for two weeks after 06 recorded the change as
+// applied, so any other current document that calls an applied one unapplied fails.
+export function appliedMigrations(state) {
+  const passage = state.match(/^Applied migrations since[\s\S]*?(?=^Merged [^\n]*not applied|^\s*$)/m)?.[0] ?? '';
+  return [...passage.matchAll(/`(\d{14})`/g)].map((match) => match[1]);
+}
+export function contradictsAppliedMigrations(text, applied) {
+  return applied.filter((id) => new RegExp(`${id}[^\\n;.]*(?:\\.sql[^\\n;.]*)?\\bnot (?:yet )?applied`).test(text));
+}
+// NOW.md's own never_publish list keeps credential and secret names out of it.
+export function namesCredential(text) {
+  return /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:SECRET|TOKEN|KEY|PASSWORD)\b/.test(text);
+}
+const applied = appliedMigrations(docs.get('project-documentation/06_CURRENT_STATE.md'));
+if (!applied.length) failures.push('06_CURRENT_STATE.md: the list of applied migrations could not be read');
+for (const [path, text] of docs) {
+  if (path.endsWith('06_CURRENT_STATE.md')) continue;
+  for (const id of contradictsAppliedMigrations(text, applied)) failures.push(`${path}: calls migration ${id} not applied, and 06 lists it as applied`);
+}
+if (namesCredential(docs.get('NOW.md'))) failures.push('NOW.md: names a credential, which its never_publish list forbids');
+
 const history = read('project-documentation/history/LOG.md');
 if (!history.includes('2026-09-24')) failures.push('missing consolidation provenance');
 const legacy = readdirSync(resolve(root, 'project-documentation/homepage-redesign')).filter((name) => name.endsWith('.md'));
@@ -83,6 +105,10 @@ for (const candidate of bad) {
   if (validateCurrentDocument(currentPath, candidate).length) rejected += 1;
   else failures.push('documentation negative control was accepted');
 }
+if (contradictsAppliedMigrations(`migration \`${applied[0]}_example.sql\`, not applied)`, applied).length) rejected += 1;
+else failures.push('an applied migration called not applied was accepted');
+if (namesCredential('nobody needs to set `EXAMPLE_READER_TOKEN` again')) rejected += 1;
+else failures.push('a credential name in NOW.md was accepted');
 
 console.log(JSON.stringify({
   contract: 'current-guidance-single-history', currentDocuments: docs.size,

@@ -126,10 +126,10 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
 - Story loop: CTRL's day-30 consent step is live and content-engine's `sprint_pattern` source is merged (both read
   22 December). It waits on a finished Sprint; links that carry a story use `src=story-s<nn>`.
 - Crawler counts are on: Control Center holds mindmake.co visits for every day from 15 December (read
-  there on 22 December), so nobody needs to set `AEO_CRAWLER_TOKEN` again. They count visits, not citations.
-- The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch only when its own checks
-  refuse a run; six from 14 to 20 December remain, and are deleted on Krish's yes. Opening those as pull requests
-  would need Krish to allow it in Settings, Actions, General.
+  there on 22 December), so that setup is done. They count visits, not citations.
+- The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
+  refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
+  Krish's yes. Opening those as pull requests would need Krish to allow it in Settings, Actions, General.
 - Private advisory discovery prompts are drafted (#424); each waits for one private evidence reference to be
   reviewed by its decision owner.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears

@@ -350,7 +350,9 @@ async function chooserArt(file, background) {
   const bytes = await sharp(resolve(distDir, "art", file))
     .resize({ height: 480 })
     .flatten({ background })
-    .avif({ quality: 54, chromaSubsampling: "4:4:4", effort: 6 })
+    // sharp 0.35 changed the default tuning to "iq", which at the same quality
+    // number throws away more of the fine detail. "ssim" is what it was before.
+    .avif({ quality: 54, chromaSubsampling: "4:4:4", effort: 6, tune: "ssim" })
     .toBuffer();
   return "data:image/avif;base64," + bytes.toString("base64");
 }

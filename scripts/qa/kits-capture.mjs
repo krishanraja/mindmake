@@ -51,11 +51,15 @@ try {
       await shot(""); await shot("-full");
       await checkPartsInteractions(page, name, shot);
       if (name === "catalogue") {
-        assert.equal(await page.locator(".mc-buy").getAttribute("href"), "/brain-modules/fact-check-board-update");
-        await page.locator(".mc-browse").click();
+        assert.equal(await page.locator("#fact-check-board-update .mc-row-action").getAttribute("href"), "/brain-modules/fact-check-board-update");
+        const browse = page.locator(".mc-buy");
+        assert.deepEqual(await browse.evaluateAll(links => links.map(link => link.getAttribute("href"))), ["#kit-catalogue", "#kit-catalogue"]);
+        await browse.first().click();
         assert.equal(new URL(page.url()).hash, "#kit-catalogue");
-        const author = page.locator(".mc-reference > details").filter({ hasText: "Who built these checks?" });
+        const author = page.locator(".mc-reference > details").filter({ hasText: "Who built them?" });
         await author.locator("summary").press("Enter");
+        const credit = await author.locator(".kit-built a").boundingBox();
+        assert(credit && credit.width >= 44 && credit.height >= 44, "Expanded credit must be at least 44px");
         await author.getByRole("button", { name: "Next story" }).click();
         await page.waitForFunction(() => document.querySelector(".kit-stories-track")?.scrollLeft > 0);
         await author.locator("summary").press("Enter");
@@ -74,7 +78,7 @@ try {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       }
       assert.deepEqual(errors, []);
-      observations.push({ route, viewport, screenshots, status: "pass", actions: "catalogue filters, source disclosure, module links, story controls, keyboard FAQ and focus return, detail accordion, checklist, forward and reverse scroll", consoleErrors: errors });
+      observations.push({ route, viewport, screenshots, status: "pass", actions: "catalogue links, sample disclosure, module links, story controls, keyboard FAQ and focus return, detail accordion, missing receipt recovery, forward and reverse scroll", consoleErrors: errors });
       await page.close();
     }
     await context.close();

@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-22
-head: 9025dbd9
+as_of: 2026-12-23
+head: 7f2c2928
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-22)
+## Where it is right now (as of 2026-12-23)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -85,6 +85,13 @@ The homepage "Before you go" sheet (the judgement audit and the brain modules) a
 read past half the page scrolls back up, on a phone too (#388). `/brain-modules` sells eleven modules at $59
 with a worked example each, and the two unlisted Brain rooms can be tried (#390). The price snapshot work
 (Imaginarium, #393) is merged; its edge functions are deployed by hand and the note below says what is gated.
+
+**Commercial recovery.** A brief can resume in the same tab after an interrupted submission.
+The module receipt distinguishes a recorded order from a sent email when the matching checkout
+function is live. Check [backend status](project-documentation/06_CURRENT_STATE.md#commercial-recovery)
+before promising either outcome. Use the [recovery procedure](project-documentation/07_DEPLOY_RUNBOOK.md#commercial-recovery)
+before resending anything. The next proof is one accepted brief and one fulfilled purchase through
+the deployed functions. Keep inbox delivery, installation and cash evidence separate.
 
 ## What changed recently
 

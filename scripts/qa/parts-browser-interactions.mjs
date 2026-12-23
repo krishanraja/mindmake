@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 
 export async function checkPartsInteractions(page, name, capture) {
   if (name === "download") {
-    const ticks = page.getByRole("checkbox");
-    assert.equal(await ticks.count(), 4);
-    for (const tick of await ticks.all()) { await tick.focus(); await tick.press("Space"); assert(await tick.isChecked()); }
-    assert(await page.getByText("4 of 4 complete").isVisible());
-    await capture("-checklist");
-    await ticks.first().press("Space"); assert.equal(await ticks.first().isChecked(), false);
+    // A link without a receipt cannot grant access, even after a retry.
+    const unavailable = page.getByRole("heading", { name: "This download is unavailable." });
+    await unavailable.waitFor();
+    await page.getByRole("button", { name: "Retry download" }).press("Enter");
+    assert(await unavailable.isVisible());
+    assert.equal(await page.getByText("Download again").count(), 0);
+    assert.match(await page.getByRole("link", { name: "Email Mindmake" }).getAttribute("href"), /^mailto:/);
+    await capture("-recovery");
     return;
   }
   const trigger = name === "catalogue"

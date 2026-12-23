@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { track } from "@/lib/analytics";
+import { analyticsAllowed } from "@/lib/consent";
 import type { TalkArrival } from "@/lib/arrival";
 import { REPLY_PROMISE } from "@/lib/offer";
 import { postPersonalRead } from "@/lib/personalReadClient";
@@ -102,12 +103,13 @@ export function BriefNote({ standalone = false, company = "", email = "", firstN
     setProblem("");
     setSending("sending");
     try {
-      const response = await postPersonalRead(noteRequestBody({ ...sender, call }, arrival));
+      const source = analyticsAllowed() ? arrival : null;
+      const response = await postPersonalRead(noteRequestBody({ ...sender, call }, source));
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
       if (data?.status !== "received") throw new Error("not-received");
       setSending("sent");
-      track("talk_request", { from: arrival?.from ?? surface });
+      track("talk_request", { from: source?.from ?? surface });
     } catch {
       setSending("failed");
     }

@@ -1306,6 +1306,12 @@ export async function hmacIdentifier(secret: string, value: string): Promise<str
 }
 
 export async function payloadHash(request: MindmakeBriefRequestV2): Promise<string> {
+  // New journey keys can outlive the in-memory referral or a consent change.
+  // The first insert owns attribution. A replay cannot change it. Keep legacy
+  // keys on the original comparison for requests already in flight.
+  if (request.action === "request" && request.requestId.startsWith("mindmake-retry-")) {
+    return sha256Hex(JSON.stringify({ ...request, placement: undefined, arrival: undefined }));
+  }
   return sha256Hex(JSON.stringify(request));
 }
 

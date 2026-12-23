@@ -42,7 +42,7 @@
     "price the result"
   ],
   "files": {
-    ".github/workflows/approved-route-lock.yml": "143af5fa34c02b9461b0ff9a1a2e3a95ec09e1eb451cc3c9a8004a1e17064099",
+    ".github/workflows/approved-route-lock.yml": "45b8bf23b252484a140e3ab322de5e8dc044294a185e345a0d19f5fbb35b07ad",
     ".vercelignore": "f162171ded7ff8c1d6032f7cb50317bc19cc4d1bbd4757be9f8ea75cdec540f1",
     "index.html": "042ae0d08b1d272ec7959795860b2b8caedd51c339f33a02389d887d934f9e3d",
     "package-lock.json": "aad9213c3854bd3e419e0d15556b991e15c90fe0f9c4377200ae37c14ee012dc",

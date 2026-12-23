@@ -210,7 +210,7 @@
 .kit-built-wrap { padding-block: 0 clamp(32px, 4vw, 56px); }
 .kit-built { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 32px; background: #fffdf7; border: 1px solid #d9d5ca; border-radius: 24px; }
 .kit-built p { margin: 0; max-width: 72ch; font: 15px/1.7 "IBM Plex Mono", monospace; }
-.kit-built a { text-decoration-color: var(--kit-amber); text-underline-offset: 4px; }
+.kit-built a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline var(--kit-amber); text-underline-offset: 4px; }
 .kit-built img { display: block; width: 72px; height: 72px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--kit-accent-on-paper); object-fit: cover; }
 .kit-math-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; border-bottom: 3px double var(--kit-ink); margin-bottom: 28px; }
 .kits-main .kit-math-head h2 { margin: 0 0 8px; }

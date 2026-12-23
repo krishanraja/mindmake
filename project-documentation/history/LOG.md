@@ -5,6 +5,16 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-23 · Brief and checkout recovery
+
+Commercial source `7f2c292` builds on `0aac722`. Added same-tab brief recovery,
+consent checks, order lookup, payment replay checks and a private read-only
+diagnostic. The local suite passed 1,131 tests across 81 files, 44 commerce
+cases and four function type checks. The mobile rehearsal retained focus
+after a dropped status read. A repeat free claim generated an explanation
+and no new token. The public feed refreshed and reported sending disabled.
+These are local results. No live purchase or outbound message was used.
+
 ## 2026-12-21: documentation sweep
 
 Ruling (Krish, 2026-12-21): every repository's documentation is up to date, consistent, and as pushy as it can be in terms of achieving outcomes.

@@ -1,6 +1,6 @@
 # Mindmake current state
 
-Current as of 21 December 2026. This file owns live identities, what was
+Current as of 23 December 2026. This file owns live identities, what was
 verified and when, and the known limits. It is current delivery truth, not a
 changelog: superseded lines live only in [history/LOG.md](history/LOG.md), and
 the whole text this file replaced on 26 October 2026 is kept verbatim in
@@ -49,7 +49,11 @@ early tap and Back. Physical screen reader behaviour remains unverified.
 - Vercel project: prj_GqamX3psD0cGpGCDXRu0ljET7zap; team: team_iXZBozK4Ss7NHuyNk8L9wmO6.
 - Production follows main, so every commit there deploys, documentation
   included; GitHub's deployment record names the deployment for each commit.
-- Latest site release, 20 December 2026: `2387495` (#429). The AI Brain opening
+- Verified production baseline before commercial recovery, 23 December 2026.
+  GitHub deployment 8754492972 succeeded for `0aac722` (#441). Use this as
+  the frontend rollback point. Verify the subsequent main SHA and production
+  alias in GitHub and Vercel before treating a newer build as live.
+- Previous browser baseline, 20 December 2026: `2387495` (#429). The AI Brain opening
   film offers its existing MP4 first, which keeps WebKit on macOS responsive.
   #424 to #428 changed checks, tests and internal notes only: the browser verifiers follow today's
   masthead and footer, and WebKit routes run one process each. GitHub's
@@ -407,6 +411,31 @@ The owned themindmaker.ai alias maps to mindmake.co for research and
 signatures only, never recipients. Arbitrary redirects and lookalikes are not
 trusted. [05_LEAD_DELIVERY_SPEC.md](05_LEAD_DELIVERY_SPEC.md) owns payload,
 privacy, retention, email and failure-path contracts.
+
+## Commercial recovery
+
+The source at `7f2c292` retains a draft and request identifier for up to two hours
+in the same tab and history entry. Completion clears the draft. A retry checks
+analytics consent again. The first accepted write owns any attribution. The
+new server comparison ignores referral fields only for the new retry identifiers.
+
+The module page checks a matching return against the order for up to 24 hours.
+A payment redirect proves nothing about delivery. An older checkout function,
+blocked storage or a different tab can leave no matching reference. In that
+case the buyer sees help without a delivery promise. A provider acknowledgement
+cannot establish inbox receipt.
+
+**Deployment boundary.** Main promotes the website only. Verify the deployed
+source of `submit-mindmake-brief`, `kits-checkout` and `kits-webhook` against
+the merged revision before relying on the new server behaviour. Until then a
+retry with changed attribution may conflict and a buyer may need to check
+email or contact support. No new database migration or schedule is required.
+
+Local Chromium and PostgreSQL fixtures showed one accepted brief after a lost
+response, one simulated delivery after settlement replay, denied renewal after
+a full refund and no new token for a repeat free claim. Physical screen readers,
+desktop installation, a real inbox and four-week cash impact remain unverified
+for this change. See the [operator procedure](07_DEPLOY_RUNBOOK.md#commercial-recovery).
 
 ## Gates for the latest release
 

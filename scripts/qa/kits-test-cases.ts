@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { staticPages } from "../lib/pages.mjs";
 import { kits, visibleKits, type Kit } from "../../src/content/kits.ts";
-import { BUYER_PROMISE, checkout, downloadName, tierFromSubscriptions, FOUNDING_COUPON, MEMBER_COUPON, companyFrom, COMPANY_FIELDS, downloadToken, operatorNote, renewDownload, verifyDownloadToken, webhook, type CheckoutDeps, type KitEvent, type Purchase, type WebhookDeps } from "../../supabase/functions/_shared/kits/core.ts";
+import { BUYER_PROMISE, receiptState, checkout, downloadName, tierFromSubscriptions, FOUNDING_COUPON, MEMBER_COUPON, companyFrom, COMPANY_FIELDS, downloadToken, operatorNote, renewDownload, verifyDownloadToken, webhook, type CheckoutDeps, type KitEvent, type Purchase, type WebhookDeps } from "../../supabase/functions/_shared/kits/core.ts";
 import { kitsPreview } from "../lib/kits-build.mjs";
 
 const ready: Kit = { ...kits[0], status: "ready" };
@@ -14,7 +14,7 @@ function checkoutFixture() {
   const deps: CheckoutDeps = {
     key: "sk_test_synthetic", origin: "https://preview.example", catalogue: [ready], prices: { [ready.slug]: "price_synthetic" },
     retrievePrice: async id => ({ id, active: true, livemode: false, currency: "usd", unit_amount: 5900, type: "one_time" }),
-    createSession: async (params, options) => { calls.push({ params, options }); return { url: "https://checkout.stripe.com/c/pay/test_synthetic", livemode: false }; },
+    createSession: async (params, options) => { calls.push({ params, options }); return { id: sessionId, url: "https://checkout.stripe.com/c/pay/test_synthetic", livemode: false }; },
   };
   return { deps, calls };
 }
@@ -50,6 +50,19 @@ function webhookFixture() {
 }
 
 export const kitTests: [string, () => void | Promise<void>][] = [
+  ["a return reveals only the recorded handoff for this session, mode and module", async () => {
+    const input = { sessionId: "cs_test_syntheticLocal123", slug: ready.slug };
+    const lookup = async (id: string, slug: string) => {
+      assert.equal(id, input.sessionId);
+      assert.equal(slug, ready.slug);
+      return { status: "paid", email_sent_at: "2026-12-22T10:00:00Z" };
+    };
+    await assert.rejects(() => receiptState(input, true, lookup), /Invalid receipt/);
+    assert.deepEqual(await receiptState(input, false, lookup), { state: "sent" });
+    assert.deepEqual(await receiptState(input, false, async () => null), { state: "pending" });
+    assert.deepEqual(await receiptState(input, false, async () => ({ status: "paid", email_sent_at: null })), { state: "recorded" });
+    assert.deepEqual(await receiptState(input, false, async () => ({ status: "refunded", email_sent_at: "earlier" })), { state: "refunded" });
+  }],
   ["parts routes match in client and SSR and stay outside indexed pages", async () => {
     // Runs from the repository root under both Node and Vitest (jsdom rewrites import.meta.url).
     const read = (file: string) => readFile(`${process.cwd()}/${file}`, "utf8");
@@ -182,7 +195,7 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     assert.equal(calls.length, 2); assert.deepEqual(calls[0].options, calls[1].options);
     assert.equal(calls[0].params.mode, "payment");
     assert.deepEqual(calls[0].params.line_items, [{ price: "price_synthetic", quantity: 1 }]);
-    assert.equal(calls[0].params.success_url, `https://preview.example/brain-modules/${ready.slug}?checkout=success`);
+    assert.equal(calls[0].params.success_url, `https://preview.example/brain-modules/${ready.slug}?checkout=success#return=${purchaseId}`);
     assert.equal(calls[0].params.cancel_url, `https://preview.example/brain-modules/${ready.slug}?checkout=cancelled`);
   }],
   ["absent or unknown keys fail before calling Stripe", async () => {
@@ -194,7 +207,7 @@ export const kitTests: [string, () => void | Promise<void>][] = [
   ["a live key sells at the live price and refuses a test price or a test session", async () => {
     const { deps, calls } = checkoutFixture(); deps.key = "sk_live_synthetic";
     deps.retrievePrice = async id => ({ id, active: true, livemode: true, currency: "usd", unit_amount: 5900, type: "one_time" });
-    deps.createSession = async (params, options) => { calls.push({ params, options }); return { url: "https://checkout.stripe.com/c/pay/live_synthetic", livemode: true }; };
+    deps.createSession = async (params, options) => { calls.push({ params, options }); return { id: sessionId, url: "https://checkout.stripe.com/c/pay/live_synthetic", livemode: true }; };
     assert.equal((await checkout(checkoutInput, deps)).url, "https://checkout.stripe.com/c/pay/live_synthetic");
     const testPrice = checkoutFixture(); testPrice.deps.key = "rk_live_synthetic";
     await assert.rejects(() => checkout(checkoutInput, testPrice.deps), /price is not configured/); assert.equal(testPrice.calls.length, 0);
@@ -241,6 +254,9 @@ export const kitTests: [string, () => void | Promise<void>][] = [
       const text = state.purchase!.delivery_payload!.text;
       assert.equal(state.sends, 1);
       assert.equal(/Download your brain module/.test(text), delivered, text);
+      const status = await receiptState({ sessionId: "cs_test_syntheticLocal123", slug: ready.slug }, false,
+        async () => ({ status: "paid", email_sent_at: new Date().toISOString(), owed: state.purchase!.delivery_payload!.owed }));
+      assert.equal(status.state, delivered ? "sent" : "repeat");
       assert.equal(state.signed.length, 0, "the email carries a page link, never a signed storage address");
       if (!delivered) { assert(text.includes("MAKEMYMINDUP covers one free brain module")); assert(notes[0].includes("To do now") && notes[0].includes("second free module")); }
     }
@@ -284,7 +300,7 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     assert.deepEqual(ok.calls[0].params.discounts, [{ promotion_code: "promo_member" }]);
     assert.equal(ok.calls[0].params.allow_promotion_codes, undefined);
     assert.match(ok.calls[0].options.idempotencyKey, /-member$/);
-    assert.match(String(ok.calls[0].params.success_url), /\?checkout=success&member=1$/, "a member link lands on a thank-you without the subscribe card");
+    assert.match(String(ok.calls[0].params.success_url), /\?checkout=success&member=1#return=[a-f0-9-]+$/, "a member link lands on a thank-you without the subscribe card");
     for (const [code, found] of [
       ["NOPE", null], ["OLD", { id: "promo_x", active: false, coupon: MEMBER_COUPON }], ["OTHER", { id: "promo_y", active: true, coupon: "EARLYADOPTER_synthetic" }],
       ["<script>", null], [42, null],
@@ -355,6 +371,54 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     state.sendOk = true; await run();
     assert.equal(state.records, 1); assert.equal(state.sent, true); assert.equal(state.signed.length, 0);
     assert.equal(state.purchase!.delivery_payload, payload);
+  }],
+  ["a malformed purchase or a free code with a cash intent cannot create a paid entitlement", async () => {
+    const missing = webhookFixture();
+    missing.state.event.id = "";
+    await assert.rejects(missing.run, /Incomplete event/);
+    assert.equal(missing.state.records, 0);
+    for (const change of [
+      { id: "" }, { payment_intent: " " }, { payment_intent: "member_cs_test" },
+      { customer_details: { email: ["buyer@example.invalid"] } },
+      { amount_total: 0, amount_subtotal: 5900, payment_status: "no_payment_required",
+        total_details: { amount_discount: 5900 }, discounts: [{ coupon: MEMBER_COUPON }] },
+    ]) {
+      const { state, run } = webhookFixture();
+      Object.assign(state.event.data.object, change);
+      await assert.rejects(run, /Incomplete purchase/);
+      assert.equal(state.records, 0); assert.equal(state.sends, 0);
+    }
+  }],
+  ["a malformed refund leaves the paid entitlement intact until a valid event arrives", async () => {
+    const { state, run } = webhookFixture();
+    await run();
+    for (const change of [{ payment_intent: "" }, { amount_refunded: 0.5 }, { amount_refunded: 1 }, { amount_refunded: 5901 }, { currency: "gbp" }]) {
+      state.event = refundedEvent();
+      Object.assign(state.event.data.object, change);
+      await assert.rejects(run, /Invalid refund/);
+      assert.equal(state.purchase!.status, "paid"); assert.equal(state.records, 1);
+    }
+    state.event = refundedEvent(); await run();
+    assert.equal(state.purchase!.status, "refunded"); assert.equal(state.sends, 1);
+  }],
+  ["a changed module on replay cannot attach the wrong receipt to a stored purchase", async () => {
+    const { deps, state, run } = webhookFixture();
+    const token = deps.token;
+    deps.token = async () => { throw new Error("unavailable"); };
+    await assert.rejects(run, /Delivery pending/);
+    deps.token = token;
+    const other = kits[1];
+    deps.catalogue = [ready, other];
+    deps.files[other.slug] = "other/v1.mcpb";
+    state.event = { ...paidEvent(), id: "evt_synthetic_changed" };
+    state.event.data.object.metadata = { kit_slug: other.slug };
+    await assert.rejects(run, /Conflicting purchase details/);
+    assert.equal(state.purchase!.kit_slug, ready.slug);
+    assert.equal(Boolean(state.purchase!.delivery_payload), false); assert.equal(state.sends, 0);
+    state.event = paidEvent();
+    await run(); await run();
+    assert.equal(state.sends, 1);
+    assert.equal(state.purchase!.delivery_payload?.subject, `Your brain module: ${ready.name}`);
   }],
   ["refund marks the purchase refunded and duplicate events remain idempotent", async () => {
     const { run, state } = webhookFixture(); await run(); state.event = refundedEvent(); await run(); await run();

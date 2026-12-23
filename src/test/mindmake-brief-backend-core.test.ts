@@ -14,6 +14,7 @@ import {
   deliveryIdempotencyKey,
   isMindmakeBriefResponseV2,
   parseMindmakeBriefRequest,
+  payloadHash,
   renderOperatorEmail,
   CONFIRM_LINK_HOURS,
   confirmLinkUrl,
@@ -421,4 +422,15 @@ describe("the leader, the door and the talk ref", () => {
     expect(operator.text).toContain("Arrived from: The brief on mindmake.co.");
     expect(operator.text).not.toContain("IF THEY PAY");
   });
+});
+
+it("keeps first-write attribution separate from retry identity for new drafts only", async () => {
+  const legacy = parsedRequest();
+  const current = { ...legacy, requestId: `mindmake-retry-${legacy.requestId}` };
+  const placement = { source: "growth-podcast", medium: "referral" as const };
+  const hash = await payloadHash(current);
+  expect(await payloadHash({ ...current, placement, arrival: { from: "mm" } })).toBe(hash);
+  expect(await payloadHash({ ...legacy, placement })).not.toBe(await payloadHash(legacy));
+  expect(await payloadHash({ ...current, contact: { email: "other@example.com" } })).not.toBe(hash);
+  expect(await payloadHash({ ...current, choices: { ...current.choices, entryRoute: "brain" } })).not.toBe(hash);
 });

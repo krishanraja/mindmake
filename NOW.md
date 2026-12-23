@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-22
-head: 9025dbd9
+as_of: 2026-12-23
+head: 0aac7226
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-22)
+## Where it is right now (as of 2026-12-23)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -94,7 +94,12 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
   answers honestly. Live since 22 December, both migrations and four functions, with Krish's yes (06). The same
   change cleared 21 dependency advisories, 28 down to 7; on 22 December vitest 4.1.12 took it to 5 and
-  react-router-dom 7 to 3, sharp 0.35 to 2 and vite 6 to none.
+  react-router-dom 7.18.8 to 3, sharp 0.35.6 to 2 and vite 6.4.6 to none (#438, #440, #441); `npm audit` now finds nothing. Vite 8 waits on a decision to drop older Safari and Chrome.
+- 2026-12-22: the Chromium check on main failed after #433 on the two Brain rooms ("Transition was skipped"). The
+  merge had changed only the test runner; the fault was older and came and went: Chromium can decline the fade
+  between rooms before `pagereveal`, so it surfaced as an uncaught page error. Visitors saw no difference. Both
+  rooms now ignore exactly those two messages, and `scripts/qa/room-anchor-history-check.mjs` proves both halves
+  (#434).
 - 2026-12-21: every document checked against the code and the live site. The README still sold a second door
   that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
   notes folded here, kept in `project-documentation/history/now-notes/`.
@@ -125,6 +130,8 @@ with a worked example each, and the two unlisted Brain rooms can be tried (#390)
   still open on the actions ledger on 21 December. Recovery is the Next line below.
 - Story loop: CTRL's day-30 consent step is live and content-engine's `sprint_pattern` source is merged (both read
   22 December). It waits on a finished Sprint; links that carry a story use `src=story-s<nn>`.
+- Read the log of the first daily `send-follow-ups` run after 22 December, and the first real bank payment for a
+  module when one arrives; neither has happened yet.
 - Crawler counts are on: Control Center holds mindmake.co visits for every day from 15 December (read
   there on 22 December), so that setup is done. They count visits, not citations.
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks

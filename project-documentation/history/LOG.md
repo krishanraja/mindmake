@@ -5,6 +5,11 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-23: closeout notes folded
+
+- moved seven closeout notes of 21 and 22 December from `now-notes/` to `history/now-notes/`, word for word, after folding what is still true into `NOW.md` (the room fade fix, the dependency advisories now at none, the bank payment and lead fixes live). The fold job did not run, so the steward folded them by hand.
+- re-stamped `NOW.md` head to `0aac7226`.
+
 ## 2026-12-21: documentation sweep
 
 Ruling (Krish, 2026-12-21): every repository's documentation is up to date, consistent, and as pushy as it can be in terms of achieving outcomes.

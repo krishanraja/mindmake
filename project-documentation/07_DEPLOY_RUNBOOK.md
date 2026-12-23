@@ -121,6 +121,59 @@ with original JWT flags. Never drop tables or delete live lead/queue records.
 Holding cron, changing domains, credentials or access needs scoped authority and
 a recovery path. Verify the affected public flow again after recovery.
 
+## Commercial recovery
+
+The Mindmake operator owns reconciliation. Before an authorised backend rollout,
+save the deployed closures and JWT settings. Compare the three functions listed
+in [current state](06_CURRENT_STATE.md#commercial-recovery) with main, including
+shared imports. Deploy only authorised changes and read each closure back.
+Keep existing rows, confirmation links, entitlements and consent records.
+
+### Inspect privately
+
+Run `node scripts/qa/commercial-health.mjs < "$PRIVATE_SNAPSHOT"` from the
+repository root with Node 22.24. The command reads local files only. Exit 1
+means review the reported issue and zero-based row index. Exit 0 covers only
+the supplied snapshot. No monitor runs automatically.
+
+Use an access-controlled file outside Git. Follow the minimal examples in
+`scripts/qa/commercial-health.test.ts`. Supply `as_of` with timezone and
+three arrays, `briefs`, `handoffs` and `receipts`. Use current delivery states
+and attempt times from the brief requests, handoff rows from personal reads
+and payment provider settlement data joined to purchases. Omit addresses,
+message text, research and verification codes. Refresh snapshots older than
+15 minutes. Rebuild a stale offer from the approved offer source and compare
+the generated file before release.
+
+### Decide what to retry
+
+1. For a lost brief response, retry in the original tab. Keep the same request
+   ID. After two minutes check a stalled assembly lease. A valid confirmation
+   can reclaim it. After five minutes inspect visitor and operator delivery
+   separately. Confirm handles visitor recovery. The follow-up worker can
+   retry operator notices. Respect the three-attempt limit and active leases.
+2. A missing handoff marker can mean hourly suppression. Check provider
+   acceptance and the original message key before any manual action. If
+   acceptance is uncertain, hold for reconciliation. Never run cron early.
+3. Match checkout session and module to the purchase. Check the payment
+   event before acting on a missing order. If recorded but unsent, inspect
+   the delivery claim and sender result. Never start a second checkout as a
+   recovery step. A repeat free claim gets an explanation only.
+4. Reconcile partial or conflicting refunds with the provider. Do not change
+   entitlement automatically. Full refunds stop renewal. Previously signed
+   links may still work until expiry. Use settlement time and actual amount
+   received for the 28-day check. Exclude free claims and unsettled payments.
+   Control Center revenue events own the actual cash reading.
+
+### Roll back and verify
+
+Restore the last verified frontend deployment and, separately if changed,
+the captured function closures with their original JWT settings. Stop the
+local diagnostic independently. Recheck the original request and order,
+then a second clean fixture. Verify one accepted row and one delivery claim
+per eligible event. Preserve the failed evidence and record live gaps in
+current state.
+
 ## AI brain parts test and launch sequence
 
 **Dated record, 17 November 2026.** The parts went live for sale the next day

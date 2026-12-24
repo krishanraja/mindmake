@@ -37,10 +37,37 @@ historical passages are not current authority.
 | [06_CURRENT_STATE.md](06_CURRENT_STATE.md) | Live identities, verified evidence and limits |
 | [07_DEPLOYMENT.md](07_DEPLOYMENT.md) | Topology/configuration/recovery boundaries |
 | [07_DEPLOY_RUNBOOK.md](07_DEPLOY_RUNBOOK.md) | Repeatable release procedure |
-| [website-redesign/STATE.md](website-redesign/STATE.md) | Accepted R3 implementation guard |
+| [08_QUALITY_MANUAL.md](08_QUALITY_MANUAL.md) | What good means for each live part, its check and its last result; read before raising a part |
+| [website-redesign/STATE.md](website-redesign/STATE.md) | What the site shows now, the accepted design and its guards |
 | [website-redesign/FEEDBACK-WORKFLOW.md](website-redesign/FEEDBACK-WORKFLOW.md) | Individual/overall feedback handling |
-| [krishs-mission/](krishs-mission/README.md) | Krish's working pack of 18 November 2026; superseded where the 25 November 2026 repositioning differs, and 00 wins |
-| [history/LOG.md](history/LOG.md) | Single historical ledger, never current guidance |
+| [parts-research-next-steps.md](parts-research-next-steps.md) | What is left to do on company research for the brain modules; start here for that work |
+| [parts-research.md](parts-research.md) | How that research runs, its limits and its build record |
+| [research-pack-contract.md](research-pack-contract.md) | The research file's format and evidence rules, with [its key list](research-pack-contract.keys.json) |
+| [answer-backlog.json](answer-backlog.json) | Open questions for the weekly answer page (01, "The answer pages") |
+
+Beside the code: [scripts/qa/README.md](../scripts/qa/README.md) explains the QA
+scripts, [quality/award-panel/README.md](../quality/award-panel/README.md) the
+blind judging standard and
+[quality/parts/pilot-tests/README.md](../quality/parts/pilot-tests/README.md)
+the research test inputs.
+
+## Dated records, never current guidance
+
+- [history/LOG.md](history/LOG.md): the single historical ledger, with the full
+  earlier texts in [history/ARCHIVE.md](history/ARCHIVE.md).
+- [krishs-mission/](krishs-mission/README.md): Krish's working pack of
+  18 November 2026, superseded where the 25 November 2026 repositioning differs;
+  00 wins.
+- [rulings/2026-11-16-kits.md](rulings/2026-11-16-kits.md): the first kits
+  rulings, whose framing was superseded on 17 November 2026
+  (website-redesign/STATE.md, "Unlisted product pages").
+- [2026-11-18 Parts research handoff v2.md](<2026-11-18 Parts research handoff v2.md>):
+  the handoff behind parts-research-next-steps.md.
+- [website-redesign/RELEASE-2026-09-24.md](website-redesign/RELEASE-2026-09-24.md)
+  and
+  [website-redesign/BACKEND-RELEASE-EVIDENCE-2026-09-24.md](website-redesign/BACKEND-RELEASE-EVIDENCE-2026-09-24.md):
+  the 24 September 2026 release.
+- homepage-redesign/: the September concept rounds.
 
 ## Precedence and freshness
 

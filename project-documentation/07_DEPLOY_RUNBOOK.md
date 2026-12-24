@@ -1,6 +1,6 @@
 # Release runbook
 
-Current procedure, reviewed 26 October 2026. Not a deployment journal. The
+Current procedure, reviewed 24 December 2026. Not a deployment journal. The
 required gate list is in [CLAUDE.md](../CLAUDE.md), "Verification"; this file
 puts those gates in release order.
 [06_CURRENT_STATE.md](06_CURRENT_STATE.md) owns live/rollback identities;
@@ -28,8 +28,9 @@ normalizes it and exact configuration bytes are release-bound.
 
 - Run the deterministic homepage adapter --check; never hand-edit generated R3.
 - Run qa:approved-routes and its negative self-test, qa:homepage-handoff,
-  qa:website-feedback, qa:material-review:self-test, qa:plain-language,
-  qa:docs and qa:website-restart.
+  qa:website-feedback, qa:material-review:self-test, qa:quality-manual,
+  qa:docs and qa:website-restart. Run qa:plain-language after the build: it
+  reads the built pages.
 - Run typecheck against tsconfig.app.json, lint, full units and npm run build.
   Root tsconfig alone is not a typecheck.
 - Metadata changes require discoverability tests, route/canonical parity,
@@ -50,7 +51,8 @@ normalizes it and exact configuration bytes are release-bound.
 ## Browser and journey gates
 
 Before merging, on the exact built artifact and on Chromium only: qa:line-breaks
-and qa:homepage-release:pre-merge; qa:card-contrast when the homepage's picture
+and qa:homepage-release:pre-merge, both of which every pull request runs since
+24 December 2026; by hand, qa:card-contrast when the homepage's picture
 cards change; qa:lead-keyboard and qa:lead-contrast when the brief changes.
 
 The three-engine browser matrix runs after the merge, not before it. Ruling

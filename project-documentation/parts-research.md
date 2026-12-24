@@ -2,9 +2,12 @@
 
 The implementation authority is [Research Pack Contract v1.2](research-pack-contract.md),
 based on the supplied v1.1 contract with the authorised v1.2 additions appended locally. The pilot is **Fact-check my board
-update**. This module builds the purchase-time research artefact; it is not wired
-to checkout, the website, the webhook, email or fulfilment. Website release state
-remains in [website-redesign/STATE.md](website-redesign/STATE.md).
+update**. This module builds the purchase-time research artefact; the pilot is not
+wired to checkout, the website, the webhook, email or fulfilment. The module on
+sale that reads a company's AI stack uses its robots rules, public-address
+checks and capped page reading (`supabase/functions/_shared/ai-stack/`). The dated passages
+below are the build record of 17 and 18 November 2026. What is left to do is in
+[parts-research-next-steps.md](parts-research-next-steps.md).
 
 ## Run locally
 
@@ -142,9 +145,6 @@ fetch replacement or package installation is used in production code.
 
 ## Offline checks and live handoff
 
-Next steps for a new session are in
-[parts-research-next-steps.md](parts-research-next-steps.md).
-
 ```powershell
 deno check --no-remote scripts/parts/research-run.ts scripts/parts/personalise-bundle.ts supabase/functions/_shared/parts-research/research_test.ts supabase/functions/_shared/parts-research/identity_test.ts supabase/functions/_shared/parts-research/gather_test.ts scripts/parts/pdf-smoke.ts
 deno test --no-remote --allow-read --allow-write=quality/parts/research-test-output supabase/functions/_shared/parts-research/ supabase/functions/_shared/enrich/llm_test.ts
@@ -182,13 +182,13 @@ failure reporting, but does not establish that the real PDF library ran.
 A human with network access caches the package, then runs the real parser fixture:
 
 ```powershell
-deno cache --node-modules-dir=auto npm:unpdf@0.12.1
-deno run --node-modules-dir=auto --cached-only --no-remote --allow-read scripts/parts/pdf-smoke.ts
+deno cache --node-modules-dir=none npm:unpdf@0.12.1
+deno run --node-modules-dir=none --cached-only --no-remote --allow-read scripts/parts/pdf-smoke.ts
 ```
 
 Then run the standard Deno tests above and repeat the Duolingo command with a
-new output path. Use `--node-modules-dir=auto` for that run too so the pinned
-PDF dependency resolves in this npm-based repository. Inspect the companion
+new output path, again with `--node-modules-dir=none`. The `auto` mode re-links
+`node_modules` and broke Vitest here on 18 November 2026. Inspect the companion
 receipt's fetches, the SEC filing identity citation, XBRL source context and
 retained quotes. A new User-Agent does not guarantee access to a blocking host,
 and image-only PDFs may have no extractable text. No OCR is supplied.
@@ -203,9 +203,8 @@ a prerequisite for a useful pack. The real-parser smoke remains a separate gate.
 
 ## Contract v1.2 and board-report comparisons
 
-The repository contract now includes rules 11 and 12. The scratch copy could not
-be updated because the sandbox denies writes outside this worktree. A human must
-append the same v1.2 additions there; the copies currently differ intentionally.
+The repository contract includes rules 11 and 12 and is the one to follow.
+Whether the private parts repository carries the same text cannot be read here.
 
 XBRL duration rows retain start/end dates and distinguish quarter, year-to-date
 (H1 or 9M), and full-year labels. Instant measures use `at YYYY-MM-DD`.

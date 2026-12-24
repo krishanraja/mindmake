@@ -42,11 +42,11 @@
     "price the result"
   ],
   "files": {
-    ".github/workflows/approved-route-lock.yml": "45b8bf23b252484a140e3ab322de5e8dc044294a185e345a0d19f5fbb35b07ad",
+    ".github/workflows/approved-route-lock.yml": "790bd264a9e3fe74d518d22db7c1809a538c917e4b1c43cc19ccb19dcfe29ec5",
     ".vercelignore": "f162171ded7ff8c1d6032f7cb50317bc19cc4d1bbd4757be9f8ea75cdec540f1",
     "index.html": "042ae0d08b1d272ec7959795860b2b8caedd51c339f33a02389d887d934f9e3d",
     "package-lock.json": "aad9213c3854bd3e419e0d15556b991e15c90fe0f9c4377200ae37c14ee012dc",
-    "package.json": "c46ba3064d0bf4e0ffe10042853f5c0dfef681b742756099ce5bc6db97f88709",
+    "package.json": "e05461ec6f6f3749a807e72130fd4819344ae25f130f76532ab761ee535f1d1f",
     "prototypes/website-redesign-recovery/brain-signature/index-s2-motion-s3.html": "1040fd54e660e0040f740ce769cee7033957e2a6d79b4bf0389479fd1d590c9e",
     "prototypes/website-redesign-recovery/brain-signature/index-s4-narrative-r1.html": "59ea59d1f600d3a6f08cc15c0da44f773051749febee25e61a52fb64107c90d9",
     "prototypes/website-redesign-recovery/case-study-browsing-r2/check.mjs": "7ff2d8d91dccfae045ed9445ed917bd4b87564402745d7a0bbc35f9acf51a136",
@@ -105,7 +105,7 @@
     "scripts/qa/logo-alignment-check.mjs": "882bf39842852ec7c5f140c21134c1cd451cf394a4f77f150fc51b2f6af5d968",
     "scripts/qa/material-candidate-readiness.mjs": "a161f435aed31049b9f35845428daf14e4f4283bc7064318f048439b5d7f7278",
     "scripts/qa/new-age-r5-production-check.mjs": "b034389732f8482ab1c4d086a05506833593ffe842ae578994d39697b659b04b",
-    "scripts/qa/plain-language-check.mjs": "639c62446bf7f3a01693ba1fc20e446e23ba8fbc8d17bc429e41da951fafd9a8",
+    "scripts/qa/plain-language-check.mjs": "98e397216ecb6ffb1771bca778a4dad121bc20d5dfb633260381fd8927ed5de1",
     "scripts/qa/record-route-lock-r47.mjs": "a3687c7a5effe1d4de5a1dac8847178bc253b384df1c8760ccc951f0282be7db",
     "scripts/qa/release-route-smoke.mjs": "aec5a763fa85ee8692b4e2213bd8549afcd4810c31c883fead1af6a5e4674c48",
     "scripts/qa/scroll-build-evidence-selftest.mjs": "1e82f4d67511254bdb3e41740d57a4b7b1dff1e6e30790e0f935c6c4bc898e99",

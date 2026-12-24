@@ -1,7 +1,7 @@
 # Mindmake current state
 
-Current as of 23 December 2026. This file owns live identities, what was
-verified and when, and the known limits. It is current delivery truth, not a
+Current as of 24 December 2026, read against the source; each live reading
+carries its own date. This file owns live identities, what was verified and when, and the known limits. It is current delivery truth, not a
 changelog: superseded lines live only in [history/LOG.md](history/LOG.md), and
 the whole text this file replaced on 26 October 2026 is kept verbatim in
 [history/ARCHIVE.md](history/ARCHIVE.md#archive-2026-10-26-06-current-state-md).
@@ -47,12 +47,13 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   main promotes production automatically, documentation-only commits included
   (they do not change the application).
 - Vercel project: prj_GqamX3psD0cGpGCDXRu0ljET7zap; team: team_iXZBozK4Ss7NHuyNk8L9wmO6.
-- Production follows main, so every commit there deploys, documentation
-  included; GitHub's deployment record names the deployment for each commit.
-- Verified production baseline before commercial recovery, 23 December 2026.
-  GitHub deployment 8754492972 succeeded for `0aac722` (#441). Use this as
-  the frontend rollback point. Verify the subsequent main SHA and production
-  alias in GitHub and Vercel before treating a newer build as live.
+- Last verified production baseline, 23 December 2026: GitHub deployment
+  8754492972 succeeded for `0aac722` (#441). Use this as the frontend rollback
+  point.
+- Merged since, 23 December 2026: #442 (`be83ff7`, "Commercial recovery"
+  below), then #443 (`3b543bd`, a pull-request check, no page change). Which
+  commit production serves is not recorded here: read it live in GitHub's
+  deployment record and the Vercel production alias.
 - Previous browser baseline, 20 December 2026: `2387495` (#429). The AI Brain opening
   film offers its existing MP4 first, which keeps WebKit on macOS responsive.
   #424 to #428 changed checks, tests and internal notes only: the browser verifiers follow today's
@@ -80,8 +81,9 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   time budgets under the page's limits. Head `d45669d` (#414), each merge read
   back on mindmake.co. Rollback: `6c73320` (#406) for the fixes, `52106f2`
   (#404) for the deep read, `246cef8` (#403) for the whole brief change; the
-  functions roll back by redeploying the matching commit. The
-  code behind it is unchanged under `supabase/` since.
+  functions roll back by redeploying the matching commit. The deep read's own
+  code, `supabase/functions/brief-deep-read`, is unchanged since; #432 and #442
+  changed the functions that store and deliver the brief (Backend, below).
 - Earlier application release: the creative repositioning, PRs #337 to #343,
   merged on 26 November 2026 (merge `19c81d25`, PR #343; GitHub's production
   deployment record for that commit reports success at 04:30 UTC). Positioning
@@ -154,9 +156,11 @@ detail and `01_CANON.md` the exact copy.
   judgement." (3 December 2026), five
   cards behind ink curtains whose claims fill and lift as each card rises
   into view, the picture faint through the curtain until then, and fall or
-  lift again on a tap (the vividsites Counter Curtain, adapted); "Ways an AI brain can level you up.", six tilt cards, one per wish,
-  each a bright picture and a promise under ten words that turns over to its
-  anchor story (`src/data/ways.ts`); and "We build yours with you in 30 days."
+  lift again on a tap (the vividsites Counter Curtain, adapted); "Ways an AI
+  brain can level you up.", nine tilt cards, each a bright picture and a
+  promise under ten words that turns over (`src/data/ways.ts`):
+  one per wish, to its anchor story or a labelled example, then production,
+  distribution and monetisation; and "We build yours with you in 30 days."
   with its line, the client quotes one at a time, the 4000+ count and the logo
   rail, and "Explore your AI brain →"; then the footer. Nothing on it pins.
 - `/ai-brain` (`src/pages/AiBrainLocked.tsx`, title "Build your AI brain";
@@ -176,12 +180,11 @@ detail and `01_CANON.md` the exact copy.
   surface, on the brief email, the brief's success step, the site-wide exit
   sheet and the day-14 email, and on the audit's close once Krish switches it
   on. It shows only while makeyourmindup's publication.json says Brain Food
-  sent in the last 7 days, so today it shows nowhere. `05_LEAD_DELIVERY_SPEC.md`
-  owns the detail.
-- Both offer pages and the homepage: "Prefer to …?" with "See how we compare
-  →" opens the comparison set. On the door pages it sits beside "Explore the
-  stories"; on the homepage it floats in the hero on a wide screen and leads
-  the first sheet on a phone. `03_DESIGN_CONTRACT.md` owns the rules.
+  sent in the last 7 days; read that file live to know
+  whether it shows. `05_LEAD_DELIVERY_SPEC.md` owns the detail.
+- On `/ai-brain`, "Prefer to …?" with "See how we compare →" opens the
+  comparison set, beside "Explore the stories". It left the homepage on
+  2 December 2026. `03_DESIGN_CONTRACT.md` owns the rules.
 - Every way in that opens the brief in place keeps a tap made before the page
   has started and opens the brief as the page starts (11 November 2026,
   `src/lib/earlyStart.ts`); before, a tap in those seconds did nothing.
@@ -194,6 +197,16 @@ detail and `01_CANON.md` the exact copy.
   `/blog` with `/blog/:slug` (indexed, not in the footer), the answers at
   `/answers/:slug` (`/answers` redirects to `/blog`), `/faq`, `/about`,
   `/contact`, `/privacy`, `/terms` and the unlisted, noindex `/alumni`.
+- Unlisted and noindex, each with its own job: `/brain-modules` with one page
+  per module and `/brain-modules/download` (eleven modules on sale,
+  `src/content/kits.ts`; `/parts` and `/kits` redirect there),
+  `/measure-your-ai-judgement` (the free audit; `/who-decided` redirects there)
+  and `/confirm` (the brief's confirm button).
+- `/l/<token>`: the noindex page behind a SendLinks link
+  (`public/l/index.html`). It asks the service named in the
+  `SENDLINKS_OPEN_BASE` environment variable (`api/sendlinks-config.js`), so
+  the address stays out of this repository. Never cached, no referrer, and no
+  page links to it.
 - `/optout/<token>` (Ruling, Krish, 2026-11-15: the opt-out link lives on a mindmake.co path that forwards to
   Control Center): the one-click opt-out link under every cold email. `vercel.json` rewrites it, token unchanged and
   method kept, to Control Center's `/api/optout`, which owns the page and the deletion; it is noindex, never cached
@@ -267,7 +280,7 @@ between the header and the keyboard (`npm run qa:lead-keyboard`).
 `05_LEAD_DELIVERY_SPEC.md` owns the payloads, the deep read, privacy and
 failure paths.
 
-Publication interest in the brief subscribes nobody. Where the site offers the
+The brief carries no publication choice and subscribes nobody. Where the site offers the
 publication is in [02_PUBLICATION.md](02_PUBLICATION.md), "How mindmake.co
 connects to it"; every one of those links opens https://makeyourmindup.ai, where
 its own Subscribe free button is.
@@ -311,9 +324,9 @@ the answer.
 Since 28 October 2026 Google Analytics also receives the brief's steps, only
 once Allow has loaded the tag on that page (`trackBrief` in
 `src/lib/analytics.ts`): `brief_open`, `brief_step` with a fixed step name
-(`company`, `profile`, `reading`, `pressure`, `capacity`, `preview`,
-`contact`, `verify`, `success`) and `brief_submit` when a code is sent, each
-with `brief_route`, never a name, address, company or typed text. Nothing is
+(`email`, `read`, `brief`, or `talk` for the note on its own) and
+`brief_submit` when the server accepts **Send it to me**, each with
+`brief_route`, never a name, address, company or typed text. Nothing is
 queued before Allow. Which of them count as key events is set in the
 Analytics property, not in this repository. Plausible's `scoping_request` is
 unchanged. A growth placement's tag (`utm_source=growth-<path>` with
@@ -371,6 +384,13 @@ Versions read back from the Management API on 17 December 2026, and the four tha
 | brief-pressure-counts | 8 | off | Brief pressure counts |
 | kits-webhook / kits-members | 28 / 9 | off | Brain modules purchase and membership |
 
+These readings predate #442, which changed `submit-mindmake-brief`,
+`kits-checkout` and the shared code `kits-webhook` runs. Whether those three
+have been redeployed is not recorded: read it live in Supabase, as "Commercial
+recovery" below says. No version is recorded here for `kits-checkout`,
+`kits-download`, `parts-ai-stack` or `submit-dtd-feedback`; read those live too.
+[07_DEPLOYMENT.md](07_DEPLOYMENT.md) lists every function and its JWT flag.
+
 Applied migrations since 1 December 2026, read back from
 `supabase_migrations.schema_migrations`: `20261203120000`, `20261208120000`,
 `20261209120000`, `20261210120000`, `20261217120000` (the confirm link lasts
@@ -405,7 +425,7 @@ results and operator digest in INBOX, one ready brief and exactly one correctly
 due follow-up, and a download matching the visible brief; exact synthetic rows
 were removed and zero verified
 ([backend receipt](website-redesign/BACKEND-RELEASE-EVIDENCE-2026-09-24.md),
-dated history). No later end-to-end delivery is recorded.
+dated history). The 17 December proof above is the latest recorded here.
 
 The owned themindmaker.ai alias maps to mindmake.co for research and
 signatures only, never recipients. Arbitrary redirects and lookalikes are not
@@ -414,9 +434,9 @@ privacy, retention, email and failure-path contracts.
 
 ## Commercial recovery
 
-The source at `7f2c292` retains a draft and request identifier for up to two hours
-in the same tab and history entry. Completion clears the draft. A retry checks
-analytics consent again. The first accepted write owns any attribution. The
+Since #442 (`be83ff7`, merged 23 December 2026) the site retains a draft and
+request identifier for up to two hours in the same tab and history entry.
+Completion clears the draft. A retry checks analytics consent again. The first accepted write owns any attribution. The
 new server comparison ignores referral fields only for the new retry identifiers.
 
 The module page checks a matching return against the order for up to 24 hours.
@@ -437,7 +457,7 @@ a full refund and no new token for a repeat free claim. Physical screen readers,
 desktop installation, a real inbox and four-week cash impact remain unverified
 for this change. See the [operator procedure](07_DEPLOY_RUNBOOK.md#commercial-recovery).
 
-## Gates for the latest release
+## Gates for the 17 December brief release
 
 Each of #404 to #414 passed, before merge and in Chromium only, the gates
 `CLAUDE.md` requires for what it touched: typecheck, lint, the full unit
@@ -489,12 +509,13 @@ Preserve the deterministic adapter and accepted source.
 - `main` has no branch protection and no rulesets (read 26 October 2026).
   Checked workflows fail closed; privileged bypass remains possible, so a
   violation is not claimed impossible.
-- Two QA scripts assert retired surfaces and are not release gates:
+- Three QA scripts assert retired surfaces and are not release gates:
   `scripts/qa/full-route-continuity-check.mjs` (the deleted `#archive-title`
-  and the retired Brain chapters) and
+  and the retired Brain chapters),
   `scripts/qa/locked-material-production-check.mjs` (the retired Brain
-  chapters). The Brain's current proof is `src/test/brain-narrative.test.ts`
-  and `qa:line-breaks`.
+  chapters) and `scripts/qa/locked-route-regression-audit.mjs` (the September
+  prototypes against `/ai-brain` and `/ai-gtm`). The Brain's current proof is
+  `src/test/brain-narrative.test.ts` and `qa:line-breaks`.
 - The feedback ledger (`website-redesign/feedback-ledger.json`, a record, not a
   merge gate) counted on 21 December 2026: three open rows
   (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`,

@@ -1,6 +1,8 @@
 # Parts research: next steps (pick up in a new session)
 
-Written 18 November 2026, after the r22 live runs. Start here. The engine and
+Written 18 November 2026, after the r22 live runs; checked against the
+repository on 24 December 2026, with no newer live run recorded. Start here. The
+engine and
 its contract are described in [parts-research.md](parts-research.md) and
 [research-pack-contract.md](research-pack-contract.md).
 
@@ -14,8 +16,8 @@ pilot is one part, "Fact-check my board update".
 
 The research must fail closed. Every fact is quoted word for word from text the
 build fetched itself, with its source and date. If the company cannot be
-verified, the buyer gets the general version. Nothing here is published, merged
-to the site's main branch or connected to checkout.
+verified, the buyer gets the general version. The engine has been on main since
+18 November 2026 (#306). It is not connected to checkout.
 
 ## Where things stand
 
@@ -50,10 +52,11 @@ the bench before any more engine fixes.
 3. **Iterate offline** on the engine and the part until all companies pass,
    then confirm with one fresh live run per company.
 
-The test drafts, answer keys and evidence folders are kept outside the
-repository in the operator's scratch folder `growth-2026-11-16/pack-tests`
-(`<slug>-draft.md`, `<slug>-answer-key.md`, `<slug>-evidence/` for duolingo,
-auto-trader and monzo; mindmake has no draft).
+The test drafts, answer keys and evidence folders are in
+`quality/parts/pilot-tests/inputs/` (`<slug>-draft.md`, `<slug>-answer-key.md`,
+`<slug>-evidence/` for duolingo, auto-trader and monzo; mindmake has no draft),
+with earlier packs and a scoring helper beside them
+([its README](../quality/parts/pilot-tests/README.md)).
 
 ## Known open issues to fix on the bench
 
@@ -64,14 +67,15 @@ auto-trader and monzo; mindmake has no draft).
 3. Monzo: extract more from its own annual report so "Deposits increased by
    55% to £25.7bn" becomes a fact.
 4. Contract drift has broken the part twice (`periodSource`, then
-   `significance`). The builder must reject any key outside the contract, and
-   both repositories should test against one shared list of allowed keys.
+   `significance`). The builder now rejects any fact key outside
+   [research-pack-contract.keys.json](research-pack-contract.keys.json) (r21).
+   Still to do: the private parts repository testing against the same list.
 
 ## Rules learned the hard way
 
 - Run Deno with `--node-modules-dir=none` (tests also `--cached-only`). The
   `auto` mode re-linked `node_modules` and broke Vitest; if Vitest is not the
-  locked 4.1.2, run `npm ci`.
+  version in `package-lock.json`, run `npm ci`.
 - Provider keys are read at runtime from the operator's local secrets file and
   never printed or committed. The SEC User-Agent contact comes from
   `SEC_CONTACT_EMAIL`.
@@ -80,12 +84,11 @@ auto-trader and monzo; mindmake has no draft).
 - DNS: a slow "no IPv6 address" answer once timed out every Companies House
   request; `liveDependencies` in `scripts/parts/research-run.ts` now limits
   each lookup. Keep that.
-- No new npm packages without Krish's yes. Nothing published or merged to the
-  site's main branch, and nothing wired into checkout, without Krish's yes on
-  the rendered result.
+- No new npm packages without Krish's yes. Nothing published and nothing wired
+  into checkout without Krish's yes on the rendered result.
 
 ## Done looks like
 
 All test companies pass the replay acceptance checks, one live run per company
-confirms it, both repositories are committed and pushed, and Krish gets a short
+confirms it, both repositories hold the same work, and Krish gets a short
 scorecard with the reports attached.

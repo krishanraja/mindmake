@@ -1,12 +1,8 @@
 name: Approved route lock
 
-# Two tiers, because one of them is a promotion gate and the other is a save
-# button. The source gates below run on everything and take a few minutes. The
-# browser matrix is 208 real route cases on two platforms and is what stands
-# between a commit and mindmake.co, so it runs when something is actually on its
-# way to main: a pull request targeting it, or main itself. Nothing that runs
-# before a merge to main changed when this was split; commits that are not being
-# released stopped paying for the release gate.
+# Every pull request runs the source gates, then two Chromium checks on the page
+# it built. The full browser matrix, 208 route cases on two platforms, runs on
+# main after the merge.
 on:
   pull_request:
   push:
@@ -68,14 +64,19 @@ jobs:
         run: node scripts/qa/approved-route-lock-self-test.mjs
       - name: Prove material review fails closed
         run: npm run qa:material-review:self-test
-      - name: Verify language contract
-        run: npm run qa:plain-language
+      - name: Verify the quality manual names real files and says when each check runs
+        run: npm run qa:quality-manual
+      - name: Prove the manual check fails closed
+        run: npm run qa:quality-manual:self-test
       - name: Verify lint contract
         run: npm run lint
       - name: Verify full regression suite
         run: npm test -- --maxWorkers=2
       - name: Build the approved routes
         run: npm run build
+      - name: Verify language contract
+        # After the build, because it reads the built pages.
+        run: npm run qa:plain-language
       - name: Verify the feedback ledger is well formed
         # A record of Krish's feedback, not a merge gate (Krish, 2026-09-25).
         # This fails on a malformed entry; an open item never blocks a branch.
@@ -87,6 +88,44 @@ jobs:
           path: dist/
           if-no-files-found: error
           compression-level: 0
+  chromium-gate:
+    # The two browser gates CLAUDE.md requires before a merge, on the built
+    # candidate. Until December 2026 they were run by hand and no workflow did.
+    #
+    # Chromium only (Krish, 2026-09-25). Never add Firefox or WebKit here: they
+    # belong to the matrix below, after the merge.
+    needs: approved-routes
+    if: github.event_name == 'pull_request'
+    # Pinned for the reason given on the Linux legs below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-built-candidate
+          path: dist/
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify line breaks, clipping and steady controls
+        # Every indexed page at four sizes: about five minutes.
+        run: npm run qa:line-breaks
+      - name: Verify the homepage's scroll and fallback states
+        # About a minute. Runs even if the step above failed, so one push shows both.
+        if: ${{ !cancelled() }}
+        run: npm run qa:homepage-release:pre-merge
+      - name: Retain the homepage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-pre-merge-evidence
+          path: artifacts/homepage-release/pre-merge/
+          if-no-files-found: warn
   browser-verification:
     needs: approved-routes
     # main only, after the merge, against the commit Vercel promotes.
@@ -97,6 +136,9 @@ jobs:
     # because the merge did not wait for its result. Browsers verify what was
     # released rather than what might be; a failure here is a signal to fix
     # forward or roll back, both of which this repository can do in minutes.
+    #
+    # Since December 2026 the two required Chromium gates run on the pull
+    # request, in chromium-gate above. This matrix still does not.
     #
     # The source gates above still run on every commit and every pull request,
     # so lint, typecheck, the unit suite, the lock and its self-test, the

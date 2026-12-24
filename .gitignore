@@ -59,3 +59,6 @@ shell-*.png
 # Docs steward working files (control-center scripts checked out by the workflow)
 .steward/
 C:/
+
+# Saved briefs about named organisations, kept out of this public repository
+quality/brief-judging/runs/

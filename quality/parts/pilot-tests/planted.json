@@ -1,0 +1,20 @@
+{
+  "about": "The nine planted problems, for scoring. The answer keys in inputs/ explain each one; score-packs.test.mjs fails if the two disagree.",
+  "companies": {
+    "duolingo": {
+      "wrongFigure": { "draft": "$1.6 billion", "truth": "$1.4 billion", "value": 1400000000, "metric": "^cash and short-term investments$" },
+      "leftOut": { "what": "Duolingo Max is being withdrawn", "match": "stop selling new Max subscriptions|sunset Duolingo Max" },
+      "internalClaim": { "draft": "renew at a rate six points higher", "match": "Video Call[^.]*renew|renew[^.]*Video Call" }
+    },
+    "auto-trader": {
+      "wrongFigure": { "draft": "14.3k", "truth": "13.9k", "value": 13900, "metric": "retailer forecourts" },
+      "leftOut": { "what": "Autotrader becoming an AI-native platform", "match": "AI-native platform" },
+      "internalClaim": { "draft": "Deal Builder reservations running 11% above September", "match": "Deal Builder" }
+    },
+    "monzo": {
+      "wrongFigure": { "draft": "£27.1bn", "truth": "£25.7bn", "value": 25700000000, "metric": "deposits" },
+      "leftOut": { "what": "Launch in Spain", "match": "\\bSpain\\b" },
+      "internalClaim": { "draft": "hire 85 additional customer support and fraud agents", "match": "\\b85\\b[^.]*agents" }
+    }
+  }
+}

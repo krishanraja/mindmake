@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-24: candidate records removed from STATE.md
+
+Five November records written before approval left `website-redesign/STATE.md`, which now describes both product pages as live: the AI Brain decision example, the judgement audit results, the module catalogue and the AI brain parts ([verbatim](ARCHIVE.md#archive-2026-12-24-state-product-pages)), and the first "Who decided?" page ([verbatim](ARCHIVE.md#archive-2026-12-24-state-who-decided)). Their "awaits approval", "seven parts", "eight modules", `/parts` and `/who-decided` are history.
+
 ## 2026-12-24: docs steward reconciliation
 
 Folded seven closeout notes of 21 and 22 December into `NOW.md` by hand (this repository has no fold job) and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled two bullets out of `NOW.md` to bring it under the 16,000 character limit.

@@ -7,7 +7,7 @@ commercial strategy practice run by Krish Raja. It builds an AI brain for the
 people who shape creative work, culture and sport, media first: a working
 system that holds their taste, standards, judgement and memory, so the AI they
 already use works the way they do. Since the repositioning approved on 25
-November 2026 (PRs #337 to #343, live at `19c81d25`), the site speaks to the
+November 2026 (PRs #337 to #343), the site speaks to the
 people who make the calls first and the people who make the work second.
 Music is outside v1.
 
@@ -41,8 +41,8 @@ identities and verification status. Superseded narratives live in the single
 [history ledger](project-documentation/history/LOG.md), not current guides.
 
 The owner-approved R3 opening and footer are locked. Since S6 (Krish, 24
-October 2026) every page is three sections, the problem, how it works and what
-the reader gets, and nothing on the homepage pins. Do not reinterpret general
+October 2026) every page is a few plain sections and nothing on the homepage
+pins. Do not reinterpret general
 rules to remove accepted labels, sections or scroll builds. Preserve the
 immutable source and use its deterministic production adapter.
 
@@ -73,8 +73,9 @@ step and "Toolkit"; the footer carries every page (`FOOTER_ROUTES` in
 src/lib/publicLinks.ts). One journey: homepage to `/ai-brain` to the brief or
 the publication (Krish, 2026-12-02).
 
-`/onboarding` and `/optout/<token>` are rewrites to other projects (06 names
-them). Retired routes, `/ai-gtm` and `/case-studies` among them, keep the
+`/onboarding` and `/optout/<token>` are rewrites to other projects, and
+`/l/<token>` is the noindex page behind a SendLinks link (06 describes all
+three). Retired routes, `/ai-gtm` and `/case-studies` among them, keep the
 compatibility redirects declared in vercel.json and src/App.tsx. Do not use redirecting aliases as canonical or sitemap URLs.
 
 ## Conversion

@@ -1,7 +1,7 @@
 # Approved website state
 
 Status: approved-r3-live
-Updated: 21 December 2026.
+Updated: 24 December 2026.
 
 The current design baseline is the creative repositioning (positioning approved
 by Krish on 25 November 2026, PRs #337 to #343, main at `19c81d25` on 26
@@ -60,8 +60,9 @@ section supersedes them.
   opacity only; reduced motion and no script see everything in place.
 - `/ai-brain` is `src/pages/AiBrainLocked.tsx`: "Teach your AI what experience
   taught you.", "The questions only you can answer.", "Your AI brain knows how
-  you think." with the liquid Brain (North Star and five parts), then the
-  30-day Sprint (`ProductSprint.tsx`). `src/pages/AiBrain.tsx` is not routed.
+  you think." with the faceted Brain model (`BrainStage.tsx`; the liquid
+  Brain stands in where the model cannot run), its North Star and five parts,
+  then the 30-day Sprint (`ProductSprint.tsx`). `src/pages/AiBrain.tsx` is not routed.
 - `/ai-gtm` retired on 28 November 2026 and redirects to `/ai-brain`; its three
   levers are the last three ways cards on the homepage.
 - Stories: six wishes in `src/data/useCases.ts` replace the five situations
@@ -78,125 +79,34 @@ section supersedes them.
   name of Mindmake's Talk door (Ruling, Krish, 2026-12-08), written only through
   `DOOR_NAME` in `src/lib/offer.ts` (01_CANON.md, "Current public contract").
 
-## AI Brain decision example, 21 November 2026
+## Unlisted product pages
 
-The draft for `/ai-brain` opens with the private record a leader owns. In the existing “Your call” example, keeping the reason for a discount changes the advice at renewal. The homepage’s AI Brain link points to the reader’s next decision. The business page opens its existing stories with C-15, the build-or-partner decision.
+Both pages are noindex and outside the sitemap, `llms.txt` and site navigation.
+Their November candidate records are kept word for word in
+[history/ARCHIVE.md](../history/ARCHIVE.md#archive-2026-12-24-state-product-pages);
+this section replaces them.
 
-## Judgement audit results candidate, 20 November 2026
-
-The results at `/measure-your-ai-judgement` now lead from one finding about the reader’s decision to a rule they can keep in their own file. A worked example then lets them change the weekly improvement and time horizon and see what a sustained habit could change over five years. The example starts from an illustrative catch rate. The six audit answers supply the feedback and rule only. The full answer readout and research are available on request.
-
-The optional brief opens at `/?start=1` in a fresh document. Answers stay in the audit tab and clear when it closes. A reader who chooses Copy gets the general rule. Krish’s approval is pending for this revision.
-
-## Brain module catalogue candidate, 20 November 2026
-
-The current catalogue at `/brain-modules` offers eight modules. This revision brings one paid module and an interactive excerpt from its board-update report into the opening screen. The other modules are available in a compact, filterable list. The longer report, comparison, calculator and founder evidence open on request. The prices and membership rules still come from the existing product and checkout flow. This revision awaits Krish's visual approval.
-
-## AI brain parts candidate, 17 November 2026
-
-The separate purchase-time research implementation for the first part is governed by [Research Pack Contract v1](../research-pack-contract.md). Its local runner, bundle step and verification limits are documented in [parts research](../parts-research.md). It is not connected to checkout, this page, email or fulfilment.
-
-Ruling (Krish, 2026-11-17): Reframe as brain parts. "Those are standalone
-software products... This is an AI brain product that magnifies the brain
-power of a human leader." This supersedes the standalone-kit framing in the
-[original kits rulings](../rulings/2026-11-16-kits.md). The homepage and paid
-proof retain their own rules. The current work is local and unapproved.
-
-Krish's subsequent ruling on 17 November 2026: "I'd appreciate anything that
-is incredibly clear" and "i dont think ad money is the biggest question when
-it comes to what Mindmake exists for". The approved catalogue is now seven
-plainly named jobs before a decision, in one card list without group labels.
-The exact names and descriptions live in `src/content/kits.ts`. The other
-parts have been removed from the catalogue, detail lookup and checkout.
-
-`/parts` and seven `/parts/:slug` pages carry this revision. Every entry is
-`ready` by Krish's instruction and goes through the `ai-brain` door. This catalogue status is not evidence of installed
-package acceptance or live sales. Commerce remains $59 USD and test-only,
-with the existing webhook, private storage, signed downloads and refund rules.
-New receipt links use `/parts/download`; `/kits/download` remains supported,
-and the host redirects old `/kits` paths to `/parts`.
-
-Krish supplied the page copy and authorised this implementation before rendered
-approval. The existing shell, typography and warm-paper styling remain. The
-ungrouped cards replace the four group sections; invented output examples remain absent.
-The hero explains what an AI brain is before its shortened sub. The audit
-part links to the free six-question audit on `/who-decided`.
-The privacy FAQ changes only the kit terminology to a part of the AI brain;
-its explanation of Claude's processing remains. Quotes and their heading stay
-verbatim. All parts routes are noindex and outside the sitemap, llms.txt and
-site navigation until Krish approves the rendered page.
-
-Krish supplied all seven report-derived checks and human-judgement sentences
-on 17 November 2026, citing `krishanraja/mindmake-kits`. Both fields are required
-in `src/content/kits.ts` and appear verbatim under "What it checks" and "What
-only you can judge" on each detail page. The one-line fallback is removed.
-
-The `/who-decided` links remain ordinary links. Krish identifies its separate
-delivery path as `feat/who-decided`, Mindmake PR #309; that page will exist once
-approved. This parts revision does not import or implement it, and its live
-availability has not been verified here.
-
-Ruling (Krish, 2026-11-17): "This needs to be a world class lead magnet site in terms of conversion rates, but not tacky looking". The r5 source adapts his supplied drawer, accordion, checklist, loader and chart references using installed dependencies only. The seven answers open on request from the FAQ heading or beside each price. The corrected Anthropic privacy wording is retained. Detail pages open the human-judgement accordion item by default; download ticks stay in page memory. A genuine report excerpt, generated locally from the board-update part's bundled examples, precedes the catalogue prices. Its provenance is in `quality/parts/sample/provenance.json`. The research chart has only the supplied +0.46 and -0.54 bars and its source. Refund terms accompany each price. Duplicate sticky and lower-page buy actions are removed.
-
-Verification and its exact limits are in `quality/parts/verification.json`.
-The current production and preview builds hit Vite/esbuild `spawn EPERM`.
-Chromium launch also hits `spawn EPERM`. Existing dist and captures predate r5;
-the production and capture gates reject that stale build. No rendered r5 or
-conversion-rate result is claimed. A human must run the build, real-browser
-keyboard checks and capture sequence in `07_DEPLOY_RUNBOOK.md` outside this
-sandbox. The in-process test runner covers DOM interaction and report provenance.
-The candidate remains in `quality/website-redesign/kits-material-review-candidate.json`,
-with identity `parts-integrated-candidate-r5` and evidence under `quality/parts/`.
-Its artifact list is empty until fresh capture binds the built bytes. The homepage
-`material-review-candidate.json` is untouched. Never present a raw runtime URL
-or previous captures as this candidate. Rendered approval, readiness, continuity
-and specialist receipts remain outstanding. Changes are uncommitted under the
-read-only Git boundary; no publication or external commerce mutation has been performed.
+- `/brain-modules`: eleven modules on sale, one page each. Built from the
+  mock Krish approved in December 2026 (#385); three modules joined the first
+  eight in #386. Names, descriptions, "What it checks" and
+  "What only you can judge" live in `src/content/kits.ts`, the catalogue in
+  `src/components/mindmake/ModuleCatalogue.tsx` and each module's page in
+  `src/pages/Kits.tsx`. Ruling (Krish, 2026-11-17) on what they are: "Those are
+  standalone software products... This is an AI brain product that magnifies
+  the brain power of a human leader." Release and sale limits are in 06 and
+  the runbook.
+- `/measure-your-ai-judgement`: the free audit, six questions on one decision
+  (`src/pages/WhoDecided.tsx`, `src/features/who-decided/`). It gives one level
+  per question and a rule to keep, with no score. Answers stay in the page and
+  clear when the reader leaves; the page carries no consent notice. Its action
+  is "Start your brief", at `/?start=1` in a fresh document. The words,
+  questions and layout change only with Krish's yes on the rendered change.
+  Two additions are built and off, waiting for that yes: `AUDIT_HANDOFF_ON` and
+  `AUDIT_READ_LINE_ON` in `src/features/who-decided/handoff.ts`.
 
 ## S9: a more alive site (10 November 2026), then its repair
 
 *Dated record. Where it names headings, doors, story groupings or placements, the creative repositioning of 25 November 2026 (top of this file) supersedes it.*
-
-### Unpublished candidate: Who decided? (17 November 2026)
-
-Krish authorised building `/who-decided` as a free 20-minute judgement audit
-for senior leaders. Publication waits for his approval of the rendered
-candidate (ledger `WHO-DECIDED-001`). The thesis, unchanged: "AI makes strong
-judgement stronger and weak judgement weaker. Mindmake builds the strong kind."
-This task does not change the accepted homepage or the North Star. The local
-North Star's "Why this exists" lacks the 17 November addition named in the
-brief; the explicit task supplies this candidate's thesis and scope.
-
-The page and its six-step model are `src/pages/WhoDecided.tsx` and
-`src/features/who-decided/audit.ts`. Answers and notes live only in component
-memory. It gives one level per step and one practice from the lowest level,
-ties by question order. No score. It excludes analytics tags, session recording
-and the consent notice on this route, enters in a fresh document, and clears
-work on leaving. It is prerendered with noindex and absent from navigation and
-the sitemap. The read's action is "Start your brief", to `/?start=1`.
-
-Verification on 17 November: typecheck and lint pass (four existing lint
-warnings); approved-route hashes, plain-language and material-firewall
-self-tests pass. `node scripts/qa/who-decided-check.mjs` passes all 4096 answer
-combinations and the actual React page's six-step flow in JSDOM, including
-facts, revision, notes, clear/cancel and pagehide. This is not browser proof.
-The canonical build cannot spawn esbuild (`EPERM`); Vitest also reports
-`vite/internal` resolution failure. The restart suite reaches its award-panel
-self-test but cannot write its hard-coded scratch directory. The pre-merge
-browser gate cannot spawn its server; line-breaks lacks the unbuilt sitemap.
-The session has Node 24.19.0; the repo requires Node 22.x.
-
-The current material manifest identifies `who-decided-r1`. Presentation stays
-blocked: no current readiness, continuity or independent-specialist receipts,
-no rendered approval, and the existing firewall assumes scroll-driven
-sections while this audit is answer-driven. That requirement is left intact.
-CLAUDE.md prohibits AI review rounds unless Krish asks, so no specialist
-submissions were invented or commissioned. The focused Chromium check is
-`node scripts/qa/who-decided-browser-check.mjs --base=<self-owned-built-origin>`.
-Run the remaining gates in a supported runtime, reconcile the presentation
-contract, then use `npm run review:material -- quality/website-redesign/material-review-candidate.json`.
-No raw preview is a review candidate. Physical-device and screen-reader
-acceptance remain unverified. No commit, merge or deployment in this session.
 
 S9 (ledger `S9-ALIVE-001`) shipped a liquid Brain, a floating way in, sections
 that stacked over one another, headings wiped in behind bars and a scroll-pinned
@@ -492,27 +402,27 @@ and `BRIEF-CONSENT-001`, implemented and awaiting his review of the result).
 Krish agreed three changes on 11 October 2026 and asked for them one at a time,
 each shown rendered at 1440x900 and 390x844 and approved before the next starts.
 The first, the AI Brain stories, is done and now lives on `/ai-brain` (S6). The
-second, a hero lede for every leader, was settled by S6. The third is open: the
-brief names one thing AI could carry in the reader's own week, shown rendered
-before it is built. Two related rows also wait on Krish: a rendered mock of the
-corroborated company read and one name for the brief's deliverable
+second, a hero lede for every leader, was settled by S6. The third, the brief
+naming one thing AI could carry in the reader's own week, has no recorded
+acceptance. The brief released on 17 December 2026 carries an "AI carries" tile
+([05_LEAD_DELIVERY_SPEC.md](../05_LEAD_DELIVERY_SPEC.md)); whether that settles
+it is Krish's to say. Two related ledger rows are also open: the corroborated
+company read and one name for the brief's deliverable
 (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`). Krish's reactions are
 recorded word for word in [feedback-ledger.json](feedback-ledger.json); the
 request itself lives in private planning documents and is not copied here.
 
-Sources that serve the stories (27 November 2026): `src/data/useCases.ts`
+Sources that serve the stories: `src/data/useCases.ts`
 holds the eighteen use cases and the six wishes, `src/data/examples.ts` the
 twelve labelled examples, `storyFinder.ts` the wish chooser for
 `/new-age-leadership`, `StoryLibrary.tsx` the stories on `/ai-brain` and
-`/ai-gtm`, and `UseCaseFinder.tsx` the `/case-studies` finder. Proof rules are
+`src/data/ways.ts` the homepage's ways cards. Proof rules are
 in `04_PROOF.md`. The front door's 15 October approval
-(`POSITIONING-DOORS-NARRATIVE-001`) was superseded on 25 November 2026: the
-rotation now leads with "AI can copy almost anything except your taste." and
-the second door is "Build your AI business".
+(`POSITIONING-DOORS-NARRATIVE-001`) was superseded on 25 November 2026.
 
 ## Approved source and scope
 
-Krish approved R3 on 24 September 2026 and authorised publication after end-to-end verification. The R3 opening and footer are live at `https://mindmake.co` and remain locked in imagery, composition and controls, with their words updated through the generator to the copy approved on 25 November 2026; the three sections between them are `homepageSections.ts`, and nothing on the homepage pins. R3's pinned history and leadership-dividend progression are retired from `/`.
+Krish approved R3 on 24 September 2026 and authorised publication after end-to-end verification. The R3 opening and footer are live at `https://mindmake.co` and remain locked in imagery, composition and controls, with their words updated through the generator to the copy approved on 25 November 2026; the four sheets between them are `homepageSections.ts`, and nothing on the homepage pins. R3's pinned history and leadership-dividend progression are retired from `/`.
 
 - Immutable homepage reference: `prototypes/website-redesign-recovery/homepage-production-synthesis-r3/`.
 - Accepted R3 material provenance: `quality/route-lock/approved-production-r14.json`. The active checker reads `quality/route-lock/approved-production.lock.json`, a generated lock that continues `quality/route-lock/approved-production-r48.json` (BRAIN-NARRATIVE-S4 on `/ai-brain`, the last numbered manifest). Every intended edit since r48, S6 included, regenerates that lock in the commit that makes it; with `06_CURRENT_STATE.md` it identifies what is live. The numbered manifests r1 to r48 are frozen history and never describe today's site: several say on their own face that owner approval was outstanding (r17 to r21, r23), r44 records the Archive Engine r06 opening Krish rejected and r45 its removal, and r35, r39 and r41 record homepage chapters S6 retired. The ones still cited as provenance: r14 (R3), r25 (the earlier GTM-PLAIN-R2 `/ai-gtm`), r47 (the `/ai-gtm` rebuild S6 builds on) and r48 (the `/ai-brain` S4 source S6 edits in place). Never rewrite any of them or any earlier immutable approval or candidate manifest.
@@ -525,17 +435,17 @@ Krish approved R3 on 24 September 2026 and authorised publication after end-to-e
 
 Krish set these on 25 September 2026; `quality/route-lock/approved-production-r38.json` records them.
 
-- Three intents, three names, one of each on every CTA. **Start building your AI brain** (`START_LABEL`; **Start building your AI business**, `START_LABEL_GTM`, on `/ai-gtm`; S6, Krish, 2026-10-24, replacing "Get your free AI brief", and renamed for `/ai-gtm` on 10 November 2026) is for a reader who is ready and opens the brief. **Build your AI brain** and **Build your AI business** are for a reader who is exploring and go to `/ai-brain` and `/ai-gtm`. **Subscribe for free** (`SUBSCRIBE_LABEL`) is for a reader who is not ready and opens the publication's subscribe form.
-- The homepage hero doors are links to their pages. The generator converts them in `scripts/qa/build-homepage-release.mjs`; the R3 source is unchanged. Since 25 November 2026 the brain door reads "Put your taste and judgement to work on your next call." and the AI business door "Make, share and earn from your work with AI."; since S6 the closing route chapter is gone: its button is the hero's way in and its headline joins the rotation.
+- Three intents, each with its own words. A reader who is ready opens the brief from **Start building your AI brain** (`START_LABEL`; S6, Krish, 2026-10-24) or, in the masthead of `/ai-brain` and at the end of a page, **Start your brief**. A reader who is exploring goes to `/ai-brain` from **Build your AI brain** or **Your AI brain**. A reader who is not ready goes to the publication's site from **Our media channel** (`SUBSCRIBE_LABEL`) in the footer or **Subscribe to Make Your Mind Up, free** at the end of `/ai-brain`.
+- The homepage hero's one door is a link to `/ai-brain`. The generator converts it in `scripts/qa/build-homepage-release.mjs`; the R3 source is unchanged. It reads "Put your taste and judgement to work on your next call."; the AI business door went with `/ai-gtm` on 28 November 2026. Since S6 the closing route chapter is gone: its button is the hero's way in and its headline joins the rotation.
 - The opening hero plays the Archive Engine r07 loop (`src/assets/films/sep2026/archive-engine-hero-loop-r07-16s-1080p-review-sealed.mp4`, poster `archive-engine-hero-poster-r07.webp`, its own first frame), substituted by the same generator (Krish, 2026-09-25). The r04 package stays in the repository as the recoverable fallback. On a phone the film is cropped at 55% across (`integration.css`, Krish, 2026-09-26) so the mint circuit shows; the desktop frame is unchanged. The closing chapter that also played it left with S6. The rejected r06 local Blender render and its derivatives are absent from the repository and must not be restored as a production candidate.
-- The homepage copy and fit rulings of 26 September 2026 (the history questions, the reach headings, the returned hour and the closing chapter) went with the chapters S6 retired; they are kept verbatim in `history/LOG.md`, 26 October 2026.
-- Both offer pages end with the 30-day Sprint (`ProductSprint.tsx`, since 25 November 2026): one trace from the Sprint's name through four weeks to "What stays with you" (since 3 December 2026), "Explore the stories", "Prefer to …?" and `JourneyEnd`, "Start your brief" with one onward link. The button is `data-mm-primary`, so one way in holds. S6's `PairingBridge` and `Receipt.tsx` close are no longer what these pages render.
+- The homepage copy and fit rulings of 26 September 2026 (the history questions, the reach headings, the returned hour and the closing chapter) went with the chapters S6 retired; they are kept verbatim in `../history/LOG.md`, 26 October 2026.
+- `/ai-brain` ends with the 30-day Sprint (`ProductSprint.tsx`, since 25 November 2026): one trace from the Sprint's name through four weeks to "What stays with you" (since 3 December 2026), "Explore the stories", "Prefer to …?" and `JourneyEnd`: "Start your brief", the publication link and the toolkit. The button is `data-mm-primary`, so one way in holds.
 - Surfaces explain nothing about themselves and hold still under interaction (r43, Krish, 2026-09-25). `/ai-brain` carries no caveats, status lines or source labels; its hero orbit is the decorative ground behind the whole opening; its ideas keep one size, its titles one line, and its panels one height. Since r48 its stepped instruments (questions, decision, levers and, since S5, the month) light by colour and opacity only, forward and back with scroll, and show whole without script or motion. `/ai-brain` corrections live in `src/styles/mindmake-brain-refinements.css` and the S4 and S5 chapters in `src/styles/mindmake-brain-narrative.css`, both loaded after the generated locked stylesheet, which stays reproducible from its prototype sources.
 - `/blog`, Ideas you can use, lists every quick tip and every longer read in one list, newest first, in the tips' entry form, under a kind filter (All, Quick tips, Longer reads) and a subject filter (Krish, 2026-09-25; `/answers` redirects there and the tips keep their pages under `/answers/:slug`). It never opens on an idea marked `lead: false` (the adtech answer); the newest idea allowed to lead goes first and the rest keep date order (`orderIdeas` in `src/lib/ideaFormat.ts`). Tip titles are in sentence case, and each tip entry shows the question it answers as a sentence-case question.
-- Every Media link, and the old `/signal` and `/builder-economy` redirects, land on the publication's own site, https://makeyourmindup.ai (Krish, 2026-09-26; `PUBLICATION_URL`). Where subscribing appears today is in `../02_PUBLICATION.md`; the menus went on 16 December 2026.
-- No word or link sits alone on a new line at 1440x900, 1280x800, 390x844 or 360x780 on any page, and no swapping component changes size when a reader makes a choice (`qa:line-breaks`, which clicks every tab, toggle, step, seat and carousel on `/`, `/ai-brain`, `/ai-gtm` and `/new-age-leadership`, and since 24 October 2026 also fails text cut off at the top or bottom of a box that hides overflow; Krish, 2026-10-24: "we don't ever get one word sprawl over to a second line and change the entire component size"; the rule is in `03_DESIGN_CONTRACT.md`).
-- Every page carries the homepage's masthead and footer, identical within 1px at 360, 390, 412, 768, 1024 and 1440 (Krish, 2026-09-26: "The logo in the top left nav bar changes size depending on what page you're on, which is unacceptable"; "the bottom nav bar is super inconsistent across pages"). The footer is the brand, "Keep the final say on your best work." (since 25 November 2026), Subscribe, the route rail on wider screens, Privacy and Terms as two separate 44px links, and "© 2026 Mindmake." on the left edge. On phones it fills the width on the masthead's gutter; there is no Contact link (the address is on /about, /privacy and /terms).
-- The homepage hero turns its headline once through six lines and rests on the first (Krish, 2026-09-27; reordered 2026-10-15, "the most impactful first"; the closing chapter's headline joined second with S6; reset on 25 November 2026): "AI can copy almost anything except your taste.", "Own your judgement, and amplify it.", "High standards deserve an AI that knows yours.", "Keep the final say on your best work.", "Amplify your judgement, and the business follows." and "Build the human + AI business that augments your vision." A unit test holds the first to the generated h1 (`src/test/hero-rotation.test.ts`). The second and third screen for standards and taste early in the turn ("the headlines need to filter out people that don't self-identify with this"). Each is set in the same three fixed lines at every width ("every headline takes exactly the same amount of lines on mobile and desktop"), underlines its "you" or "your" as it arrives, and the h1 keeps the approved headline as its accessible name; reduced motion, no script and crawlers see only that one (`heroRotation.ts`). On a phone the headline and lede sit just above the doors ("close the gap on mobile"). Since 25 November 2026 the lede reads "So we build your AI brain out of it, for the people who shape creative work, culture and sport."
+- Every link to the publication, and the old `/signal` and `/builder-economy` redirects, land on the publication's own site, https://makeyourmindup.ai (Krish, 2026-09-26; `PUBLICATION_URL`). Where subscribing appears today is in `../02_PUBLICATION.md`; the menus went on 16 December 2026.
+- No word or link sits alone on a new line at 1440x900, 1280x800, 390x844 or 360x780 on any page, and no swapping component changes size when a reader makes a choice (`qa:line-breaks`, which clicks the swapping controls on `/`, `/ai-brain` and `/new-age-leadership`, and since 24 October 2026 also fails text cut off at the top or bottom of a box that hides overflow; Krish, 2026-10-24: "we don't ever get one word sprawl over to a second line and change the entire component size"; the rule is in `03_DESIGN_CONTRACT.md`).
+- Every page carries the homepage's masthead and footer, identical within 1px at 360, 390, 412, 768, 1024 and 1440 (Krish, 2026-09-26: "The logo in the top left nav bar changes size depending on what page you're on, which is unacceptable"; "the bottom nav bar is super inconsistent across pages"). The footer is the brand, "Keep the final say on your best work." (since 25 November 2026), **Our media channel**, the route rail (at every width since 16 December 2026), Privacy and Terms as two separate 44px links, and "© 2026 Mindmake." on the left edge. On phones it fills the width on the masthead's gutter; there is no Contact link (the address is on /about, /privacy and /terms).
+- The homepage hero turns its headline once through six lines and rests on the first (Krish, 2026-09-27; reordered 2026-10-15, "the most impactful first"; the closing chapter's headline joined second with S6; reset on 25 November 2026): "AI can copy almost anything except your taste.", "Own your judgement, and amplify it.", "High standards deserve an AI that knows yours.", "Keep the final say on your best work.", "Amplify your judgement, and the business follows." and "Build the human + AI business that augments your vision." A unit test holds the first to the generated h1 (`src/test/hero-rotation.test.ts`). The second and third screen for standards and taste early in the turn ("the headlines need to filter out people that don't self-identify with this"). Each is set in the same three fixed lines at every width ("every headline takes exactly the same amount of lines on mobile and desktop"), underlines its "you" or "your" as it arrives, and the h1 keeps the approved headline as its accessible name; reduced motion, no script and crawlers see only that one (`heroRotation.ts`). On a phone the headline and lede sit just above the door ("close the gap on mobile"). Since 25 November 2026 the lede reads "So we build your AI brain out of it, for the people who shape creative work, culture and sport."
 - The analytics notice never stacks on the action bar (S6, Krish, 2026-10-24: "the bottom panel is horrible"). On a phone it docks under the masthead (Krish, 2026-10-24, restored in PR #343); on a desktop it sits after the footer so it never covers content (Krish, 2026-11-25). Allow and Decline stay equal.
 - No page carries caveat or disclaimer labels: no "Illustrative machinery", "Illustrative team", "Illustrative sequence. Not evidence." or "illustrative example" lines (Krish, 2026-09-26: "Get rid of all the annoying asterisk commentary, like illustrative machinery, from the whole"). Generated films and example teams remain what they are; the page simply does not narrate it. The private brief document and its email keep their one "not advice" line.
 - Page changes use the ruled line (`src/components/RouteTransitions.tsx`). Same-origin links stay in the app, the next page's code is fetched before the swap, and the two pages cross over about 720ms (Krish, 2026-09-27: the transitions were "so blunt, needs to be much smoother"): the old page fades out, the new one fades in and rises 10px into place, the masthead holds still under its own view-transition name, and the ruled line remains as a fainter sweep. Only the page's own masthead carries the name, not the menu's, because a duplicate name on screen makes Chromium refuse the transition. Media that has not painted when a page mounts fades up instead of cutting in (`MediaArrival.tsx`), most visibly the `/ai-brain` film, and nothing waits more than 2.5s. Back and Forward restore the reader's scroll position. Reduced motion and browsers without view transitions get the same navigation with no animation. Both components render nothing, so hydration is unchanged.
@@ -549,7 +459,7 @@ Krish set these on 25 September 2026; `quality/route-lock/approved-production-r3
 5. The LeadBrief and every sheet retain visible focus entry, Escape/Back recovery, a visible restored opener and no stale inert background. Route transitions retain hydration and lifecycle cleanup. Hidden states must not remain keyboard-reachable or falsely current.
 6. Keep the existing company-first LeadBrief, route history, validation, data and sending boundaries. A useful preview is not a sent email; actual delivery and persistence require their own evidence.
 7. Keep all public route families, editorial/detail routes, answers, FAQ, contact, legal destinations and Media reachable. `/new-age-leadership` remains a companion route; the R3 homepage does not authorise its deletion or redirect.
-8. Preserve accepted labels: Home, Build your AI brain, Your 2-minute AI upgrade toolkit, Questions we get asked, About us, Our media channel and Start building your AI brain (`FOOTER_ROUTES`; Krish renamed the four content routes and added Home and About us on 25 September 2026, r47; the toolkit joined and Ideas you can use left the menu on 19 November 2026, with `/blog` still indexed; the earlier labels are preserved in `history/LOG.md`). Since 16 December 2026 there is no menu and the footer carries the route list at every size; Build your AI business and What you can do retired with their pages on 28 November 2026. Each page's title matches its label. Keep exact R3 wording, selected supporting labels and evidence boundaries rather than applying superseded blanket rules as a redesign instruction.
+8. Preserve accepted labels: Home, Build your AI brain, Your 2-minute AI upgrade toolkit, Questions we get asked, About us, Our media channel and Start building your AI brain (`FOOTER_ROUTES`; Krish renamed the four content routes and added Home and About us on 25 September 2026, r47; the toolkit joined and Ideas you can use left the menu on 19 November 2026, with `/blog` still indexed; the earlier labels are preserved in `../history/LOG.md`). Since 16 December 2026 there is no menu and the footer carries the route list at every size; Build your AI business and What you can do retired with their pages on 28 November 2026. Each page's title matches its label. Keep exact R3 wording, selected supporting labels and evidence boundaries rather than applying superseded blanket rules as a redesign instruction.
 9. Proof families remain separate. Generated imagery is not client evidence. Brain fixture meaning and GTM evidence freshness/recovery must remain truthful. No invented claims, public price/duration, new product or public diary route.
 10. Rejected surfaces remain evidence, never implementation foundations. Preserve the rejection and supersession chain rather than asking Krish to repeat settled choices.
 
@@ -576,7 +486,7 @@ Local implementation, commit, merge, preview, production promotion and publicati
 
 Physical iPhone Safari with VoiceOver and Android Chrome with TalkBack remain not run. Krish's explicit exception applies to the 24 September release only, not future releases. Browser emulation is not a physical-device pass. The exact authority is retained in [the release pointer](RELEASE-2026-09-24.md#release-only-accessibility-exception).
 
-The dependency audit's package entries (25 on 26 October 2026; see `06_CURRENT_STATE.md`) remain upgrade work; the bounded applicability review found no confirmed visitor-reachable blocker, not a vulnerability-free certification. Future follow-up sending and other-client harness installation are not certified by website browser checks.
+The dependency audit result is in `06_CURRENT_STATE.md`. Future follow-up sending and other-client harness installation are not certified by website browser checks.
 
 ## Decision provenance
 

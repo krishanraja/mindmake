@@ -1,6 +1,6 @@
 # Deployment topology and operating contract
 
-Reviewed 21 December 2026. Current
+Reviewed 24 December 2026. Current
 deployment/version/rollback identities:
 [06_CURRENT_STATE.md](06_CURRENT_STATE.md). Procedure:
 [07_DEPLOY_RUNBOOK.md](07_DEPLOY_RUNBOOK.md). History: history/LOG.md only.
@@ -73,7 +73,8 @@ INBOX proof covers its tested sender/recipient, not every provider or future cro
 Managed keys include RESEND_API_KEY, MINDMAKE_RATE_LIMIT_SALT,
 MINDMAKE_VERIFICATION_SECRET, MINDMAKE_BRIEF_FROM, MINDMAKE_OPERATOR_EMAIL,
 MINDMAKE_PUBLIC_URL, MINDMAKE_ALLOWED_ORIGINS, MINDMAKE_CRON_SECRET,
-ARTIFICIALANALYSIS_API_KEY and enrichment-provider keys. Retrieve only through
+ARTIFICIALANALYSIS_API_KEY and enrichment-provider keys. The brain modules add
+their own keys; the function source names them. Retrieve only through
 the authorized runtime; log sanitized outcomes, never values.
 
 Accepted/queued is not inbox delivery. Operational checks inspect function

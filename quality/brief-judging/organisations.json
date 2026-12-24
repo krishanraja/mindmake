@@ -1,0 +1,28 @@
+{
+  "frozen": "2026-12-24",
+  "note": "Well-known organisations, chosen from public knowledge. None is said to be a client. The web addresses were written from memory and not opened; check each before the run. Changing the list starts a new set.",
+  "passMark": { "preferred": 16, "wrongFacts": 0, "fixedCopy": 2 },
+  "plainPrompt": "Write a short brief for a commercial leader at {organisation} ({domain}) about this: \"{choice}\". They want to know what AI could do for them. British English. Return JSON only, with six one-sentence strings: headline, caption, carries (what AI could take on), keep (what the leader should keep), days (what could be done in 30 days) and blind (what you cannot see from outside). Add figure: when the call is a choice between two or three named options, {\"from\": [the options, at most two words each], \"to\": at most three words}; otherwise null.",
+  "organisations": [
+    { "id": "01", "name": "The Economist", "domain": "economist.com", "sector": "publishing" },
+    { "id": "02", "name": "The Atlantic", "domain": "theatlantic.com", "sector": "publishing" },
+    { "id": "03", "name": "Le Monde", "domain": "lemonde.fr", "sector": "publishing" },
+    { "id": "04", "name": "Penguin Random House", "domain": "penguinrandomhouse.com", "sector": "publishing" },
+    { "id": "05", "name": "The Trade Desk", "domain": "thetradedesk.com", "sector": "adtech" },
+    { "id": "06", "name": "Criteo", "domain": "criteo.com", "sector": "adtech" },
+    { "id": "07", "name": "Magnite", "domain": "magnite.com", "sector": "adtech" },
+    { "id": "08", "name": "ITV", "domain": "itv.com", "sector": "broadcast" },
+    { "id": "09", "name": "Channel 4", "domain": "channel4.com", "sector": "broadcast" },
+    { "id": "10", "name": "NBCUniversal", "domain": "nbcuniversal.com", "sector": "broadcast" },
+    { "id": "11", "name": "Premier League", "domain": "premierleague.com", "sector": "sport" },
+    { "id": "12", "name": "Formula 1", "domain": "formula1.com", "sector": "sport" },
+    { "id": "13", "name": "Wimbledon", "domain": "wimbledon.com", "sector": "sport" },
+    { "id": "14", "name": "WPP", "domain": "wpp.com", "sector": "agency" },
+    { "id": "15", "name": "Publicis Groupe", "domain": "publicisgroupe.com", "sector": "agency" },
+    { "id": "16", "name": "Dentsu", "domain": "dentsu.com", "sector": "agency" },
+    { "id": "17", "name": "Aardman", "domain": "aardman.com", "sector": "creative" },
+    { "id": "18", "name": "A24", "domain": "a24films.com", "sector": "creative" },
+    { "id": "19", "name": "Framestore", "domain": "framestore.com", "sector": "creative" },
+    { "id": "20", "name": "Pentagram", "domain": "pentagram.com", "sector": "creative" }
+  ]
+}

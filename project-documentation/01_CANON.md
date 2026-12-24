@@ -35,7 +35,7 @@ The buyer is the same on all three doors. A commercial or operating leader who c
 
 ## The two doors
 
-These placements record the approved November copy. The homepage rotates through six headlines and rests on the first.
+The table records the copy Krish approved in November 2026; the site has one door today, the AI brain's. The homepage rotates through six headlines and rests on the first.
 
 | Placement | Accepted copy |
 |---|---|
@@ -61,6 +61,8 @@ These placements record the approved November copy. The homepage rotates through
 | GTM 30 days | One go-to-market move in 30 days |
 | GTM receipt | The model. The evidence. Anything we built. |
 | Proof receipt title | What stays with you |
+
+These rows are approved copy that no page shows today: Business door, Business door explanation, GTM promise, GTM 30 days and GTM receipt (retired with `/ai-gtm` on 28 November 2026), the second sentence of Brain promise, and Brain receipt. The Sprint on `/ai-brain` now reads "We build yours with you in 30 days." and its receipt "Your brain, built out. Your standards, the systems you tested and a record of the call."
 
 Retired with S6 and not to be restored as current copy: "Unlock and create the
 idea you've been sitting on.", "The pricing, positioning and org structure
@@ -160,7 +162,8 @@ The risk is different: the work moves while the leader's own understanding stays
 still. When all the learning lives with other people and tools, the leader
 becomes less able to test the work, ask the next question and make the call.
 
-The public hinge is: **You can hand over the work. Not the understanding.**
+The public hinge is: **You can hand over the work. You cannot hand over the
+understanding.**
 
 Public copy expresses agency and the value of staying able to lead. It never
 threatens the reader with becoming obsolete.
@@ -392,7 +395,7 @@ pay never argues the craft down; it argues the stakes up.
 named asset written into the agreement: equity, participation, real distribution,
 or a consented case study.
 
-**The public boundary.** No public price. Beyond the 30-day shape on the homepage and both door pages, no public duration. Scope and fee are agreed privately in writing before work
+**The public boundary.** No public price. Beyond the 30-day shape on the homepage and `/ai-brain`, no public duration. Scope and fee are agreed privately in writing before work
 starts. The private rate card above is
 not a public promise.
 
@@ -428,7 +431,7 @@ primary action and opens the free brief; it replaced "Get your free AI brief"
 on 24 October 2026. A button that names no door opens the brief at the AI
 brain's door (26 October 2026), so the visitor is never asked which door.
 
-The approved homepage and both doors use the same company-first `LeadBrief`,
+Every way in opens the same company-first `LeadBrief`,
 three screens since 17 December 2026 (Ruling, Krish, 2026-12-17: the journey
 "10X simpler, device native on each device, 10x more of an instant value add
 feeling, and requires 10x less cognitive load"):
@@ -436,11 +439,12 @@ feeling, and requires 10x less cognitive load"):
 1. "See what AI means for your business, in a minute.": a work email and
    **Show me**. Personal domains are refused with an honest explanation and the
    offer of a person.
-2. "{Name}, here's what we can see about {Company}.": the corroborated company
+2. "{Name}, here's what I can see.", or "{Name}, here's what we can see about
+   {Company}." when only the shorter read is ready: the corroborated company
    read fills in, then "Which is closest to your week?" with up to three
    tailored choices, one tap. Generic approved options remain valid when
    tailoring is absent.
-3. "Your brief for {Company}.": the brief on screen at once (what AI can carry,
+3. "From Krish", or "Your brief for {Company}." for the shorter read: the brief on screen at once (what AI can carry,
    what the leader keeps, one useful first proof), with **Send it to me** (a
    confirm link by email; nothing reaches Mindmake until the visitor presses
    Confirm), **Save** (the phone's share sheet, or a download) and the note.
@@ -474,8 +478,7 @@ visitor anything or invites a correction.
 The returned-time question is no longer asked (17 December 2026); the brief
 uses "make room for important decisions".
 
-The publication choice is separate, optional and unticked. It records interest
-only; it does not subscribe or import anyone.
+The brief carries no publication choice and subscribes nobody.
 
 ### The two emails
 
@@ -484,10 +487,9 @@ asked for, and one follow-up fourteen days later. No ongoing automated sequence.
 This is a per-conversion contract, not an enforced lifetime cap across separate
 requests or delivery paths; `05_LEAD_DELIVERY_SPEC.md` documents those limits.
 
-The company read sends one six-digit code before that, because it has to prove
-the address belongs to them. The personal read has no code and sends only the
-two. The privacy page names the code, so the promise on the page is accurate as
-written. Anything beyond these breaks a published promise. The mechanism is in
+The brief sends one confirm link before that, because it has to prove the
+address belongs to them. The privacy page names the confirm link, so the promise
+on the page is accurate as written. Anything beyond these breaks a published promise. The mechanism is in
 `05_LEAD_DELIVERY_SPEC.md` and `07_DEPLOYMENT.md`.
 
 A handoff sends the visitor nothing. Somebody who asks for a person after the
@@ -538,8 +540,7 @@ as separate software.
 
 ## Answers to the questions people actually ask
 
-**The live objection set is `src/content/answers.json`**, rendered by the
-objection chips and the ask bar. That file is the source of truth for public
+**The live objection set is `src/content/answers.json`**, rendered on `/faq`. That file is the source of truth for public
 answers, because it is what ships. It covers cost, whether you need to be
 technical, what happens when the work ends, who sees your data, how this differs
 from a consultant, why not just use a chatbot, where you use your AI brain, how
@@ -566,8 +567,8 @@ These stay true and are safe to reuse anywhere:
   behind it, and a private CTRL-backed system that keeps the work useful.
 - **How much does it cost?** The scope and fee are agreed privately after the
   brief. The website does not publish a price.
-- **Will the site add me to the publication?** No. Publication interest is a
-  separate, unticked choice. It records interest only.
+- **Will the site add me to the publication?** No. The brief subscribes nobody.
+  Subscribing happens on the publication's own site.
 
 ### The answer pages
 

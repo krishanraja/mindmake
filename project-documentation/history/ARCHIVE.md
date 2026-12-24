@@ -7807,3 +7807,145 @@ The [full pre-consolidation state](../history/ARCHIVE.md#archive-2026-09-24-webs
 The [release archive](../history/ARCHIVE.md#archive-2026-09-24-website-redesign-release-2026-09-24-md) retains exact CI, deployment, public readback, platform-diagnosis and rollback receipts. Earlier homepage concept decisions remain discoverable through the unchanged historical document paths. Do not create a competing state or decision-history document.
 ``````
 <!-- END VERBATIM 2026-10-26 project-documentation/website-redesign/STATE.md -->
+
+## Candidate records removed from STATE.md on 24 December 2026
+
+Two fragments of `project-documentation/website-redesign/STATE.md` at `d4edcc0`, removed when that file came to describe `/brain-modules` and `/measure-your-ai-judgement` as live pages. They record five pieces of November work before approval. None is current.
+
+<a id="archive-2026-12-24-state-product-pages"></a>
+### Archived fragment: AI Brain example, audit results, module catalogue and AI brain parts, 17 to 21 November 2026
+
+Source path: `project-documentation/website-redesign/STATE.md` at `d4edcc0`  
+SHA-256: `ff3e41db514656b669ffd193287e0445742650b026b29adeb59ed265854d059a`  
+Bytes: 6528
+
+<!-- BEGIN VERBATIM 2026-12-24 project-documentation/website-redesign/STATE.md (product-pages) -->
+``````markdown
+## AI Brain decision example, 21 November 2026
+
+The draft for `/ai-brain` opens with the private record a leader owns. In the existing “Your call” example, keeping the reason for a discount changes the advice at renewal. The homepage’s AI Brain link points to the reader’s next decision. The business page opens its existing stories with C-15, the build-or-partner decision.
+
+## Judgement audit results candidate, 20 November 2026
+
+The results at `/measure-your-ai-judgement` now lead from one finding about the reader’s decision to a rule they can keep in their own file. A worked example then lets them change the weekly improvement and time horizon and see what a sustained habit could change over five years. The example starts from an illustrative catch rate. The six audit answers supply the feedback and rule only. The full answer readout and research are available on request.
+
+The optional brief opens at `/?start=1` in a fresh document. Answers stay in the audit tab and clear when it closes. A reader who chooses Copy gets the general rule. Krish’s approval is pending for this revision.
+
+## Brain module catalogue candidate, 20 November 2026
+
+The current catalogue at `/brain-modules` offers eight modules. This revision brings one paid module and an interactive excerpt from its board-update report into the opening screen. The other modules are available in a compact, filterable list. The longer report, comparison, calculator and founder evidence open on request. The prices and membership rules still come from the existing product and checkout flow. This revision awaits Krish's visual approval.
+
+## AI brain parts candidate, 17 November 2026
+
+The separate purchase-time research implementation for the first part is governed by [Research Pack Contract v1](../research-pack-contract.md). Its local runner, bundle step and verification limits are documented in [parts research](../parts-research.md). It is not connected to checkout, this page, email or fulfilment.
+
+Ruling (Krish, 2026-11-17): Reframe as brain parts. "Those are standalone
+software products... This is an AI brain product that magnifies the brain
+power of a human leader." This supersedes the standalone-kit framing in the
+[original kits rulings](../rulings/2026-11-16-kits.md). The homepage and paid
+proof retain their own rules. The current work is local and unapproved.
+
+Krish's subsequent ruling on 17 November 2026: "I'd appreciate anything that
+is incredibly clear" and "i dont think ad money is the biggest question when
+it comes to what Mindmake exists for". The approved catalogue is now seven
+plainly named jobs before a decision, in one card list without group labels.
+The exact names and descriptions live in `src/content/kits.ts`. The other
+parts have been removed from the catalogue, detail lookup and checkout.
+
+`/parts` and seven `/parts/:slug` pages carry this revision. Every entry is
+`ready` by Krish's instruction and goes through the `ai-brain` door. This catalogue status is not evidence of installed
+package acceptance or live sales. Commerce remains $59 USD and test-only,
+with the existing webhook, private storage, signed downloads and refund rules.
+New receipt links use `/parts/download`; `/kits/download` remains supported,
+and the host redirects old `/kits` paths to `/parts`.
+
+Krish supplied the page copy and authorised this implementation before rendered
+approval. The existing shell, typography and warm-paper styling remain. The
+ungrouped cards replace the four group sections; invented output examples remain absent.
+The hero explains what an AI brain is before its shortened sub. The audit
+part links to the free six-question audit on `/who-decided`.
+The privacy FAQ changes only the kit terminology to a part of the AI brain;
+its explanation of Claude's processing remains. Quotes and their heading stay
+verbatim. All parts routes are noindex and outside the sitemap, llms.txt and
+site navigation until Krish approves the rendered page.
+
+Krish supplied all seven report-derived checks and human-judgement sentences
+on 17 November 2026, citing `krishanraja/mindmake-kits`. Both fields are required
+in `src/content/kits.ts` and appear verbatim under "What it checks" and "What
+only you can judge" on each detail page. The one-line fallback is removed.
+
+The `/who-decided` links remain ordinary links. Krish identifies its separate
+delivery path as `feat/who-decided`, Mindmake PR #309; that page will exist once
+approved. This parts revision does not import or implement it, and its live
+availability has not been verified here.
+
+Ruling (Krish, 2026-11-17): "This needs to be a world class lead magnet site in terms of conversion rates, but not tacky looking". The r5 source adapts his supplied drawer, accordion, checklist, loader and chart references using installed dependencies only. The seven answers open on request from the FAQ heading or beside each price. The corrected Anthropic privacy wording is retained. Detail pages open the human-judgement accordion item by default; download ticks stay in page memory. A genuine report excerpt, generated locally from the board-update part's bundled examples, precedes the catalogue prices. Its provenance is in `quality/parts/sample/provenance.json`. The research chart has only the supplied +0.46 and -0.54 bars and its source. Refund terms accompany each price. Duplicate sticky and lower-page buy actions are removed.
+
+Verification and its exact limits are in `quality/parts/verification.json`.
+The current production and preview builds hit Vite/esbuild `spawn EPERM`.
+Chromium launch also hits `spawn EPERM`. Existing dist and captures predate r5;
+the production and capture gates reject that stale build. No rendered r5 or
+conversion-rate result is claimed. A human must run the build, real-browser
+keyboard checks and capture sequence in `07_DEPLOY_RUNBOOK.md` outside this
+sandbox. The in-process test runner covers DOM interaction and report provenance.
+The candidate remains in `quality/website-redesign/kits-material-review-candidate.json`,
+with identity `parts-integrated-candidate-r5` and evidence under `quality/parts/`.
+Its artifact list is empty until fresh capture binds the built bytes. The homepage
+`material-review-candidate.json` is untouched. Never present a raw runtime URL
+or previous captures as this candidate. Rendered approval, readiness, continuity
+and specialist receipts remain outstanding. Changes are uncommitted under the
+read-only Git boundary; no publication or external commerce mutation has been performed.
+``````
+<!-- END VERBATIM 2026-12-24 project-documentation/website-redesign/STATE.md (product-pages) -->
+
+<a id="archive-2026-12-24-state-who-decided"></a>
+### Archived fragment: Who decided?, 17 November 2026
+
+Source path: `project-documentation/website-redesign/STATE.md` at `d4edcc0`  
+SHA-256: `50183aec38f5f450497eca26da6e8b19c8d1c985a3a91ecc0353cdef26035c8e`  
+Bytes: 2716
+
+<!-- BEGIN VERBATIM 2026-12-24 project-documentation/website-redesign/STATE.md (who-decided) -->
+``````markdown
+### Unpublished candidate: Who decided? (17 November 2026)
+
+Krish authorised building `/who-decided` as a free 20-minute judgement audit
+for senior leaders. Publication waits for his approval of the rendered
+candidate (ledger `WHO-DECIDED-001`). The thesis, unchanged: "AI makes strong
+judgement stronger and weak judgement weaker. Mindmake builds the strong kind."
+This task does not change the accepted homepage or the North Star. The local
+North Star's "Why this exists" lacks the 17 November addition named in the
+brief; the explicit task supplies this candidate's thesis and scope.
+
+The page and its six-step model are `src/pages/WhoDecided.tsx` and
+`src/features/who-decided/audit.ts`. Answers and notes live only in component
+memory. It gives one level per step and one practice from the lowest level,
+ties by question order. No score. It excludes analytics tags, session recording
+and the consent notice on this route, enters in a fresh document, and clears
+work on leaving. It is prerendered with noindex and absent from navigation and
+the sitemap. The read's action is "Start your brief", to `/?start=1`.
+
+Verification on 17 November: typecheck and lint pass (four existing lint
+warnings); approved-route hashes, plain-language and material-firewall
+self-tests pass. `node scripts/qa/who-decided-check.mjs` passes all 4096 answer
+combinations and the actual React page's six-step flow in JSDOM, including
+facts, revision, notes, clear/cancel and pagehide. This is not browser proof.
+The canonical build cannot spawn esbuild (`EPERM`); Vitest also reports
+`vite/internal` resolution failure. The restart suite reaches its award-panel
+self-test but cannot write its hard-coded scratch directory. The pre-merge
+browser gate cannot spawn its server; line-breaks lacks the unbuilt sitemap.
+The session has Node 24.19.0; the repo requires Node 22.x.
+
+The current material manifest identifies `who-decided-r1`. Presentation stays
+blocked: no current readiness, continuity or independent-specialist receipts,
+no rendered approval, and the existing firewall assumes scroll-driven
+sections while this audit is answer-driven. That requirement is left intact.
+CLAUDE.md prohibits AI review rounds unless Krish asks, so no specialist
+submissions were invented or commissioned. The focused Chromium check is
+`node scripts/qa/who-decided-browser-check.mjs --base=<self-owned-built-origin>`.
+Run the remaining gates in a supported runtime, reconcile the presentation
+contract, then use `npm run review:material -- quality/website-redesign/material-review-candidate.json`.
+No raw preview is a review candidate. Physical-device and screen-reader
+acceptance remain unverified. No commit, merge or deployment in this session.
+``````
+<!-- END VERBATIM 2026-12-24 project-documentation/website-redesign/STATE.md (who-decided) -->

@@ -17,6 +17,9 @@ This repository's North Star is [`project-documentation/00_NORTH_STAR.md`](proje
 `NOW.md`). It moves when a leader's brief or note becomes a paid session, so
 put work on that path first and say so when a task does not touch it.
 
+Before raising the quality of any part, read its entry in
+`project-documentation/08_QUALITY_MANUAL.md`.
+
 Entry file for coding agents working in Mindmake. Codex reads this file natively;
 Claude Code and Cursor are routed here by their own rules.
 

@@ -1,7 +1,7 @@
 # 02. The publication
 
 *Reviewed 16 October 2026 against makeyourmindup.ai; how the site connects to
-it, 21 December 2026 against the live pages and the source. This file says what the
+it, 24 December 2026 against the source. This file says what the
 publication is to Mindmake and how the site connects to it. It is not evidence
 of cadence, subscriber counts or which pieces are live; read those from the
 publication itself. Operational state: `06_CURRENT_STATE.md`.*
@@ -22,15 +22,16 @@ where it leads. You make your mind up."
 Its channels, formats, cadence and production rules belong to its own project
 and are read from the live site, never from this repository. Read on 16 October
 2026, it runs three: **follow.the.money** on Mondays, **under.the.hood** on
-Wednesdays and **mind.the.gap** on Fridays.
+Wednesdays and **mind.the.gap** on Fridays. The site's code states a different
+cadence, one email every Saturday (`PUBLICATION_CADENCE` in
+`supabase/functions/_shared/publication.ts`). Read the cadence live at makeyourmindup.ai before quoting either.
 
 ---
 
 ## How mindmake.co connects to it
 
-- Every **Media** link and every **Subscribe for free** link goes to its home
-  page (`PUBLICATION_URL` and `SUBSCRIBE_URL` in `src/lib/publicLinks.ts`;
-  Krish, 26 September 2026). `/signal` and `/builder-economy` redirect there
+- Every link to the publication goes to its site (`PUBLICATION_URL` and
+  `SUBSCRIBE_URL` in `src/lib/publicLinks.ts`; Krish, 26 September 2026). `/signal` and `/builder-economy` redirect there
   too.
 - Subscribing appears where a reader is not ready for the brief: the footer
   button ("Our media channel") on every page but the homepage, the close of
@@ -41,8 +42,8 @@ Wednesdays and **mind.the.gap** on Fridays.
   (Krish, 16 December 2026).
 - Subscribing never competes with **Start building your AI brain**. The brief is for a
   reader who is ready; the publication is for one who is not ready yet.
-- The brief's optional, unticked publication choice records interest only. It
-  subscribes nobody and imports nobody.
+- The brief carries no publication choice. It subscribes nobody and imports
+  nobody.
 
 ---
 

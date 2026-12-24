@@ -66,7 +66,9 @@ Node22.x >=22.18 and npm ci. Required gates:
 - qa:homepage-handoff, qa:website-feedback, qa:material-review:self-test.
   The feedback ledger is a record, not a merge gate: qa:website-feedback checks
   its shape, and an open item never blocks a branch (Krish, 2026-09-25).
-- qa:plain-language, typecheck, lint, full unit suite and build.
+- Typecheck, lint, full unit suite and build, then qa:plain-language, which
+  reads the built pages.
+- qa:quality-manual and qa:quality-manual:self-test.
 - qa:line-breaks on the built site: no lone word or link on its own line, no
   text cut off across or down by an edge that hides it, no control under fixed
   chrome and no swapping component that changes size when clicked, at
@@ -78,6 +80,9 @@ Node22.x >=22.18 and npm ci. Required gates:
 - Only when the change touches them: qa:card-contrast for the homepage's
   picture cards, qa:lead-keyboard and qa:lead-contrast for the brief, and
   qa:discoverability for crawler or head edits.
+
+Every pull request runs these gates except the "only when" ones, which you run
+by hand. The two browser gates joined it on 24 December 2026, in Chromium only.
 
 Run the required gates and nothing more. No AI review rounds (review skills,
 reviewer subagents, Claude Code Review or Copilot requests) unless Krish asks
@@ -148,6 +153,9 @@ sees it, send his edits word for word to report_to_taste_engine, and stop if the
 read or the check fails. Site copy in Mindmake's own voice stays with 00 and 01.
 
 ## Documentation
+
+Before raising the quality of any part of the site, read
+project-documentation/08_QUALITY_MANUAL.md: its bar, its check and its last result.
 
 Current guides contain current policy, structure and verified state only.
 Chronology and superseded guidance go in project-documentation/history/LOG.md.

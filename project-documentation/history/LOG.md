@@ -5,6 +5,15 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-24: docs steward reconciliation
+
+Folded seven closeout notes of 21 and 22 December into `NOW.md` by hand (this repository has no fold job) and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled two bullets out of `NOW.md` to bring it under the 16,000 character limit.
+
+- rolled from NOW.md: 2026-12-20, the route checks had no green run on main from 14 December until that afternoon (five red runs that day); they now test the masthead and footer people see (#424 to #428). WebKit on macOS stopped responding when the opening film loaded; offering the existing MP4 first fixed it (#429).
+- rolled from NOW.md: 2026-12-17, the story loop, a finished Sprint back to content, is merged with every switch off (#403). Krish approved the day-30 consent words that day.
+- folded: #432 and its fixes are live since 22 December with Krish's yes (both migrations, four functions, each read back, nothing sent). Dependencies: vite 6.4.6, sharp 0.35.6 and react-router-dom 7.18.8 landed (#438, #440, #441); `npm audit` found nothing after vite. Version 8 of vite was not used: 6.4.6 clears everything, and 7 and 8 drop older browsers by default. The two Brain rooms now ignore exactly the two declined-fade messages Chromium raises before `pagereveal` (#434).
+- corrected: the lead delivery spec no longer calls the day-14 email undeployed (#435).
+
 ## 2026-12-23 · Brief and checkout recovery
 
 Commercial source `7f2c292` builds on `0aac722`. Added same-tab brief recovery,

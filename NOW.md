@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-23
-head: 7f2c2928
+as_of: 2026-12-24
+head: 3b543bd6
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-23)
+## Where it is right now (as of 2026-12-24)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -95,27 +95,21 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-21: buyers and leads were being lost in silence, and #432 closed the gaps. A brain module paid for by
-  bank transfer failed in the database function, which knew only card payments, so the buyer would have been
-  charged and given nothing; a brief whose research stalled answered "in progress" until purged; a refused
-  operator email was never retried; the confirm page said a refused brief was on its way. Each now recovers or
-  answers honestly. Live since 22 December, both migrations and four functions, with Krish's yes (06). The same
-  change cleared 21 dependency advisories, 28 down to 7; on 22 December vitest 4.1.12 took it to 5 and
-  react-router-dom 7 to 3, sharp 0.35 to 2 and vite 6 to none.
-- 2026-12-21: every document checked against the code and the live site. The README still sold a second door
-  that retired on 28 November, and three documents still described a menu that went on 16 December. Ten closeout
-  notes folded here, kept in `project-documentation/history/now-notes/`.
-- 2026-12-20: the route checks had no green run on main from 14 December until that afternoon (five red runs that
-  day); they now test the masthead and footer people see (#424 to #428). WebKit on macOS stopped responding when the opening film
-  loaded; offering the existing MP4 first fixed it (#429).
-- 2026-12-17: the story loop, a finished Sprint back to content, is merged with every switch off (#403). Krish
-  approved the day-30 consent words that day.
-- 2026-12-17: the brief in three screens with a confirm link and the note (#404), then the deep read of the
-  person and their company (#406), and fixes forward from live reads (#408 to #414): sharper sector, tags and
-  news, the brief mended line by line, the career row fitting a phone, plainer wording written from outside the
-  company, and time budgets under the page's limits. Rulings (Krish, 2026-12-17): the note as the conversion
-  path, the two-working-day reply, 90 days for a call's text, and price kept out until asked. The operator
-  mailbox moved to the new address on Krish's instruction.
+- 2026-12-22: the bank payment and lead recovery fixes from #432 are live, with Krish's yes: both migrations
+  applied, then `submit-mindmake-brief`, `send-follow-ups`, `mindmake-personal-read` and `brief-pressure-counts`
+  deployed and read back; nothing was sent. The fault: a brain module paid for by bank transfer failed in a database
+  function that knew only card payments, so the buyer would have been charged and given nothing; its tests faked the
+  database, so they passed. A test now reads the function's own SQL. Other gaps closed: a stalled brief answered "in
+  progress" until purged, a refused operator email was never retried, the confirm page said a refused brief was on
+  its way.
+- 2026-12-22: `npm audit` now finds nothing (28 advisories on 21 December): react-router-dom 7.18.8 (#438), sharp
+  0.35.6 with the old tuning so the two start-page pictures look the same (#440), vite 6.4.6 (#441); pages are
+  byte-identical. Vite 8 was not used, because 7 and 8 drop older Safari and Chrome by default. Chromium failed on
+  main on both Brain rooms ("Transition was skipped"), an older fault that came and went; they now ignore exactly the
+  two declined-fade messages (#434).
+- 2026-12-21: every document checked against the code. The README still sold a second door that retired on 28
+  November, and three documents described a menu that went on 16 December. Closeout notes are kept in
+  `project-documentation/history/now-notes/`.
 
 ## What is next and what is waiting on Krish
 
@@ -137,8 +131,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
   refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
   Krish's yes. Opening those as pull requests would need Krish to allow it in Settings, Actions, General.
-- Private advisory discovery prompts are drafted (#424); each waits for one private evidence reference to be
-  reviewed by its decision owner.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
   those 35.
 - Waiting on Krish, each as its own yes. Wave 1 (#381): Control Center's leads table is already live (applied 9
@@ -148,8 +140,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   first-session fee, deliverable and Sprint credit, the day-14 and audit words, the privacy sentence on the
   sales row, the Vision and Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed on Krish's
   phone; Brain Food sending.
-- Control Center's lead sweep may have read the 17 December test briefs and note before they were deleted; clear
-  them there if they show.
 - Also waiting (2026-12-17): the brief's new words as a material change: the fallback and error lines from #404,
   the deep read's labels and C-17 and C-18 lines, the C-15 line now using the case study's approved heading, and
   the brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three calls;
@@ -162,13 +152,15 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - First real visitor's brief: none confirmed is on record. When one arrives Krish replies within two working
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
   against the week before, is due from 24 December, by any session that can read Plausible.
+- Read the first daily `send-follow-ups` log after 22 December, and the first real bank payment for a module.
+  Moving vite to 8 needs a decision on dropping older Safari and Chrome first.
 - Next: Krish sends the ten outreach notes already on the actions ledger (three Gmail drafts, seven LinkedIn
   messages), starting with note 1. Done when all ten are ticked and the three Gmail sends show. Nothing else on
   this page is closer to a first conversation, a paid session and the number.
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-21): holds.
+- North Star check (2026-12-22): holds.
 
 ## Read next
 

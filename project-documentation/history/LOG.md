@@ -5,6 +5,13 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-25: docs steward reconciliation
+
+Folded the closeout note of 24 December into `NOW.md` by hand and moved it, word for word under the three-line banner, to `history/now-notes/`. Rolled two bullets out of `NOW.md`. Re-dated the 10 December waiting line.
+
+- rolled from NOW.md: 2026-12-21, every document checked against the code. The README still sold a second door that retired on 28 November, and three documents described a menu that went on 16 December. Closeout notes are kept in `project-documentation/history/now-notes/`.
+- rolled from NOW.md: 2026-12-22, `npm audit` found nothing (28 advisories on 21 December): react-router-dom 7.18.8 (#438), sharp 0.35.6 (#440), vite 6.4.6 (#441); pages byte-identical. Vite 8 was not used, because 7 and 8 drop older Safari and Chrome by default. Chromium failed on main on both Brain rooms ("Transition was skipped"); they now ignore exactly the two declined-fade messages (#434).
+
 ## 2026-12-24: candidate records removed from STATE.md
 
 Five November records written before approval left `website-redesign/STATE.md`, which now describes both product pages as live: the AI Brain decision example, the judgement audit results, the module catalogue and the AI brain parts ([verbatim](ARCHIVE.md#archive-2026-12-24-state-product-pages)), and the first "Who decided?" page ([verbatim](ARCHIVE.md#archive-2026-12-24-state-who-decided)). Their "awaits approval", "seven parts", "eight modules", `/parts` and `/who-decided` are history.

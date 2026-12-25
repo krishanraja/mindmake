@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-24
-head: 3b543bd6
+as_of: 2026-12-25
+head: f2732466
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-24)
+## Where it is right now (as of 2026-12-25)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -70,9 +70,8 @@ recorded. How it works is in [05_LEAD_DELIVERY_SPEC.md](project-documentation/05
 deep read"; versions and limits in 06.
 
 Vision Brain and Creative Brain open from the homepage artwork (18 December,
-#418 to #421). Every indexed page has a Markdown copy for AI assistants (#395;
-`/ai-brain.md` read back 21 December). The AI Brain film plays on macOS WebKit
-again (#429), and all four browser jobs passed on main on 20 December.
+#418 to #421). Every indexed page has a Markdown copy for AI assistants (#395).
+The AI Brain film plays on macOS WebKit again (#429).
 
 `src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and `/.well-known/offer.json` is built
 from it with `buyer_line` null until Krish rules it public. It also holds the offer as it is spoken
@@ -102,14 +101,12 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   database, so they passed. A test now reads the function's own SQL. Other gaps closed: a stalled brief answered "in
   progress" until purged, a refused operator email was never retried, the confirm page said a refused brief was on
   its way.
-- 2026-12-22: `npm audit` now finds nothing (28 advisories on 21 December): react-router-dom 7.18.8 (#438), sharp
-  0.35.6 with the old tuning so the two start-page pictures look the same (#440), vite 6.4.6 (#441); pages are
-  byte-identical. Vite 8 was not used, because 7 and 8 drop older Safari and Chrome by default. Chromium failed on
-  main on both Brain rooms ("Transition was skipped"), an older fault that came and went; they now ignore exactly the
-  two declined-fade messages (#434).
-- 2026-12-21: every document checked against the code. The README still sold a second door that retired on 28
-  November, and three documents described a menu that went on 16 December. Closeout notes are kept in
-  `project-documentation/history/now-notes/`.
+- 2026-12-24: the site has a quality manual, `project-documentation/08_QUALITY_MANUAL.md`: what good means for each
+  live part, its check, its last result and the next change. A pull request fails if it names a file that is gone or
+  says wrongly when a check runs, and the two browser checks now run on every pull request, in Chromium. The
+  language check read two retired prototypes before; it now reads the built pages. Every current document was read
+  against the source: the brief sends a confirm link, and `/brain-modules` and `/measure-your-ai-judgement` are
+  live. No page, function or setting changed (#444).
 
 ## What is next and what is waiting on Krish
 
@@ -119,18 +116,21 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   fails its 44px rule on the BuiltBy credit (older than this work).
 - Physical iPhone VoiceOver and Android TalkBack have never been run. The owner's exception covered the 24
   September 2026 release only; every release since shipped without them.
-- Search-console, indexing, ranking and AI citation outcomes are not established by technical checks.
+- Search-console, indexing, ranking and AI citation outcomes are not established by checks.
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence trail compiled before it is used
   beyond the approved brand-grid line.
-- Missed: ten outreach notes were due from Krish by 11 December (1 to 5) and 15 December (6 to 10). All ten were
-  still open on the actions ledger on 21 December. Recovery is the Next line below.
+- Missed: ten outreach notes, due 11 and 15 December, were all still open on the ledger on 21 December. Recovery is
+  the Next line below.
 - Story loop: CTRL's day-30 consent step is live and content-engine's `sprint_pattern` source is merged (both read
   22 December). It waits on a finished Sprint; links that carry a story use `src=story-s<nn>`.
-- Crawler counts are on: Control Center holds mindmake.co visits for every day from 15 December (read
-  there on 22 December), so that setup is done. They count visits, not citations.
+- Crawler counts are on: Control Center holds mindmake.co visits from 15 December. They count visits, not citations.
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
   refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
   Krish's yes. Opening those as pull requests would need Krish to allow it in Settings, Actions, General.
+- Quality manual (24 December): read live whether `submit-mindmake-brief`, `kits-checkout` and `kits-webhook`
+  carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
+  (paid services). `/faq` and two failure messages still describe the brief as before 17 December; the `/ai-brain`
+  Sprint section is 851 pixels tall at 1280 by 800.
 - 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
   those 35.
 - Waiting on Krish, each as its own yes. Wave 1 (#381): Control Center's leads table is already live (applied 9
@@ -147,7 +147,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
   is applied; before the next retrieval, Control Center's trends receiver must be live, any backfill stopped and
   stored snapshots reconciled; verify the granted panel and a same-day replay; then approve the backfill.
-- Also waiting (2026-12-10): which named offer the working session is, `RULINGS.sprintCreditPublic`, and the
+- Unresolved in the record on 2026-12-25 (raised 2026-12-10): which named offer the working session is, `RULINGS.sprintCreditPublic`, and the
   private rate card that has sat in `01_CANON.md` in this public repository since 20 November (Krish decides).
 - First real visitor's brief: none confirmed is on record. When one arrives Krish replies within two working
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
@@ -160,7 +160,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-22): holds.
+- North Star check (2026-12-24): holds.
 
 ## Read next
 

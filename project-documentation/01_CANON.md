@@ -587,6 +587,15 @@ documented in `src/lib/answerFormat.ts`.
 - **Sourcing.** A question comes from a real buyer conversation or from the
   backlog, in the words a buyer uses. Every sentence of the answer comes from
   what is already public: this file, `00_NORTH_STAR.md` and `04_PROOF.md`.
+- **From a kit.** A kit is the answers engine's private instruction for one
+  buyer question. Krish approves the kit first. `scripts/answer-from-kit.mjs`
+  then starts a draft outside this repository, and files the finished one at the
+  address the kit names. It refuses another address, other words for the
+  question, or an answer outside 40 to 60 words or two to three sentences. A
+  new page then needs its share picture:
+  `npm run social-plates -- --route=/answers/<slug>`. Kits never enter this public
+  repository. A page whose words change gets `updated_at`.
+  Once a page is read live, its real time goes in `live_at`.
 - **Quality bar.** The direct answer comes first and stands alone, in two or
   three sentences. The page says one thing the pages already answering the
   question do not (`claim`). No price, no duration, no count, no client name,

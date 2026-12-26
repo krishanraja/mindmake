@@ -84,7 +84,7 @@ const fullIdea = (idea) => {
       "",
       `URL: ${site}${idea.href}`,
       `Answers: ${asQuestion(answer.targetQuery)}`,
-      `Published: ${answer.publishedAt}`,
+      `Published: ${answer.publishedAt}${answer.updatedAt ? `, updated ${answer.updatedAt}` : ""}`,
       "",
       answer.answer,
       "",

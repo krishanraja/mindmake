@@ -64,7 +64,7 @@ export default function Answer() {
             <p className="mm-answer-direct">{answer.answer}</p>
             <p className="mm-answer-claim mm-claim">{answer.claim}</p>
             <div className="mm-answer-meta">
-              <span>{writtenOn(answer.publishedAt)}</span>
+              <span>{writtenOn(answer.publishedAt)}{answer.updatedAt ? `, updated ${writtenOn(answer.updatedAt)}` : ""}</span>
               <span>Answers: {asQuestion(answer.targetQuery)}</span>
             </div>
           </header>

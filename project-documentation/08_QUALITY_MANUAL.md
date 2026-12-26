@@ -94,9 +94,9 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Bar.** Each answer page answers one buyer's question in its first two or three sentences and says something the other answers do not. One new page a week, or a deliberate skip ([01_CANON.md](01_CANON.md), "The answer pages").
 - **Good.** `src/content/answers/how-to-know-an-ai-project-is-working-before-you-spend-more.md`.
 - **Bad.** Read 24 December 2026: two live answers on `/faq` describe the brief as it was before 17 December. One asks for "four details", the other promises "a six-digit code" (`src/content/answers.json`). It now takes one work email and sends a confirm link.
-- **Check.** Blocks the merge: `npm test` runs `src/test/answer-hub.test.ts`, which holds length, dates and one question per page, and `npm run qa:line-breaks` reads all 35 listed pages. Neither knows whether an answer is true, useful or quoted.
+- **Check.** Blocks the merge: `npm test` runs `src/test/answer-hub.test.ts`, which holds length, dates and one question per page, and `npm run qa:line-breaks` reads all 35 listed pages. Neither knows whether an answer is true, useful or quoted. `src/test/answer-from-kit.test.ts` holds the step from a kit to a page, on an invented kit.
 - **Judge.** Krish reads each new page before it merges, because it is a new public claim.
-- **Last result.** 24 December 2026: both pass, with those two answers wrong. The weekly rhythm has stopped: thirteen answers, the newest dated 21 October. No reading of who quotes them is recorded here.
+- **Last result.** 24 December 2026: both pass, with those two answers wrong. The weekly rhythm has stopped: thirteen answers, the newest dated 21 October. No reading of who quotes them is recorded here. 26 December 2026: the step from a kit to a page passes on an invented kit; no page has shipped from a real one.
 - **Raise it.** Correct the two answers, with Krish's yes because they are public words. Write the next one from a question a buyer has asked. Then record whether an assistant quotes it.
 - **Stop when.** Four new pages bring no reader. Then stop the weekly page and say so in 01.
 

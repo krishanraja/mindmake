@@ -5,10 +5,52 @@
   <subtitle>One page per question leaders ask about AI and their business, newest first.</subtitle>
   <link rel="self" type="application/atom+xml" href="https://mindmake.co/answers/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://mindmake.co/blog"/>
-  <updated>2026-10-21T00:00:00Z</updated>
+  <updated>2026-12-26T00:00:00Z</updated>
   <author><name>Mindmake</name><uri>https://mindmake.co/</uri></author>
   <icon>https://mindmake.co/favicon-192x192.png</icon>
   <logo>https://mindmake.co/mindmake-logo-512.png</logo>
+  <entry>
+    <id>https://mindmake.co/answers/slow-down-ai-rollout-until-have-clearer-governance-place</id>
+    <title>Should you slow down your AI rollout until governance is clearer?</title>
+    <link rel="alternate" type="text/html" href="https://mindmake.co/answers/slow-down-ai-rollout-until-have-clearer-governance-place"/>
+    <published>2026-12-26T00:00:00Z</published>
+    <updated>2026-12-26T00:00:00Z</updated>
+    <category term="leadership"/>
+    <summary type="text">Slow down only the AI work that reaches the outside world or is hard to undo, until a named person approves each piece. Carry on with drafts, analysis and preparation, because a person can check them and you can reverse them. Using AI on that work shows you which rules you need, so write them down as you go.</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Answers:&lt;/strong&gt; Should I slow down our AI rollout until we have clearer governance in place?&lt;/p&gt;
+&lt;p&gt;Slow down only the AI work that reaches the outside world or is hard to undo, until a named person approves each piece. Carry on with drafts, analysis and preparation, because a person can check them and you can reverse them. Using AI on that work shows you which rules you need, so write them down as you go.&lt;/p&gt;
+&lt;p&gt;Governance is the set of rules for who may use AI, on what, and who answers for the result. Waiting until every rule is written feels careful. It also means the rules get written by people who have not yet seen where the tool goes wrong in your business.&lt;/p&gt;
+&lt;p&gt;You do not have to choose between stopping everything and allowing everything. You can sort the work and slow only the part that carries the risk.&lt;/p&gt;
+&lt;h2&gt;Which AI work to slow down&lt;/h2&gt;
+&lt;p&gt;Ask two questions of every use of AI you have running or planned:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Does it reach the outside world?&lt;/strong&gt; An email to a customer, a published article and a price all do. An internal draft does not.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Can you undo it easily?&lt;/strong&gt; You can rewrite a draft in a minute. Deleting a record, signing a contract or announcing a decision is much harder to take back.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;A yes to the first, or a no to the second, means a person approves it before it happens. If nobody has that job today, pause that work until somebody does. Everything else can carry on, with a person checking what comes out.&lt;/p&gt;
+&lt;h2&gt;The rules to write first&lt;/h2&gt;
+&lt;p&gt;You need four things written down, and they fit on one page:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A named owner&lt;/strong&gt; for each use, by name and role.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The work that always waits&lt;/strong&gt; for a person to approve it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A short list of information&lt;/strong&gt; that never goes into a tool, such as private client records.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A record of corrections&lt;/strong&gt;, with the reason beside each one.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Check any rules your regulator, your contracts or your lawyers already set. Those come first, and this page does not replace them.&lt;/p&gt;
+&lt;h2&gt;How to write the rest of the rules&lt;/h2&gt;
+&lt;p&gt;Use the record of corrections. When someone fixes an AI answer and writes down why, that reason is a rule in draft. When the same reason keeps coming up, make it an official rule.&lt;/p&gt;
+&lt;p&gt;Rules made this way are easier to follow, because the people doing the work recognise them. They also hold your own standards, which a borrowed policy cannot.&lt;/p&gt;
+&lt;p&gt;This only works if somebody reads the corrections regularly and changes the rules because of them.&lt;/p&gt;
+&lt;h2&gt;Where Mindmake fits&lt;/h2&gt;
+&lt;p&gt;Mindmake is a small AI and commercial strategy practice. We build a leader their own &lt;a href=&quot;/ai-brain&quot;&gt;AI brain&lt;/a&gt;, a working system that holds their taste, standards, judgement and memory and uses them on real work. Sources, checks and the human decision stay visible, so you can see why an answer came out as it did and correct it.&lt;/p&gt;
+&lt;p&gt;You can read &lt;a href=&quot;/#ways&quot;&gt;the ways leaders have used one&lt;/a&gt; before you decide anything.&lt;/p&gt;
+&lt;h2&gt;Where we stand on this&lt;/h2&gt;
+&lt;ul&gt;&lt;li&gt;AI makes strong judgement stronger and weak judgement weaker.&lt;/li&gt;&lt;li&gt;You can hand over the work. You cannot hand over the understanding.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;The questions that follow&lt;/h2&gt;
+&lt;h3&gt;What should we pause first?&lt;/h3&gt;&lt;p&gt;Anything AI sends, publishes, prices or promises without a person approving it. Those are the pieces a customer, a partner or a regulator will hold the business to.&lt;/p&gt;
+&lt;h3&gt;Who should own the rules?&lt;/h3&gt;&lt;p&gt;The person who already answers for the result. The head of a product or a team knows what a bad answer costs there, and a committee can set the few lines that apply to everyone.&lt;/p&gt;
+&lt;h3&gt;What do we tell the board?&lt;/h3&gt;&lt;p&gt;Tell them which AI work is running, which work waits for a person, who approves it and what you have corrected so far. That gives them something specific to question.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://mindmake.co/answers/ai-that-knows-how-you-decide-who-can-build-it</id>
     <title>Who can build an AI that knows how you decide?</title>

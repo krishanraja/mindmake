@@ -2,6 +2,13 @@
   "version": 1,
   "pages": [
     {
+      "question": "should I slow down our AI rollout until we have clearer governance in place",
+      "url": "https://mindmake.co/answers/slow-down-ai-rollout-until-have-clearer-governance-place",
+      "shipped_at": null,
+      "published_on": "2026-12-26",
+      "updated_on": null
+    },
+    {
       "question": "who can build an AI that knows me and how I make decisions",
       "url": "https://mindmake.co/answers/ai-that-knows-how-you-decide-who-can-build-it",
       "shipped_at": null,

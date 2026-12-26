@@ -66,6 +66,13 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   page and crawler counts (#395, #396), the toolkit back and the menu gone
   (#397 to #400). 17 December: homepage sheets open with the scroll (#402) and
   the story loop, every switch off (#403).
+- 26 December 2026: the weekly module counts (#446) and the step from a kit to
+  an answer page, with the list of answer pages (#447), merged with Krish's
+  yes. Production answers from `ff34bc2`: `/.well-known/answers.json` matches
+  main, the sitemap and the answer feed match a build of that commit, and the
+  metadata audit passes on 35 pages and 41 images and icons
+  (`artifacts/homepage-release/discoverability-mindmake.co-2026-12-26T19-03-53.042Z.json`).
+  Rollback: `eebf3b5` (#445).
 - Read on 21 December 2026 over HTTPS: `/`, `/ai-brain`, `/visionary`,
   `/creative`, `/brain-modules`, `/measure-your-ai-judgement`, `/onboarding`,
   `/ai-brain.md`, `/answers/feed.xml` and `/.well-known/offer.json` answer 200;
@@ -362,8 +369,7 @@ Read the same day:
 
 - `/answers/feed.xml` serves an Atom feed of all thirteen answers in full.
 - `/.well-known/answers.json` lists every answer page with its question and
-  address, for growth-mindmake (added 26 December 2026; live once its pull
-  request merges). `shipped_at` is the time a page went live, from its
+  address, for growth-mindmake (live since 26 December 2026, #447). `shipped_at` is the time a page went live, from its
   `live_at`, and is null until someone has read it. A null page is not
   declared as shipped (answers-engine `docs/VENTURE-CONTRACT.md`). All
   thirteen are null. None of the thirteen was written from a kit.
@@ -422,12 +428,15 @@ operator notice or follow-up was waiting, and nothing was sent. Neither a real
 bank payment nor a real stalled brief has gone through yet.
 Stripe held no settled or failed bank payment event for the 30 days
 to 21 December 2026 (read-only), so no such buyer is known to be waiting.
-Written on 26 December 2026 and not applied: `20261226190000`
+Applied on 26 December 2026 with Krish's yes: `20261226190000`
 (`mindmake_module_counts(since)`), a service-role-only read of brain modules
 paid for, taken with a member's free code and refunded, as weekly counts for
 Control Center to call the way it calls `mindmake_lead_inbound`. It returns no
-name, address or amount and changes nothing. Until it is applied and Control
-Center calls it, no count leaves this site. No retainer is recorded in this
+name, address or amount and changes nothing. The coordinating session that
+applied it read it back that day: recorded in the migration history with the
+file's exact text, eight finished weeks returned to the service role, and
+refused to the public and signed-in roles. Until Control Center calls it, no
+count leaves this site. No retainer is recorded in this
 repository or its migrations, so it returns no count of them.
 The operator digest goes to the operator mailbox (a secret, changed on
 Krish's instruction on 17 December 2026 and proven by a digest arriving).

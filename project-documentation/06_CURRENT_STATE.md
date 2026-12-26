@@ -356,8 +356,12 @@ stored Allow, and an Allow given inside the brief, each sent `brief_open`,
 `brief_step` for `email`, `read` and `brief`, and `brief_submit`, all with
 `brief_route`; a stored Decline sent none; the note sent `brief_open` and
 `brief_step` for `email` and `talk`. `brief_step` is never on `brief_submit`,
-and sending the note sends no Google event. Whether `brief_submit` is marked as
-a key event is a setting in the Analytics property and was not read.
+and sending the note sends no Google event. The coordinating session
+read the Analytics property the same day: `brief_submit` is already marked as
+a key event, and a rule inside the property also makes one from every page
+view. Until Krish deletes that rule, the property's `brief_submit` count is
+not a count of briefs sent. The rule is not in this repository, and the
+stubbed browser reading above could not have seen it.
 
 ## Discovery and machine-readable surfaces
 

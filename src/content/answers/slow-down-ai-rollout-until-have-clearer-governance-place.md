@@ -6,6 +6,7 @@ answer: "Slow down only the AI work that reaches the outside world or is hard to
 claim: "Governance can be written while the rollout carries on. Sort the work by who it reaches and how easily it can be undone. Have a person approve the risky part, and use real corrections to write the remaining rules."
 target_query: "should I slow down our AI rollout until we have clearer governance in place"
 published_at: "2026-12-26"
+live_at: 2026-12-26T19:31:02Z
 category: leadership
 first_party:
   - "AI makes strong judgement stronger and weak judgement weaker."

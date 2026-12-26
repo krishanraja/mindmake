@@ -73,6 +73,11 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   metadata audit passes on 35 pages and 41 images and icons
   (`artifacts/homepage-release/discoverability-mindmake.co-2026-12-26T19-03-53.042Z.json`).
   Rollback: `eebf3b5` (#445).
+- 26 December 2026: the first answer page written from a kit (#449,
+  `a8801ff`), with Krish's yes to its words: `/answers/slow-down-ai-rollout-until-have-clearer-governance-place`.
+  First read live at 19:31:02 UTC, signed out: the page, its Markdown copy and
+  its share picture answer 200, and the answer list, sitemap, `llms.txt` and
+  feed match main. The site now has 36 indexed pages. Rollback: `ff34bc2` (#447).
 - Read on 21 December 2026 over HTTPS: `/`, `/ai-brain`, `/visionary`,
   `/creative`, `/brain-modules`, `/measure-your-ai-judgement`, `/onboarding`,
   `/ai-brain.md`, `/answers/feed.xml` and `/.well-known/offer.json` answer 200;
@@ -371,7 +376,7 @@ and 42 metadata assets, no failures
 (`artifacts/homepage-release/discoverability-mindmake.co-2026-10-26T15-27-26.825Z.json`).
 Read the same day:
 
-- `/answers/feed.xml` serves an Atom feed of all thirteen answers in full.
+- `/answers/feed.xml` serves an Atom feed of all fourteen answers in full.
 - `/.well-known/answers.json` lists every answer page with its question and
   address, for growth-mindmake (live since 26 December 2026, #447). `shipped_at` is the time a page went live, from its
   `live_at`, and is null until someone has read it. A null page is not

@@ -47,13 +47,15 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   main promotes production automatically, documentation-only commits included
   (they do not change the application).
 - Vercel project: prj_GqamX3psD0cGpGCDXRu0ljET7zap; team: team_iXZBozK4Ss7NHuyNk8L9wmO6.
-- Last verified production baseline, 23 December 2026: GitHub deployment
-  8754492972 succeeded for `0aac722` (#441). Use this as the frontend rollback
-  point.
-- Merged since, 23 December 2026: #442 (`be83ff7`, "Commercial recovery"
-  below), then #443 (`3b543bd`, a pull-request check, no page change). Which
-  commit production serves is not recorded here: read it live in GitHub's
-  deployment record and the Vercel production alias.
+- Last verified production baseline, 26 December 2026: `63b4f73` (#452), named
+  by GitHub's deployment record. Its Chromium checks passed on main, and
+  `/creative` and `/visionary` were opened live on desktop and phone with no
+  script refused and no page error. If it has to be undone, the frontend
+  rollback point is `356c6c4` (#450), the version before it: production served
+  it and its whole run on main passed. Going back to it undoes only #452. A
+  frontend rollback leaves migrations and edge functions as they are.
+- A later merge, documents included, becomes the served commit: read it live in
+  GitHub's deployment record and the Vercel production alias.
 - Previous browser baseline, 20 December 2026: `2387495` (#429). The AI Brain opening
   film offers its existing MP4 first, which keeps WebKit on macOS responsive.
   #424 to #428 changed checks, tests and internal notes only: the browser verifiers follow today's
@@ -387,8 +389,9 @@ Read the same day:
 - `/.well-known/answers.json` lists every answer page with its question and
   address, for growth-mindmake (live since 26 December 2026, #447). `shipped_at` is the time a page went live, from its
   `live_at`, and is null until someone has read it. A null page is not
-  declared as shipped (answers-engine `docs/VENTURE-CONTRACT.md`). All
-  thirteen are null. None of the thirteen was written from a kit.
+  declared as shipped (answers-engine `docs/VENTURE-CONTRACT.md`). Of the
+  fourteen, thirteen were not written from a kit and are null. The fourteenth
+  (#449) was, and has 2026-12-26T19:31:02Z.
   `llms.txt` carries the plain summary and both ways in; `llms-full.txt`
   carries every answer, read and `/faq` question in full.
 - `robots.txt` names fifteen AI crawlers in their own group, with the same
@@ -451,8 +454,9 @@ Control Center to call the way it calls `mindmake_lead_inbound`. It returns no
 name, address or amount and changes nothing. The coordinating session that
 applied it read it back that day: recorded in the migration history with the
 file's exact text, eight finished weeks returned to the service role, and
-refused to the public and signed-in roles. Until Control Center calls it, no
-count leaves this site. No retainer is recorded in this
+refused to the public and signed-in roles. The same session reports that
+Control Center has called it since that day and passes on counts only; this
+repository cannot show that. No retainer is recorded in this
 repository or its migrations, so it returns no count of them.
 The operator digest goes to the operator mailbox (a secret, changed on
 Krish's instruction on 17 December 2026 and proven by a digest arriving).

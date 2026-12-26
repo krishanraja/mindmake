@@ -1,3 +1,0 @@
-Status: Control Center can be given weekly counts of brain modules sold, taken free and refunded: the read is written and replayed on a scratch database, and it is not applied to the live one. The talk link (/talk) already works and keeps its reference. The brief already sends brief_open, brief_step and brief_submit to Google Analytics once a visitor allows it, seen in a browser, so no code was missing there.
-Next: Krish says yes to applying migration 20261226190000, marks brief_submit as a key event in Google Analytics, and says where a retainer is recorded. Then Control Center reads the counts.
-North Star check (2026-12-26): serves the paid sessions number by letting the last step of the money path be counted. It moves no money itself.

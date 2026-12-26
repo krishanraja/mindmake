@@ -41,7 +41,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Bad.** Found 21 December 2026: the database function knew only card payments. A buyer paying by bank transfer would have been charged and sent nothing. The tests passed because they faked the database (9025dbd).
 - **Check.** Blocks the merge: `npm test` runs `src/test/kits.test.ts`, which now reads the database function's own SQL for every event the webhook sends it. It does not take a payment, open an inbox or install a module. Run by hand: `npm run qa:kits:production`, after a build. It checks the built pages of all eleven, and it rewrites the date in `quality/parts/production-rule.json`: commit that with the result, or restore it.
 - **Judge.** A buyer on a computer that has never had a module. The maker's computer already works.
-- **Last result.** 24 December 2026: eleven modules and thirteen pages pass on the built site. No real card purchase or clean install is on record ([NOW.md](../NOW.md)).
+- **Last result.** 24 December 2026: eleven modules and thirteen pages pass on the built site. No real card purchase or clean install is on record ([NOW.md](../NOW.md)). 26 December 2026: the weekly count of modules sold passes its replay on a scratch database (`supabase/tests/module_counts.sql`), which caught each of eight deliberate mistakes; it is not applied to the live one.
 - **Raise it.** One real card purchase, installed on a clean computer, with the receipt email seen to arrive. Then one by bank transfer.
 - **Stop when.** Both have worked end to end. Do not add a twelfth module before then.
 

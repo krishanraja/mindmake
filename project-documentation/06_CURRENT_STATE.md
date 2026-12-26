@@ -343,6 +343,15 @@ request row, read from page memory only and never from the address, and
 the function rejects any other shape and the row's CHECK constraints hold the
 same rule.
 
+On 26 December 2026 the three brief events were watched in Chromium against a
+local copy of this source, with Google, Clarity and the backend stubbed: a
+stored Allow, and an Allow given inside the brief, each sent `brief_open`,
+`brief_step` for `email`, `read` and `brief`, and `brief_submit`, all with
+`brief_route`; a stored Decline sent none; the note sent `brief_open` and
+`brief_step` for `email` and `talk`. `brief_step` is never on `brief_submit`,
+and sending the note sends no Google event. Whether `brief_submit` is marked as
+a key event is a setting in the Analytics property and was not read.
+
 ## Discovery and machine-readable surfaces
 
 `npm run qa:discoverability -- --base=https://mindmake.co`, bound to `86dcf6d`,
@@ -407,6 +416,13 @@ operator notice or follow-up was waiting, and nothing was sent. Neither a real
 bank payment nor a real stalled brief has gone through yet.
 Stripe held no settled or failed bank payment event for the 30 days
 to 21 December 2026 (read-only), so no such buyer is known to be waiting.
+Written on 26 December 2026 and not applied: `20261226190000`
+(`mindmake_module_counts(since)`), a service-role-only read of brain modules
+paid for, taken with a member's free code and refunded, as weekly counts for
+Control Center to call the way it calls `mindmake_lead_inbound`. It returns no
+name, address or amount and changes nothing. Until it is applied and Control
+Center calls it, no count leaves this site. No retainer is recorded in this
+repository or its migrations, so it returns no count of them.
 The operator digest goes to the operator mailbox (a secret, changed on
 Krish's instruction on 17 December 2026 and proven by a digest arriving).
 

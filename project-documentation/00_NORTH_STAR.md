@@ -10,6 +10,10 @@ This repository is the one source of truth for what Mindmake is. Copies kept
 anywhere else, in Drive, in a deck or in another agent's memory, are older than
 this and lose to it.
 
+Serves: Krish's long-term goals. They are kept in ai-harness, because his goals are not published in this repository (Ruling, Krish, 2026-10-05).
+
+Job: tell leaders what Mindmake does, help them take the first step, and keep the one correct description of what Mindmake sells.
+
 ---
 
 ## Horizon

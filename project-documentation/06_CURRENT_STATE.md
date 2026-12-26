@@ -352,6 +352,12 @@ and 42 metadata assets, no failures
 Read the same day:
 
 - `/answers/feed.xml` serves an Atom feed of all thirteen answers in full.
+- `/.well-known/answers.json` lists every answer page with its question and
+  address, for growth-mindmake (added 26 December 2026; live once its pull
+  request merges). It gives the date on the page (`published_on`),
+  never a go-live time: the answers engine needs the real one, so whoever
+  declares a page as shipped reads it live first (answers-engine
+  `docs/VENTURE-CONTRACT.md`). None of the thirteen was written from a kit.
   `llms.txt` carries the plain summary and both ways in; `llms-full.txt`
   carries every answer, read and `/faq` question in full.
 - `robots.txt` names fifteen AI crawlers in their own group, with the same

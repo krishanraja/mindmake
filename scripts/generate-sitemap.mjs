@@ -33,7 +33,7 @@ const escapeXml = value => String(value).replaceAll("&", "&amp;").replaceAll("<"
 
 async function generateSitemap() {
   const blogPosts = await loadBlogPosts(rootDir);
-  const { answers, answerPath } = await loadAnswers(rootDir);
+  const { answers, answerPath, lastWritten } = await loadAnswers(rootDir);
 
   const urls = [];
 
@@ -59,7 +59,7 @@ async function generateSitemap() {
     for (const answer of answers) {
       urls.push(`  <url>
     <loc>${escapeXml(domain + answerPath(answer.slug))}</loc>
-    <lastmod>${escapeXml(answer.publishedAt)}</lastmod>
+    <lastmod>${escapeXml(lastWritten(answer))}</lastmod>
   </url>`);
     }
   }

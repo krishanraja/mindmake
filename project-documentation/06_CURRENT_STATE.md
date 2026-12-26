@@ -78,6 +78,13 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   First read live at 19:31:02 UTC, signed out: the page, its Markdown copy and
   its share picture answer 200, and the answer list, sitemap, `llms.txt` and
   feed match main. The site now has 36 indexed pages. Rollback: `ff34bc2` (#447).
+- 26 December 2026: all 36 share pictures redrawn in Archivo, Newsreader and
+  Plex Mono (#450, `356c6c4`), with Krish's yes. They had been drawn in
+  fallback fonts, because the browser refused the script's `file://` fonts; the
+  script now embeds them and stops if one does not load. The coordinating
+  session compared all 36 on mindmake.co with the merged files: identical.
+  LinkedIn and other sites may show their stored copy of an old picture for a
+  while. Rollback: `0297247` (#451).
 - Read on 21 December 2026 over HTTPS: `/`, `/ai-brain`, `/visionary`,
   `/creative`, `/brain-modules`, `/measure-your-ai-judgement`, `/onboarding`,
   `/ai-brain.md`, `/answers/feed.xml` and `/.well-known/offer.json` answer 200;

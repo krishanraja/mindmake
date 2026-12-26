@@ -31,6 +31,11 @@ async function check(width, height, room, scenario) {
   await context.route('**/*', async route => {
     const request = route.request();
     const type = request.resourceType();
+    // Chromium gives up on the fade after about four seconds. A script below the
+    // stylesheet waits for it, so whatever ignores that must stand above it.
+    if (blocking && type === 'stylesheet' && scenario === 'slow stylesheet') {
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
     if (blocking && ['script', 'image', 'font'].includes(type)) {
       delayed.set(request.url(), type);
       await gate;
@@ -132,7 +137,7 @@ try {
     catch (e) { console.error('FAIL', room, 'declined fade', e.message); process.exitCode = 1; }
   }
   for (const [width, height] of [[320, 568], [390, 844]]) {
-    for (const scenario of ['early tap', 'untouched Back', 'direct']) {
+    for (const scenario of ['early tap', 'untouched Back', 'slow stylesheet', 'direct']) {
       await Promise.all(['visionary', 'creative'].map(async room => {
         try { await check(width, height, room, scenario); }
         catch (e) { console.error('FAIL', room, width, scenario, e.message); process.exitCode = 1; }

@@ -5,6 +5,12 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-26: docs steward reconciliation
+
+Folded four closeout notes of 26 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled one bullet and two small sentences out of `NOW.md` to bring it under the 16,000 character limit.
+
+- rolled from NOW.md: the homepage "Before you go" sheet also shows when a reader past half the page scrolls back up, on a phone too (#388), and the AI Brain film plays on macOS WebKit again (#429).
+
 ## 2026-12-26: internal prices and client details moved out
 
 Ruling (Krish, 2026-12-26): "Yes", to "Mindmake's internal prices: take them out of the current files in two public projects. Older versions would still show them." The internal rates left `01_CANON.md`, the engagement records left `04_PROOF_RECORDS.md`, the older copies of both left `ARCHIVE.md`, and a client's budget left `krishs-mission/07-surfaces-copy.md`. Each was first copied word for word to the private `krishanraja/control-center` repository, under `docs/krish/`, and compared. Git history was not rewritten, so older versions still hold them. `src/test/private-terms.test.ts` keeps them from returning.
@@ -38,6 +44,10 @@ cases and four function type checks. The mobile rehearsal retained focus
 after a dropped status read. A repeat free claim generated an explanation
 and no new token. The public feed refreshed and reported sending disabled.
 These are local results. No live purchase or outbound message was used.
+
+## 2026-12-22: bank payment and lead recovery fixes live
+
+- rolled from NOW.md: the fixes from #432 are live, with Krish's yes: both migrations applied, then `submit-mindmake-brief`, `send-follow-ups`, `mindmake-personal-read` and `brief-pressure-counts` deployed and read back; nothing was sent. The fault: a brain module paid for by bank transfer failed in a database function that knew only card payments, so the buyer would have been charged and given nothing; its tests faked the database, so they passed. A test now reads the function's own SQL. Other gaps closed: a stalled brief answered "in progress" until purged, a refused operator email was never retried, the confirm page said a refused brief was on its way.
 
 ## 2026-12-21: documentation sweep
 

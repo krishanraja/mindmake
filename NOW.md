@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-25
-head: f2732466
+as_of: 2026-12-26
+head: e62d5c22
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-25)
+## Where it is right now (as of 2026-12-26)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
 
@@ -71,7 +71,6 @@ deep read"; versions and limits in 06.
 
 Vision Brain and Creative Brain open from the homepage artwork (18 December,
 #418 to #421). Every indexed page has a Markdown copy for AI assistants (#395).
-The AI Brain film plays on macOS WebKit again (#429).
 
 `src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and `/.well-known/offer.json` is built
 from it with `buyer_line` null until Krish rules it public. It also holds the offer as it is spoken
@@ -80,10 +79,8 @@ from it with `buyer_line` null until Krish rules it public. It also holds the of
 `AUDIT_HANDOFF_ON` and `AUDIT_READ_LINE_ON` are off. The wave 1, note and price-count migrations are applied and
 their functions deployed (read back 17 December 2026, see 06).
 
-The homepage "Before you go" sheet (the judgement audit and the brain modules) also shows when a reader who has
-read past half the page scrolls back up, on a phone too (#388). `/brain-modules` sells eleven modules at $59
-with a worked example each, and the two unlisted Brain rooms can be tried (#390). The price snapshot work
-(Imaginarium, #393) is merged; its edge functions are deployed by hand and the note below says what is gated.
+`/brain-modules` sells eleven modules at $59
+with a worked example each, and the two unlisted Brain rooms can be tried (#390).
 
 **Commercial recovery.** A brief can resume in the same tab after an interrupted submission.
 The module receipt distinguishes a recorded order from a sent email when the matching checkout
@@ -94,19 +91,21 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-22: the bank payment and lead recovery fixes from #432 are live, with Krish's yes: both migrations
-  applied, then `submit-mindmake-brief`, `send-follow-ups`, `mindmake-personal-read` and `brief-pressure-counts`
-  deployed and read back; nothing was sent. The fault: a brain module paid for by bank transfer failed in a database
-  function that knew only card payments, so the buyer would have been charged and given nothing; its tests faked the
-  database, so they passed. A test now reads the function's own SQL. Other gaps closed: a stalled brief answered "in
-  progress" until purged, a refused operator email was never retried, the confirm page said a refused brief was on
-  its way.
 - 2026-12-24: the site has a quality manual, `project-documentation/08_QUALITY_MANUAL.md`: what good means for each
   live part, its check, its last result and the next change. A pull request fails if it names a file that is gone or
   says wrongly when a check runs, and the two browser checks now run on every pull request, in Chromium. The
   language check read two retired prototypes before; it now reads the built pages. Every current document was read
   against the source: the brief sends a confirm link, and `/brain-modules` and `/measure-your-ai-judgement` are
   live. No page, function or setting changed (#444).
+- 2026-12-26: three releases, with Krish's yes. Weekly module counts for Control Center (#446, migration
+  20261226190000) and the step from an approved kit to an answer page (#447) are live, and the first page from a kit
+  (#449) went live with its time recorded (#451). The 36 share pictures are redrawn in Mindmake's own fonts (#450);
+  LinkedIn may show old ones for a while. Chromium failed on main once on the Creative Brain page ("Transition was
+  skipped"): the script that ignores a declined fade stood below the stylesheet, so the fade could fail first; it now
+  stands above it, and the history check holds the stylesheet back five seconds on every run (#452). Krish ruled the
+  internal rates and client engagement records out of this public repository; older versions in git still hold them
+  and `src/test/private-terms.test.ts` stops their return (#455). The outreach rule in the canon now allows named,
+  researched people, one email and at most one follow-up (#454).
 
 ## What is next and what is waiting on Krish
 
@@ -119,20 +118,21 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - Search-console, indexing, ranking and AI citation outcomes are not established by checks.
 - The 4000+ attendance count (`04_PROOF.md`) still needs its section 6 evidence trail compiled before it is used
   beyond the approved brand-grid line.
-- Missed: ten outreach notes, due 11 and 15 December, were all still open on the ledger on 21 December. Recovery is
-  the Next line below.
 - Story loop: CTRL's day-30 consent step is live and content-engine's `sprint_pattern` source is merged (both read
   22 December). It waits on a finished Sprint; links that carry a story use `src=story-s<nn>`.
-- Crawler counts are on: Control Center holds mindmake.co visits from 15 December. They count visits, not citations.
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
   refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
-  Krish's yes. Opening those as pull requests would need Krish to allow it in Settings, Actions, General.
+  Krish's yes.
 - Quality manual (24 December): read live whether `submit-mindmake-brief`, `kits-checkout` and `kits-webhook`
   carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
   (paid services). `/faq` and two failure messages still describe the brief as before 17 December; the `/ai-brain`
   Sprint section is 851 pixels tall at 1280 by 800.
-- 38 feedback-ledger rows wait on Krish, 35 of them built (06, "Open work"); one message accepting them clears
-  those 35.
+- 35 finished feedback items wait on Krish's answer on one private page: 18 work on the live site, 15 were for pages
+  that have gone, 2 are not finished (the last section of `/ai-brain` is taller than one screen, and
+  `/brain-modules` still has italic text). Then update `feedback-ledger.json`.
+- Krish deletes the Google Analytics rule that makes a `brief_submit` from every page view, checks that the
+  `brief_route` and `brief_step` dimensions exist, and says where a retainer is recorded. Growth-mindmake reads the
+  first kit page's live time before the research run of 3 January.
 - Waiting on Krish, each as its own yes. Wave 1 (#381): Control Center's leads table is already live (applied 9
   December, read back 22 December), so nothing is left to apply there. Whether its two Mindmake settings are set was not
   checked. A Stripe payment link made for a lead must carry that lead's `talk_ref` or `ask_ref` in its payment
@@ -147,21 +147,21 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
   is applied; before the next retrieval, Control Center's trends receiver must be live, any backfill stopped and
   stored snapshots reconciled; verify the granted panel and a same-day replay; then approve the backfill.
-- Unresolved in the record on 2026-12-25 (raised 2026-12-10): which named offer the working session is, and
-  `RULINGS.sprintCreditPublic` (Krish decides). The internal rates and engagement records left this public
-  repository on 26 December 2026 on Krish's ruling; `01_CANON.md` and `04_PROOF_RECORDS.md` say where they are.
+- Unresolved in the record (raised 2026-12-10): which named offer the working session is, and
+  `RULINGS.sprintCreditPublic` (Krish decides). `01_CANON.md` and `04_PROOF_RECORDS.md` say where the internal rates
+  and engagement records went.
 - First real visitor's brief: none confirmed is on record. When one arrives Krish replies within two working
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
   against the week before, is due from 24 December, by any session that can read Plausible.
 - Read the first daily `send-follow-ups` log after 22 December, and the first real bank payment for a module.
-  Moving vite to 8 needs a decision on dropping older Safari and Chrome first.
 - Next: Krish sends the ten outreach notes already on the actions ledger (three Gmail drafts, seven LinkedIn
-  messages), starting with note 1. Done when all ten are ticked and the three Gmail sends show. Nothing else on
-  this page is closer to a first conversation, a paid session and the number.
+  messages), starting with note 1, due 11 and 15 December and still open on 21 December. Done when all ten are
+  ticked and the three Gmail sends show. Nothing else here is closer to a first conversation, a paid session and the
+  number.
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-24): holds.
+- North Star check (2026-12-26): holds.
 
 ## Read next
 

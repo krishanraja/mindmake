@@ -130,8 +130,13 @@ describe("the list of published pages", () => {
       .toEqual(answers.map((answer) => `https://mindmake.co/answers/${answer.slug} ${answer.targetQuery}`).sort());
   });
 
-  it("offers no go-live time, because the file cannot know one", () => {
-    expect(Object.keys(list.pages[0])).toEqual(["question", "url", "published_on", "updated_on"]);
+  it("gives a go-live time only when one was read, and never makes one from the page's date", () => {
+    for (const [at, page] of list.pages.entries()) expect(page.shipped_at, page.url).toBe(answers[at].liveAt ?? null);
+    const one = (text: string) => answerList([parseAnswerFile(text, `${slug}.md`)]).pages[0].shipped_at;
+    const live = (value: string) => finished().replace("category:", `live_at: "${value}"\ncategory:`);
+    expect(one(finished())).toBeNull();
+    expect(one(live("2026-12-27T09:12:00Z"))).toBe("2026-12-27T09:12:00Z");
+    for (const guess of ["2026-12-27", "2026-12-27T09:12:00", "2026-13-40T09:12:00Z"]) expect(() => one(live(guess)), guess).toThrow("live_at");
   });
 });
 

@@ -593,6 +593,7 @@ documented in `src/lib/answerFormat.ts`.
   address the kit names. It refuses another address, other words for the
   question, or an answer outside 40 to 60 words. Kits never enter this public
   repository. A page whose words change gets `updated_at`.
+  Once a page is read live, its real time goes in `live_at`.
 - **Quality bar.** The direct answer comes first and stands alone, in two or
   three sentences. The page says one thing the pages already answering the
   question do not (`claim`). No price, no duration, no count, no client name,

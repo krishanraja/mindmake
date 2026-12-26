@@ -28,6 +28,7 @@
  *   target_query: ...
  *   published_at: 2026-09-05
  *   updated_at: 2026-11-02      (only when the words have changed since)
+ *   live_at: 2026-09-05T09:12:00Z  (only once someone has read when it went live)
  *   category: leadership
  *   first_party:
  *     - ...
@@ -68,6 +69,8 @@ export interface AnswerPage {
   publishedAt: string;
   /** ISO date the words last changed, only when that is after publishedAt. */
   updatedAt?: string;
+  /** The UTC moment the page first answered on the live site. Read, never guessed. */
+  liveAt?: string;
   /** The subject the page sits under on the shared index. */
   category: AnswerCategory;
   /** Statements this practice stands behind, quotable on their own. */
@@ -229,6 +232,11 @@ export function parseAnswerFile(source: string, file: string): AnswerPage {
     throw new Error(`${file}: updated_at is "${updatedAt}" rather than a YYYY-MM-DD date after published_at`);
   }
 
+  const liveAt = fields.live_at === undefined ? undefined : text("live_at");
+  if (liveAt !== undefined && !(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(liveAt) && !Number.isNaN(Date.parse(liveAt)))) {
+    throw new Error(`${file}: live_at is "${liveAt}" rather than a full UTC time such as 2026-09-05T09:12:00Z`);
+  }
+
   const category = text("category");
   if (!CATEGORIES.includes(category as AnswerCategory)) {
     throw new Error(`${file}: category is "${category}" rather than one of ${CATEGORIES.join(", ")}`);
@@ -243,6 +251,7 @@ export function parseAnswerFile(source: string, file: string): AnswerPage {
     targetQuery: text("target_query"),
     publishedAt,
     ...(updatedAt ? { updatedAt } : {}),
+    ...(liveAt ? { liveAt } : {}),
     category: category as AnswerCategory,
     firstParty: list("first_party"),
     faq: faq as AnswerFaqEntry[],
@@ -340,15 +349,17 @@ export const ANSWER_LIST_PATH = "/.well-known/answers.json";
 
 /**
  * Every published answer page: the question it answers, word for word as the
- * file holds it, and its address. `published_on` is the date on the page, not
- * the moment it went live: whoever declares a page reads it live first and
- * gives that time, because a guessed one spoils the before and after reading.
+ * file holds it, its address, and `shipped_at`, the moment it went live.
+ * `shipped_at` is null until someone has read that moment and written it as
+ * `live_at`: a guessed one spoils the engine's before and after reading, so a
+ * null page is not declared. `published_on` is only the date on the page.
  */
 export const answerList = (pages: AnswerPage[]) => ({
   version: 1,
   pages: [...pages].sort(byNewestFirst).map((page) => ({
     question: page.targetQuery,
     url: `${SITE}${answerPath(page.slug)}`,
+    shipped_at: page.liveAt ?? null,
     published_on: page.publishedAt,
     updated_on: page.updatedAt ?? null,
   })),

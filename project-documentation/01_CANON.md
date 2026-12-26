@@ -756,9 +756,11 @@ copy is governed by the rest of this file.
 One ask per message.
 
 **Who it reaches.** Krish's own network, people introduced by someone who knows
-him, readers and subscribers, and people who heard him speak. Bought, scraped or
-rented lists, cold sequences and automated connection requests are not part of
-this plan; adding them is Krish's decision.
+him, readers and subscribers, people who heard him speak and, since his ruling of
+13 November 2026, named and researched cold prospects, each written to once with
+at most one follow-up. Buying or renting a list is spend and waits for his yes.
+Scraped lists, generic sequences and automated connection requests are not part
+of this plan.
 
 **What it may say.** Only what is already true in public:
 

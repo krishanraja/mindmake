@@ -12,7 +12,7 @@ Live doc (private until Krish shares it): "Krish Raja, in one page (for Boardy)"
 
 - **Four lanes, kept apart:** Mindmake (founders, CEOs and commercial leaders who can make a call on their own; a yes is a paid 30-day build around one named decision); Stages and rooms (event programmers, CEO peer groups, executive education, leadership communities; a yes is a confirmed slot with a date); Partners with many leaders (PE operating partners, VC platform teams, coaching and leadership-development practices, consultancies, fractional-executive networks, associations; a yes is an agreed session or pilot); Make Your Mind Up (people with an audience and something landing in the next 90 days who want a show made with them; a yes is a recorded episode). Anyone who wants his audience goes to Signal & Noise. A company asking for a staff AI education programme: note it and tell Krish (decision D5).
 - **What counts as a good outcome:** a paid 30-day build; a confirmed stage with a date; a partner putting him in front of their leaders; a recorded episode. A polite coffee does not.
-- **One before and after:** a legacy broadcaster's $250K AI budget defended by approving three tools and killing eleven; first production AI workflow live inside 90 days (`../04_PROOF_RECORDS.md`, R-03, anonymised).
+- **One before and after:** a legacy broadcaster's AI budget defended by approving three tools and killing eleven; first production AI workflow live inside 90 days (`../04_PROOF_RECORDS.md`, R-03, anonymised).
 - **What wastes his time:** studios selling content production; people wanting his audience for Make Your Mind Up; paid meeting programmes; AI training, certificates and task lists.
 - **How to book him:** London time until the end of 2026; no slot within 48 hours; nothing in his diary until the other person confirms in writing; the purpose stated to both sides first.
 - **Next step:** an intro to krish@mindmake.co, or a free, private read of their business at mindmake.co.
@@ -50,7 +50,7 @@ Signal & Noise is left out of the About (Krish, 13 Nov 2026). Recheck "14 agents
 > • Build your AI business: one AI-native move on your pricing, positioning, product or team, built in 30 days and tested with real buyers.
 >
 > Results
-> • For a legacy broadcaster: defended a $250K AI budget by approving three tools and killing eleven, then shipped its first production AI workflow inside 90 days.
+> • For a legacy broadcaster: defended an AI budget by approving three tools and killing eleven, then shipped its first production AI workflow inside 90 days.
 > • Closed 6+ recurring enterprise advisory engagements.
 > • Repositioned media, data and identity businesses with a new AI-native customer profile, pricing and sales enablement, so their monetisation survives AI.
 >

@@ -354,10 +354,6 @@ month one, never as generic retained time. An ongoing chief of staff month is no
 the deliverable follows the proof. Continuation earns its place by building the
 next useful thing, never by making the client dependent.
 
-The standalone first month costs more than one third of a three-month
-relationship. If the client continues, the proof becomes month one and the terms
-recognise the lower multi-month unit rate.
-
 Terms may flex for a rare opportunity carrying meaningful equity, access,
 relationships, content or case-study rights. Any such trade is explicit.
 **Exposure on its own is not payment.**
@@ -381,45 +377,13 @@ any of this.
 
 Exception (Krish, 2026-11-16): "Kits show $59 publicly as a carve-out; the paid proof's price stays private."
 
-**Internal rate card.**
-
-| | 30-day proof | Three months (proof credited as month one) | Effective rate |
-|---|---|---|---|
-| Principal | $15,000 | $36,000 | $500 to $625 per hour |
-| Company | $25,000 | $60,000 | $833 to $1,040 per hour |
-
-**The altitude rule.** The card follows whose P&L the decision moves. Ability to
-pay never argues the craft down; it argues the stakes up.
-
-**Floor and flex.** $12,000 cash floor. Below it only when the gap is paid in a
-named asset written into the agreement: equity, participation, real distribution,
-or a consented case study.
+**Where the private terms live.** The internal rates, the rules for applying and
+revisiting them, and the planning figures are in `docs/krish/mindmake-internal-prices.md`
+in the private `krishanraja/control-center` repository. This repository is public, so
+none of them is written here (Ruling, Krish, 2026-12-26).
 
 **The public boundary.** No public price. Beyond the 30-day shape on the homepage and `/ai-brain`, no public duration. Scope and fee are agreed privately in writing before work
-starts. The private rate card above is
-not a public promise.
-
-**Collapse target.** After five paid proofs with door-shaped stories, collapse
-upward toward a single higher number.
-
-**Volume ceiling.** Roughly $45,000 to $65,000 in a fully booked month. A year
-is not twelve of those: allowing for gaps between engagements, the planning
-range is $550,000 to $700,000. Volume is capped by design, so price is the only
-lever on that ceiling.
-
-**Internal budget anchors.** The Brain door sits on the coaching budget line. The GTM door sits on the positioning and pricing project line, where
-workshop-format engagements are already reported at $50,000 to $100,000 and
-above. Both labels are internal and never appear in copy.
-
-**Revisit trigger.** Ten free AI briefs, or three sent proposals, whichever
-comes first. That is the trigger to re-examine the card. The collapse above it is
-a separate, later move that only happens once five proofs have been paid for and
-have produced door-shaped stories.
-
-**Assumptions to watch.** Ten free AI briefs with no mention of displacing a
-coach, consultant or positioning project: revisit the card downward or re-anchor.
-The first three builder briefs balking at $25,000: revisit the altitude rule
-rather than the craft.
+starts.
 
 ---
 
@@ -777,7 +741,7 @@ Anything else is a new claim, and a new claim waits for Krish.
   every internal figure, availability, a start date, the buyer archetype and the
   internal sales wedge.
 - A client's name outside the consented proof set, or anything from
-  `04_PROOF_RECORDS.md`.
+  the private register that `04_PROOF_RECORDS.md` names.
 - A number without its source. The 4000+ count stays on its one approved line
   until its evidence trail is compiled (Open commercial work, item 1).
 - A count that changes, such as agents, workflows, subscribers or clients,

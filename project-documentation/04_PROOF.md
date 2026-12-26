@@ -107,7 +107,8 @@ both to Krish's cleaned content file of that date, word for word.
 - **Eight carry their result on the record inside the same entry.** There is
   no separate results inventory. Keep each client anonymous at role and sector
   unless a later consent record explicitly changes that. The internal
-  engagement records behind them are in `04_PROOF_RECORDS.md`.
+  engagement records behind them are private; `04_PROOF_RECORDS.md` says
+  where.
 
 | Use case | Result | Quote |
 | --- | --- | --- |
@@ -260,7 +261,7 @@ to tell.
    `story-loop.mjs draft <record.json> <idea|use-case|proof-record>` prints the
    draft for its owner: the idea goes to content-engine's intake as
    `sprint_pattern`, the use case through the material-review gate, the proof
-   record into `04_PROOF_RECORDS.md` by pull request.
+   record to the private register that `04_PROOF_RECORDS.md` names, never here.
 6. **Measure.** Every surface carrying the story links with
    `src=story-s<nn>`; `tallyStoryLeads` counts the briefs and payments each
    story brings.

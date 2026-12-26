@@ -147,8 +147,9 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
   is applied; before the next retrieval, Control Center's trends receiver must be live, any backfill stopped and
   stored snapshots reconciled; verify the granted panel and a same-day replay; then approve the backfill.
-- Unresolved in the record on 2026-12-25 (raised 2026-12-10): which named offer the working session is, `RULINGS.sprintCreditPublic`, and the
-  private rate card that has sat in `01_CANON.md` in this public repository since 20 November (Krish decides).
+- Unresolved in the record on 2026-12-25 (raised 2026-12-10): which named offer the working session is, and
+  `RULINGS.sprintCreditPublic` (Krish decides). The internal rates and engagement records left this public
+  repository on 26 December 2026 on Krish's ruling; `01_CANON.md` and `04_PROOF_RECORDS.md` say where they are.
 - First real visitor's brief: none confirmed is on record. When one arrives Krish replies within two working
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
   against the week before, is due from 24 December, by any session that can read Plausible.

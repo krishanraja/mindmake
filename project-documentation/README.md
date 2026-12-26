@@ -32,7 +32,7 @@ historical passages are not current authority.
 | [02_PUBLICATION.md](02_PUBLICATION.md) | The publication, Make Your Mind Up, and how the site connects to it |
 | [03_DESIGN_CONTRACT.md](03_DESIGN_CONTRACT.md) | Current design/motion/accessibility contract |
 | [04_PROOF.md](04_PROOF.md) | Proof permissions and consent |
-| [04_PROOF_RECORDS.md](04_PROOF_RECORDS.md) | Internal engagement evidence, never public copy |
+| [04_PROOF_RECORDS.md](04_PROOF_RECORDS.md) | Rules for the private engagement records, and where they are held |
 | [05_LEAD_DELIVERY_SPEC.md](05_LEAD_DELIVERY_SPEC.md) | Lead, privacy, email and failure contract |
 | [06_CURRENT_STATE.md](06_CURRENT_STATE.md) | Live identities, verified evidence and limits |
 | [07_DEPLOYMENT.md](07_DEPLOYMENT.md) | Topology/configuration/recovery boundaries |

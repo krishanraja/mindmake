@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-26: internal prices and client details moved out
+
+Ruling (Krish, 2026-12-26): "Yes", to "Mindmake's internal prices: take them out of the current files in two public projects. Older versions would still show them." The internal rates left `01_CANON.md`, the engagement records left `04_PROOF_RECORDS.md`, the older copies of both left `ARCHIVE.md`, and a client's budget left `krishs-mission/07-surfaces-copy.md`. Each was first copied word for word to the private `krishanraja/control-center` repository, under `docs/krish/`, and compared. Git history was not rewritten, so older versions still hold them. `src/test/private-terms.test.ts` keeps them from returning.
+
 ## 2026-12-25: docs steward reconciliation
 
 Folded the closeout note of 24 December into `NOW.md` by hand and moved it, word for word under the three-line banner, to `history/now-notes/`. Rolled two bullets out of `NOW.md`. Re-dated the 10 December waiting line.

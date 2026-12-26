@@ -28,7 +28,7 @@ const slug = "how-does-an-invented-lighthouse-choose-its-lamp";
 const withTarget = (target: Partial<AnswerKit["target"]>): AnswerKit => ({ ...kit, target: { ...kit.target, ...target } });
 const say = (count: number) => Array.from({ length: count }, () => "lamp").join(" ");
 const finished = (length = 50) => startDraft(kit, "2026-12-26")
-  .replace(/TO WRITE: 40 to 60 words[^"]*/, say(length))
+  .replace(/TO WRITE: 40 to 60 words[^"]*/, `${say(length - 20)}. ${say(20)}.`)
   .replace('category: "TO WRITE"', "category: strategy")
   .replaceAll("TO WRITE", "Invented words.");
 const later = finished().replace('published_at: "2026-12-26"', 'published_at: "2026-12-26"\nupdated_at: "2027-01-04"');
@@ -76,6 +76,12 @@ describe("the draft", () => {
     expect(() => checkDraft(kit, finished().replace(`slug: "${slug}"`, 'slug: "elsewhere"'), null)).toThrow();
     for (const length of [40, 60]) expect(checkDraft(kit, finished(length), null)).toBe(slug);
     for (const length of [39, 61]) expect(() => checkDraft(kit, finished(length), null)).toThrow("40 to 60");
+  });
+
+  it("is refused when the answer is not two or three sentences", () => {
+    const sentences = (count: number) => finished().replace(`${say(30)}. ${say(20)}.`, Array.from({ length: count }, () => `${say(48 / count)}.`).join(" "));
+    expect(checkDraft(kit, sentences(3), null)).toBe(slug);
+    for (const count of [1, 4]) expect(() => checkDraft(kit, sentences(count), null)).toThrow("two or three");
   });
 
   it("never lands on a page already there, and changes one only with a later date", () => {

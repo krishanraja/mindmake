@@ -59,7 +59,7 @@ export function startDraft(kit, today) {
 title: ${scalar(kit.title)}
 slug: ${scalar(slug)}
 description: "${TO_WRITE}"
-answer: "${TO_WRITE}: 40 to 60 words that answer the question on their own"
+answer: "${TO_WRITE}: 40 to 60 words in two or three sentences, answering the question on their own"
 claim: "${TO_WRITE}"
 target_query: ${scalar(kit.question)}
 published_at: "${today}"
@@ -90,6 +90,8 @@ export function checkDraft(kit, draft, current) {
   if (page.targetQuery !== kit.question.trim()) throw new Error("the draft's target_query is not the kit's question, word for word");
   const length = words(page.answer);
   if (length < 40 || length > 60) throw new Error(`the draft's answer is ${length} words, and a kit's answer is 40 to 60`);
+  const sentences = page.answer.split(/(?<=[.!?])\s+/).length;
+  if (sentences < 2 || sentences > 3) throw new Error(`the draft's answer has ${sentences} sentence(s), and it needs two or three`);
   if (isNew && current !== null) throw new Error("a page is already at the kit's address");
   if (!isNew) {
     if (current === null) throw new Error("the kit changes a page that is not there");
@@ -131,7 +133,7 @@ function run(args) {
   if (!existsSync(draftPath)) throw new Error("the draft does not exist");
   const draft = readFileSync(draftPath, "utf8").replace(/\r\n/g, "\n");
   writeFileSync(pageOf(checkDraft(kit, draft, existsSync(file) ? readFileSync(file, "utf8") : null)), draft);
-  return `Page placed in ${ANSWERS}. Run the build and the gates, and open a pull request labelled keep: Krish reads it before it merges.`;
+  return `Page placed in ${ANSWERS}. Paint its share picture (npm run social-plates -- --route=<its address>), run the build and the gates, and open a pull request labelled keep: Krish reads it before it merges.`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

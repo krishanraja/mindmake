@@ -23,7 +23,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { loadBlogPosts } from "./lib/blog-posts-loader.mjs";
 import { loadAnswers } from "./lib/answers-loader.mjs";
@@ -34,13 +34,16 @@ const outDir = resolve(root, "public/social");
 mkdirSync(outDir, { recursive: true });
 
 /* Bump when the template changes, so every plate is repainted. */
-const TEMPLATE = 2;
+const TEMPLATE = 3;
 
 /* Where each film's first frame has its subject, as the share of its width
    to keep in the plate's right-hand column. */
 const FOCUS = { "film-01": "62%", "film-02": "60%", "film-03": "60%", "film-04": "22%", "film-05": "70%" };
 
-const font = (relative) => pathToFileURL(resolve(root, "node_modules", relative)).href;
+/* Embedded, because the page is set from text and the browser refuses a file://
+   font there. Until 26 December 2026 it did so silently, and every plate was
+   drawn in whatever fallback the painter's computer had. */
+const font = (relative) => `data:font/woff2;base64,${readFileSync(resolve(root, "node_modules", relative)).toString("base64")}`;
 const asset = (relative) => `data:image/jpeg;base64,${readFileSync(resolve(root, relative)).toString("base64")}`;
 const mark = readFileSync(resolve(root, "src/assets/mindmake-mark.svg"), "utf8");
 const wordmark = readFileSync(resolve(root, "src/assets/mindmake-wordmark.svg"), "utf8");
@@ -85,6 +88,13 @@ p { margin: 18px 0 0; font-family: "Newsreader", serif; font-weight: 400; font-s
 <div class="url"><i></i>mindmake.co${page.path === "/" ? "" : page.path.startsWith("/blog/") ? "/blog" : page.path.startsWith("/answers/") ? "/answers" : page.path}</div>
 </body></html>`;
 
+/** Runs in the page: the named fonts that did not load. Nothing is drawn unless this is empty. */
+async function unloadedFonts() {
+  const faces = [...document.fonts];
+  await Promise.allSettled(faces.map((face) => face.load()));
+  return faces.filter((face) => face.status !== "loaded").map((face) => face.family.replaceAll('"', ""));
+}
+
 function escape(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
@@ -103,7 +113,8 @@ for (const entry of pages.filter(entry => !onlyRoute || entry.path === onlyRoute
   const version = createHash("sha1").update(JSON.stringify([TEMPLATE, entry.headline, entry.claim, entry.still, entry.path])).digest("hex").slice(0, 8);
   const file = `${entry.name}.jpg`;
   await page.setContent(html(entry), { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
+  const missing = await page.evaluate(unloadedFonts);
+  if (missing.length) throw new Error(`${entry.path}: ${missing.join(", ")} did not load, so the plate would be drawn in a fallback font`);
   await page.screenshot({ path: resolve(outDir, file), type: "jpeg", quality: 88, clip: { x: 0, y: 0, width: 1200, height: 630 } });
   manifest[entry.path] = { file: `/social/${file}`, version, headline: entry.headline, claim: entry.claim, still: entry.still };
 }

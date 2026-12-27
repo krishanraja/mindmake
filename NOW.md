@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-26
-head: e62d5c22
+as_of: 2026-12-27
+head: 8c618c52
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-26)
+## Where it is right now (as of 2026-12-27)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-27","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, 100% to go (figures private). Stop everything that does not help this number.
 
@@ -91,12 +91,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-24: the site has a quality manual, `project-documentation/08_QUALITY_MANUAL.md`: what good means for each
-  live part, its check, its last result and the next change. A pull request fails if it names a file that is gone or
-  says wrongly when a check runs, and the two browser checks now run on every pull request, in Chromium. The
-  language check read two retired prototypes before; it now reads the built pages. Every current document was read
-  against the source: the brief sends a confirm link, and `/brain-modules` and `/measure-your-ai-judgement` are
-  live. No page, function or setting changed (#444).
 - 2026-12-26: three releases, with Krish's yes. Weekly module counts for Control Center (#446, migration
   20261226190000) and the step from an approved kit to an answer page (#447) are live, and the first page from a kit
   (#449) went live with its time recorded (#451). The 36 share pictures are redrawn in Mindmake's own fonts (#450);
@@ -106,6 +100,11 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   internal rates and client engagement records out of this public repository; older versions in git still hold them
   and `src/test/private-terms.test.ts` stops their return (#455). The outreach rule in the canon now allows named,
   researched people, one email and at most one follow-up (#454).
+- 2026-12-27: Krish said "Yes" on his 35 finished website requests: 18 accepted, 15 closed as replaced, and the last
+  two done on his word ("Put both fixes live"): the last section of `/ai-brain` fits one screen and `/brain-modules`
+  has no italic text (#459). The hours in a Sprint and the number of clients taken at once left the public files
+  (#460). On main, the Safari check now ends as cancelled, "Safari check not run", when no Mac takes the job (ten of
+  22 runs had none), and lets the 3D brain finish loading before it leaves the page (#457, #461).
 
 ## What is next and what is waiting on Krish
 
@@ -125,8 +124,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   Krish's yes.
 - Quality manual (24 December): read live whether `submit-mindmake-brief`, `kits-checkout` and `kits-webhook`
   carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
-  (paid services). `/faq` and two failure messages still describe the brief as before 17 December; the `/ai-brain`
-  Sprint section is 851 pixels tall at 1280 by 800.
+  (paid services). `/faq` and two failure messages still describe the brief as before 17 December.
 - Krish deletes the Google Analytics rule that makes a `brief_submit` from every page view, checks that the
   `brief_route` and `brief_step` dimensions exist, and says where a retainer is recorded. Growth-mindmake reads the
   first kit page's live time before the research run of 3 January.
@@ -158,7 +156,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-26): holds.
+- North Star check (2026-12-27): holds.
 
 ## Read next
 

@@ -5,6 +5,12 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-27: docs steward reconciliation
+
+Folded five closeout notes of 27 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled one bullet out of `NOW.md`.
+
+- rolled from NOW.md: 2026-12-24, the site has a quality manual, `project-documentation/08_QUALITY_MANUAL.md`: what good means for each live part, its check, its last result and the next change. A pull request fails if it names a file that is gone or says wrongly when a check runs, and the two browser checks now run on every pull request, in Chromium. The language check read two retired prototypes before; it now reads the built pages. Every current document was read against the source: the brief sends a confirm link, and `/brain-modules` and `/measure-your-ai-judgement` are live. No page, function or setting changed (#444).
+
 ## 2026-12-26: docs steward reconciliation
 
 Folded four closeout notes of 26 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled one bullet and two small sentences out of `NOW.md` to bring it under the 16,000 character limit.

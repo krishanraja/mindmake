@@ -1,0 +1,44 @@
+name: Temporary probe
+on:
+  push:
+    branches: [claude/safari-not-run]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  matrix-leg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            engine: chromium
+          - os: no-such-runner-label
+            engine: webkit
+    runs-on: ${{ matrix.os }}
+    concurrency:
+      group: probe-${{ github.run_id }}-${{ matrix.engine }}
+      cancel-in-progress: true
+    steps:
+      - run: echo ok
+  watch:
+    runs-on: ubuntu-24.04
+    outputs:
+      claimed: ${{ steps.w.outputs.claimed }}
+    steps:
+      - id: w
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 45
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[]|"\(.name) \(.status) \(.runner_id)"'
+          echo "claimed=no" >> "$GITHUB_OUTPUT"
+  not-run:
+    needs: watch
+    if: needs.watch.outputs.claimed == 'no'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: probe-${{ github.run_id }}-webkit
+      cancel-in-progress: true
+    steps:
+      - run: echo "::notice title=Safari check not run::GitHub had no Mac free."

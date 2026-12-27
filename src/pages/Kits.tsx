@@ -13,7 +13,6 @@ import { CONTACT_EMAIL } from "@/lib/publicLinks";
 import { PUBLICATION_CADENCE } from "@/lib/offer";
 import { useReadLine } from "@/lib/publicationGate";
 import { BuiltBy, DecisionMath, ExitOverlay, Stories } from "@/components/ui/parts-proof";
-import "@fontsource-variable/newsreader/wght-italic.css";
 import "@/styles/mindmake.css";
 import "@/styles/kits.css";
 import "@/styles/module-catalogue.css";

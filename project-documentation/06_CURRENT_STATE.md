@@ -568,11 +568,11 @@ Preserve the deterministic adapter and accepted source.
   prototypes against `/ai-brain` and `/ai-gtm`). The Brain's current proof is
   `src/test/brain-narrative.test.ts` and `qa:line-breaks`.
 - The feedback ledger (`website-redesign/feedback-ledger.json`, a record, not a
-  merge gate) counted on 27 December 2026: five open rows
+  merge gate) counted on 27 December 2026: three open rows
   (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`,
-  `S9-AUDIT-001`, `S7-ONESCREEN-001`, `S7-UPRIGHT-001`) and none awaiting
-  Krish's review. On 27 December he answered "Yes" to accepting 18, closing 15
-  as replaced and keeping two open. The 31 rows before them were accepted on
+  `S9-AUDIT-001`) and none awaiting Krish's review. On 27 December he answered
+  "Yes" to accepting 18, closing 15 as replaced and keeping two open, then
+  "Put both fixes live" for those two (#459). The 31 rows before them were accepted on
   26 October 2026 (Krish: "Yes, mark all 31 feedback ledger rows as accepted,
   citing this message.").
 

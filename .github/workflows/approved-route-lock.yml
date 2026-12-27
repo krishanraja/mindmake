@@ -179,6 +179,11 @@ jobs:
           - os: macos-latest
             engine: webkit
     runs-on: ${{ matrix.os }}
+    # One group per leg, so `safari-not-run` below can stand down the Safari leg
+    # and nothing else.
+    concurrency:
+      group: browser-${{ github.run_id }}-${{ matrix.engine }}
+      cancel-in-progress: true
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -285,3 +290,56 @@ jobs:
             artifacts/homepage-release/
             artifacts/new-age-leadership/
           if-no-files-found: error
+  safari-runner-watch:
+    # GitHub sometimes has no Mac free. It gives up on the Safari leg after about
+    # 15 minutes, marks it cancelled with no runner and no steps, and fails the
+    # whole run: ten of the 22 runs on main to 27 December 2026. Nothing was
+    # tested, so a failure was the wrong word.
+    #
+    # This job waits for a Mac to take the leg. If none has after 13 minutes,
+    # `safari-not-run` stands the leg down first, and the run ends as cancelled:
+    # not run. Once a Mac takes the leg this job has no further say, so a real
+    # Safari failure still fails the run. If GitHub cannot be read, nothing is
+    # stood down.
+    needs: approved-routes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+    outputs:
+      claimed: ${{ steps.watch.outputs.claimed }}
+    steps:
+      - name: Wait for a Mac to take the Safari check
+        id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100"
+          claimed=unknown
+          for attempt in {1..60}; do
+            leg=$(gh api "$jobs" --jq '.jobs[] | select(.name | test("^browser-verification .*webkit")) | "\(.status) \(now - (.created_at | fromdate) | floor)"') || leg=""
+            read -r status waited <<< "$leg" || true
+            case "$status" in
+              in_progress|completed) claimed=yes; break ;;
+              "") ;;
+              *) if [ "$waited" -ge 780 ]; then claimed=no; break; fi ;;
+            esac
+            sleep 15
+          done
+          echo "Safari check taken by a Mac: $claimed"
+          echo "claimed=$claimed" >> "$GITHUB_OUTPUT"
+  safari-not-run:
+    needs: safari-runner-watch
+    if: needs.safari-runner-watch.outputs.claimed == 'no'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Joining the Safari leg's group cancels it while it is still waiting.
+    concurrency:
+      group: browser-${{ github.run_id }}-webkit
+      cancel-in-progress: true
+    steps:
+      - name: Say that Safari was not checked
+        run: |
+          echo "::warning title=Safari check not run::GitHub had no Mac free, so Safari was not checked on this commit. Nothing failed. Re-run this workflow to check it."
+          echo "**Safari check: not run.** GitHub had no Mac free. Nothing failed; re-run this workflow to check Safari on this commit." >> "$GITHUB_STEP_SUMMARY"

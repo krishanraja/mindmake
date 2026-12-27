@@ -64,6 +64,11 @@ or rolled back, both of which take minutes. Require expected counts and
 navigation supplements. Local smoke is additive evidence and is never required
 before landing a change.
 
+A main run that ends as cancelled, with the warning "Safari check not run", means
+GitHub had no Mac free within 13 minutes. Safari was not checked and nothing
+failed; the other jobs' results stand. A Safari check that starts and fails still
+fails the run.
+
 For pinned builds verify every visible state, stable geometry, forward/reverse
 traversal, entry and natural release. Test reduced motion, short screens,
 keyboard controls and no-script readability. Before merging, run

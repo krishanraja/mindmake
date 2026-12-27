@@ -183,7 +183,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - Judging the brief on many companies. On 17 December 2026 it was released once and then changed seven times (6c73320 to d45669d), from reads of a handful.
 - Asking five leaders what the pages say. Every measure of the pages here is mechanical.
 - Words that stopped being true. The brief changed on 17 December 2026, and two `/faq` answers and two failure messages still describe the old one.
-- Clearing the feedback record: 35 of Krish's 119 notes are built and waiting for his yes, and three are open.
+- Finishing the feedback record: five of Krish's 119 notes are open, and none waits for his yes (27 December 2026).
 
 ## Avoid
 
@@ -225,7 +225,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Krish:** find five media leaders for the ten-second test.
 - **Krish:** approve new words for the two `/faq` answers and the two failure messages, and a shorter Sprint section on the AI Brain page. A visitor would see all of them.
 - **Krish:** decide whether GitHub should refuse a merge while a required check is red. That is a setting on `main`.
-- **Krish:** accept or reject the 35 built items in the [feedback record](website-redesign/feedback-ledger.json).
+- **Next session:** finish the two built items still open in the [feedback record](website-redesign/feedback-ledger.json): the last section of `/ai-brain` is taller than one screen, and `/brain-modules` has italic text. Both change a page, so they need Krish's eye.
 - **Next session, once Krish agrees the cost:** run the research again for the three companies.
 - **Next session:** run the SQL tests on pull requests, on a throwaway database.
 - **Next session:** `npm run qa:kits:capture` fails on a credit link smaller than 44 pixels ([NOW.md](../NOW.md)). Fixing it changes a page, so it needs Krish's eye.

@@ -1,6 +1,6 @@
 {
   "ledgerVersion": 1,
-  "updatedAt": "2026-11-15",
+  "updatedAt": "2026-12-27",
   "stateReference": "project-documentation/website-redesign/STATE.md",
   "rules": {
     "submissionIsApproval": false,
@@ -1693,8 +1693,8 @@
       "classification": "correction",
       "requiredOutcome": "\"Keep the private brief\" sits at the bottom right of the preview card (a full-width bar at the foot of the card on a phone), bigger, with a slow, calm pulse that stops under reduced motion and never changes its size, and the line \"This is a useful first view, not a promise or final answer.\" is no longer beneath it.",
       "acceptanceTest": "At 1440x900 the button is in the card's bottom-right corner; at 390x844 and 360x780 it is the card's last row; it is 64px tall on a desktop (was 46) with a 19px label (was 15), 58px with 18px on a phone; the leaves end above it; the pulse is a box-shadow on a 2.4 second cycle and none under prefers-reduced-motion; the line is gone from the preview step and stays in the private brief document and its email; the brief's unit, keyboard and contrast checks and qa:line-breaks pass.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The folio's footer is its last grid row, sized by the button, with the button at its right end; the leaves above give up exactly its room and the folio is the height of the screen, so it never scrolls away. The line is removed from the footer only: `proposalContent.ts` and the brief function's email keep it, because the private brief document carries it. Desktop and phone screenshots of the candidate are on the pull request.",
+      "status": "superseded",
+      "resolution": "The folio's footer is its last grid row, sized by the button, with the button at its right end; the leaves above give up exactly its room and the folio is the height of the screen, so it never scrolls away. The line is removed from the footer only: `proposalContent.ts` and the brief function's email keep it, because the private brief document carries it. Desktop and phone screenshots of the candidate are on the pull request. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/components/mindmake/LeadBrief.tsx",
         "src/styles/mindmake-brief.css",
@@ -1712,8 +1712,8 @@
       "classification": "correction",
       "requiredOutcome": "With no stored choice, the brief's first screen asks \"Can we count your visit with Google Analytics?\" with Allow and Decline, inside the panel and quieter than \"Get building\"; it is the page notice's own choice (the same stored key, Allow loading the tag, Decline dropping a held placement tag); nothing in the brief waits on it; once answered it keeps its room unseen so nothing moves; and the page notice stays away while the brief is open.",
       "acceptanceTest": "On a brief link with no stored choice the line shows; Allow stores `analytics`, loads the tag and sends `brief_open` and `brief_step`; Decline stores `essential` and sends nothing; the page notice is absent while the brief is open and returns, unanswered, once it closes; Get building is the same place before and after an answer at 1440x900, 390x844 and 360x780.",
-      "status": "implemented-awaiting-review",
-      "resolution": "`src/lib/consent.ts` holds the one choice (key, Allow, Decline) and whether a brief is open; the page notice and the brief both answer through it. The brief asks on its company step only when nothing is stored. /privacy does not say when the notice appears, so its wording is unchanged.",
+      "status": "accepted",
+      "resolution": "`src/lib/consent.ts` holds the one choice (key, Allow, Decline) and whether a brief is open; the page notice and the brief both answer through it. The brief asks on its company step only when nothing is stored. /privacy does not say when the notice appears, so its wording is unchanged. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/lib/consent.ts",
         "src/components/CookieConsent.tsx",
@@ -1733,8 +1733,8 @@
       "classification": "correction",
       "requiredOutcome": "Every story card in the finder lies on its own instrument-room picture, clearest in a band at the top and under at least 90% ink where words sit; the insurance leader, the investor and the broadcaster (the third card that had none) gain generated pictures.",
       "acceptanceTest": "src/test/leadership-stories.test.ts: every story has its own .webp scene; every finder card renders .finder-plate behind .finder-face at 1440x900 and 390x844.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Three stills generated on Higgsfield (GPT Image 2.5, two variants each, 9 credits, two existing plates as style references): one-way-receiver, method-sight, switch-panel. The Before/After figure fallback is retired.",
+      "status": "accepted",
+      "resolution": "Three stills generated on Higgsfield (GPT Image 2.5, two variants each, 9 credits, two existing plates as style references): one-way-receiver, method-sight, switch-panel. The Before/After figure fallback is retired. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/assets/stories/one-way-receiver-r01-800.webp",
         "src/assets/stories/method-sight-r01-800.webp",
@@ -1754,8 +1754,8 @@
       "classification": "correction",
       "requiredOutcome": "No \"When built right\" heading or carousel; the three practice pictures stay as three still tiles under the AI carries / You keep line (Notices, Connects, Prepares).",
       "acceptanceTest": "src/test/homepage-leadership-chapters.test.ts: three .hs-acts tiles, no rail in .hs-how, no \"When built right\".",
-      "status": "implemented-awaiting-review",
-      "resolution": "Folded as chosen by Krish in session (\"Fold into the AI-carries line\").",
+      "status": "superseded",
+      "resolution": "Folded as chosen by Krish in session (\"Fold into the AI-carries line\"). Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/components/homepage-release/homepageSections.ts",
         "src/components/homepage-release/homepageSections.css"
@@ -1772,8 +1772,8 @@
       "classification": "correction",
       "requiredOutcome": "Each section is no taller than the screen below the fixed masthead at 1440x900, 1280x800, 390x844 and 360x780.",
       "acceptanceTest": "Measured in Chromium after the build: every section on / and /ai-brain, and every /ai-gtm section on a desktop, fits; on /ai-gtm phones the plan section remains 885px at 390x844 and 947px at 360x780, and the team section 786px at 360x780 (open).",
-      "status": "implemented-awaiting-review",
-      "resolution": "Two-line headings, less section padding, the organisation beside the words on a desktop, receipt beside proof on /ai-gtm, and phone swipe rows for the results, the four places, the plan steps and the two Brain panels.",
+      "status": "open",
+      "resolution": "Two-line headings, less section padding, the organisation beside the words on a desktop, receipt beside proof on /ai-gtm, and phone swipe rows for the results, the four places, the plan steps and the two Brain panels. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the last section of /ai-brain, \"We build yours with you in 30 days\", was still taller than the screen: by 17px on a large laptop, 117px on a small one and 270 to 385px on a phone.",
       "evidence": [
         "src/components/homepage-release/homepageSections.css",
         "src/styles/mindmake-brain-s6.css",
@@ -1791,8 +1791,8 @@
       "classification": "correction",
       "requiredOutcome": "Plain sentences that keep the meaning of Krish's 3 November v0 edits; the Brain framed around what the leader wants to be good at, improve and catch up on, and trusting the AI for their decisions; no claim that it needs company data.",
       "acceptanceTest": "Before/after table in the pull request; qa:plain-language passes; no banned words (\"leverage\").",
-      "status": "implemented-awaiting-review",
-      "resolution": "Rewritten lines listed in the pull request; \"leverage\", \"etch\", \"data layer\", \"ingested\" and \"OUR MEDIA CHANNEL\" removed.",
+      "status": "superseded",
+      "resolution": "Rewritten lines listed in the pull request; \"leverage\", \"etch\", \"data layer\", \"ingested\" and \"OUR MEDIA CHANNEL\" removed. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/components/homepage-release/homepageSections.ts",
         "scripts/qa/build-homepage-release.mjs",
@@ -1811,8 +1811,8 @@
       "classification": "correction",
       "requiredOutcome": "No text renders italic; emphasis keeps its colour and stands upright.",
       "acceptanceTest": "No font-style: italic left in source stylesheets; a zero-specificity base rule sets em, i, cite upright.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Italic declarations set to normal in six source files; base rule in src/index.css and the R6 layer.",
+      "status": "open",
+      "resolution": "Italic declarations set to normal in six source files; base rule in src/index.css and the R6 layer. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the ten other pages checked had no italic text, but /brain-modules still set the short opening lines of its stories in italics.",
       "evidence": [
         "src/index.css",
         "src/styles/new-age-leadership-r6.layer.css"
@@ -1829,8 +1829,8 @@
       "classification": "correction",
       "requiredOutcome": "Story cards hold a comfortable measure (two and a peek across a wide desktop), no forced word-gluing on the cards, equal card heights, and nothing changes size on a tap.",
       "acceptanceTest": "qa:line-breaks passes at the four viewports, clicking every control.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Removed the static last-word gluing on story cards in favour of text-wrap: pretty plus the runtime keepLastWords; wider cards; tiles in a fixed grid.",
+      "status": "accepted",
+      "resolution": "Removed the static last-word gluing on story cards in favour of text-wrap: pretty plus the runtime keepLastWords; wider cards; tiles in a fixed grid. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/components/leadership-chapters/storyFinder.ts",
         "src/styles/new-age-leadership-r6.layer.css"
@@ -1847,8 +1847,8 @@
       "classification": "correction",
       "requiredOutcome": "On a phone, rows of cards swipe instead of stacking; no control label or list breaks awkwardly.",
       "acceptanceTest": "qa:line-breaks passes at 390x844 and 360x780; screenshots reviewed.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The three steps (Notices, Connects, Prepares) are a swipe row with picture, word and line; the carries line is label over list; the /ai-gtm starting points are two slim rows; the view switch and the people count never wrap; the Brain's receipt rows are tight.",
+      "status": "accepted",
+      "resolution": "The three steps (Notices, Connects, Prepares) are a swipe row with picture, word and line; the carries line is label over list; the /ai-gtm starting points are two slim rows; the view switch and the people count never wrap; the Brain's receipt rows are tight. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/components/homepage-release/homepageSections.css",
         "src/styles/mindmake-ai-gtm.css",
@@ -1866,8 +1866,8 @@
       "classification": "correction",
       "requiredOutcome": "Every page and section heading starts on the logo's left edge at every viewport.",
       "acceptanceTest": "npm run qa:alignment: no heading more than 2px off the logo's edge at 1440x900, 1280x800, 390x844 and 360x780.",
-      "status": "implemented-awaiting-review",
-      "resolution": "New qa:alignment check; the homepage sections take the masthead's 4.4% and 5.13% edge; /ai-brain chapters, panels, finder and close take one --mm-logo-edge.",
+      "status": "accepted",
+      "resolution": "New qa:alignment check; the homepage sections take the masthead's 4.4% and 5.13% edge; /ai-brain chapters, panels, finder and close take one --mm-logo-edge. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "scripts/qa/alignment-check.mjs",
         "src/styles/mindmake.css",
@@ -1885,8 +1885,8 @@
       "classification": "correction",
       "requiredOutcome": "Each of the four places cites a source from the last three months, saying no more than the source does.",
       "acceptanceTest": "src/test/ai-gtm-page.test.tsx checks the sources and dates; each quote checked on the live page on 4 November 2026.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Zendesk 14 Sep 2026 (Industry Agents), Salesforce 03 Sep 2026 (pay only when issues are resolved; agents that qualify leads), Shopify 28 Oct 2026 (AI agents read Shopify Catalog). The People line now says \"qualify leads\", as Salesforce does.",
+      "status": "superseded",
+      "resolution": "Zendesk 14 Sep 2026 (Industry Agents), Salesforce 03 Sep 2026 (pay only when issues are resolved; agents that qualify leads), Shopify 28 Oct 2026 (AI agents read Shopify Catalog). The People line now says \"qualify leads\", as Salesforce does. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/data/vnext/gtm-signals.json",
         "src/pages/AiGtm.tsx"
@@ -1903,8 +1903,8 @@
       "classification": "correction",
       "requiredOutcome": "The case-study quotes stand upright.",
       "acceptanceTest": "Rendered quote has computed font-style normal.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The locked prototype's italic quote rule is overridden in place.",
+      "status": "superseded",
+      "resolution": "The locked prototype's italic quote rule is overridden in place. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/components/mindmake/locked/CaseProofField.tsx"
       ]
@@ -1920,8 +1920,8 @@
       "classification": "correction",
       "requiredOutcome": "One library and one card format. /case-studies is \"What you can do with it.\" and opens with a filled switch (AI brain / AI revenue engine) above that product's situations; /ai-brain shows only brain situations; /ai-gtm shows only revenue-engine situations in place of the single testimonial; the menu says \"What you can do\"; the homepage's two links become one.",
       "acceptanceTest": "src/test/ai-gtm-page.test.tsx and src/test/brain-narrative.test.ts check each page's situations; qa:alignment passes on /case-studies with the heading inside the finder.",
-      "status": "implemented-awaiting-review",
-      "resolution": "storyFinderMarkup takes door brain, gtm or library (left out, every situation shows, as on /new-age-leadership); StoryLibrary mounts it on React pages; the result archive below becomes \"Every result on the record.\"; shared language results is \"What you can do\". Open: the sellable-expertise result has no example card yet.",
+      "status": "superseded",
+      "resolution": "storyFinderMarkup takes door brain, gtm or library (left out, every situation shows, as on /new-age-leadership); StoryLibrary mounts it on React pages; the result archive below becomes \"Every result on the record.\"; shared language results is \"What you can do\". Open: the sellable-expertise result has no example card yet. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/components/leadership-chapters/storyFinder.ts",
         "src/components/mindmake/StoryLibrary.tsx",
@@ -1942,8 +1942,8 @@
       "classification": "correction",
       "requiredOutcome": "The sellable-expertise result has its own card on its own picture, in the record's and the partner's own words.",
       "acceptanceTest": "src/test/leadership-stories.test.ts: eighteen stories, eight results on the record joined, the partner's quote an exact substring of the testimonial.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Picture generated on Higgsfield (GPT Image 2.5, two variants, 3 credits): bound-folio. Filed second under Making the big AI calls, apart from the broadcaster, whose picture shares its room. Story pictures now frame the middle of the scene in the card's band and fade below it.",
+      "status": "accepted",
+      "resolution": "Picture generated on Higgsfield (GPT Image 2.5, two variants, 3 credits): bound-folio. Filed second under Making the big AI calls, apart from the broadcaster, whose picture shares its room. Story pictures now frame the middle of the scene in the card's band and fade below it. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/assets/stories/bound-folio-r01-800.webp",
         "src/components/leadership-chapters/leadershipChapters.ts",
@@ -1961,8 +1961,8 @@
       "classification": "correction",
       "requiredOutcome": "On a phone's first visit over Slow 4G every picture finishes within 2.5 s of its request, the first picture within 3 s, no film downloads before the page has loaded, and no picture sent to a phone is over 150 KB.",
       "acceptanceTest": "npm run qa:first-visit (Chromium, 390x844, cache off, Slow 4G). Negative control: production before this change fails it 12 times (the /ai-brain poster 901 KB, finished at 10.2 s; the homepage film downloading from 0.8 s).",
-      "status": "implemented-awaiting-review",
-      "resolution": "Width variants and blurred placeholders for every card picture (scripts/media/make-responsive.mjs, srcset in homepageSections.ts and storyFinder.ts); the /ai-brain poster as a 33 KB webp; the homepage poster at 1280 wide and a 0.8 MB 720p film for phones; every film waits for the page's load and an idle moment and skips slow or data-saving lines (src/lib/filmGate.ts); content-hashed /assets cached for a year.",
+      "status": "accepted",
+      "resolution": "Width variants and blurred placeholders for every card picture (scripts/media/make-responsive.mjs, srcset in homepageSections.ts and storyFinder.ts); the /ai-brain poster as a 33 KB webp; the homepage poster at 1280 wide and a 0.8 MB 720p film for phones; every film waits for the page's load and an idle moment and skips slow or data-saving lines (src/lib/filmGate.ts); content-hashed /assets cached for a year. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "scripts/qa/first-visit-check.mjs",
         "src/lib/filmGate.ts",
@@ -1982,8 +1982,8 @@
       "classification": "correction",
       "requiredOutcome": "Each section builds as it is reached (heading, the lede a sentence at a time, then the cards); a hand underlines or circles each heading's key words; ledes are shorter; the era pictures show above the question; the hero's foot on a phone is one two-line publication link. Readable if no animation runs.",
       "acceptanceTest": "src/test/reveal-contract.test.tsx (one entrance primitive) and src/test/homepage-leadership-chapters.test.ts; qa:line-breaks, qa:card-contrast and qa:first-visit pass; phone recording reviewed by Krish.",
-      "status": "implemented-awaiting-review",
-      "resolution": "useReveal.ts exports revealOnArrival for plain-DOM surfaces; homepageSections.ts builds each section through it; src/lib/scribble.ts ports the content engine's loop and underline geometry; \"how we think\" underlined, \"chief of staff\" and \"30 days\" circled.",
+      "status": "accepted",
+      "resolution": "useReveal.ts exports revealOnArrival for plain-DOM surfaces; homepageSections.ts builds each section through it; src/lib/scribble.ts ports the content engine's loop and underline geometry; \"how we think\" underlined, \"chief of staff\" and \"30 days\" circled. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/hooks/useReveal.ts",
         "src/lib/scribble.ts",
@@ -2002,8 +2002,8 @@
       "classification": "correction",
       "requiredOutcome": "/ai-brain keeps its scrub and adds headings with marks, ledes a sentence at a time, then cards; /ai-gtm builds the same way (lede whole); the hero's underline is hand-drawn. Readable if no animation runs.",
       "acceptanceTest": "src/test/reveal-contract.test.tsx, src/test/ai-gtm-page.test.tsx, src/test/brain-narrative.test.ts; qa:line-breaks, qa:alignment, qa:first-visit pass; phone recordings reviewed by Krish.",
-      "status": "implemented-awaiting-review",
-      "resolution": "src/lib/scrollBuild.ts shares the homepage's build and marks; /ai-brain marks \"like you\", \"only you\", \"sharper\", \"your goals\", \"yours to keep\", \"30 days\"; /ai-gtm marks \"survives AI\", \"four places\", \"30 days\" via src/components/mindmake/Marked.tsx; the hero underline is a scribble-geometry stroke in three variants.",
+      "status": "superseded",
+      "resolution": "src/lib/scrollBuild.ts shares the homepage's build and marks; /ai-brain marks \"like you\", \"only you\", \"sharper\", \"your goals\", \"yours to keep\", \"30 days\"; /ai-gtm marks \"survives AI\", \"four places\", \"30 days\" via src/components/mindmake/Marked.tsx; the hero underline is a scribble-geometry stroke in three variants. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/lib/scrollBuild.ts",
         "src/components/mindmake/Marked.tsx",
@@ -2024,8 +2024,8 @@
       "classification": "correction",
       "requiredOutcome": "Each mark is two pen strokes drawn left to right one after the other, quickly, a second after the heading lands, under the heading's last line only, never across other words; the hero underline is revealed along its shape, never stretched.",
       "acceptanceTest": "src/test/scribble-marks.test.ts, src/test/ai-gtm-page.test.tsx; qa:line-breaks, qa:alignment, qa:first-visit pass; a crossing check of every mark against every word of its heading at 1440, 1280, 390 and 360 found none; in-page stroke timing 0.22s per stroke; recordings reviewed by Krish.",
-      "status": "implemented-awaiting-review",
-      "resolution": "underlinePath returns two separate strokes; drawMarks draws only under a heading's last line, times each stroke to its length (0.22 to 0.45s, 60ms lift) and starts 1.45s after arrival; marks moved to closing phrases (\"can answer\", \"how you think\", \"AI agents\"); loops removed; the hero underline is a clip-revealed ::after.",
+      "status": "accepted",
+      "resolution": "underlinePath returns two separate strokes; drawMarks draws only under a heading's last line, times each stroke to its length (0.22 to 0.45s, 60ms lift) and starts 1.45s after arrival; marks moved to closing phrases (\"can answer\", \"how you think\", \"AI agents\"); loops removed; the hero underline is a clip-revealed ::after. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/lib/scribble.ts",
         "src/lib/scrollBuild.ts",
@@ -2047,8 +2047,8 @@
       "classification": "correction",
       "requiredOutcome": "Each section opens clearly (a picture with its heading, or its own ground) and carries one big thing; lists become icons, flows and tiles in one icon set; detail is one tap away, never deleted; phones scroll less without losing content.",
       "acceptanceTest": "src/test/ai-gtm-page.test.tsx, src/test/brain-narrative.test.ts, src/test/homepage-leadership-chapters.test.ts; qa:line-breaks (now opening \"See every role\" before pressing every switch and seat), qa:alignment, qa:first-visit, qa:homepage-release:pre-merge, qa:card-contrast pass; desktop and phone screenshots reviewed.",
-      "status": "implemented-awaiting-review",
-      "resolution": "src/lib/icons.ts and Icon.tsx give one icon set; Plate.tsx opens sections on a picture; /ai-gtm: four swaps with icons and \"Why now\", team as today beside AI-native with the decision in view and the seats behind \"See every role\", the month with icons, the builds as tiles, the keeps as three marks, where to start as its own section; /ai-brain: the beats' instruments without panels and with icons, goals and the record as two sections, goals on a picture, the record's counts, promises and uses as icons with the live record behind a tap, the month on a picture with four stops; homepage: one picture and a three-step flow, the organisation linked to /new-age-leadership. Phones: shorter plates, swipes, two-up tiles and counts side by side.",
+      "status": "superseded",
+      "resolution": "src/lib/icons.ts and Icon.tsx give one icon set; Plate.tsx opens sections on a picture; /ai-gtm: four swaps with icons and \"Why now\", team as today beside AI-native with the decision in view and the seats behind \"See every role\", the month with icons, the builds as tiles, the keeps as three marks, where to start as its own section; /ai-brain: the beats' instruments without panels and with icons, goals and the record as two sections, goals on a picture, the record's counts, promises and uses as icons with the live record behind a tap, the month on a picture with four stops; homepage: one picture and a three-step flow, the organisation linked to /new-age-leadership. Phones: shorter plates, swipes, two-up tiles and counts side by side. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/lib/icons.ts",
         "src/components/mindmake/Icon.tsx",
@@ -2076,8 +2076,8 @@
       "classification": "correction",
       "requiredOutcome": "The Brain is a living mass in Mindmake's colours with the twenty ideas and eighteen connections on it; the record shows its live reel with no work tiles and reads as one thing; the way in floats instead of taking a band of the screen; on a phone the stories stack as the reader scrolls; sections lay over one another as they are read; headings arrive line by line behind a bar of colour. Nothing hidden from no-script or reduced-motion readers, and no section changes size on a choice.",
       "acceptanceTest": "src/test/brain-narrative.test.ts; qa:line-breaks, qa:homepage-release:pre-merge, qa:approved-routes, typecheck, lint, full unit suite and build pass; desktop and phone screenshots reviewed.",
-      "status": "implemented-awaiting-review",
-      "resolution": "src/components/mindmake/locked/liquidBrain.ts (the mass, seeded, mint for agreed ideas and amber for the Brain's reading, the real connections drawn, turning to the next idea until the reader picks one); src/styles/mindmake-alive-brain.css (words beside the Brain on a laptop, under it on a phone, the reading under the Brain; the record always in view, its counts lighting for the kind being written, each entry held 3.2 seconds with a line that fills); SiteActionBar.tsx and mindmake.css (a floating button, no band and no section reserve, stepping aside on a phone while the reader scrolls down); storyFinder.ts mountDeck and mindmake-deck.css (the stories stack over a fixed stretch of scroll on a phone, the same length for every situation); src/lib/sectionStack.ts (each section held and laid over by the next, settling back smaller, tilted a degree and dimmed; the homepage opening is not a sheet because the approved masthead is fixed inside it); scrollBuild.ts wipeLines (headings arrive a line at a time behind a mint or deep green bar, only when they were waiting below the fold). Record entries of kind Evidence are now called Source, to match the count above them.",
+      "status": "superseded",
+      "resolution": "src/components/mindmake/locked/liquidBrain.ts (the mass, seeded, mint for agreed ideas and amber for the Brain's reading, the real connections drawn, turning to the next idea until the reader picks one); src/styles/mindmake-alive-brain.css (words beside the Brain on a laptop, under it on a phone, the reading under the Brain; the record always in view, its counts lighting for the kind being written, each entry held 3.2 seconds with a line that fills); SiteActionBar.tsx and mindmake.css (a floating button, no band and no section reserve, stepping aside on a phone while the reader scrolls down); storyFinder.ts mountDeck and mindmake-deck.css (the stories stack over a fixed stretch of scroll on a phone, the same length for every situation); src/lib/sectionStack.ts (each section held and laid over by the next, settling back smaller, tilted a degree and dimmed; the homepage opening is not a sheet because the approved masthead is fixed inside it); scrollBuild.ts wipeLines (headings arrive a line at a time behind a mint or deep green bar, only when they were waiting below the fold). Record entries of kind Evidence are now called Source, to match the count above them. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "src/test/brain-narrative.test.ts passes with the record's tiles gone and its reel in view",
         "qa:line-breaks passes on /ai-brain at 1440x900, 1280x800, 390x844 and 360x780 after the Brain's stage became a real box",
@@ -2114,8 +2114,8 @@
       "classification": "correction",
       "requiredOutcome": "One connected Brain: the seven clusters named on the picture in plain words; picking an idea floats what it rests on over the Brain (its connections said in words, its source, any change) so the section stays one screen; the liquid mass kept; on a phone the card compressed; the reel gone, the totals kept; ideas far enough apart to tap on a phone; nothing cut off.",
       "acceptanceTest": "src/test/s9-repair.test.ts (clusters, connection words, plain changes, spreading for a fingertip), src/test/brain-narrative.test.ts (no reel, the totals, the no-script listing); qa:line-breaks taps all twenty ideas at 1440, 1280, 390 and 360; qa:reading-flow (the tour holds each idea and stops on a pick); qa:nojs on /ai-brain; phone and laptop screenshots reviewed.",
-      "status": "implemented-awaiting-review",
-      "resolution": "connectedBrain.ts (CLUSTERS, words for every connection both ways, plain changes, clusterSeats with spreadPoints so ideas sit at least 28px apart on a small Brain, restsOn); liquidBrain.ts (seats asked again on resize, cluster names placed clear of dots inside the Brain, Play restarts the tour after a pick); AiBrainLocked.tsx (the card: grows from the idea, follows a connection, closes on its button, Escape or open ground; the reel and its timer removed; a no-script listing by cluster); mindmake-connected-brain.css (laptop reading beside the Brain, phone card with one swipeable row of connections, full source and change); the reel's markup and styles removed from the locked page and mindmake-alive-brain.css.",
+      "status": "superseded",
+      "resolution": "connectedBrain.ts (CLUSTERS, words for every connection both ways, plain changes, clusterSeats with spreadPoints so ideas sit at least 28px apart on a small Brain, restsOn); liquidBrain.ts (seats asked again on resize, cluster names placed clear of dots inside the Brain, Play restarts the tour after a pick); AiBrainLocked.tsx (the card: grows from the idea, follows a connection, closes on its button, Escape or open ground; the reel and its timer removed; a no-script listing by cluster); mindmake-connected-brain.css (laptop reading beside the Brain, phone card with one swipeable row of connections, full source and change); the reel's markup and styles removed from the locked page and mindmake-alive-brain.css. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Round 3 mock: on a Pixel 7 the BI-010 card went from 361px to 155px with its connections in one swipeable row; the full source line now shows (172px), because a shortened line is text a reader cannot reach.",
         "On a small Brain the ideas are spread at least 28px apart (measured 28px minimum at Pixel 7, 390x844, 360x780 and 320x568; 41px at 1280 and 46px at 1440, unchanged), and every cluster name stays inside the Brain.",
@@ -2135,8 +2135,8 @@
       "classification": "correction",
       "requiredOutcome": "Every issue still present is fixed or, where it needs Krish's words or a new control, listed for him; one name on every link to /ai-gtm; nothing else on the pages changes.",
       "acceptanceTest": "src/test/homepage-leadership-chapters.test.ts (the results rail), src/test/primary-routes-parity.test.ts (one name in both menus), src/test/route-resilience.test.tsx (tips titled as questions); qa:line-breaks, qa:reading-flow, qa:homepage-release:pre-merge, qa:nojs, qa:card-contrast; screenshots reviewed.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Fixed: GTM-02, GTM-03 (one line from 360px; a clean two-line break at 320), CRIT-05, CRIT-09, CRIT-10, CRIT-11, the AI-native doors; BRAIN-15, BRAIN-19, BRAIN-21, RECORD-11, DECK-07, DECK-08, OTHER-10, CRIT-12; HOME-02, HOME-03, HOME-04, OTHER-01, OTHER-09, CRIT-07 (current page; the arrows unchanged); OTHER-02, OTHER-03, OTHER-04, OTHER-05, OTHER-06, OTHER-07, OTHER-08 (phones); CRIT-08 (links). Already gone: CRIT-03. Left as ruled or for Krish: CRIT-13 (the 4000+ count-up, 04_PROOF.md), CRIT-06 (beats on a tap, S6), CRIT-04 (no page-wide motion pause on /ai-brain), the menu's arrow on every route, the page title and headline of /ai-gtm, the brief's preview label and the /case-studies lede, and the US spelling 'center' in one answer title that matches its search phrase.",
+      "status": "superseded",
+      "resolution": "Fixed: GTM-02, GTM-03 (one line from 360px; a clean two-line break at 320), CRIT-05, CRIT-09, CRIT-10, CRIT-11, the AI-native doors; BRAIN-15, BRAIN-19, BRAIN-21, RECORD-11, DECK-07, DECK-08, OTHER-10, CRIT-12; HOME-02, HOME-03, HOME-04, OTHER-01, OTHER-09, CRIT-07 (current page; the arrows unchanged); OTHER-02, OTHER-03, OTHER-04, OTHER-05, OTHER-06, OTHER-07, OTHER-08 (phones); CRIT-08 (links). Already gone: CRIT-03. Left as ruled or for Krish: CRIT-13 (the 4000+ count-up, 04_PROOF.md), CRIT-06 (beats on a tap, S6), CRIT-04 (no page-wide motion pause on /ai-brain), the menu's arrow on every route, the page title and headline of /ai-gtm, the brief's preview label and the /case-studies lede, and the US spelling 'center' in one answer title that matches its search phrase. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Four read-only audits re-checked every open issue against the current build: 33 still happened, CRIT-03 (Back and Forward) was already gone in production.",
         "Every link and button to /ai-gtm reads Build your AI business on both menus, the page's way in, the pairing, close and story-door links, /new-age-leadership and the answer articles; the homepage release regenerated from its generator.",
@@ -2155,8 +2155,8 @@
       "classification": "correction",
       "requiredOutcome": "One swipe deck, the same cards and the same movement, on phones and laptops: the homepage's results and the /case-studies stories join the stories on /ai-brain and /ai-gtm. Nothing pins; the page scrolls normally; the deck keeps one height; without script the cards stay a row.",
       "acceptanceTest": "src/test/homepage-leadership-chapters.test.ts (the results deck); qa:reading-flow checks every deck at every size; qa:line-breaks presses through the homepage's and /case-studies' decks; qa:card-contrast reads each result on top of the deck; screenshots at Pixel 7 and 1440.",
-      "status": "implemented-awaiting-review",
-      "resolution": "storyFinder.ts mountDeck runs on every screen; mindmake-deck.css applies at every width, one card wide (520px) on a laptop; CaseStudies.tsx passes deck to StoryLibrary; homepageSections.ts renders the results as a deck (mountProofDeck, the same states, swipe threshold and arrows as the story deck) and homepageSections.css gives the results the story card's face and the deck's movement.",
+      "status": "accepted",
+      "resolution": "storyFinder.ts mountDeck runs on every screen; mindmake-deck.css applies at every width, one card wide (520px) on a laptop; CaseStudies.tsx passes deck to StoryLibrary; homepageSections.ts renders the results as a deck (mountProofDeck, the same states, swipe threshold and arrows as the story deck) and homepageSections.css gives the results the story card's face and the deck's movement. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "qa:reading-flow passes with every deck checked at Pixel 7, 360x780, Pixel 7 landscape and 1440x900 (one height across situations and doors, solid cards, one card per swipe or arrow, a vertical scroll ignored), /case-studies included.",
         "qa:line-breaks passes on every route at 1440, 1280, 390 and 360, pressing through the homepage results deck and the /case-studies doors, situations and stories deck; qa:homepage-release:pre-merge, qa:nojs, qa:card-contrast (148 lines, worst 1.32 of the minimum), the repository gates, typecheck, lint, 742 unit tests and the build pass.",
@@ -2174,8 +2174,8 @@
       "classification": "correction",
       "requiredOutcome": "No tour button anywhere; the tour keeps going while the Brain is on screen, holds while an idea's card is open and carries on after the card closes; reduced motion has no tour; the section stays one screen on a phone.",
       "acceptanceTest": "src/test/brain-narrative.test.ts (no button, the tour carries on after a close); qa:reading-flow (no button, the tour holds while a card is open and carries on within 10s of closing it); qa:line-breaks on /ai-brain; a phone recording.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The button is gone from the locked markup, AiBrainLocked.tsx and mindmake-connected-brain.css; closing a card calls liquid.setTour(true) (no motion change under reduced motion); the key's freed row (33px) goes to the Brain on a phone.",
+      "status": "accepted",
+      "resolution": "The button is gone from the locked markup, AiBrainLocked.tsx and mindmake-connected-brain.css; closing a card calls liquid.setTour(true) (no motion change under reduced motion); the key's freed row (33px) goes to the Brain on a phone. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "Phone recording (Pixel 7, built site): the tour stepped BI-003 to BI-004 after 8s, held BI-010 for 8s with its card open, and moved on to BI-011 within 8.5s of closing the card.",
         "qa:reading-flow passes at Pixel 7, 360x780, Pixel 7 landscape and 1440x900 plus reduced motion, with the new checks; typecheck, lint, 743 unit tests, the build and the repository gates pass; on a 360x780 phone the Brain is 231px (was 200px) and the section still ends at 743 of 780px."
@@ -2192,8 +2192,8 @@
       "classification": "correction",
       "requiredOutcome": "On a laptop the cards to come are visible, fanned to the right of the current card with the same movement, on all four decks; Private to you is one section that fills one laptop screen. Phones unchanged.",
       "acceptanceTest": "src/test/s9-repair.test.ts (fanStep keeps the fan inside the rail); a browser probe at 1920, 1440 and 1280 (all three cards visible, nothing past the rail, a pressed fanned card comes to the front, Private to you exactly one screen); screenshots. The long browser gates were skipped at the owner's instruction.",
-      "status": "implemented-awaiting-review",
-      "resolution": "storyFinder.ts: fanStep, paintDeckCards and a press on a fanned card in mountDeck; homepageSections.ts mountProofDeck uses the same; mindmake-deck.css and homepageSections.css fan the cards from 761px; mindmake-connected-brain.css gives the living record one screen and larger totals.",
+      "status": "accepted",
+      "resolution": "storyFinder.ts: fanStep, paintDeckCards and a press on a fanned card in mountDeck; homepageSections.ts mountProofDeck uses the same; mindmake-deck.css and homepageSections.css fan the cards from 761px; mindmake-connected-brain.css gives the living record one screen and larger totals. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "Browser probe on the built site at 1920x1080, 1440x900 and 1280x800: on /ai-brain, /ai-gtm, /case-studies and the homepage all three cards are visible with a fan step of 126 to 208px and none passes the rail; pressing the last fanned card makes it current without opening it; Pixel 7 shows no fanned card.",
         "Private to you measures exactly one screen below the masthead (834px at 1440x900, 734px at 1280x800) with no sideways overflow.",
@@ -2211,8 +2211,8 @@
       "classification": "correction",
       "requiredOutcome": "On the homepage the fanned results reach across the section edge to edge on a laptop, with bigger cards and the same movement; the story decks elsewhere and phones unchanged.",
       "acceptanceTest": "src/test/s9-repair.test.ts (the fill step reaches the rail's edge); a browser probe at 1920, 1440 and 1280; screenshots. The long browser gates were skipped, as the owner asked on the previous change.",
-      "status": "implemented-awaiting-review",
-      "resolution": "fanStep gains a fill mode and paintDeckCards passes it; mountProofDeck fills; the homepage card is clamp(360px, 44%, 680px) wide on a laptop.",
+      "status": "superseded",
+      "resolution": "fanStep gains a fill mode and paintDeckCards passes it; mountProofDeck fills; the homepage card is clamp(360px, 44%, 680px) wide on a laptop. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Browser probe on the built site: the homepage fan's last card ends 1 to 2px from the section's right edge at 1920x1080 (cards 680px), 1440x900 (578px) and 1280x800 (514px), all three visible; pressing the last card brings it to the front; /ai-brain's step is unchanged (208, 179, 130px); Pixel 7 shows no fanned card.",
         "typecheck, lint, 752 unit tests, the build, qa:approved-routes and its self-test, qa:homepage-handoff, qa:material-review:self-test and qa:plain-language pass."
@@ -2229,8 +2229,8 @@
       "classification": "correction",
       "requiredOutcome": "A tap on any way in that opens the brief in place is never lost: made before the page has started, it shows as pressed and the brief opens at that door the moment the page starts.",
       "acceptanceTest": "src/test/early-start.test.tsx runs the catcher from index.html; a throttled Pixel 7 (4x processor, slow 4G) taps each way in after the page shows and before it starts, on production as the negative control and on the built change.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Every control already worked once the page had started; on production /ai-gtm painted at 0.75s and answered at 5.1s on that phone, and the screenshot shows the page in that gap. An inline catcher in index.html keeps the tap and marks the control pressed; useLeadBriefHistory and CompareNudge read it on mount (src/lib/earlyStart.ts). The /ai-gtm story sheets now end in \"Start building your AI business\", not \"... brain\".",
+      "status": "accepted",
+      "resolution": "Every control already worked once the page had started; on production /ai-gtm painted at 0.75s and answered at 5.1s on that phone, and the screenshot shows the page in that gap. An inline catcher in index.html keeps the tap and marks the control pressed; useLeadBriefHistory and CompareNudge read it on mount (src/lib/earlyStart.ts). The /ai-gtm story sheets now end in \"Start building your AI business\", not \"... brain\". Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "Production, throttled taps made 2.2 to 3.9s in, before the page started: /ai-gtm pairing and hero, /ai-brain hero and pairing and the homepage's start all opened nothing.",
         "Built change, same taps: all six open what was asked (/ai-gtm and /ai-brain at their own doors, the homepage at brain, the nudge's comparison) about 2.8s after the tap, the control shown pressed meanwhile.",
@@ -2248,8 +2248,8 @@
       "classification": "correction",
       "requiredOutcome": "The nudge sits above the question, reads as an object resting on the page rather than part of it, and says what a tap does.",
       "acceptanceTest": "src/test/compare-nudge.test.tsx; a browser probe at 1440x900, 1280x800, 390x844 and 360x780 measures that the bubble crosses the seam with the section above and stays at least 12px clear of its words; screenshots.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The page renders the nudge before the finder (no portal, so it is in the prerendered page); it rides the seam with the section above, its bubble crossing the edge, on a raised green surface with a mint rim, a deeper shadow and a faint halo, and a second line, \"See how we compare →\" (new words, approved with the plan on 11 November 2026).",
+      "status": "accepted",
+      "resolution": "The page renders the nudge before the finder (no portal, so it is in the prerendered page); it rides the seam with the section above, its bubble crossing the edge, on a raised green surface with a mint rim, a deeper shadow and a faint halo, and a second line, \"See how we compare →\" (new words, approved with the plan on 11 November 2026). Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "Bubble crosses the seam by 26 to 27px at 1440 and 1280 and 21px at 390 and 360; clear of the section above's words by 16 to 64px; above the question at all four sizes.",
         "typecheck, lint, the unit suite, the build, qa:approved-routes and its self-test, qa:homepage-handoff, qa:website-feedback, qa:material-review:self-test, qa:plain-language, qa:line-breaks, qa:homepage-release:pre-merge, qa:card-contrast, qa:discoverability, qa:section-heights and qa:reading-flow run before merge; their results are in the pull request."
@@ -2266,8 +2266,8 @@
       "classification": "correction",
       "requiredOutcome": "The business door's small line reads \"Your AI business\".",
       "acceptanceTest": "homepageSections.ts and the regenerated release; screenshots at 390 and 1440.",
-      "status": "implemented-awaiting-review",
-      "resolution": "\"Your AI revenue engine\" became \"Your AI business\"; on a phone it now holds one line where it had wrapped to two.",
+      "status": "superseded",
+      "resolution": "\"Your AI revenue engine\" became \"Your AI business\"; on a phone it now holds one line where it had wrapped to two. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Screenshots of the built homepage at 390x844 and 1440x900.",
         "typecheck, lint, the unit suite, the build, qa:approved-routes and its self-test, qa:homepage-handoff, qa:website-feedback, qa:material-review:self-test, qa:plain-language, qa:line-breaks, qa:homepage-release:pre-merge, qa:card-contrast, qa:discoverability, qa:section-heights and qa:reading-flow run before merge; their results are in the pull request."
@@ -2284,8 +2284,8 @@
       "classification": "correction",
       "requiredOutcome": "Each homepage section reads as its own sheet, without the sticky stacking removed on 10 November: nothing pins, nothing covers words.",
       "acceptanceTest": "A browser probe at the four sizes measures each seam's clearance from the words above it and that no section is sticky; qa:section-heights; qa:card-contrast; screenshots.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Every section was the same ink (rgb 6,17,13). Each section is now a sheet with a rounded top edge lapping the padding of the one before, a shadow cast upwards and a mint hairline, on alternating grounds (#0b1812, then the deep green #11291f); the existing settle reads as one sheet sliding over the last. The release drew a straight line across the first sheet, 22px (phone) and 28px (laptop) under its rounded top: R3's own 1px divider along the opening's foot (page.css, .r3-section::after, z-index 20) painted above the sheet (z-index 1). The opening cannot hold its layers below the sheets (the fixed masthead lives inside it), so that divider is switched off; the sheet's edge marks the seam. qa:reading-flow now fails anything of the section before that paints over a sheet's lap, and checks the first sheet against the opening, which it had skipped.",
+      "status": "accepted",
+      "resolution": "Every section was the same ink (rgb 6,17,13). Each section is now a sheet with a rounded top edge lapping the padding of the one before, a shadow cast upwards and a mint hairline, on alternating grounds (#0b1812, then the deep green #11291f); the existing settle reads as one sheet sliding over the last. The release drew a straight line across the first sheet, 22px (phone) and 28px (laptop) under its rounded top: R3's own 1px divider along the opening's foot (page.css, .r3-section::after, z-index 20) painted above the sheet (z-index 1). The opening cannot hold its layers below the sheets (the fixed masthead lives inside it), so that divider is switched off; the sheet's edge marks the seam. qa:reading-flow now fails anything of the section before that paints over a sheet's lap, and checks the first sheet against the opening, which it had skipped. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "Seams clear the words above by 13 to 132px at 1440x900, 1280x800, 390x844 and 360x780; both sections position relative, none sticky.",
         "typecheck, lint, the unit suite, the build, qa:approved-routes and its self-test, qa:homepage-handoff, qa:website-feedback, qa:material-review:self-test, qa:plain-language, qa:line-breaks, qa:homepage-release:pre-merge, qa:card-contrast, qa:discoverability, qa:section-heights and qa:reading-flow run before merge; their results are in the pull request.",
@@ -2303,8 +2303,8 @@
       "classification": "correction",
       "requiredOutcome": "One ground: the stories sit straight on the section's green, as on /ai-brain.",
       "acceptanceTest": "The browser probe reads the finder's ground as transparent at all four sizes; screenshots.",
-      "status": "implemented-awaiting-review",
-      "resolution": "The finder carried its own ink (rgb 6,17,13) inside the green section; /ai-brain had already cleared it and /ai-gtm never had. It is transparent now.",
+      "status": "superseded",
+      "resolution": "The finder carried its own ink (rgb 6,17,13) inside the green section; /ai-brain had already cleared it and /ai-gtm never had. It is transparent now. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Finder ground rgba(0, 0, 0, 0) on /ai-gtm at all four sizes.",
         "typecheck, lint, the unit suite, the build, qa:approved-routes and its self-test, qa:homepage-handoff, qa:website-feedback, qa:material-review:self-test, qa:plain-language, qa:line-breaks, qa:homepage-release:pre-merge, qa:card-contrast, qa:discoverability, qa:section-heights and qa:reading-flow run before merge; their results are in the pull request."
@@ -2321,8 +2321,8 @@
       "classification": "correction",
       "requiredOutcome": "The story names the client's industry as fintech: the card, its sheet and every current record that describes it.",
       "acceptanceTest": "src/test/leadership-stories.test.ts (the heading starts \"A fintech leader\", the situation \"A senior fintech leader\", and no story says insurance); qa:line-breaks on the built site; the card read back on production.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Heading \"A fintech leader who networks less now still hears what her market says.\" and situation \"A senior fintech leader used to hear her industry's news by networking.\"; the rest of the approved wording is unchanged. Corrected in 04_PROOF.md and website-redesign/STATE.md; S6-STORIES-NEW-001 keeps Krish's original words, which named an insurance company.",
+      "status": "accepted",
+      "resolution": "Heading \"A fintech leader who networks less now still hears what her market says.\" and situation \"A senior fintech leader used to hear her industry's news by networking.\"; the rest of the approved wording is unchanged. Corrected in 04_PROOF.md and website-redesign/STATE.md; S6-STORIES-NEW-001 keeps Krish's original words, which named an insurance company. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/test/leadership-stories.test.ts passes with the new guard; the required gates run before merge and their results are in the pull request."
       ]
@@ -2338,8 +2338,8 @@
       "classification": "correction",
       "requiredOutcome": "Stage A: one record per use case (with its result) and per quote, every surface reading them by id, the drift corrected and the duplicate inventories gone. Stage B (material, separate approval): a way for a visitor to find the use case that is theirs.",
       "acceptanceTest": "src/test/use-case-parity.test.ts against the content file's fixture; leadership-stories, testimonials and brief2 public-contract tests; the required CLAUDE.md gates on the built site.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Stage A: src/data/useCases.ts holds the eighteen use cases and their eight results; src/data/testimonials.ts holds every quote with its featured order and use-case parts. Visible changes: James Gates, the C-11 heading, curly marks on use-case quotes, and the homepage's third result reading its record's headline. Stage A merged in PR #301 and read back on production; Stage B is USE-CASES-DISCOVERY-001.",
+      "status": "accepted",
+      "resolution": "Stage A: src/data/useCases.ts holds the eighteen use cases and their eight results; src/data/testimonials.ts holds every quote with its featured order and use-case parts. Visible changes: James Gates, the C-11 heading, curly marks on use-case quotes, and the homepage's third result reading its record's headline. Stage A merged in PR #301 and read back on production; Stage B is USE-CASES-DISCOVERY-001. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": [
         "src/test/use-case-parity.test.ts passes with its negative controls; the required gates run before merge and their results are in the pull request."
       ]
@@ -2355,8 +2355,8 @@
       "classification": "preference",
       "requiredOutcome": "A reader finds the use case that is them by type, situation, role, result or search in one box that never changes size, opens it whole with its result and the client's words, and moves between the use cases and the eighteen client quotes that back them; old #story= and #record- links keep working.",
       "acceptanceTest": "src/test/case-studies-use-cases.test.ts, src/test/case-proof-hydration.test.tsx, src/test/use-case-parity.test.ts (C-09 and C-10 approved); qa:line-breaks and qa:section-heights with the /case-studies states; qa:homepage-release:pre-merge; production read back.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Built from three blind concepts judged blind (base: from their words to their story; grafts: the native sheet and type drawers, the role starting points). The results field (MMR-046) is retired and the 33-voice drum no longer renders on the page.",
+      "status": "superseded",
+      "resolution": "Built from three blind concepts judged blind (base: from their words to their story; grafts: the native sheet and type drawers, the role starting points). The results field (MMR-046) is retired and the 33-voice drum no longer renders on the page. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Closed as replaced: the page or section it was for has since gone or been rebuilt.",
       "evidence": [
         "Gates and screenshots are listed in the pull request."
       ]
@@ -2372,8 +2372,8 @@
       "classification": "constraint",
       "requiredOutcome": "A private six-step audit with deterministic evidence levels, no score, one practice, the three exact sourced facts and Start your brief linking to /?start=1; unlisted and unpublished until rendered approval.",
       "acceptanceTest": "who-decided unit and in-process checks; canonical build and required website QA; focused Chromium test at 375px and wider, keyboard and network isolation; material review and Krish's rendered approval.",
-      "status": "implemented-awaiting-review",
-      "resolution": "Implemented locally. JSDOM and source checks pass; build and browser verification are blocked by the restricted runtime. Material review receipts and rendered approval are outstanding. No publication.",
+      "status": "accepted",
+      "resolution": "Implemented locally. JSDOM and source checks pass; build and browser verification are blocked by the restricted runtime. Material review receipts and rendered approval are outstanding. No publication. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Accepted.",
       "evidence": ["src/test/who-decided.test.tsx", "scripts/qa/who-decided-check.mjs", "scripts/qa/who-decided-browser-check.mjs", "project-documentation/website-redesign/STATE.md"]
     }
   ]

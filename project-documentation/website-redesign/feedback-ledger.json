@@ -1772,8 +1772,8 @@
       "classification": "correction",
       "requiredOutcome": "Each section is no taller than the screen below the fixed masthead at 1440x900, 1280x800, 390x844 and 360x780.",
       "acceptanceTest": "Measured in Chromium after the build: every section on / and /ai-brain, and every /ai-gtm section on a desktop, fits; on /ai-gtm phones the plan section remains 885px at 390x844 and 947px at 360x780, and the team section 786px at 360x780 (open).",
-      "status": "open",
-      "resolution": "Two-line headings, less section padding, the organisation beside the words on a desktop, receipt beside proof on /ai-gtm, and phone swipe rows for the results, the four places, the plan steps and the two Brain panels. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the last section of /ai-brain, \"We build yours with you in 30 days\", was still taller than the screen: by 17px on a large laptop, 117px on a small one and 270 to 385px on a phone.",
+      "status": "accepted",
+      "resolution": "Two-line headings, less section padding, the organisation beside the words on a desktop, receipt beside proof on /ai-gtm, and phone swipe rows for the results, the four places, the plan steps and the two Brain panels. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the last section of /ai-brain, \"We build yours with you in 30 days\", was still taller than the screen: by 17px on a large laptop, 117px on a small one and 270 to 385px on a phone. The last section of /ai-brain now fits: 710px at 1440x900, 722px at 1280x800, 723px at 390x844 and 737px at 360x780 (#459). Krish, 27 December 2026, shown the before and after pictures: \"Put both fixes live\".",
       "evidence": [
         "src/components/homepage-release/homepageSections.css",
         "src/styles/mindmake-brain-s6.css",
@@ -1811,8 +1811,8 @@
       "classification": "correction",
       "requiredOutcome": "No text renders italic; emphasis keeps its colour and stands upright.",
       "acceptanceTest": "No font-style: italic left in source stylesheets; a zero-specificity base rule sets em, i, cite upright.",
-      "status": "open",
-      "resolution": "Italic declarations set to normal in six source files; base rule in src/index.css and the R6 layer. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the ten other pages checked had no italic text, but /brain-modules still set the short opening lines of its stories in italics.",
+      "status": "accepted",
+      "resolution": "Italic declarations set to normal in six source files; base rule in src/index.css and the R6 layer. Krish, 27 December 2026: \"Yes\", to accepting the 18 requests that work on the live site, closing the 15 replaced ones and keeping the 2 unfinished ones open. Kept open: on 26 December 2026 the ten other pages checked had no italic text, but /brain-modules still set the short opening lines of its stories in italics. The story lines on /brain-modules are upright and the page has no italic text (#459). Krish, 27 December 2026, shown the before and after pictures: \"Put both fixes live\".",
       "evidence": [
         "src/index.css",
         "src/styles/new-age-leadership-r6.layer.css"

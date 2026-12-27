@@ -4014,7 +4014,7 @@ version, uses it on real work, and leaves behind something the client keeps
 using. It is not a month of discovery followed by a report.
 
 **The month shape.** One brick, all the way. One capability or one lever taken to
-live use inside 24 to 30 hours, with the read folded into week one. Refusing the
+live use, with the read folded into week one. Refusing the
 second brick mid-month is part of the offer.
 
 **The first month must be** tightly bounded; useful on its own; built from
@@ -4052,11 +4052,10 @@ relationships, content or case-study rights. Any such trade is explicit.
 
 ### Capacity
 
-- No more than two new thirty-day proofs run at once.
-- Each proof uses no more than 24 to 30 hours.
-- A third paying client must already be in a lighter continuation phase.
-- Broad unmanaged implementation, daily embedded availability, and anything that
-  cannot fit the envelope are custom, partner-supported, or declined.
+> **Removed on 27 December 2026** (Ruling, Krish). The limits listed here, and the
+> hours named in "The month shape" above, are held word for word in
+> `docs/krish/mindmake-internal-prices.md` in the private
+> `krishanraja/control-center` repository.
 
 No public price, discount, availability claim or start date may be inferred from
 any of this.

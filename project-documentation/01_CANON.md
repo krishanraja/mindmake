@@ -283,7 +283,7 @@ without one.
 
 ## The offer
 
-AI Immersion helps a leader identify where their own taste and standards can guide AI. In the 30-day Sprint, they put those standards to work on a real decision. Scope and price are agreed privately. The hours, capacity and continuation terms below apply to the Sprint.
+AI Immersion helps a leader identify where their own taste and standards can guide AI. In the 30-day Sprint, they put those standards to work on a real decision. Scope and price are agreed privately. The capacity and continuation terms below apply to the Sprint.
 
 The proof picks one important decision or capability, builds a working first
 version, uses it on real work, and leaves behind something the client keeps
@@ -320,7 +320,7 @@ What I won't do: sell you tools, hand you a strategy deck, or loiter.
 These words are approved for conversations, notes and emails in Krish's name. They are not yet on any page: a public surface needs its own material review, and the sentence on the credit stays off every page until `RULINGS.sprintCreditPublic` is ruled. No fee appears with them anywhere public.
 
 **The month shape.** One brick, all the way. One capability or one lever taken to
-live use inside 24 to 30 hours, with the read folded into week one. Refusing the
+live use, with the read folded into week one. Refusing the
 second brick mid-month is part of the offer.
 
 **The first month must be** tightly bounded; useful on its own; built from
@@ -360,11 +360,12 @@ relationships, content or case-study rights. Any such trade is explicit.
 
 ### Capacity
 
-- No more than two new thirty-day proofs run at once.
-- Each proof uses no more than 24 to 30 hours.
-- A third paying client must already be in a lighter continuation phase.
+- The hours in a Sprint and the number of clients taken at once are set
+  privately, in `docs/krish/mindmake-internal-prices.md` in the private
+  `krishanraja/control-center` repository. This repository is public, so
+  neither is written here (Ruling, Krish, 2026-12-27).
 - Broad unmanaged implementation, daily embedded availability, and anything that
-  cannot fit the envelope are custom, partner-supported, or declined.
+  does not fit those limits are custom, partner-supported, or declined.
 
 No public price, discount, availability claim or start date may be inferred from
 any of this.

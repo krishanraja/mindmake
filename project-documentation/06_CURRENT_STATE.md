@@ -568,13 +568,13 @@ Preserve the deterministic adapter and accepted source.
   prototypes against `/ai-brain` and `/ai-gtm`). The Brain's current proof is
   `src/test/brain-narrative.test.ts` and `qa:line-breaks`.
 - The feedback ledger (`website-redesign/feedback-ledger.json`, a record, not a
-  merge gate) counted on 21 December 2026: three open rows
+  merge gate) counted on 27 December 2026: five open rows
   (`LEAD-BRIEF-INTELLIGENCE-001`, `LEAD-BRIEF-DELIVERABLE-001`,
-  `S9-AUDIT-001`) and 35 built and awaiting Krish's review, most of them from
-  S7 to S9 in November. One message from Krish accepting them clears the rows,
-  as it did in October: the 31 implemented rows (25 `S6-*` and six older ones) were
-  accepted on 26 October 2026 (Krish: "Yes, mark all 31 feedback ledger rows
-  as accepted, citing this message.").
+  `S9-AUDIT-001`, `S7-ONESCREEN-001`, `S7-UPRIGHT-001`) and none awaiting
+  Krish's review. On 27 December he answered "Yes" to accepting 18, closing 15
+  as replaced and keeping two open. The 31 rows before them were accepted on
+  26 October 2026 (Krish: "Yes, mark all 31 feedback ledger rows as accepted,
+  citing this message.").
 
 Do not promote old DNS/mailbox, CTRL-host or cache observations into fresh facts
 without new readback. CONTACT_EMAIL in src/lib/publicLinks.ts is the approved

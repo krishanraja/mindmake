@@ -127,9 +127,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
   (paid services). `/faq` and two failure messages still describe the brief as before 17 December; the `/ai-brain`
   Sprint section is 851 pixels tall at 1280 by 800.
-- 35 finished feedback items wait on Krish's answer on one private page: 18 work on the live site, 15 were for pages
-  that have gone, 2 are not finished (the last section of `/ai-brain` is taller than one screen, and
-  `/brain-modules` still has italic text). Then update `feedback-ledger.json`.
+- Two of Krish's feedback requests are built but not finished: the last section of `/ai-brain` is taller than one
+  screen, and `/brain-modules` still has italic text. Both fixes change a page, so they need Krish's eye.
 - Krish deletes the Google Analytics rule that makes a `brief_submit` from every page view, checks that the
   `brief_route` and `brief_step` dimensions exist, and says where a retainer is recorded. Growth-mindmake reads the
   first kit page's live time before the research run of 3 January.

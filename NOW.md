@@ -44,7 +44,7 @@ a claim the business stands behind. Everything in `never_publish` above stays of
 
 ## Where it is right now (as of 2026-12-26)
 
-<!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-21","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"no movement since 2026-12-04, more than 14 days (0% of this week's target)"} --> **North Star number: U5, stalled.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, so short by all of it (figures private; Control Center's daily refresh of 21 December 2026 found no change since 4 December). Everything else pauses unless it moves the number.
+<!-- north-star-state {"week_of":"2026-12-21","week_target":"private","current":"private","current_as_of":"2026-12-27","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, 100% to go (figures private). Stop everything that does not help this number.
 
 The approved R3 homepage and companion surfaces are live at https://mindmake.co. The canonical live deployment,
 rollback, backend versions and evidence limits are in

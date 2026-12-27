@@ -268,6 +268,13 @@ async function smoke(browser, engine, viewport, route) {
   finally { cases.push(record); await persistObservation('route-case', record); if (engine !== 'webkit') await page.close(); }
 }
 
+async function brainLoaded(page) {
+  return page.waitForFunction(() => {
+    const map = document.querySelector('.product-map');
+    return Boolean(map) && (!map.classList.contains('brain-stage') || map.hasAttribute('data-ready'));
+  }, null, { timeout: 20000 }).then(() => true, () => false);
+}
+
 async function navigation(browser, engine, viewport) {
   const record = { id: `${engine}-${viewport.width}x${viewport.height}-core-navigation`, engine, viewport, failures: [], pageerrors: [], hydrationConsoleErrors: [], blockedRequests: [], directoryIndexMappings: [], destinations: [] };
   console.log(JSON.stringify({ starting: record.id }));
@@ -284,6 +291,11 @@ async function navigation(browser, engine, viewport) {
       record.destinations.push({ expected: destination, actual: new URL(page.url()).pathname, heading: await page.locator('h1:visible').allTextContents(), homepageCleanup: await page.evaluate(() => !document.documentElement.classList.contains('mm-homepage-active')) });
       const result = record.destinations.at(-1);
       assert(record, result.heading.length === 1 && result.homepageCleanup, `Navigation to ${destination} failed`);
+      // Leaving while the 3D brain is still loading cuts its decoder off, which
+      // WebKit reports as a page error (main, 27 December 2026, twice). Let the
+      // brain finish, or stand down to the flat one, before the next page. A
+      // brain that never arrives fails here; no error is ignored.
+      if (destination === '/ai-brain') assert(record, await brainLoaded(page), 'The 3D brain did not finish loading within 20000ms');
     }
     assert(record, !record.pageerrors.length && !record.hydrationConsoleErrors.length, 'Core navigation raised browser errors');
   } catch (error) { assert(record, false, error.message); await failureScreenshot(page, record); }

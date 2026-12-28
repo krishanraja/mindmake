@@ -51,7 +51,7 @@ import {
 import { voiceIssues, wordCount } from "../../supabase/functions/_shared/voice/lint";
 import { verifyTailoredChoice, TAILORED_LENSES, type TailoredLensId } from "../../supabase/functions/_shared/lead/choiceSignature";
 import { DECISION_IDS } from "@/lib/offer";
-import { BRIEF_MAX_CHARS as BROWSER_MAX_CHARS, isDeepBrief } from "@/components/mindmake/deepRead/deepRead";
+import { BRIEF_MAX_CHARS as BROWSER_MAX_CHARS, DEEP_BRIEF_TIMEOUT_MS, isDeepBrief } from "@/components/mindmake/deepRead/deepRead";
 import { deepBriefFromStore } from "../../supabase/functions/submit-mindmake-brief/core";
 
 const SECRET = "s".repeat(40);
@@ -514,7 +514,8 @@ describe("the pipeline", () => {
       expect(Date.now() - startBrief).toBeLessThanOrEqual(BRIEF_BUDGET_MS);
       expect(result.brief.headline).toMatch(/^Dave, here's a first read/);
       /* One hung try uses the whole budget, so no second try. */
-      expect((deps.complete as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+      expect(deps.write).toHaveBeenCalledTimes(1);
+      expect(DEEP_BRIEF_TIMEOUT_MS).toBeGreaterThan(BRIEF_BUDGET_MS);
     } finally {
       vi.useRealTimers();
     }
@@ -553,13 +554,13 @@ describe("the pipeline", () => {
     const read: DeepRead = await runRead("dave.rosner@permutive.com", deps, new Set());
     const choice = read.choices[1];
     const bad = JSON.stringify({ headline: "Dave, leverage everything!", caption: "x", carries: "x", keep: "x", days: "x", blind: "x" });
-    (deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => bad);
+    (deps.write as ReturnType<typeof vi.fn>).mockImplementation(async () => bad);
     const { brief } = await runBrief(READ_ID, choice.id, deps);
-    expect(deps.complete).toHaveBeenCalledTimes(1 + 2);
+    expect(deps.write).toHaveBeenCalledTimes(2);
     expect(brief).toEqual(fallbackBrief("Dave", "Permutive", "adtech", "team-has-too-many-possible-moves"));
     /* Asking again returns the stored brief without another model call. */
     await runBrief(READ_ID, choice.id, deps);
-    expect(deps.complete).toHaveBeenCalledTimes(3);
+    expect(deps.write).toHaveBeenCalledTimes(2);
   });
 
   it("names each outlet once in the sources line", async () => {
@@ -572,7 +573,7 @@ describe("the pipeline", () => {
   it("tells the model what broke on the second try, and keeps the good lines it wrote", async () => {
     const { deps } = fakes();
     const read = await runRead("dave.rosner@permutive.com", deps, new Set());
-    const complete = deps.complete as ReturnType<typeof vi.fn>;
+    const complete = deps.write as ReturnType<typeof vi.fn>;
     complete.mockClear();
     complete.mockImplementation(async () => JSON.stringify({
       headline: "Dave, your call is which story leads next year",
@@ -589,39 +590,21 @@ describe("the pipeline", () => {
     expect(brief.blind).toMatch(/^I can't see/);
   });
 
-  it("prefers the stronger writer, and uses the quick draft when that one is slow or down", async () => {
-    const draft = (headline: string) => JSON.stringify({
-      headline,
-      caption: "Your revenue is growing and the market is still hard.",
-      carries: "AI could read each partner's past work. A producer checks it.",
-      keep: "You keep the choice of partner.",
-      days: "Prepare two meetings this way and ask whether they went better.",
-      blind: "I can't see which conversations stall.",
-    });
-    const good = fakes({ write: vi.fn(async () => draft("Let AI prepare each partner meeting")) });
-    const read = await runRead("dave.rosner@permutive.com", good.deps, new Set());
-    /* The choices are written from the same passages as the brief. */
-    expect((good.deps.complete as ReturnType<typeof vi.fn>).mock.calls[0][1]).toContain("publishers take longer to sign");
-    (good.deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => draft("Let the quick one write"));
-    expect((await runBrief(READ_ID, read.choices[0].id, good.deps)).brief.headline).toBe("Dave, let AI prepare each partner meeting.");
-
-    vi.useFakeTimers();
-    try {
-      const slow = fakes({ write: vi.fn(() => new Promise<string | null>(() => {})) });
-      const again = await runRead("dave.rosner@permutive.com", slow.deps, new Set());
-      (slow.deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => draft("Let the quick one write"));
-      const pending = runBrief(READ_ID, again.choices[0].id, slow.deps);
-      await vi.advanceTimersByTimeAsync(BRIEF_BUDGET_MS);
-      expect((await pending).brief.headline).toBe("Dave, let the quick one write.");
-    } finally {
-      vi.useRealTimers();
-    }
+  it("writes the choices from the passages, and never lets the quick model stand in for the brief", async () => {
+    const { deps } = fakes();
+    const read = await runRead("dave.rosner@permutive.com", deps, new Set());
+    const quick = deps.complete as ReturnType<typeof vi.fn>;
+    expect(quick.mock.calls[0][1]).toContain("publishers take longer to sign");
+    /* The writer is down: fixed copy, and no call to the quick model. */
+    const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
+    expect(quick).toHaveBeenCalledTimes(1);
+    expect(brief).toEqual(fallbackBrief("Dave", "Permutive", "adtech", "team-has-too-many-possible-moves"));
   });
 
   it("uses a good model brief, and refuses an unknown read or choice", async () => {
     const { deps } = fakes();
     const read = await runRead("dave.rosner@permutive.com", deps, new Set());
-    (deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => JSON.stringify({
+    (deps.write as ReturnType<typeof vi.fn>).mockImplementation(async () => JSON.stringify({
       headline: "Dave, your call is which story leads next year",
       figure: { from: ["Curation", "Halo", "Identity"], to: "One story" },
       caption: "Pick one and the other two become its evidence.",

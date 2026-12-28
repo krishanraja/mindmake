@@ -421,8 +421,8 @@ Versions read back from the Management API on 17 December 2026, and the four tha
 
 | Function | Version | JWT | Scope |
 |---|---|---|---|
-| brief-deep-read | 7 | off | The deep read and the brief written for a choice (`05`, "The deep read"); deployed before each merge from #406 to #414, its source read back each time |
-| submit-mindmake-brief | 41 | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
+| brief-deep-read | 14 | off | The deep read and the brief written for a choice (`05`, "The deep read"); read back identical to main on 28 December 2026 after #467, and deployed again after the change to its choices the same day |
+| submit-mindmake-brief | 46 (28 December 2026) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
 | mindmake-personal-read | 42 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
 | enrich-company | 57 | on | Domain-bound, corroborated literal company evidence |
 | send-follow-ups | 22 | off | Cron sender for the day-14 email |

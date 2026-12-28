@@ -445,6 +445,18 @@ describe("a brief in whole sentences, written from how the business is doing", (
   });
 });
 
+describe("a choice is a button about the leader's own week", () => {
+  it("carries no figures and nothing about their results", () => {
+    const lens = "team-has-too-many-possible-moves";
+    for (const label of ["Revenue fell 19% last year, now rebuilding", "Our balance sheet needs the margin story to shift", "Revenue up but margins tightening under cost pressure"]) {
+      expect(acceptChoice(label, lens, "layers"), label).toBeNull();
+    }
+    for (const label of ["We're protecting our craft as AI reshapes animation", "Scaling complex work across five studios while keeping quality tight"]) {
+      expect(acceptChoice(label, lens, "layers"), label).not.toBeNull();
+    }
+  });
+});
+
 describe("the pipeline", () => {
   const permutiveHtml = `<meta name="description" content="Permutive puts publishers in control of their revenue.">`;
   const modelRead = JSON.stringify({

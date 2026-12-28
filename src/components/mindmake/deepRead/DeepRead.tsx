@@ -52,10 +52,11 @@ export const CHOICE_ICON: Record<ChoiceIcon, LucideIcon> = {
   spark: Sparkles,
 };
 
-/* The approved mock's words for what each tile is. */
-export const TILE_CARRIES = "AI carries";
-export const TILE_KEEP = "You keep";
-export const TILE_DAYS = "30 days";
+/* What each part of the brief is, in the words of the briefs Krish chose
+   (28 December 2026). */
+export const TILE_CARRIES = "What AI could do";
+export const TILE_KEEP = "What stays with you";
+export const TILE_DAYS = "What to try in the next 30 days";
 export const FROM_FOUNDER = "From Krish";
 
 /**

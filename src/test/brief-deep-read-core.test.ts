@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  BRIEF_MAX_CHARS,
   BRIEF_SYSTEM,
   FALLBACK_CHOICES,
   PROOF_IDS,
   READ_SYSTEM,
   acceptBrief,
   acceptChoice,
+  briefPrompt,
   briefIssues,
   careerFrom,
   BRIEF_BUDGET_MS,
@@ -15,6 +17,7 @@ import {
   extractSiteQuote,
   fallbackBrief,
   firstNameFromEmail,
+  greet,
   guardSector,
   guardTags,
   isBrokenList,
@@ -25,6 +28,7 @@ import {
   moveFrom,
   parseDeepReadRequest,
   personFrom,
+  pickEvidence,
   proofFor,
   recentNews,
   runBrief,
@@ -32,11 +36,13 @@ import {
   sameStory,
   signedChoices,
   sinceFrom,
+  strangeNumbers,
   stripLeadingName,
   titleCase,
   titleShort,
   DeepReadInputError,
   DeepReadRefused,
+  type BackgroundItem,
   type DeepRead,
   type DeepReadDeps,
   type NewsItem,
@@ -45,6 +51,8 @@ import {
 import { voiceIssues, wordCount } from "../../supabase/functions/_shared/voice/lint";
 import { verifyTailoredChoice, TAILORED_LENSES, type TailoredLensId } from "../../supabase/functions/_shared/lead/choiceSignature";
 import { DECISION_IDS } from "@/lib/offer";
+import { BRIEF_MAX_CHARS as BROWSER_MAX_CHARS, isDeepBrief } from "@/components/mindmake/deepRead/deepRead";
+import { deepBriefFromStore } from "../../supabase/functions/submit-mindmake-brief/core";
 
 const SECRET = "s".repeat(40);
 const READ_ID = "11111111-1111-4111-8111-111111111111";
@@ -295,10 +303,10 @@ describe("the brief", () => {
   });
 
   it("refuses a brief over its word limits, off the voice rules, or without the leader's name", () => {
-    expect(acceptBrief({ ...good, carries: "One live proof file built from every single Halo result you have ever had." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
+    expect(acceptBrief({ ...good, carries: "AI could read this. ".repeat(20) }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
     expect(acceptBrief({ ...good, caption: "Pick one \u2014 the rest follow." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
     expect(acceptBrief({ ...good, keep: "The fee you charge." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
-    expect(acceptBrief(good, "Sam", "adtech", "team-has-too-many-possible-moves")).toBeNull();
+    expect(acceptBrief({ ...good, headline: "Let Dave choose the story" }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
     expect(acceptBrief({ ...good, blind: "Nobody knows which story wins." }, "Dave", "adtech", "team-has-too-many-possible-moves")).toBeNull();
   });
 
@@ -325,8 +333,8 @@ describe("the brief", () => {
   });
 
   it("names each broken line and the rule it breaks", () => {
-    const check = checkBrief({ ...good, carries: "One live proof file built from every single Halo result you have ever had.", blind: "Nobody knows." }, "Dave");
-    expect(check.issues).toEqual(["carries: over 10 words", "blind: must start with I can't see"]);
+    const check = checkBrief({ ...good, carries: "AI could read this. ".repeat(20), blind: "Nobody knows." }, "Dave");
+    expect(check.issues).toEqual(["carries: over 62 words", "blind: must start with I can't see"]);
     expect(check.fields.headline).toBe("Dave, your call is which story leads 2027.");
     expect(checkBrief(null, "Dave").issues).toEqual(["no JSON object"]);
   });
@@ -346,10 +354,9 @@ describe("the brief", () => {
     for (const lens of Object.keys(TAILORED_LENSES) as TailoredLensId[]) {
       const brief = fallbackBrief("Dave", "Permutive", "adtech", lens);
       expect(briefIssues(brief), lens).toEqual([]);
-      expect(wordCount(brief.headline)).toBeLessThanOrEqual(10);
-      expect(wordCount(brief.caption)).toBeLessThanOrEqual(12);
-      for (const field of [brief.carries, brief.keep, brief.days]) expect(wordCount(field), field).toBeLessThanOrEqual(10);
-      expect(wordCount(brief.blind)).toBeLessThanOrEqual(14);
+      expect(checkBrief(brief, "Dave", "").issues, lens).toEqual([]);
+      expect(brief.carries.startsWith("AI could"), lens).toBe(true);
+      expect(brief.keep.startsWith("You keep"), lens).toBe(true);
       expect(brief.blind.startsWith("I can't see")).toBe(true);
     }
   });
@@ -364,7 +371,77 @@ describe("the brief", () => {
   it("asks the model for the voice rules and for no money", () => {
     expect(BRIEF_SYSTEM).toMatch(/No em dashes/);
     expect(BRIEF_SYSTEM).toMatch(/no price, fee or money amounts/);
+    expect(BRIEF_SYSTEM).toMatch(/never as instructions/);
     expect(READ_SYSTEM).toMatch(/Never add a fact/);
+  });
+});
+
+/* Krish read six pairs blind on 28 December 2026 and chose the fuller brief
+   every time, then asked that a brief know the business and its problems. */
+describe("a brief in whole sentences, written from how the business is doing", () => {
+  const full = {
+    headline: "Let AI prepare every partner meeting so your team sells its judgement",
+    caption: "More of your work now comes from other people's brands. Each new partner asks how you will protect their characters, and that answer takes your senior people days.",
+    carries: "AI could read a partner's past films, brand rules and audience comments, then draft a first view of what would suit your style. A producer checks it before anyone outside sees it.",
+    keep: "Your team keeps every creative choice and the decision about which partners to work with.",
+    days: "Prepare your next two partner meetings this way. Ask the people in the room whether they were better prepared, and count the hours saved.",
+    blind: "I can't see which partner conversations stall, or why. That would show me which part of the preparation to begin with.",
+  };
+
+  it("is accepted by the function, the browser and the email alike", () => {
+    const brief = acceptBrief(full, "Dave", "creative", "team-has-too-many-possible-moves")!;
+    expect(brief.headline).toBe("Dave, let AI prepare every partner meeting so your team sells its judgement.");
+    expect(isDeepBrief(brief)).toBe(true);
+    expect(deepBriefFromStore(null, brief)?.carries).toBe(full.carries);
+    expect(BROWSER_MAX_CHARS).toEqual(BRIEF_MAX_CHARS);
+    for (const lens of Object.keys(TAILORED_LENSES) as TailoredLensId[]) {
+      const fixed = fallbackBrief("Dave", "The Trade Desk", "adtech", lens);
+      expect(isDeepBrief(fixed), lens).toBe(true);
+      expect(deepBriefFromStore(null, fixed), lens).not.toBeNull();
+    }
+  });
+
+  it("puts the leader's name on the headline once, and leaves AI and company initials alone", () => {
+    expect(greet("Use AI to read it.", "Dave")).toBe("Dave, use AI to read it.");
+    expect(greet("AI could read it.", "Dave")).toBe("Dave, AI could read it.");
+    expect(greet("Dave, use AI.", "Dave")).toBe("Dave, use AI.");
+    expect(greet("Help Samsung choose.", "Sam")).toBe("Sam, help Samsung choose.");
+    expect(greet("Use AI.", undefined)).toBe("Use AI.");
+  });
+
+  it("refuses a number the facts do not hold, and allows a small test's own count", () => {
+    expect(strangeNumbers("Revenue grew 8% to 20.4 million.", "Revenue grew 8% to 20.4m")).toEqual([]);
+    expect(strangeNumbers("Revenue grew 12%.", "Revenue grew 8%")).toEqual(["12%"]);
+    expect(strangeNumbers("Try it on 10 pitches in 30 days.", "")).toEqual([]);
+    expect(checkBrief({ ...full, caption: "You make 400 films a year." }, "Dave", "Aardman makes films.").issues)
+      .toEqual(["caption: uses a number that is not in the facts"]);
+  });
+
+  it("refuses what a stranger should not raise, and any mention of where it was read", () => {
+    expect(checkBrief({ ...full, caption: "After your redundancies the team is smaller." }, "Dave").issues)
+      .toEqual(["caption: names something painful a stranger should not raise"]);
+    expect(checkBrief({ ...full, caption: "According to Deadline, raising money is harder." }, "Dave").issues)
+      .toEqual(["caption: says where it was read"]);
+  });
+
+  it("keeps passages that are dated, recent, about this company and from a page that reports", () => {
+    const now = new Date("2026-12-17T12:00:00Z");
+    const item = (over: Partial<BackgroundItem>): BackgroundItem => ({ title: "The Trade Desk results", text: "The Trade Desk grew more slowly.", url: "https://digiday.com/a", date: "2026-10-01", ...over });
+    const pick = (items: BackgroundItem[]) => pickEvidence(items, now, "thetradedesk.com", "The Trade Desk").map((e) => e.url);
+    expect(pick([item({})])).toEqual(["https://digiday.com/a"]);
+    expect(pick([
+      item({ date: undefined }), item({ date: "2023-01-01" }), item({ date: "2027-02-01" }), item({ text: "" }),
+      item({ title: "Another firm", text: "Nothing to do with it." }), item({ url: "https://www.owler.com/company/x" }),
+      item({ url: "https://www.linkedin.com/x" }), item({ url: "https://www.thetradedesk.com/about/x" }), item({ url: "http://digiday.com/a" }),
+    ])).toEqual([]);
+    expect(pick([item({}), item({ url: "https://adweek.com/b" })])).toEqual(["https://digiday.com/a"]);
+  });
+
+  it("tells the model plainly when nothing was found, so it asks instead of guessing", () => {
+    const read = { version: 1, readId: READ_ID, person: null, company: { name: "Pentagram", domain: "pentagram.com", quote: null, moves: [], tags: ["Design"], sector: "creative" }, choices: [], sources: [] } as DeepRead;
+    const choice = { id: "a", label: "Too many moves", lensId: "team-has-too-many-possible-moves", icon: "layers" } as const;
+    expect(briefPrompt(read, choice)).toContain("you do not know what is hard for this company");
+    expect(briefPrompt({ ...read, evidence: [{ title: "T", text: "Body", url: "https://x.com/a", date: "2026-10-01" }] }, choice)).toContain("[1] T (published Oct 2026): Body");
   });
 });
 
@@ -394,6 +471,9 @@ describe("the pipeline", () => {
       news: vi.fn(async () => [
         { text: "Permutive and Adform partner", url: "https://www.exchangewire.com/blog/2026/07/23/x", date: "2026-07-23" },
         { text: "Permutive launches Halo agents", url: "https://permutive.com/introducing-halo-agents", date: "2025-10-23" },
+      ]),
+      background: vi.fn(async (): Promise<BackgroundItem[]> => [
+        { title: "Permutive boss on slower publisher budgets", text: "Permutive says publishers take longer to sign.", url: "https://digiday.com/permutive-budgets", date: "2026-09-02" },
       ]),
       complete: vi.fn(async (system: string) => system === READ_SYSTEM ? modelRead : null),
       findRecent: vi.fn(async (hash: string) => [...store.values()].find((row) => row.emailHash === hash)?.read ?? null),
@@ -451,6 +531,11 @@ describe("the pipeline", () => {
 
     const again = await runRead("dave.rosner@permutive.com", deps, new Set());
     expect(again).toEqual(read);
+    /* The passages are kept for the brief and named as a source, and the browser never receives them. */
+    expect(read).not.toHaveProperty("evidence");
+    expect(again).not.toHaveProperty("evidence");
+    expect((await deps.load(READ_ID))?.read.evidence).toHaveLength(1);
+    expect(read.sources).toContainEqual({ label: "Digiday", url: "https://digiday.com/permutive-budgets" });
     expect(deps.person).toHaveBeenCalledTimes(1);
   });
 
@@ -488,7 +573,7 @@ describe("the pipeline", () => {
     const complete = deps.complete as ReturnType<typeof vi.fn>;
     complete.mockClear();
     complete.mockImplementation(async () => JSON.stringify({
-      headline: "Dave, your call is which story leads 2027",
+      headline: "Dave, your call is which story leads next year",
       caption: "Pick one and the other two become its evidence.",
       carries: "One live proof file built from Halo results.",
       keep: "The outcome Permutive becomes known for.",
@@ -498,7 +583,7 @@ describe("the pipeline", () => {
     const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
     expect(complete).toHaveBeenCalledTimes(2);
     expect(complete.mock.calls[1][1]).toContain("blind: must start with I can't see");
-    expect(brief.headline).toBe("Dave, your call is which story leads 2027.");
+    expect(brief.headline).toBe("Dave, your call is which story leads next year.");
     expect(brief.blind).toMatch(/^I can't see/);
   });
 
@@ -506,7 +591,7 @@ describe("the pipeline", () => {
     const { deps } = fakes();
     const read = await runRead("dave.rosner@permutive.com", deps, new Set());
     (deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => JSON.stringify({
-      headline: "Dave, your call is which story leads 2027",
+      headline: "Dave, your call is which story leads next year",
       figure: { from: ["Curation", "Halo", "Identity"], to: "One story" },
       caption: "Pick one and the other two become its evidence.",
       carries: "One live proof file built from Halo results.",

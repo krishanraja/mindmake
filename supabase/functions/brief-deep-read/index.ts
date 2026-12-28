@@ -12,8 +12,8 @@
  *   limits by hashed IP and hashed email, and stores no raw address.
  *
  *   Spend per fresh read: one PDL person enrich (none for a shared mailbox),
- *   the company providers enrich-company already calls, one Exa search, one
- *   homepage fetch, one model call; one more model call (two at most) for the
+ *   the company providers enrich-company already calls, three Exa searches (one
+ *   for news, two for how the business is doing, with passages), one homepage fetch, one model call; one more model call (two at most) for the
  *   brief. A read is cached by email hash for 24 hours.
  *
  * @env SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, MINDMAKE_RATE_LIMIT_SALT,
@@ -35,6 +35,7 @@ import {
   parseDeepReadRequest,
   runBrief,
   runRead,
+  type BackgroundItem,
   type DeepBrief,
   type DeepRead,
   type DeepReadDeps,
@@ -48,6 +49,12 @@ const SITE_TIMEOUT_MS = 5_000;
 const SITE_MAX_BYTES = 300_000;
 const PDL_TIMEOUT_MS = 4_000;
 const MODEL_TIMEOUT_MS = 7_000;
+const BACKGROUND_TIMEOUT_MS = 5_500;
+/* What the news search never finds: announcements are good news. */
+const BACKGROUND_QUERIES = [
+  "annual results revenue growth loss strategy pressure",
+  "chief executive interview biggest challenge what is hard AI",
+];
 
 /* Best-effort limits per warm instance, beside the database's own cache. */
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -114,6 +121,50 @@ async function pdlPerson(email: string): Promise<PdlPerson | null> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Two searches with passages, interleaved so neither crowds out the other. */
+async function businessBackground(company: string, domain: string): Promise<BackgroundItem[]> {
+  const key = env("EXA_API_KEY");
+  if (!key) return [];
+  const from = new Date();
+  from.setMonth(from.getMonth() - 24);
+  const search = async (topic: string): Promise<BackgroundItem[]> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), BACKGROUND_TIMEOUT_MS);
+    try {
+      const response = await fetch("https://api.exa.ai/search", {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "x-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `${company} (${domain}) ${topic}`,
+          type: "auto",
+          numResults: 6,
+          startPublishedDate: from.toISOString().slice(0, 10),
+          contents: { highlights: { query: `${company} ${topic}` } },
+        }),
+      });
+      if (!response.ok) {
+        console.error("[brief-deep-read] background", response.status);
+        return [];
+      }
+      const body = await response.json();
+      const rows: Array<{ title?: string; url?: string; publishedDate?: string; highlights?: string[] }> = Array.isArray(body?.results) ? body.results : [];
+      return rows.filter((row) => row?.title && row.url).map((row) => ({
+        title: String(row.title),
+        text: Array.isArray(row.highlights) ? row.highlights.join(" ") : "",
+        url: String(row.url),
+        date: row.publishedDate,
+      }));
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const [results, voices] = await Promise.all(BACKGROUND_QUERIES.map(search));
+  return Array.from({ length: Math.max(results.length, voices.length) }, (_, i) => [results[i], voices[i]]).flat().filter(Boolean);
 }
 
 async function homepage(domain: string): Promise<string | null> {
@@ -183,10 +234,11 @@ function depsFor(admin: SupabaseClient, salt: string, secret: string): DeepReadD
       }, runtime);
       return items.map((item) => ({ text: item.text, url: item.sourceUrl, date: item.date, source: item.source }));
     },
+    background: (company, domain) => businessBackground(company, domain),
     /* The first model gets most of what is left and the fallback model the rest;
        core.ts stops waiting once the budget is spent either way. */
     complete: (system, user, timeoutMs = MODEL_TIMEOUT_MS) =>
-      completeText({ system, user, format: "json", maxTokens: 700, temperature: 0.4, timeoutMs: Math.min(MODEL_TIMEOUT_MS, Math.round(timeoutMs * 0.7)) }, runtime),
+      completeText({ system, user, format: "json", maxTokens: 1_000, temperature: 0.4, timeoutMs: Math.min(MODEL_TIMEOUT_MS, Math.round(timeoutMs * 0.7)) }, runtime),
     async findRecent(emailHash) {
       const out = await callRpc(admin, "find_recent", { email_hash: emailHash });
       return out.outcome === "found" ? out.read as DeepRead : null;

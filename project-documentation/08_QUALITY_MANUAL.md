@@ -15,12 +15,12 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 ### The brief
 
 - **Bar.** A leader gives a work email and gets a brief about their own company that they would keep. At least 16 of 20 preferred blind to a plain chatbot, no wrong fact, and at most 2 of 20 on the fixed copy. Proposed 24 December 2026.
-- **Good.** The approved example held in `src/test/brief-deep-read-core.test.ts`: "your call is which story leads 2027." It names one decision, and admits a limit: "I can't see which story your best seller believes wins."
-- **Bad.** 17 December 2026: on a live read the brief repeated the prompt's own example headline word for word (6c58a44). A leader would have been told their call in someone else's words.
-- **Check.** Blocks the merge: `npm test` runs `src/test/brief-deep-read-core.test.ts`, which refuses lines that are too long, off the voice rules, written from inside the company or copied from the example. It cannot tell a dull brief from a sharp one, or find a wrong fact. Run by hand: `npm run qa:brief-judging`.
+- **Good.** The fuller example held in `src/test/brief-deep-read-core.test.ts`: whole sentences, one recommendation built on how the business makes its money, a small test, and one question only the leader can answer.
+- **Bad.** Until 28 December 2026 the lines were ten words long and written from announcements alone. Krish, marking blind, chose the fuller brief in all six pairs he named. Also, 17 December 2026: on a live read the brief repeated the prompt's own example headline word for word (6c58a44). A leader would have been told their call in someone else's words.
+- **Check.** Blocks the merge: `npm test` runs `src/test/brief-deep-read-core.test.ts`, which refuses lines that are too long, off the voice rules, written from inside the company or copied from the example, and since 28 December numbers the facts do not hold and painful subjects. It cannot tell a dull brief from a sharp one, or find a wrong fact written in words. Run by hand: `npm run qa:brief-judging`.
 - **Judge.** Krish, marking pairs without knowing which is ours. He wrote neither.
-- **Last result.** Never measured for quality. On 17 December 2026 live reads took about 5 seconds and the brief about 3 ([06_CURRENT_STATE.md](06_CURRENT_STATE.md)).
-- **Raise it.** Make and mark the 20 pairs in [quality/brief-judging](../quality/brief-judging/README.md). Then turn each lost pair into a refused example in the test above.
+- **Last result.** 28 December 2026: the short style lost its set, and the brief was rewritten in the style that won. The new one has not been marked blind. On 17 December 2026 live reads took about 5 seconds and the brief about 3 ([06_CURRENT_STATE.md](06_CURRENT_STATE.md)).
+- **Raise it.** Make and mark 20 new pairs with the rewritten brief, as in [quality/brief-judging](../quality/brief-judging/README.md). Then turn each lost pair into a refused example in the test above.
 - **Stop when.** A set passes. Leave the prompt alone until a real visitor's brief falls short.
 
 ### Sending the brief and the note

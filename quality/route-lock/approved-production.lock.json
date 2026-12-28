@@ -184,7 +184,7 @@
     "src/styles/mindmake-brain-narrative.css": "7181c1d10eb9734d70ec92e72087d483774e7929ee715d45cc98729801ef0073",
     "src/styles/mindmake-brain-refinements.css": "e89187966f7bb4016cb2b29b0df64f651b496218126e8357b44d394062a4cf0a",
     "src/styles/mindmake-brain-s6.css": "098f4fbe45c18b00dcea4869c8de2edcbccb6863d6e35f48516ce12839551f59",
-    "src/styles/mindmake-brief.css": "d7e57bc9a4ede04f1a59ee0be4905a116bf9bf2639acc6f680879eaccc5a9619",
+    "src/styles/mindmake-brief.css": "a7fd658910c714b9f4aa1af8c9d9155ad34c8438ebe1ab44c15071189f5393e1",
     "src/styles/mindmake-commercial-decision-balance.css": "91841e45d30b186b9c3bd6242ad53b06b4273aca9f978a0faf15f3129d9bc4d0",
     "src/styles/mindmake-home-vnext.css": "99bfc17c302fb476510452fc029268e85221c8cdcf43b133c9f921c095ac52ca",
     "src/styles/mindmake-instruments.css": "07213829586afe120af7480f6bbda4d511f20b151a3a695b3e22ecfea6bd61f4",
@@ -207,7 +207,7 @@
     "src/test/seo-navigation.test.tsx": "df5fdc636cde34d682bec1b9ed80d5e4e47d412e8ca4af8d64bac2719722bb15",
     "src/test/seo-prerender.test.tsx": "06d41cda8cfb44a845cc8e6932d0c846224d6e4ac29069a87aac12c576e32443",
     "src/test/use-case-parity.test.ts": "5e2cb36b0fb6cafc2c445a37c5ddf004163239ae8b54be631c3458d09e68ec9a",
-    "supabase/functions/submit-mindmake-brief/core.ts": "6a1ccb45564b2d2522f0f62fe2b7e499807d8bab21d7eb2e817119106c1e691f",
+    "supabase/functions/submit-mindmake-brief/core.ts": "e3d8ee14d71db5024d07499ee6952bd5304db7209758087eff425ff162ed1a7e",
     "supabase/functions/submit-mindmake-brief/core_test.ts": "56f019e6292dc370b6245e2768d3c1eb629e15a33721500b0165f825a8995dea",
     "vercel.json": "d3992f50d98d7f9ac280d125cc34f25e24c2287189575dc74559cdbd65d471f9",
     "vite.config.ts": "025dce05e5d03f86929ac84c9878a910740e6da4d40c88c08a8d3f433eb364a2"

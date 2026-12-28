@@ -49,6 +49,11 @@ const SITE_TIMEOUT_MS = 5_000;
 const SITE_MAX_BYTES = 300_000;
 const PDL_TIMEOUT_MS = 4_000;
 const MODEL_TIMEOUT_MS = 7_000;
+/* The brief itself is written by a stronger model than the labels are (Krish,
+   28 December 2026: know the business and its problems more deeply). Low effort
+   keeps it inside the visitor's wait; the allowance covers its thinking too. */
+const WRITER_MODEL = "claude-sonnet-5-6";
+const WRITER_MAX_TOKENS = 3_000;
 const BACKGROUND_TIMEOUT_MS = 5_500;
 /* What the news search never finds: announcements are good news. */
 const BACKGROUND_QUERIES = [
@@ -120,6 +125,38 @@ async function pdlPerson(email: string): Promise<PdlPerson | null> {
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function writeBrief(system: string, user: string, timeoutMs: number): Promise<string | null> {
+  const key = env("ANTHROPIC_API_KEY");
+  if (!key) return null;
+  const started = Date.now();
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: WRITER_MODEL,
+        max_tokens: WRITER_MAX_TOKENS,
+        output_config: { effort: "low" },
+        system,
+        messages: [{ role: "user", content: user }],
+      }),
+    });
+    if (!response.ok) {
+      console.error("[brief-deep-read] writer", response.status);
+      return null;
+    }
+    const body = await response.json();
+    const blocks: Array<{ type?: string; text?: string }> = Array.isArray(body?.content) ? body.content : [];
+    const text = blocks.filter((block) => block?.type === "text" && block.text).map((block) => block.text).join("").trim();
+    console.info("[brief-deep-read] writer", { ms: Date.now() - started, stop: body?.stop_reason });
+    return text || null;
+  } catch {
+    console.error("[brief-deep-read] writer did not answer", { ms: Date.now() - started });
+    return null;
   }
 }
 
@@ -235,6 +272,7 @@ function depsFor(admin: SupabaseClient, salt: string, secret: string): DeepReadD
       return items.map((item) => ({ text: item.text, url: item.sourceUrl, date: item.date, source: item.source }));
     },
     background: (company, domain) => businessBackground(company, domain),
+    write: writeBrief,
     /* The first model gets most of what is left and the fallback model the rest;
        core.ts stops waiting once the budget is spent either way. */
     complete: (system, user, timeoutMs = MODEL_TIMEOUT_MS) =>

@@ -189,6 +189,7 @@ describe("a brief line that reads as a broken list", () => {
     expect(isBrokenList("One pitch, one publisher result, three buyers.")).toBe(false);
     expect(isBrokenList("Your data, your rules and your buyers.")).toBe(false);
     expect(isBrokenList("Halo agents live.")).toBe(false);
+    expect(isBrokenList("For each scene, AI could draft a short guide, showing the choices the director has already made.")).toBe(false);
   });
 });
 
@@ -343,8 +344,13 @@ describe("the brief", () => {
     const fallback = fallbackBrief("Dave", "Permutive", "adtech", "team-has-too-many-possible-moves");
     const mended = mendBrief(checkBrief({ ...good, keep: "x".repeat(0), blind: "Nobody knows." }, "Dave"), fallback);
     expect(mended?.headline).toBe("Dave, your call is which story leads 2027.");
-    expect(mended?.keep).toBe(fallback.keep);
-    expect(mended?.blind).toBe(fallback.blind);
+    /* The stand-ins suit any business; the fixed brief's own lines do not. */
+    expect(mended?.keep).toBe("You keep every decision that depends on your judgement and taste.");
+    expect(mended?.blind).not.toBe(fallback.blind);
+    const bare = mendBrief(checkBrief({ ...good, carries: "", days: "" }, "Dave"), fallback)!;
+    expect(briefIssues(bare)).toEqual([]);
+    expect(checkBrief(bare, "Dave", "").issues.filter((issue) => /carries|days/.test(issue))).toEqual([]);
+    expect(`${bare.carries} ${bare.days}`).not.toMatch(/customer|product|pitch|buyer|renewal/i);
     expect(mended && briefIssues(mended)).toEqual([]);
     expect(mendBrief(checkBrief({ ...good, headline: "" }, "Dave"), fallback)).toBeNull();
     expect(mendBrief(checkBrief({ ...good, keep: "", days: "", blind: "" }, "Dave"), fallback)).toBeNull();
@@ -598,8 +604,28 @@ describe("the pipeline", () => {
     const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
     expect(complete).toHaveBeenCalledTimes(2);
     expect(complete.mock.calls[1][1]).toContain("blind: must start with I can't see");
+    expect(complete.mock.calls[1][1]).toContain("only these keys: blind.");
     expect(brief.headline).toBe("Dave, your call is which story leads next year.");
     expect(brief.blind).toMatch(/^I can't see/);
+  });
+
+  it("repairs one broken line and leaves the good ones exactly as they were", async () => {
+    const { deps } = fakes();
+    const read = await runRead("dave.rosner@permutive.com", deps, new Set());
+    (deps.write as ReturnType<typeof vi.fn>)
+      .mockImplementationOnce(async () => JSON.stringify({
+        headline: "Let AI prepare each partner meeting",
+        caption: "Your market is growing and buyers take longer to decide.",
+        carries: "We could leverage everything.",
+        keep: "You keep the choice of partner.",
+        days: "Prepare two meetings this way and ask whether they went better.",
+        blind: "I can't see which conversations stall.",
+      }))
+      .mockImplementationOnce(async () => JSON.stringify({ headline: "Something else", carries: "AI could read each partner's past work. A producer checks it." }));
+    const { brief } = await runBrief(READ_ID, read.choices[1].id, deps);
+    expect(brief.headline).toBe("Dave, let AI prepare each partner meeting.");
+    expect(brief.carries).toBe("AI could read each partner's past work. A producer checks it.");
+    expect(brief.keep).toBe("You keep the choice of partner.");
   });
 
   it("writes the choices from the passages, and never lets the quick model stand in for the brief", async () => {

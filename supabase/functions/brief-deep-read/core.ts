@@ -618,6 +618,9 @@ export const BRIEF_MAX_CHARS = { headline: 170, caption: 360, carries: 480, keep
 export function isBrokenList(text: string): boolean {
   const parts = text.replace(/[.?]$/, "").split(",").map((part) => part.trim());
   if (parts.length < 3 || /\b(and|or)\b/i.test(text)) return false;
+  /* A longer sentence with commas is a sentence: a sound paragraph was refused
+     for one on a live read (28 December 2026). */
+  if (wordCount(text) > 12) return false;
   /* "One pitch, one publisher result, three buyers." is a deliberate count,
      each part opening on a number or determiner; a bare run of nouns is not. */
   const counted = /^(one|two|three|four|five|a|an|the|your|our|each|every|\d+)\b/i;
@@ -719,14 +722,23 @@ export function acceptBrief(raw: unknown, firstName: string | undefined, sector:
   return { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: proofFor(sector, lensId) };
 }
 
-/** A brief that is mostly good keeps its own lines and borrows only the broken
- *  ones from the fixed brief for that lens. It needs its own headline, its own
- *  caption and at least four good lines in all; otherwise null. */
+/* What stands in for one broken line of a good brief. It follows on from a
+   recommendation it has not seen, so it must suit any business. The fixed
+   briefs' own lines do not: one told a film studio about its product changes. */
+const STAND_INS = {
+  carries: "AI could do the reading for this work and prepare a first version. Someone who knows the work well should check it before anyone relies on it.",
+  keep: "You keep every decision that depends on your judgement and taste.",
+  days: "Try this on one small piece of real work. Compare it with how you do that work today, and continue if the people involved would choose it again.",
+  blind: "I can't see which part of this work costs you the most today. Knowing that would show me where to begin.",
+} as const;
+
+/** A brief that is mostly good keeps its own lines and takes a stand-in for
+ *  each broken one. It needs its own headline, its own caption and at least
+ *  four good lines in all; otherwise null. */
 export function mendBrief(check: BriefCheck, fallback: DeepBrief): DeepBrief | null {
   const good = BRIEF_FIELDS.filter((key) => check.fields[key]);
   if (!check.fields.headline || !check.fields.caption || good.length < 4) return null;
-  const lines = Object.fromEntries(BRIEF_FIELDS.map((key) => [key, check.fields[key] ?? fallback[key]])) as Record<BriefField, string>;
-  return { ...lines, figure: check.figure, proofId: fallback.proofId };
+  return { ...STAND_INS, ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: fallback.proofId };
 }
 
 /** The fixed brief per lens, already voice-checked, for when the model fails twice. */
@@ -950,6 +962,8 @@ export const READ_BUDGET_MS = 12_000;
 export const BRIEF_BUDGET_MS = 17_000;
 /* The writer takes 6 to 10 seconds; a second try needs about as long. */
 const MIN_WRITER_MS = 6_000;
+/* Rewriting one or two lines takes less. */
+const MIN_REPAIR_MS = 3_000;
 const MIN_MODEL_MS = 2_500;
 
 /** Settle with `fallback` when `work` takes longer than `ms`. Never rejects. */
@@ -1057,9 +1071,10 @@ export async function runBrief(readId: string, choiceId: string, deps: DeepReadD
   const started = Date.now();
   const left = () => BRIEF_BUDGET_MS - (Date.now() - started);
   const facts = briefPrompt(stored.read, choice);
-  const judge = (raw: string | null) => {
+  const judge = (raw: string | null, kept: BriefCheck["fields"] = {}) => {
     if (!raw) return;
-    const check = checkBrief(parseJsonObject(raw), firstName, facts);
+    const written = parseJsonObject(raw);
+    const check = checkBrief(written && { ...written, ...kept }, firstName, facts);
     if (!check.issues.length) brief = { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: fallback.proofId };
     else {
       /* Rules only, never the visitor's details. */
@@ -1072,9 +1087,15 @@ export async function runBrief(readId: string, choiceId: string, deps: DeepReadD
      and told a company how its own teams work, which nobody outside can know
      (28 December 2026); fixed copy makes no such claim. */
   judge(await within(deps.write(BRIEF_SYSTEM, facts, left()), left(), null));
-  if (!brief && issues.length && left() >= MIN_WRITER_MS) {
-    const again = `${facts}\nYour last draft broke these rules, so fix each one: ${issues.join("; ")}.`;
-    judge(await within(deps.write(BRIEF_SYSTEM, again, left()), left(), null));
+  /* The second try writes only the broken lines, so it is quick and cannot
+     spoil the good ones. */
+  const kept = (best as BriefCheck | null)?.fields ?? {};
+  const broken = BRIEF_FIELDS.filter((key) => !kept[key]);
+  const repair = broken.length < BRIEF_FIELDS.length;
+  if (!brief && issues.length && left() >= (repair ? MIN_REPAIR_MS : MIN_WRITER_MS)) {
+    const again = `${facts}\nYour last draft broke these rules, so fix each one: ${issues.join("; ")}.`
+      + (repair ? `\nThese lines are good and stay as they are: ${JSON.stringify(kept)}\nWrite only the lines that broke a rule, to fit with them. Return STRICT JSON with only these keys: ${broken.join(", ")}.` : "");
+    judge(await within(deps.write(BRIEF_SYSTEM, again, left()), left(), null), kept);
   }
   brief ??= (best && mendBrief(best, fallback)) ?? fallback;
   await deps.saveBrief(readId, choiceId, brief);

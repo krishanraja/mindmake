@@ -2,6 +2,12 @@
    WhatsApp. Unlisted and noindex. One column, one thing to do at a time, and
    every press within reach of a thumb at 360 wide. */
 .mm-line-page .mm-legal-hero h1 { max-width: 18ch; font-size: clamp(34px, 5vw, 60px); line-height: 1.04; outline: none; text-wrap: balance; }
+/* On a phone the cookie question hangs under the header on a first visit, and a
+   leader's first visit is the usual one, so the heading starts below both. */
+@media (max-width: 767px) {
+  .mm-site .mm-line-page .mm-legal-hero { padding-top: 48px; }
+  .mm-line-page .mm-legal-hero h1 { scroll-margin-top: calc(var(--mm-header-height, 68px) + 76px); }
+}
 .mm-line-page .mm-legal-hero > p { text-wrap: pretty; }
 .mm-line-page .mm-legal-hero a { color: var(--mm-mint); text-underline-offset: 3px; }
 .mm-line-body { display: grid; gap: 22px; padding-top: 32px; }

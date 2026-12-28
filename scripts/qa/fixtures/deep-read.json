@@ -87,20 +87,13 @@
     ]
   },
   "brief": {
-    "headline": "Dave, your call is one story for 2027.",
-    "figure": {
-      "from": [
-        "Curation",
-        "Halo",
-        "Identity"
-      ],
-      "to": "One story"
-    },
-    "caption": "Pick one and the other two become its evidence.",
-    "carries": "One live proof file built from Halo results.",
-    "keep": "The outcome Permutive becomes known for.",
-    "days": "One pitch, one publisher result, three buyers.",
-    "blind": "I can't see which story your best seller believes wins.",
+    "headline": "Dave, let AI prepare the proof behind each story so your team can choose one to lead with.",
+    "figure": null,
+    "caption": "You have launched new products and signed new partners, and each one tells buyers something different. A buyer can only remember one reason to choose you.",
+    "carries": "AI could read your sales calls and customer results, then set out the evidence behind each story on one page. Someone who knows the customers checks every claim before it is used.",
+    "keep": "You keep the choice of the one result Permutive becomes known for.",
+    "days": "Write one pitch from the strongest page and use it with three buyers. Ask each of them to say back what you do, and count how many get it right.",
+    "blind": "I can't see which story your best seller already tells. Hearing it would show me where to begin.",
     "proofId": "C-15"
   }
 }

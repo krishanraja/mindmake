@@ -197,7 +197,8 @@ export function deepBriefFromStore(read: unknown, brief: unknown): DeepBriefIn |
   const fields = ["headline", "caption", "carries", "keep", "days", "blind"] as const;
   const out: Record<string, string> = {};
   for (const field of fields) {
-    const value = shortText(brief[field]);
+    /* The brief's lines are whole sentences (BRIEF_MAX_CHARS in brief-deep-read). */
+    const value = shortText(brief[field], 500);
     if (!value) return null;
     out[field] = value;
   }
@@ -801,6 +802,12 @@ const sinceText = (since?: string): string | null => {
   return month ? `since ${months[Number(month) - 1]} ${year}` : `since ${year}`;
 };
 
+/** The 30-day test: display type when it is one fixed line, body text when it is
+ *  the deep brief's few sentences. */
+const proofHtml = (brief: StoredBrief, size: number): string => brief.deep
+  ? `<p style="margin:0;">${esc(brief.recommendation.proofForThirtyDays)}</p>`
+  : `<strong style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:${size}px;line-height:1.18;letter-spacing:-.02em;">${esc(brief.recommendation.proofForThirtyDays)}</strong>`;
+
 const sourcesHtml = (sources: DeepBriefIn["sources"]): string => sources.length
   ? `<p style="margin:18px 0 0;color:#5d6562;font-size:12.5px;">Sources: ${sources.map((source) => `<a href="${esc(source.url)}" style="color:#5d6562;">${esc(source.label)}</a>`).join(" &#183; ")}</p>`
   : "";
@@ -975,14 +982,14 @@ export function renderProposalDocument(brief: StoredBrief): string {
   <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:-.02em;"><b style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;">Mindmake</b> &#215; ${esc(singleLine(brief.company.name))}</p>
   <p style="margin:0;color:#5d6562;font-size:13px;">${esc(brief.company.domain)} &#183; prepared for ${esc(brief.contact.email)} &#183; Private brief</p>
 </div>
-<h1 style="max-width:14ch;margin:56px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:.96;letter-spacing:-.04em;">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
+<h1 style="${brief.deep ? "max-width:24ch;margin:56px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.14;letter-spacing:-.02em;" : "max-width:14ch;margin:56px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:.96;letter-spacing:-.04em;"}">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
 ${brief.deep ? `<p style="margin:18px 0 0;font-size:19px;">${figureText(brief.deep.figure) ? `${esc(figureText(brief.deep.figure)!)} ` : ""}${esc(brief.deep.caption)}</p><p style="margin:10px 0 0;color:#5d6562;">You picked: ${esc(brief.choices.pressure)}.</p>` : ""}
 ${card(`${label(`What Mindmake saw at ${singleLine(brief.company.name)}`)}<p style="margin:0;">${esc(brief.company.read)}</p><p style="margin:8px 0 0;color:#5d6562;font-size:13px;">${esc(source)}</p>${evidence}`)}
 <div style="margin-top:4px;">
 ${card(`${label("What AI can carry")}<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
 ${card(`${label("What stays yours")}<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
 </div>
-${card(`${label("A useful first proof")}<strong style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.15;letter-spacing:-.02em;">${esc(brief.recommendation.proofForThirtyDays)}</strong>`)}
+${card(`${label("A useful first proof")}${proofHtml(brief, 26)}`)}
 <div style="margin-top:34px;border-left:4px solid #b96743;padding-left:18px;">${label("Where the returned time goes", "#b96743")}<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p></div>
 <p style="margin:30px 0 0;font-style:italic;color:#3d4a47;">${esc(brief.deep ? brief.deep.blind : cannotKnowLine(brief.choices.pressureId))}</p>
 <div style="margin-top:26px;border:1px solid #0b756c;background:#fffdf8;padding:18px 20px;">${label("The next step")}<p style="margin:0;">If this reads worth a conversation, reply to the email this brief came with. Krish reads every reply.</p></div>
@@ -1017,13 +1024,13 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
   const boundary = "We will send one follow-up fourteen days from now. There is no ongoing email sequence. If you hear from Krish separately, it will be because he has a useful next move, a strong fit or something worth questioning.";
 
   const body = `
-  <h1 style="max-width:16ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1.04;letter-spacing:-.03em;">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
+  <h1 style="${brief.deep ? "max-width:26ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.18;letter-spacing:-.02em;" : "max-width:16ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1.04;letter-spacing:-.03em;"}">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
   ${brief.deep ? `<p style="margin:18px 0 0;font-size:17px;">${figureText(brief.deep.figure) ? `${esc(figureText(brief.deep.figure)!)} ` : ""}${esc(brief.deep.caption)}</p>` : ""}
   <p style="margin:18px 0 0;font-size:17px;">${esc(opening)}</p>
   ${emailBlock(`What Mindmake saw at ${companyName}`, `<p style="margin:0;">${esc(brief.company.read)}</p><p style="margin:10px 0 0;color:#5d6562;font-size:13.5px;">${esc(source)}</p>${evidenceHtml(brief.company.evidence)}`)}
   ${emailBlock("What AI can carry", `<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
   ${emailBlock("What stays with you", `<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
-  ${emailBlock("A useful first proof", `<strong style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.18;letter-spacing:-.02em;">${esc(brief.recommendation.proofForThirtyDays)}</strong>`)}
+  ${emailBlock("A useful first proof", proofHtml(brief, 24))}
   ${emailAside("Where the returned time goes", `<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p>`)}
   ${brief.deep ? `<p style="margin:22px 0 0;font-style:italic;color:#3d4a47;">${esc(brief.deep.blind)}</p>` : ""}
   <p style="margin:26px 0 0;">${esc(attachmentLine)}</p>

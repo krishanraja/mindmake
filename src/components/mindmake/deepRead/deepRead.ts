@@ -66,6 +66,10 @@ export interface DeepBrief {
   proofId: string;
 }
 
+/** The longest each line of a brief may be: the function's own limits
+ *  (BRIEF_MAX_CHARS in supabase/functions/brief-deep-read/core.ts; a test holds them equal). */
+export const BRIEF_MAX_CHARS = { headline: 170, caption: 360, carries: 480, keep: 280, days: 440, blind: 320 } as const;
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown, max = 240): value is string => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const optionalText = (value: unknown, max = 240) => value === undefined || text(value, max);
@@ -112,8 +116,8 @@ export function isDeepBrief(value: unknown): value is DeepBrief {
   const figure = value.figure;
   if (figure !== null && !(isRecord(figure) && Array.isArray(figure.from) && figure.from.length >= 2 && figure.from.length <= 3
     && figure.from.every((item) => text(item, 24)) && text(figure.to, 32))) return false;
-  return text(value.headline, 90) && text(value.caption, 110) && text(value.carries, 90) && text(value.keep, 90)
-    && text(value.days, 90) && text(value.blind, 120) && text(value.proofId, 12);
+  return (Object.keys(BRIEF_MAX_CHARS) as Array<keyof typeof BRIEF_MAX_CHARS>).every((key) => text(value[key], BRIEF_MAX_CHARS[key]))
+    && text(value.proofId, 12);
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

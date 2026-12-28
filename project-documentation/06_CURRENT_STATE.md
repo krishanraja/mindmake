@@ -223,6 +223,11 @@ detail and `01_CANON.md` the exact copy.
   `src/content/kits.ts`; `/parts` and `/kits` redirect there),
   `/measure-your-ai-judgement` (the free audit; `/who-decided` redirects there)
   and `/confirm` (the brief's confirm button).
+- `/line`: the unlisted, noindex page behind a leader's private link to the line,
+  a phone and WhatsApp number answered by software. Built on 27 December 2026 and
+  switched off: its function is not deployed, its migration
+  (`20261227170000_mindmake_line.sql`) is not applied, no page links to it, and its
+  section of `/privacy` is a draft that is not rendered (`src/lib/line.ts`).
 - `/l/<token>`: the noindex page behind a SendLinks link
   (`public/l/index.html`). It asks the service named in the
   `SENDLINKS_OPEN_BASE` environment variable (`api/sendlinks-config.js`), so

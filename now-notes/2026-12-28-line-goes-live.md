@@ -1,0 +1,3 @@
+Status: The private line is live. A leader with a private link agrees at `/line`, rings a number answered by software, and keeps, changes or leaves out up to three short lines in their own words. Finished conversations are read from ElevenLabs every ten minutes, and at once when the leader asks to see their lines. Krish approved it on 28 December 2026 and added the one exception to the North Star's line about chatbots. WhatsApp is not offered yet: it needs his sign-in with Meta inside ElevenLabs.
+Next: Krish rings it once from his own private link and says where it misunderstood him or sounded wrong.
+North Star check (2026-12-28): holds. The line gives a leader the first part of their AI brain from one call; no cash moves by itself, and the number is unchanged.

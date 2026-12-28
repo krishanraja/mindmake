@@ -31,6 +31,7 @@ const Kits = preloadable(() => import("./pages/Kits"));
 const KitDownload = preloadable(() => import("./pages/KitDownload"));
 const WhoDecided = preloadable(() => import("./pages/WhoDecided"));
 const Confirm = preloadable(() => import("./pages/Confirm"));
+const Line = preloadable(() => import("./pages/Line"));
 
 // The audit must start in a fresh document with third-party tags excluded.
 // This also covers programmatic navigation, not just clicks on native links.
@@ -76,6 +77,7 @@ const PAGE_CODE: ReadonlyArray<[RegExp, { preload: () => Promise<unknown> }]> = 
   [/^\/terms\/?$/, Terms],
   [/^\/alumni\/?$/, Alumni],
   [/^\/confirm\/?$/, Confirm],
+  [/^\/line\/?$/, Line],
   [/^\/feedback\/dtd\/?$/, DtdFeedback],
 ];
 const preloadPage = (pathname: string) => PAGE_CODE.find(([pattern]) => pattern.test(pathname))?.[1].preload();
@@ -306,6 +308,8 @@ function AppRoutes() {
             {/* Where the brief's email lands: one press confirms the address
                 (the owner's ruling, 2026-12-17). Unlisted and noindex. */}
             <Route path="/confirm" element={<Confirm />} />
+            {/* A leader's private link to the line. Unlisted and noindex. */}
+            <Route path="/line" element={<Line />} />
             {/* /talk retired into the note (the owner's ruling, 2026-12-17). */}
             <Route path="/talk" element={<Navigate to="/?talk=1" replace />} />
 

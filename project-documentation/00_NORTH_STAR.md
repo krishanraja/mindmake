@@ -334,7 +334,8 @@ scoped authority.
 - Publish a price, a discount, or a currency switcher.
 - Put a public diary link or a "Book a call" button on the site.
 - Ship a chatbot, or anything that makes a served research read look like a
-  conversation with a machine.
+  conversation with a machine. The one exception is the private line a leader
+  chooses to ring or message.
 - Call attendee brands clients.
 - Claim a number we cannot attribute, or a count of leaders helped we cannot
   evidence.

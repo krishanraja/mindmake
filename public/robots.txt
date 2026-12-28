@@ -5,6 +5,7 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /alumni
 Disallow: /confirm
+Disallow: /line
 Disallow: /feedback/
 Disallow: /test-email-flows.html
 
@@ -32,6 +33,7 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /alumni
 Disallow: /confirm
+Disallow: /line
 Disallow: /feedback/
 Disallow: /test-email-flows.html
 

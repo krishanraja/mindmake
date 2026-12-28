@@ -216,6 +216,8 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 
 ## Not live yet
 
+**The line at `/line`.** A leader rings a number answered by software, and keeps up to three short lines in their own words. On 28 December 2026 the page, the function and the tables went live, and an invented leader opened a link and agreed on the live site; `src/test/mindmake-line-core.test.ts`, `src/test/line-page.test.tsx` and `supabase/tests/line.sql` pass, the last on a scratch database, where it caught each of 14 deliberate mistakes. No real call has reached it, and the live job may not read calls yet: ElevenLabs answers `401 missing_permissions`. The field names it reads come from ElevenLabs' own published library (2.86.0). First fix: give the key that permission, ring the line once, and compare what arrives with what `readConversation` expects.
+
 **Company research for the fact-check module.** No buyer receives it: the module is sold without it, and it is not connected to checkout ([parts-research-next-steps.md](parts-research-next-steps.md)). Its test is a board update with three planted problems for each of three companies. The newest recorded runs, all from 18 November 2026, hold what is needed to catch 5 of 9: Duolingo 2, Auto Trader 2, Monzo 1. `npm run qa:fact-check-bench` gives that score, free. Do not connect it before nine of nine on two runs in a row, a mark proposed on 24 December 2026. First fix: keep reported figures as figures. Auto Trader's 13.9k forecourts sits only inside a sentence, so the module cannot compare it.
 
 ## Open

@@ -168,9 +168,9 @@ export function LeadExit({ offers, enabled = true, homepage = false, read = fals
 }
 
 /* Pages that ask their own question on the way out, or must stay quiet: the brain modules ask
-   "What's stopping you?", the audit offers the modules, and the receipt, feedback and alumni
-   pages carry no offer. */
-const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|l)(?:\/|$)/;
+   "What's stopping you?", the audit offers the modules, and the receipt, feedback, alumni
+   and private line pages carry no offer. */
+const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|line|l)(?:\/|$)/;
 export function SiteExit({ pathname }: { pathname: string }) {
   return <LeadExit key={pathname} offers={["audit", "modules", "toolkit"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
 }

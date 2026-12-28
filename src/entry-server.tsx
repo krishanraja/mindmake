@@ -31,6 +31,7 @@ import Kits from "./pages/Kits";
 import KitDownload from "./pages/KitDownload";
 import WhoDecided from "./pages/WhoDecided";
 import Confirm from "./pages/Confirm";
+import Line from "./pages/Line";
 
 /**
  * The pages, rendered to HTML at build time.
@@ -81,6 +82,7 @@ function SiteRoutes() {
       <Route path="/alumni" element={<Alumni />} />
       <Route path="/feedback/dtd" element={<DtdFeedback />} />
       <Route path="/confirm" element={<Confirm />} />
+      <Route path="/line" element={<Line />} />
     </Routes>
   );
 }

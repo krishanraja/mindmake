@@ -52,3 +52,8 @@ verify_jwt = false
 
 [functions.kits-members]
 verify_jwt = false
+
+# Has its own switch. The page's signed link and origin, the cron secret and the
+# service bearer are each checked in code.
+[functions.mindmake-line]
+verify_jwt = false

@@ -476,6 +476,7 @@ describe("the pipeline", () => {
         { title: "Permutive boss on slower publisher budgets", text: "Permutive says publishers take longer to sign.", url: "https://digiday.com/permutive-budgets", date: "2026-09-02" },
       ]),
       complete: vi.fn(async (system: string) => system === READ_SYSTEM ? modelRead : null),
+      write: vi.fn(async (): Promise<string | null> => null),
       findRecent: vi.fn(async (hash: string) => [...store.values()].find((row) => row.emailHash === hash)?.read ?? null),
       save: vi.fn(async (record: StoredRead) => { store.set(record.read.readId, record); }),
       load: vi.fn(async (id: string) => store.get(id) ?? null),
@@ -493,6 +494,7 @@ describe("the pipeline", () => {
         news: vi.fn(() => hang<NewsItem[]>()),
         company: vi.fn(() => hang<null>()),
         complete: vi.fn(() => hang<string | null>()),
+        write: vi.fn(() => hang<string | null>()),
       });
       let done = false;
       const pending = runRead("dave.rosner@permutive.com", deps, new Set()).then((read) => { done = true; return read; });
@@ -585,6 +587,35 @@ describe("the pipeline", () => {
     expect(complete.mock.calls[1][1]).toContain("blind: must start with I can't see");
     expect(brief.headline).toBe("Dave, your call is which story leads next year.");
     expect(brief.blind).toMatch(/^I can't see/);
+  });
+
+  it("prefers the stronger writer, and uses the quick draft when that one is slow or down", async () => {
+    const draft = (headline: string) => JSON.stringify({
+      headline,
+      caption: "Your revenue is growing and the market is still hard.",
+      carries: "AI could read each partner's past work. A producer checks it.",
+      keep: "You keep the choice of partner.",
+      days: "Prepare two meetings this way and ask whether they went better.",
+      blind: "I can't see which conversations stall.",
+    });
+    const good = fakes({ write: vi.fn(async () => draft("Let AI prepare each partner meeting")) });
+    const read = await runRead("dave.rosner@permutive.com", good.deps, new Set());
+    /* The choices are written from the same passages as the brief. */
+    expect((good.deps.complete as ReturnType<typeof vi.fn>).mock.calls[0][1]).toContain("publishers take longer to sign");
+    (good.deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => draft("Let the quick one write"));
+    expect((await runBrief(READ_ID, read.choices[0].id, good.deps)).brief.headline).toBe("Dave, let AI prepare each partner meeting.");
+
+    vi.useFakeTimers();
+    try {
+      const slow = fakes({ write: vi.fn(() => new Promise<string | null>(() => {})) });
+      const again = await runRead("dave.rosner@permutive.com", slow.deps, new Set());
+      (slow.deps.complete as ReturnType<typeof vi.fn>).mockImplementation(async () => draft("Let the quick one write"));
+      const pending = runBrief(READ_ID, again.choices[0].id, slow.deps);
+      await vi.advanceTimersByTimeAsync(BRIEF_BUDGET_MS);
+      expect((await pending).brief.headline).toBe("Dave, let the quick one write.");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("uses a good model brief, and refuses an unknown read or choice", async () => {

@@ -228,9 +228,8 @@ detail and `01_CANON.md` the exact copy.
   or leave out up to three short lines in their own words. Live since 28 December
   2026; section 13 of `/privacy` says what is kept. Control Center makes the links.
   WhatsApp is built and not offered: it needs Krish's sign-in with Meta in
-  ElevenLabs. Finished calls are not being read yet: the ElevenLabs key saved here
-  may not read an agent's conversations (`401 missing_permissions`, 28 December).
-  Nothing said in the meantime is lost for 28 days.
+  ElevenLabs. Finished calls are read every ten minutes since 12:42 UTC that day,
+  when Krish gave the ElevenLabs key permission. No real call has come in yet.
 - `/l/<token>`: the noindex page behind a SendLinks link
   (`public/l/index.html`). It asks the service named in the
   `SENDLINKS_OPEN_BASE` environment variable (`api/sendlinks-config.js`), so

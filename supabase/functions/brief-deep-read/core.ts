@@ -539,11 +539,11 @@ export const FALLBACK_CHOICES: Array<{ label: string; lensId: TailoredLensId }> 
   { label: "Customers can do more without us now", lensId: "customers-can-do-more-without-us" },
 ];
 
-/** Hold one model choice to the contract: <= 8 words, a real lens, the voice rules. */
+/** Hold one model choice to the contract: <= 10 words (8 are asked for), a real lens, the voice rules. */
 export function acceptChoice(label: unknown, lens: unknown, icon: unknown): { label: string; lensId: TailoredLensId; icon: ChoiceIcon } | null {
   const text = String(label ?? "").trim().replace(/\s+/g, " ").replace(/[.]$/, "");
   if (!(String(lens) in TAILORED_LENSES)) return null;
-  if (!text || wordCount(text) > 8 || !isCleanTailoredLabel(text) || !passesVoice(text) || PAINFUL.test(text)) return null;
+  if (!text || wordCount(text) > 10 || !isCleanTailoredLabel(text) || !passesVoice(text) || PAINFUL.test(text)) return null;
   const lensId = lens as TailoredLensId;
   return { label: text, lensId, icon: CHOICE_ICONS.includes(icon as ChoiceIcon) ? icon as ChoiceIcon : LENS_ICON[lensId] };
 }
@@ -558,6 +558,7 @@ export async function signedChoices(
   for (const item of Array.isArray(modelChoices) ? modelChoices : []) {
     const row = item as Record<string, unknown> | null;
     const accepted = row ? acceptChoice(row.label, row.lens, row.icon) : null;
+    if (!accepted) console.warn("brief-deep-read: choice refused", { words: wordCount(String(row?.label ?? "")), lens: String(row?.lens ?? "") in TAILORED_LENSES });
     if (accepted && !picked.some((p) => p.label.toLowerCase() === accepted.label.toLowerCase())) picked.push(accepted);
     if (picked.length === 3) break;
   }
@@ -920,7 +921,7 @@ export interface DeepReadDeps {
   /** Passages on results, setbacks and what its leaders say, best first. */
   background(company: string, domain: string): Promise<BackgroundItem[]>;
   complete(system: string, user: string, timeoutMs?: number): Promise<string | null>;
-  /** The stronger, slower writer of the brief itself. */
+  /** The stronger, slower model that writes the brief itself. */
   write(system: string, user: string, timeoutMs: number): Promise<string | null>;
   findRecent(emailHash: string): Promise<DeepRead | null>;
   save(record: StoredRead): Promise<void>;
@@ -937,14 +938,14 @@ export class DeepReadRefused extends Error {
 const domainOf = (email: string) => email.slice(email.indexOf("@") + 1).toLowerCase();
 
 /** The read: one email to who, what, what is moving, the category and three choices. */
-/* Time budgets, under the page's own limits (14 s for the read, 12 s for the
+/* Time budgets, under the page's own limits (14 s for the read, 19 s for the
    brief) so the visitor sees the real read and never the fallback for want of
    a second. The gathering step and each model call get only what is left. */
 export const READ_GATHER_MS = 6_000;
 export const READ_BUDGET_MS = 12_000;
-export const BRIEF_BUDGET_MS = 10_500;
-/* How long the stronger writer is waited for before the quick draft is used. */
-const WRITER_MS = 9_000;
+export const BRIEF_BUDGET_MS = 17_000;
+/* The writer takes 6 to 10 seconds; a second try needs about as long. */
+const MIN_WRITER_MS = 6_000;
 const MIN_MODEL_MS = 2_500;
 
 /** Settle with `fallback` when `work` takes longer than `ms`. Never rejects. */
@@ -1052,24 +1053,24 @@ export async function runBrief(readId: string, choiceId: string, deps: DeepReadD
   const started = Date.now();
   const left = () => BRIEF_BUDGET_MS - (Date.now() - started);
   const facts = briefPrompt(stored.read, choice);
-  const judge = (raw: string | null, writer: string) => {
+  const judge = (raw: string | null) => {
+    if (!raw) return;
     const check = checkBrief(parseJsonObject(raw), firstName, facts);
     if (!check.issues.length) brief = { ...(check.fields as Record<BriefField, string>), figure: check.figure, proofId: fallback.proofId };
     else {
       /* Rules only, never the visitor's details. */
-      console.warn("brief-deep-read: draft refused", { writer, issues: check.issues });
+      console.warn("brief-deep-read: draft refused", { issues: check.issues });
       issues = check.issues;
       if (!best || Object.keys(check.fields).length > Object.keys(best.fields).length) best = check;
     }
   };
-  /* Both writers start together, so when the stronger one is slow, down or
-     refused, the quick one's draft is already here and nobody waits longer. */
-  const quick = within(deps.complete(BRIEF_SYSTEM, facts, BRIEF_BUDGET_MS), BRIEF_BUDGET_MS, null);
-  judge(await within(deps.write(BRIEF_SYSTEM, facts, WRITER_MS), WRITER_MS, null), "strong");
-  if (!brief) judge(await within(quick, Math.max(0, left()), null), "quick");
-  if (!brief && left() >= MIN_MODEL_MS) {
+  /* Only the stronger writer writes a brief. A quick one stood in on a live read
+     and told a company how its own teams work, which nobody outside can know
+     (28 December 2026); fixed copy makes no such claim. */
+  judge(await within(deps.write(BRIEF_SYSTEM, facts, left()), left(), null));
+  if (!brief && issues.length && left() >= MIN_WRITER_MS) {
     const again = `${facts}\nYour last draft broke these rules, so fix each one: ${issues.join("; ")}.`;
-    judge(await within(deps.complete(BRIEF_SYSTEM, again, left()), left(), null), "quick again");
+    judge(await within(deps.write(BRIEF_SYSTEM, again, left()), left(), null));
   }
   brief ??= (best && mendBrief(best, fallback)) ?? fallback;
   await deps.saveBrief(readId, choiceId, brief);

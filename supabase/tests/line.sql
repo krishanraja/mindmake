@@ -27,6 +27,8 @@ begin
   v_out := public.mindmake_line_rpc('create_invite', jsonb_build_object('email_hash', v_email, 'first_name', 'Test'));
   v_invite := (v_out ->> 'id')::uuid;
   if v_out ->> 'outcome' <> 'created' or v_invite is null then raise exception 'create_invite failed: %', v_out; end if;
+  v_out := public.mindmake_line_rpc('create_invite', jsonb_build_object('email_hash', v_email));
+  if v_out ->> 'outcome' <> 'found' or (v_out ->> 'id')::uuid <> v_invite then raise exception 'a second link was made for one address: %', v_out; end if;
   if (select expires_at - created_at from private.mindmake_line_invites where id = v_invite) <> interval '60 days' then raise exception 'an invite does not last 60 days'; end if;
 
   -- Before the leader agrees, nothing attaches, by code or by id.
@@ -70,6 +72,21 @@ begin
   if (select count(*) from private.mindmake_line_lines) <> 2 then raise exception 'a replay added lines'; end if;
   if (select count(*) from private.mindmake_line_lines where state = 'kept' and answered_on = 'phone' and answered_at is not null) <> 2 then raise exception 'phone answers not recorded as phone answers'; end if;
 
+  -- Reading: nothing yet, then a failure, then a good read, then a failure that does not hide it.
+  if public.mindmake_line_rpc('reading', '{}') ->> 'reading' <> 'false' then raise exception 'reading before any read'; end if;
+  perform public.mindmake_line_rpc('record_read', '{"good": false, "why": "401 missing_permissions"}');
+  if public.mindmake_line_rpc('reading', '{}') ->> 'reading' <> 'false' then raise exception 'a failed read counts as reading'; end if;
+  perform public.mindmake_line_rpc('record_read', '{"good": true}');
+  perform public.mindmake_line_rpc('record_read', '{"good": false, "why": "unreachable"}');
+  if public.mindmake_line_rpc('reading', '{}') ->> 'reading' <> 'true' or (select count(*) from private.mindmake_line_reads) <> 1 then raise exception 'the last good read was lost'; end if;
+  if public.mindmake_line_rpc('counts', '{}') -> 'reads' ->> 'why' <> 'unreachable' then raise exception 'why it failed is not told'; end if;
+  update private.mindmake_line_reads set last_good = now() - interval '61 minutes';
+  if public.mindmake_line_rpc('reading', '{}') ->> 'reading' <> 'false' then raise exception 'an hour without a read still counts'; end if;
+  v_out := public.mindmake_line_rpc('get_lines', jsonb_build_object('email_hash', v_email));
+  if v_out ->> 'reading' <> 'false' then raise exception 'get_lines does not say reading stopped'; end if;
+  if (v_out ->> 'id')::uuid is distinct from v_invite then raise exception 'not found by address: %', v_out; end if;
+  if public.mindmake_line_rpc('get_lines', jsonb_build_object('email_hash', repeat('9', 64))) ->> 'outcome' <> 'closed' then raise exception 'an unknown address was found'; end if;
+  if public.mindmake_line_rpc('get_lines', '{}'::jsonb) ->> 'outcome' <> 'closed' then raise exception 'asking for nobody found somebody'; end if;
   v_out := public.mindmake_line_rpc('get_lines', jsonb_build_object('invite_id', v_invite));
   if v_out ->> 'consented' <> 'true' or v_out ->> 'conversations' <> '1' or v_out ->> 'wants_krish' <> 'true' or jsonb_array_length(v_out -> 'lines') <> 2 or v_out -> 'lines' -> 0 ->> 'line' <> 'I say no first.' then raise exception 'get_lines wrong: %', v_out; end if;
 
@@ -142,6 +159,7 @@ begin
   if (select first_name is null and caller_hash is null and closed_at is not null from private.mindmake_line_invites where id = v_invite) is not true then raise exception 'deleting everything left a name or a code'; end if;
   if exists (select 1 from private.mindmake_line_conversations where invite_id = v_invite or caller_hash = v_caller) then raise exception 'deleting everything left a conversation'; end if;
   if public.mindmake_line_rpc('get_lines', jsonb_build_object('invite_id', v_invite)) ->> 'outcome' <> 'closed' then raise exception 'a closed invite still opens'; end if;
+  if public.mindmake_line_rpc('get_lines', jsonb_build_object('email_hash', v_email)) ->> 'outcome' <> 'closed' then raise exception 'a closed invite still opens by address'; end if;
   if public.mindmake_line_rpc('accept_invite', jsonb_build_object('invite_id', v_invite, 'consent_version', 'v1', 'caller_hash', v_caller)) ->> 'outcome' <> 'closed' then raise exception 'a closed invite was accepted'; end if;
   if public.mindmake_line_rpc('answer_line', jsonb_build_object('invite_id', v_invite, 'line_id', v_second, 'answer', 'change', 'words', 'Back again.', 'answered_on', 'web')) ->> 'outcome' <> 'closed' then raise exception 'a closed invite took an answer'; end if;
   if public.mindmake_line_rpc('record_conversation', jsonb_build_object('provider_conversation_id', 'late', 'channel', 'phone', 'caller_hash', repeat('7', 64), 'lines', v_kept)) ->> 'matched' <> 'false' then raise exception 'a closed invite took a conversation'; end if;

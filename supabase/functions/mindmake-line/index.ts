@@ -17,7 +17,7 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { handleLine, type ListedConversation } from "./core.ts";
+import { handleLine, ProviderRefused, type ListedConversation } from "./core.ts";
 
 /* Best-effort limits per warm instance, as brief-deep-read does it. */
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -45,7 +45,10 @@ async function provider(path: string): Promise<Record<string, unknown>> {
     headers: { "xi-api-key": env("ELEVENLABS_API_KEY") },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!reply.ok) throw new Error(`voice provider answered ${reply.status}`);
+  if (!reply.ok) {
+    const detail = (await reply.json().catch(() => null))?.detail;
+    throw new ProviderRefused(reply.status, detail?.status ?? detail?.code);
+  }
   return await reply.json();
 }
 

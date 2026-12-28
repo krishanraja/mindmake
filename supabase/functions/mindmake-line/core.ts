@@ -33,7 +33,7 @@ export const LINES_PER_CONVERSATION = 12;
 
 const LINK_BASE = "https://mindmake.co/line";
 /** How far back a look for finished conversations goes, and the most it reads. */
-const COLLECT_SECONDS = 3 * 24 * 60 * 60;
+const COLLECT_SECONDS = 28 * 24 * 60 * 60;
 const COLLECT_MAX = 60;
 const COLLECT_PRESSES = 20;
 /** A finished call the provider never analysed is recorded without lines after this. */
@@ -272,13 +272,26 @@ const parseObject = (text: string): Json | null => {
  * picked up again on WhatsApp adds only what is new. A conversation that cannot
  * be read is left for the next look, and the rest still go through.
  */
+/** The voice provider said no: its status and its own short code for why, and nothing else it said. */
+export class ProviderRefused extends Error {
+  readonly why: string;
+  constructor(readonly status: number, why: unknown) {
+    super("voice provider refused");
+    this.why = typeof why === "string" && /^[a-z_]{1,60}$/.test(why) ? why : "";
+  }
+}
+
 async function collect({ config, rpc, provider, now }: LineDeps): Promise<{ recorded: number; failed: number }> {
   const seconds = now() / 1000;
   const known = (await rpc("known_conversations", {})).known as Record<string, number | null> ?? {};
   let recorded = 0;
   let failed = 0;
   for (const agentId of config.agentIds) {
-    const listed = await provider.list(agentId, Math.floor(seconds - COLLECT_SECONDS));
+    const listed = await provider.list(agentId, Math.floor(seconds - COLLECT_SECONDS)).catch(async (error) => {
+      const why = error instanceof ProviderRefused ? `${error.status} ${error.why}`.trim() : "unreachable";
+      await rpc("record_read", { good: false, why });
+      throw error;
+    });
     const fresh = listed.filter(({ conversation_id: id, call_duration_secs: length }) =>
       typeof id === "string" && CONVERSATION_ID.test(id) && !(typeof length === "number" && known[id] === length));
     for (const { conversation_id: id } of fresh.slice(0, COLLECT_MAX)) {
@@ -303,6 +316,8 @@ async function collect({ config, rpc, provider, now }: LineDeps): Promise<{ reco
     }
   }
   if (failed) console.error("[mindmake-line] conversations not read", failed);
+  /* One that can never be read does not count as a stop while others arrive. */
+  await rpc("record_read", failed && !recorded ? { good: false, why: "conversations_unread" } : { good: true });
   return { recorded, failed };
 }
 
@@ -318,19 +333,18 @@ async function service(action: string, request: Request, { config, rpc }: LineDe
   if (action === "counts") return respond({ success: true, ...await rpc("counts", {}) }, 200);
   const body = parseObject(await readBody(request, BODY_MAX_BYTES) ?? "");
 
-  if (action === "lines") {
-    if (typeof body?.invite_id !== "string" || !UUID.test(body.invite_id)) return refuse("invalid_input", 400);
-    const found = await rpc("get_lines", { invite_id: body.invite_id });
-    return found.outcome === "found" ? respond({ success: true, ...found }, 200) : refuse("link_closed", 410);
-  }
-
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const firstName = typeof body?.first_name === "string" ? body.first_name.trim() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || firstName.length > 40) return refuse("invalid_input", 400);
-  const made = await rpc("create_invite", { email_hash: await hmacIdentifier(config.salt, email), first_name: firstName || null });
-  const token = await lineToken(String(made.id), Math.floor(Date.parse(String(made.expires_at)) / 1000), config.tokenSecret);
+  const emailHash = await hmacIdentifier(config.salt, email);
+  const found = action === "lines"
+    ? await rpc("get_lines", { email_hash: emailHash })
+    : await rpc("create_invite", { email_hash: emailHash, first_name: firstName || null });
+  if (found.outcome === "closed") return respond({ success: true, link: null }, 200);
+  const token = await lineToken(String(found.id), Math.floor(Date.parse(String(found.expires_at)) / 1000), config.tokenSecret);
   /* The link is handed back to whoever asked. Nothing is sent from here. */
-  return respond({ success: true, invite_id: made.id, link: `${LINK_BASE}#${token}`, expires_at: made.expires_at }, 200);
+  const { id: _id, outcome: _outcome, ...rest } = found;
+  return respond({ success: true, link: `${LINK_BASE}#${token}`, ...rest }, 200);
 }
 
 async function page(action: string, request: Request, deps: LineDeps): Promise<Response> {
@@ -399,12 +413,17 @@ export async function handleLine(request: Request, deps: LineDeps): Promise<Resp
   const { config } = deps;
   if (!config.enabled) return refuse("not_found", 404);
   const action = new URL(request.url).searchParams.get("action") ?? "";
-  if (!["view", "accept", "answer", "close", "collect", "invite", "lines", "counts"].includes(action)) return refuse("not_found", 404);
+  if (!["view", "accept", "answer", "close", "collect", "health", "invite", "lines", "counts"].includes(action)) return refuse("not_found", 404);
   if ([config.tokenSecret, config.serviceToken, config.salt].some((secret) => secret.length < 32)) {
     console.error("[mindmake-line] configuration is missing");
     return refuse("service_unavailable", 503);
   }
   try {
+    /* Anybody may ask whether finished conversations are being read: yes or no, and nothing else. */
+    if (action === "health") {
+      const reading = (await deps.rpc("reading", {})).reading === true;
+      return respond({ success: reading, reading }, reading ? 200 : 503);
+    }
     if (action === "collect") {
       if (!config.cronSecret || !sameText(await sha256Hex(config.cronSecret), await sha256Hex(request.headers.get("x-mindmake-cron-secret") ?? ""))) return refuse("not_authorised", 401);
       return respond({ success: true, ...await collect(deps) }, 200);
@@ -414,6 +433,8 @@ export async function handleLine(request: Request, deps: LineDeps): Promise<Resp
   } catch (error) {
     /* The operation's name only: never what was in it. */
     console.error("[mindmake-line] failed", action);
+    /* The job's own record then says why nothing is arriving. */
+    if (action === "collect" && error instanceof ProviderRefused) return respond({ success: false, error: "voice_provider_refused", status: error.status, why: error.why }, 502);
     const origin = request.headers.get("origin")?.trim() ?? "";
     return refuse("service_unavailable", 503, config.origins.includes(origin) ? origin : null);
   }

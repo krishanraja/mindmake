@@ -40,7 +40,7 @@ The production project is the one in `supabase/config.toml`. Versions/source evi
 | kits-checkout, kits-webhook, kits-download, kits-members | off | Brain modules: Stripe checkout, purchase and refund events, signed downloads, membership; the Stripe mode follows the installed key |
 | parts-ai-stack | off | Service role only: builds one company's AI-stack research file by hand; never called from a browser |
 | submit-dtd-feedback | off | The unlisted DoThinkDo feedback form; emails the operator, stores nothing |
-| mindmake-line | off | Not deployed. The lines a leader keeps from a phone or WhatsApp conversation, and the page at `/line`; answers 404 to everything until its switch is set. Its migration comes first |
+| mindmake-line | off | Live since 28 December 2026. The lines a leader keeps from a call, and the page at `/line`; answers 404 to everything when `MINDMAKE_LINE_ENABLED` is not `true`. The database job `mindmake-line-collect` has it read finished calls from ElevenLabs every ten minutes, so `ELEVENLABS_API_KEY` needs permission to read ElevenAgents conversations. `?action=health` says yes or no to anybody, and `.github/workflows/line-reading.yml` asks it each day. Why a read failed is in `private.mindmake_line_reads` |
 
 Deploy full import closures, preserve JWT flags and independently read back
 source. Browser endpoints enforce origin/body allowlists and rate limits.

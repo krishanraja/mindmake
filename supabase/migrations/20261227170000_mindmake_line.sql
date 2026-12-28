@@ -87,6 +87,17 @@ create table if not exists private.mindmake_line_lines (
     check ((line is not null) = (state in ('proposed', 'kept')))
 );
 
+-- One row: when the finished conversations were last read, and when and why
+-- that last failed. Nothing about anybody.
+create table if not exists private.mindmake_line_reads (
+  only_row boolean primary key default true check (only_row),
+  last_good timestamptz,
+  last_failed timestamptz,
+  why text check (why is null or char_length(why) <= 80)
+);
+
+alter table private.mindmake_line_reads enable row level security;
+revoke all on table private.mindmake_line_reads from public, anon, authenticated;
 alter table private.mindmake_line_invites enable row level security;
 alter table private.mindmake_line_conversations enable row level security;
 alter table private.mindmake_line_lines enable row level security;
@@ -138,7 +149,17 @@ declare
   v_answer text;
   v_words text;
 begin
+  -- One open invite for each address, so asking twice gives the same link.
   if p_operation = 'create_invite' then
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_payload ->> 'email_hash', 0));
+    select * into v_invite
+    from private.mindmake_line_invites
+    where email_hash = p_payload ->> 'email_hash' and closed_at is null and expires_at > pg_catalog.now()
+    order by created_at desc
+    limit 1;
+    if found then
+      return pg_catalog.jsonb_build_object('outcome', 'found', 'id', v_invite.id, 'expires_at', v_invite.expires_at);
+    end if;
     insert into private.mindmake_line_invites (email_hash, first_name)
     values (p_payload ->> 'email_hash', p_payload ->> 'first_name')
     returning * into v_invite;
@@ -221,30 +242,56 @@ begin
     return pg_catalog.jsonb_build_object('outcome', 'recorded', 'matched', true);
   end if;
 
+  if p_operation = 'record_read' then
+    insert into private.mindmake_line_reads as mine (last_good, last_failed, why)
+    values (
+      case when (p_payload ->> 'good')::boolean then pg_catalog.now() end,
+      case when not (p_payload ->> 'good')::boolean then pg_catalog.now() end,
+      case when not (p_payload ->> 'good')::boolean then p_payload ->> 'why' end
+    )
+    on conflict (only_row) do update
+      set last_good = coalesce(excluded.last_good, mine.last_good),
+          last_failed = coalesce(excluded.last_failed, mine.last_failed),
+          why = case when excluded.last_failed is null then mine.why else excluded.why end;
+    return pg_catalog.jsonb_build_object('outcome', 'recorded');
+  end if;
+
+  -- Reading every ten minutes, so nothing for an hour means it has stopped.
+  if p_operation = 'reading' then
+    return pg_catalog.jsonb_build_object('outcome', 'found', 'reading', exists (
+      select 1 from private.mindmake_line_reads where last_good > pg_catalog.now() - interval '1 hour'
+    ));
+  end if;
+
   -- What has been read already and how long it was, so that only a new
-  -- conversation, or one that has grown, is read again. The function looks
-  -- three days back.
+  -- conversation, or one that has grown, is read again. The function looks 28
+  -- days back, so a month without reading loses nobody's words.
   if p_operation = 'known_conversations' then
     return pg_catalog.jsonb_build_object('outcome', 'found', 'known', coalesce((
       select pg_catalog.jsonb_object_agg(provider_conversation_id, seconds)
       from private.mindmake_line_conversations
-      where created_at > pg_catalog.now() - interval '4 days'
+      where created_at > pg_catalog.now() - interval '31 days'
     ), '{}'::jsonb));
   end if;
 
+  -- The page asks by the invite in its link; Control Center by the address code.
   if p_operation = 'get_lines' then
     select * into v_invite
     from private.mindmake_line_invites
-    where id = (p_payload ->> 'invite_id')::uuid
+    where (id = (p_payload ->> 'invite_id')::uuid or email_hash = p_payload ->> 'email_hash')
       and closed_at is null
-      and expires_at > pg_catalog.now();
+      and expires_at > pg_catalog.now()
+    order by created_at desc
+    limit 1;
     if not found then return pg_catalog.jsonb_build_object('outcome', 'closed'); end if;
     return pg_catalog.jsonb_build_object(
       'outcome', 'found',
+      'id', v_invite.id,
       'consented', v_invite.consented_at is not null,
       'expires_at', v_invite.expires_at,
       'conversations', (select count(*) from private.mindmake_line_conversations as c where c.invite_id = v_invite.id),
       'wants_krish', exists (select 1 from private.mindmake_line_conversations as c where c.invite_id = v_invite.id and c.wants_krish),
+      'reading', exists (select 1 from private.mindmake_line_reads where last_good > pg_catalog.now() - interval '1 hour'),
       'lines', coalesce((
         select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
           'id', l.id, 'line', l.line, 'part', l.part, 'state', l.state, 'changed', l.changed
@@ -320,6 +367,7 @@ begin
   if p_operation = 'counts' then
     return pg_catalog.jsonb_build_object(
       'outcome', 'counted',
+      'reads', (select pg_catalog.to_jsonb(r) - 'only_row' from private.mindmake_line_reads as r),
       'invites', (
         select pg_catalog.jsonb_build_object(
           'open', count(*) filter (where closed_at is null and expires_at > pg_catalog.now()),

@@ -1,0 +1,34 @@
+# Asks each day whether finished calls on the private line are being read.
+# The reading itself is the database's own job, every ten minutes
+# (supabase/migrations/20261227170000_mindmake_line.sql). This run only asks for
+# a yes or a no, and fails on a no, so Control Center's watch on every project's
+# data jobs (its api/_inboundClock.ts) can put one item on Krish's list.
+name: Private line reading
+on:
+  schedule:
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: line-reading
+  cancel-in-progress: true
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: supabase/config.toml
+          sparse-checkout-cone-mode: false
+      - name: Are finished calls being read?
+        run: |
+          ref=$(sed -n 's/^project_id *= *"\(.*\)"/\1/p' supabase/config.toml)
+          for try in 1 2 3; do
+            code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' "https://$ref.supabase.co/functions/v1/mindmake-line?action=health" || true)
+            [ "$code" = 200 ] && { echo "Yes. The last good read was within the hour."; exit 0; }
+            sleep 20
+          done
+          echo "::error::Finished calls on the private line have not been read for an hour (the answer was $code). docs: project-documentation/07_DEPLOYMENT.md, mindmake-line."
+          exit 1

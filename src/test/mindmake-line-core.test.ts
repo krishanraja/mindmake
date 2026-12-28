@@ -6,6 +6,7 @@ import {
   carriesPrivateDetail,
   cleanLine,
   handleLine,
+  ProviderRefused,
   lineToken,
   normaliseCaller,
   parseKeptLines,
@@ -82,7 +83,7 @@ beforeEach(() => {
 });
 
 describe("the switch", () => {
-  it.each(["view", "answer", "accept", "close", "collect", "invite", "lines", "counts", ""])("off, answers 404 to %s and reaches nothing", async (action) => {
+  it.each(["view", "answer", "accept", "close", "collect", "health", "invite", "lines", "counts", ""])("off, answers 404 to %s and reaches nothing", async (action) => {
     for (const method of ["GET", "POST", "OPTIONS"]) {
       const reply = await run(new Request(`https://x.test/mindmake-line?action=${action}`, { method, headers: { origin: ORIGIN } }), { enabled: false });
       expect(reply.status).toBe(404);
@@ -107,7 +108,7 @@ describe("collecting finished conversations", () => {
   it("keeps the named fields and nothing else: no number, no transcript, no summary", async () => {
     const reply = await collect(record());
     expect(await reply.json()).toEqual({ success: true, recorded: 1, failed: 0 });
-    expect(list).toHaveBeenCalledWith("agent_line", SECONDS - 3 * 24 * 3600);
+    expect(list).toHaveBeenCalledWith("agent_line", SECONDS - 28 * 24 * 3600);
     expect(recorded()).toEqual([{
       provider_conversation_id: "conv_1",
       channel: "phone",
@@ -181,6 +182,29 @@ describe("collecting finished conversations", () => {
     expect(read).toHaveBeenCalledTimes(2);
     expect(logged.mock.calls).toEqual([["[mindmake-line] conversations not read", 1]]);
     logged.mockRestore();
+  });
+
+  it("remembers a good read, and says why when the voice provider refuses", async () => {
+    await collect();
+    expect(rpc.mock.calls.at(-1)).toEqual(["record_read", { good: true }]);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    list.mockRejectedValueOnce(new ProviderRefused(401, "missing_permissions"));
+    const reply = await run(new Request("https://x.test/mindmake-line?action=collect", { method: "POST", headers: { "x-mindmake-cron-secret": config.cronSecret } }));
+    expect(reply.status).toBe(502);
+    expect(await reply.json()).toEqual({ success: false, error: "voice_provider_refused", status: 401, why: "missing_permissions" });
+    expect(rpc.mock.calls.at(-1)).toEqual(["record_read", { good: false, why: "401 missing_permissions" }]);
+    expect(new ProviderRefused(400, `${HELD} +447700900123`).why).toBe("");
+    logged.mockRestore();
+  });
+
+  it("tells anybody only whether it is reading", async () => {
+    const ask = () => run(new Request("https://x.test/mindmake-line?action=health"));
+    rpc.mockResolvedValue({ outcome: "found", reading: true });
+    expect((await ask()).status).toBe(200);
+    rpc.mockResolvedValue({ outcome: "found", reading: false });
+    const reply = await ask();
+    expect(reply.status).toBe(503);
+    expect(await reply.json()).toEqual({ success: false, reading: false });
   });
 
   it("happens at once when a leader asks for their lines, and a failure still shows what is here", async () => {
@@ -330,14 +354,17 @@ describe("what Control Center may ask", () => {
     expect(await verifyLineToken(token, config.tokenSecret, SECONDS)).toEqual({ id: ID });
   });
 
-  it("lines gives one leader's lines by the link's id, and says when it is closed", async () => {
-    const reply = await (await run(ask("lines", config.serviceToken, { invite_id: ID }))).json();
-    expect(reply).toMatchObject({ success: true, consented: true, lines: [{ line: HELD, part: "standards" }] });
-    expect(rpc.mock.calls).toEqual([["get_lines", { invite_id: ID }]]);
+  it("lines gives one leader's lines and the same link, by address, or says there is none", async () => {
+    rpc.mockResolvedValue({ ...found, id: ID, conversations: 1, wants_krish: true });
+    const reply = await (await run(ask("lines", config.serviceToken, { email: "Ana@example.com" }))).json();
+    expect(reply).toMatchObject({ success: true, consented: true, conversations: 1, wants_krish: true, lines: [{ line: HELD, part: "standards" }] });
+    expect(await verifyLineToken(reply.link.split("#")[1], config.tokenSecret, SECONDS)).toEqual({ id: ID });
+    expect(reply).not.toHaveProperty("id");
+    expect(rpc.mock.calls).toEqual([["get_lines", { email_hash: await hmacIdentifier(config.salt, "ana@example.com") }]]);
     rpc.mockResolvedValue({ outcome: "closed" });
-    expect((await run(ask("lines", config.serviceToken, { invite_id: ID }))).status).toBe(410);
-    expect((await run(ask("lines", config.serviceToken, { invite_id: "x" }))).status).toBe(400);
-    expect((await run(ask("lines", "wrong", { invite_id: ID }))).status).toBe(401);
+    expect(await (await run(ask("lines", config.serviceToken, { email: "ana@example.com" }))).json()).toEqual({ success: true, link: null });
+    expect((await run(ask("lines", config.serviceToken, { email: "x" }))).status).toBe(400);
+    expect((await run(ask("lines", "wrong", { email: "ana@example.com" }))).status).toBe(401);
   });
 
   it("counts passes on the totals", async () => {

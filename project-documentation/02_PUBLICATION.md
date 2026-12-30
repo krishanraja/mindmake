@@ -22,9 +22,10 @@ where it leads. You make your mind up."
 Its channels, formats, cadence and production rules belong to its own project
 and are read from the live site, never from this repository. Read on 16 October
 2026, it runs three: **follow.the.money** on Mondays, **under.the.hood** on
-Wednesdays and **mind.the.gap** on Fridays. The site's code states a different
-cadence, one email every Saturday (`PUBLICATION_CADENCE` in
-`supabase/functions/_shared/publication.ts`). Read the cadence live at makeyourmindup.ai before quoting either.
+Wednesdays and **mind.the.gap** on Fridays. Both cadences are true (Ruling, Krish,
+2026-12-30): three pieces are published each week, and one email goes out every
+Saturday (`PUBLICATION_CADENCE` in `supabase/functions/_shared/publication.ts`).
+Say "one email every Saturday" for the email and three a week for the pieces. Read the cadence live at makeyourmindup.ai before quoting either.
 
 ---
 

@@ -99,8 +99,8 @@ export function FounderNote({ treatment = "standing" }: FounderNoteProps) {
               noun="paragraphs"
               items={[
                 <p key="one">
-                  I run Mindmake the way I tell clients to run their own businesses. Fourteen
-                  agents with named roles and a shared memory do the throughput, and I make the
+                  I run Mindmake the way I tell clients to run their own businesses. A team
+                  of agents with named roles and a shared memory does the throughput, and I make the
                   calls. The playbook you would see on a call is the one my own company runs on,
                   and I am still paying the model bills, which is where most of what I know about
                   the cost of running this comes from.

@@ -54,7 +54,7 @@ rollback, backend versions and evidence limits are in
 Keep the accepted composition, copy, imagery, controls and responsive choices. Since 2 December 2026 (Krish) the
 homepage between the R3 opening and the footer runs the eras, "What AI without a brain will do to your
 judgement.", the ways cards and one closing section; every way forward leads to `/ai-brain`, which closes on the
-brief or the publication: one journey. `/ai-brain` has the homepage's sheets, the hero film and the AI brain in
+brief alone: one journey. `/ai-brain` has the homepage's sheets, the hero film and the AI brain in
 3D. `/case-studies` and `/ai-gtm` retired on 28 November 2026 (redirects to `/#ways` and `/ai-brain`). There is
 no menu: every masthead carries the next step and "Toolkit" (16 December). Stories are grouped by six wishes:
 eighteen use cases and twelve labelled illustrative examples. `/new-age-leadership` keeps its pinned chapters.
@@ -75,16 +75,16 @@ Vision Brain and Creative Brain open from the homepage artwork (18 December,
 `src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and `/.well-known/offer.json` is built
 from it with `buyer_line` null until Krish rules it public. It also holds the offer as it is spoken
 (`OFFER_SPOKEN`): an embedded AI chief of staff, trust before price. `REPLY_PROMISE`, `TALK_CALL_RETENTION_DAYS`
-(90) and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`,
-`AUDIT_READ_LINE_ON` is off; `AUDIT_HANDOFF_ON` is on since 30 December 2026. The wave 1, note and price-count migrations are applied and
+(90) and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON` and
+`AUDIT_READ_LINE_ON` are off; `AUDIT_HANDOFF_ON` is on since 30 December 2026. The wave 1, note and price-count migrations are applied and
 their functions deployed (read back 17 December 2026, see 06).
 
 `/brain-modules` sells eleven modules at $59
 with a worked example each, and the two unlisted Brain rooms can be tried (#390).
 
 **Commercial recovery.** A brief can resume in the same tab after an interrupted submission.
-The module receipt distinguishes a recorded order from a sent email when the matching checkout
-function is live. Check [backend status](project-documentation/06_CURRENT_STATE.md#commercial-recovery)
+The module receipt distinguishes a recorded order from a sent email. The functions behind both were
+read back live on 30 December 2026. Check [backend status](project-documentation/06_CURRENT_STATE.md#commercial-recovery)
 before promising either outcome. Use the [recovery procedure](project-documentation/07_DEPLOY_RUNBOOK.md#commercial-recovery)
 before resending anything. The next proof is one accepted brief and one fulfilled purchase through
 the deployed functions. Keep inbox delivery, installation and cash evidence separate.
@@ -116,6 +116,10 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
   stock paragraph that did not fit; a retry now repairs only the broken line.
 
+- 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
+  the brain modules shop, two failure messages, privacy and terms now say what is live (Ruling, Krish: "Yes, all of
+  them"), and an unknown address shows the site's own page. The four one-week tests run again 5 to 11 January.
+
 ## What is next and what is waiting on Krish
 
 - Brain modules: live and on sale at mindmake.co/brain-modules ($59 one-off, eleven modules, Claude Desktop
@@ -132,9 +136,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
   refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
   Krish's yes.
-- Quality manual (24 December): read live whether `submit-mindmake-brief`, `kits-checkout` and `kits-webhook`
-  carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
-  (paid services). `/faq` and two failure messages still describe the brief as before 17 December.
+- Quality manual (24 December): Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
+  (paid services).
 - Krish deletes the Google Analytics rule that makes a `brief_submit` from every page view, checks that the
   `brief_route` and `brief_step` dimensions exist, and says where a retainer is recorded. Growth-mindmake reads the
   first kit page's live time before the research run of 3 January.
@@ -168,7 +171,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-28): holds.
+- North Star check (2026-12-30): holds.
 
 ## Read next
 

@@ -7,7 +7,7 @@ export interface Kit {
   does: [string, string, string];
   firstFiveMinutes: [string, string, string];
   requirements: string[];
-  /** Verbatim report wording supplied by Krish, 17 November 2026. */
+  /** Krish's report wording, 17 November 2026; three modules follow what version 2 does since 30 December 2026. */
   checks: string;
   whoDecided: string;
   door: "ai-brain";
@@ -112,12 +112,12 @@ export const kits: Kit[] = [
   {
     "name": "Work out my lowest price",
     "slug": "lowest-price",
-    "problem": "Your price floor, from your own costs and margin.",
+    "problem": "Your price floor for a one-off project quote, from your own costs and margin.",
     "strengthens": "Your ability to hold a price against the costs and standards you have chosen.",
     "does": [
       "A price floor grounded in your own inputs.",
       "The costs and standards behind that floor.",
-      "Assumptions you need to settle before quoting."
+      "Assumptions you need to settle before quoting. It covers one job with one fee, not retainers or season deals."
     ],
     "firstFiveMinutes": [
       "Open this brain module in Claude Desktop.",
@@ -129,22 +129,22 @@ export const kits: Kit[] = [
     ],
     "door": "ai-brain",
     "status": "ready",
-    "checks": "the minimum price that meets your target margin from your costs, payment fees and refund reserve.",
+    "checks": "the price below which a one-off project loses money, and the price that keeps your margin, from your own team costs.",
     "whoDecided": "whether customers will pay that price and whether your costs and assumptions reflect your business."
   },
   {
     "name": "Test a discount before I agree to it",
     "slug": "test-a-discount",
-    "problem": "What it really costs, and how many extra sales it needs to pay for itself.",
+    "problem": "What a client's discount on a retainer or season fee really costs you, and the most you can give.",
     "strengthens": "Your ability to judge a concession against your own commercial standards.",
     "does": [
-      "The proposed discount measured against your costs.",
-      "The effect on what you keep from the work.",
-      "Assumptions and trade-offs behind the concession."
+      "The discount a client asks for, measured against your own delivery costs.",
+      "What it gives away in cash and unpaid days, and your walk-away.",
+      "What to ask for in return, each trade priced."
     ],
     "firstFiveMinutes": [
       "Open this brain module in Claude Desktop.",
-      "Choose your price, costs and the proposed discount.",
+      "Choose the client's email, the contract and your delivery cost sheet.",
       "Read the result and decide whether the concession is worth making."
     ],
     "requirements": [
@@ -152,8 +152,8 @@ export const kits: Kit[] = [
     ],
     "door": "ai-brain",
     "status": "ready",
-    "checks": "what the discount does to your contribution and the extra sales needed to keep it whole.",
-    "whoDecided": "whether the discount will bring enough extra demand and whether you can fulfil those sales."
+    "checks": "what the discount costs you in cash and unpaid time over the term, from the client's email, the contract and your cost sheet.",
+    "whoDecided": "whether keeping this client is worth what the discount costs, and which trade to ask for in return."
   },
   {
     "name": "Audit a decision I made with AI",
@@ -161,21 +161,21 @@ export const kits: Kit[] = [
     "problem": "Where your judgement held and where you handed it over, kept as a running record.",
     "strengthens": "Your ability to recognise where AI helped your judgement and where you stopped making the call.",
     "does": [
-      "Six questions about one decision you made with AI.",
+      "The figures in your paper that came straight from the AI, and the ones your own files contradict.",
       "A record of where your judgement held and where you handed it over.",
       "A running record you can return to before your next decision."
     ],
     "firstFiveMinutes": [
       "Open this brain module in Claude Desktop.",
       "Choose one decision you made with AI and the files behind it.",
-      "Work through the six questions and keep the record for your next decision."
+      "Fix the figures it flags, answer the six questions and keep the record for your next decision."
     ],
     "requirements": [
       "Claude Desktop on Mac or Windows."
     ],
     "door": "ai-brain",
     "status": "ready",
-    "checks": "your own account of how you made this decision, against six questions.",
+    "checks": "your paper against the AI chat behind it and your own files, then your own account of the decision, against six questions.",
     "whoDecided": "whether your account is honest, and what you will do differently next time."
   },
   {

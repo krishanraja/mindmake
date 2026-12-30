@@ -5,6 +5,18 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-30: one story, from the documents to the site
+
+Krish asked for everything about Mindmake to be coherent, clear and consistent. The numbered documents, the site and the server functions were read against each other and against the live site, and corrected to match what is live.
+
+- The questions page, four answer pages, the brain modules shop, two failure messages, privacy and terms still described a typed code, two doors, retired pages or version 1 of the modules. Ruling (Krish, 2026-12-30): "Yes, all of them", to the corrected public words shown before and after.
+- An unknown address now shows the site's own page with a real 404, not the host's bare error. Links styled as buttons keep dark ink on mint; on that page and the two missing-article pages they were pale on mint.
+- The confirm page and the private line page name an address to write to when a link is broken.
+- Ruling (Krish, 2026-12-30): "Both are true", to three pieces a week and one email every Saturday.
+- Ruling (Krish, 2026-12-30): "Say \"a team of AI agents\"", in place of a count on the About page.
+- The backend table in 06 was read again from the live project.
+- `npm run test:parts` had a stale assertion about where the sample report is imported; it now tests the file that imports it, and the sample comes from module version 2.3.2.
+
 ## 2026-12-30: docs steward reconciliation
 
 Folded two closeout notes of 28 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Dated the one undated waiting line. Rolled nothing: no bullet is older than 30 days.

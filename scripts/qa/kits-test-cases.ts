@@ -119,17 +119,17 @@ export const kitTests: [string, () => void | Promise<void>][] = [
     ],
     [
         "lowest-price",
-        "the minimum price that meets your target margin from your costs, payment fees and refund reserve.",
+        "the price below which a one-off project loses money, and the price that keeps your margin, from your own team costs.",
         "whether customers will pay that price and whether your costs and assumptions reflect your business."
     ],
     [
         "test-a-discount",
-        "what the discount does to your contribution and the extra sales needed to keep it whole.",
-        "whether the discount will bring enough extra demand and whether you can fulfil those sales."
+        "what the discount costs you in cash and unpaid time over the term, from the client's email, the contract and your cost sheet.",
+        "whether keeping this client is worth what the discount costs, and which trade to ask for in return."
     ],
     [
         "audit-a-decision",
-        "your own account of how you made this decision, against six questions.",
+        "your paper against the AI chat behind it and your own files, then your own account of the decision, against six questions.",
         "whether your account is honest, and what you will do differently next time."
     ],
     [
@@ -170,7 +170,7 @@ export const kitTests: [string, () => void | Promise<void>][] = [
   ["eleven clearly named parts support decisions through the AI brain door", () => {
     assert.deepEqual(kits.map(part => part.slug), ["fact-check-board-update", "fact-check-email", "check-a-number", "meeting-brief", "lowest-price", "test-a-discount", "audit-a-decision", "read-ai-stack", "deck-on-brand", "pitch-fit", "kpi-pack-honest"]);
     assert.deepEqual(kits.map(part => part.name), ["Fact-check my board update", "Fact-check an email before I send it", "Check a number before I rely on it", "Brief me before a meeting", "Work out my lowest price", "Test a discount before I agree to it", "Audit a decision I made with AI", "Read a company's AI stack", "Check a deck is on brand", "Test a pitch against what I said yes to", "Check my KPI pack is honest"]);
-    assert.deepEqual(kits.map(part => part.problem), ["Every claim traced to a source before it goes to the board.", "Every name, figure and quote checked before it leaves your outbox.", "Whether a figure is sound enough to decide on or report.", "What your own files already say about the person, and what is missing.", "Your price floor, from your own costs and margin.", "What it really costs, and how many extra sales it needs to pay for itself.", "Where your judgement held and where you handed it over, kept as a running record.", "The AI tools one company really uses, each with its evidence and how sure we can be.", "Where a deck breaks your brand guide and master template, slide by slide, before it goes out.", "How this week's pitches score against the ones you have said yes and no to before.", "Which inputs behind your headline number have stopped moving, gone stale or gone missing."]);
+    assert.deepEqual(kits.map(part => part.problem), ["Every claim traced to a source before it goes to the board.", "Every name, figure and quote checked before it leaves your outbox.", "Whether a figure is sound enough to decide on or report.", "What your own files already say about the person, and what is missing.", "Your price floor for a one-off project quote, from your own costs and margin.", "What a client's discount on a retainer or season fee really costs you, and the most you can give.", "Where your judgement held and where you handed it over, kept as a running record.", "The AI tools one company really uses, each with its evidence and how sure we can be.", "Where a deck breaks your brand guide and master template, slide by slide, before it goes out.", "How this week's pitches score against the ones you have said yes and no to before.", "Which inputs behind your headline number have stopped moving, gone stale or gone missing."]);
     assert(kits.every(part => !("group" in part)));
     assert.equal(new Set(kits.map(part => part.slug)).size, 11);
     for (const part of kits) {

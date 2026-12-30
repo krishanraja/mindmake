@@ -31,7 +31,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Check.** Blocks the merge: `npm test` runs `src/test/confirm-page.test.tsx`, `src/test/lead-recovery.test.ts`, `src/test/talk-request.test.tsx` (the note, at `/?talk=1`) and `src/test/human-handoff.test.tsx`. They fake the database and the mail service, and none opens an inbox. Run by hand: `npm run qa:lead-keyboard` and `npm run qa:lead-contrast`, when the brief's screens change.
 - **Judge.** An inbox the maker does not control. "Queued" only means the mail service accepted the email.
 - **Last result.** 17 December 2026: the confirm email, the brief, the notice and a note all arrived in Krish's own mailbox ([LOG.md](history/LOG.md)). The repairs of 22 December are live and have not met a real stalled brief. On 24 December all six checks above pass.
-- **Raise it.** Correct two messages in `src/content/handoff.ts` that still speak of a typed code: one for a confirm email that did not leave, one for a refused link ("Sorry, six digits should not be this hard."). Nobody has typed a code since 17 December. Then rewrite `scripts/qa/release-backend-canary.mjs`, which still walks the old journey.
+- **Raise it.** The two messages that spoke of a typed code were corrected on 30 December 2026. Rewrite `scripts/qa/release-backend-canary.mjs`, which still walks the old journey.
 - **Stop when.** One real visitor's brief and one real note have each arrived and been answered in time.
 
 ### Brain modules: page, checkout and delivery
@@ -93,11 +93,11 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 
 - **Bar.** Each answer page answers one buyer's question in its first two or three sentences and says something the other answers do not. One new page a week, or a deliberate skip ([01_CANON.md](01_CANON.md), "The answer pages").
 - **Good.** `src/content/answers/how-to-know-an-ai-project-is-working-before-you-spend-more.md`.
-- **Bad.** Read 24 December 2026: two live answers on `/faq` describe the brief as it was before 17 December. One asks for "four details", the other promises "a six-digit code" (`src/content/answers.json`). It now takes one work email and sends a confirm link.
+- **Bad.** Read 24 December 2026: two live answers on `/faq` describe the brief as it was before 17 December. One asks for "four details", the other promises "a six-digit code" (`src/content/answers.json`). It takes one work email and sends a confirm link; both were corrected on 30 December 2026.
 - **Check.** Blocks the merge: `npm test` runs `src/test/answer-hub.test.ts`, which holds length, dates and one question per page, and `npm run qa:line-breaks` reads all 35 listed pages. Neither knows whether an answer is true, useful or quoted. `src/test/answer-from-kit.test.ts` holds the step from a kit to a page, on an invented kit.
 - **Judge.** Krish reads each new page before it merges, because it is a new public claim.
 - **Last result.** 24 December 2026: both pass, with those two answers wrong. The weekly rhythm has stopped: thirteen answers, the newest dated 21 October. No reading of who quotes them is recorded here. 26 December 2026: the step from a kit to a page passes, and the first page written from a real kit went live that day, the fourteenth answer.
-- **Raise it.** Correct the two answers, with Krish's yes because they are public words. Write the next one from a question a buyer has asked. Then record whether an assistant quotes it.
+- **Raise it.** The two answers were corrected on 30 December 2026. Write the next one from a question a buyer has asked. Then record whether an assistant quotes it.
 - **Stop when.** Four new pages bring no reader. Then stop the weekly page and say so in 01.
 
 ### Copies for AI assistants

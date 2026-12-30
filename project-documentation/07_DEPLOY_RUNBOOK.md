@@ -192,6 +192,11 @@ today: a real card purchase and a clean-machine install (NOW.md).
 
 The separate research pilot follows [Research Pack Contract v1](research-pack-contract.md) and the [parts research runner and bundle instructions](parts-research.md). Do not wire it into fulfilment as part of this source-only task.
 
+These steps are a dated record of the first release and not today's settings. Brain modules have been on
+sale since 20 November 2026. There are eleven, `KITS_STRIPE_SECRET_KEY` and `KITS_STRIPE_WEBHOOK_SECRET`
+hold the shop's Stripe settings, and live keys are accepted. For today's versions read the backend table in
+[06_CURRENT_STATE.md](06_CURRENT_STATE.md).
+
 The 17 November 2026 AI brain parts candidate is source-only, test-only and unapproved.
 Verification is in `quality/parts/verification.json`; website-redesign/STATE.md
 owns its design state and links the material-review manifest.

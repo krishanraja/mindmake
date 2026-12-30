@@ -47,8 +47,8 @@ describe("parts proof (Krish, 18 November 2026)", () => {
   });
   it("the engine states only what the release proves", () => {
     render(<PartsEngine />);
-    /* The figure the release record shows (mindmake-kits docs/VERIFICATION.md: "PASS: 146 tests"). */
-    expect(screen.getByText(/all 146 of their automated tests/)).toBeTruthy();
-    expect(screen.getByText(/No AI model sits inside the checks/)).toBeTruthy();
+    /* The figure the release record shows (mindmake-kits docs/history/LOG.md: "passed 1,363 tests"). */
+    expect(screen.getByText(/all 1,363 of their automated tests/)).toBeTruthy();
+    expect(screen.getByText(/Claude does the reading and the brain module checks it/)).toBeTruthy();
   });
 });

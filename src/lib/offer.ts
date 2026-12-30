@@ -129,14 +129,14 @@ export const TALK_PATH = "/?talk=1";
 /**
  * How many days the direct Talk form keeps the call a leader typed before it
  * is deleted (call_text in public.mindmake_personal_reads). Krish sets it.
- * Null until he does, and the direct form cannot be switched on while it is
- * null: src/test/talk-request.test.ts holds the two together, and /privacy
+ * He set 90 on 17 December 2026. The direct form cannot be switched on while it
+ * is null: src/test/talk-request.test.ts holds the two together, and /privacy
  * states the number only once it exists.
  */
 export const TALK_CALL_RETENTION_DAYS: number | null = 90;
 
 /**
- * Words still waiting on Krish. Each stays null until he rules, and no surface
+ * Words only Krish sets. A null one is still waiting on him, and no surface
  * may render a placeholder in its place.
  *
  * PAYER_LEAD: the one sentence that leads every hand-off to the payer.
@@ -150,9 +150,8 @@ export const REPLY_PROMISE = "I'll reply myself within two working days.";
  *
  * "brief" opens the existing LeadBrief, the one form the canon's conversion
  * path allows (01_CANON.md, "The conversion path"). "direct" is the direct Talk
- * form. It stays "brief", which is the switch held off, until Krish rules on the
- * conversion path; the test fails if it flips before that ruling is recorded in
- * RULINGS below.
+ * form, on since Krish ruled on the conversion path (2026-12-17); the test fails
+ * if it is on without that ruling recorded in RULINGS below.
  */
 export const TALK_PRIMARY_MODE: "brief" | "direct" = "direct";
 

@@ -36,7 +36,7 @@ const ideaLines = ideas
    The offer names come from src/lib/offer.ts, their one home. */
 const about = `Mindmake is a small AI and commercial strategy practice. It builds a leader their own AI brain: a working system that holds their taste, standards, judgement and memory, so the AI they already use works the way they do. It is for the people who shape creative work, culture and sport. The offers are ${FIRST_STEP_NAME} and the ${SPRINT_NAME}. Scope and price are agreed privately.`;
 const waysIn = [
-  `- [Start building your AI brain](${site}/?start=1): Free and private. Answer a few questions, keep the brief, then a free consultation.`,
+  `- [Start building your AI brain](${site}/?start=1): Free and private. Give your work email, read your brief on screen, then a free consultation.`,
   `- [Make Your Mind Up](https://makeyourmindup.ai): Creativity, AI and Money, simplified.`,
 ].join("\n");
 

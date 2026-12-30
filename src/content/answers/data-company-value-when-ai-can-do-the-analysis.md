@@ -45,4 +45,4 @@ Pick one product line and ask four questions about it. What do we make that a bu
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice. [Build your AI business](/ai-gtm) rebuilds a business's pricing, positioning, product and people for AI, then tests the change with real buyers. The work starts with one paid proof, scoped and priced privately. The use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice. [Build your AI brain](/ai-brain) puts a leader's taste and judgement to work on their next call, including what to make, where it should go and what to charge. We build it with them in 30 days, scoped and priced privately. The use cases and the results on the record are on the [homepage](/#ways).

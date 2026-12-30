@@ -170,7 +170,7 @@ describe("copy restraint", () => {
 
   it("keeps the stated intake count identical to the details it names", () => {
     const faq = visible(rendered.get("/faq")!).join(" ");
-    expect(faq).toContain("four details: your first name, your last name, your work email and the part of the business you work in");
+    expect(faq).toContain("Your work email is all it takes.");
   });
 
   it("states the contact handoff without an orphan-prone location fragment", () => {

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Confirm, {
@@ -175,9 +175,10 @@ describe("the page", () => {
     expect(screen.getByRole("button", { name: HANDOFF_TRIGGER })).toBeVisible();
   });
 
-  it("says plainly when the link is incomplete, with nothing to press", async () => {
+  it("says plainly when the link is incomplete, with nothing to press and a person to reach", async () => {
     open("#r=nope");
-    expect(await screen.findByText(CONFIRM_INCOMPLETE)).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(CONFIRM_INCOMPLETE);
+    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^mailto:/));
     expect(screen.queryByRole("button", { name: new RegExp(CONFIRM_ACTION) })).toBeNull();
   });
 });

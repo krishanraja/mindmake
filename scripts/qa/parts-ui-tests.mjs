@@ -37,17 +37,16 @@ const cases = [
     assert(!excerpt.includes("C:"));
     const sample = JSON.parse(excerpt);
     // The report renderer escapes Markdown punctuation and prints source basenames.
-    const report = read("quality/parts/sample/fact-check-board-update-cffaaf9a495b.md").replaceAll("\\.", ".").replaceAll("\\[", "[").replaceAll("\\]", "]");
+    const report = read("quality/parts/sample/fact-check-board-update-0225f7f570e6.md").replaceAll("\\.", ".").replaceAll("\\[", "[").replaceAll("\\]", "]");
     assert(report.includes(sample.headline)); assert(report.includes(sample.summary));
     for (const row of sample.rows) {
       assert(report.includes(row.claim.replaceAll("evidence/", "")));
       assert(report.includes(row.evidence.replaceAll("evidence/", "")));
     }
     const page = read("src/components/mindmake/ModuleCatalogue.tsx");
-    assert(page.includes('import sample from "@/content/parts-sample.json"'));
+    assert(read("src/components/ui/parts-sample-output.tsx").includes('import sample from "../../content/parts-sample.json"'));
     assert(page.includes("<PartsSampleOutput />"));
-    assert(page.includes("<BoardExample />"));
-    assert(page.indexOf("<BoardExample />") < page.indexOf('id="kit-catalogue"'));
+    assert(page.indexOf("<PartsSampleOutput />") < page.indexOf('id="kit-catalogue"'));
   }],
   ["FAQ native trigger, focus containment, Escape and return focus", async () => {
     render(element(PartsFaqDrawer, { heading: true }));

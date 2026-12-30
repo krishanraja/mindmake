@@ -173,3 +173,11 @@ export async function fetchDeepBrief(readId: string, choiceId: string, controlle
   if (error || !isDeepBrief(brief)) throw error || new Error("deep-brief-invalid");
   return brief;
 }
+
+/** The figure as a sentence, for the document. The emails say it the same way
+ *  (figureText in submit-mindmake-brief/core.ts; a test holds them equal). */
+export const figureText = (figure: DeepBrief["figure"]): string | null => {
+  if (!figure) return null;
+  const items = figure.from.length === 2 ? figure.from.join(" and ") : `${figure.from.slice(0, -1).join(", ")} and ${figure.from[figure.from.length - 1]}`;
+  return `${items}, into ${figure.to.charAt(0).toLowerCase()}${figure.to.slice(1)}.`;
+};

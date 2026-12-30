@@ -13,7 +13,7 @@ export function MindmakeProposal({ content }: { content: ProposalContent }) {
         <p className="mm-proposal-meta">{sections.domain}{sections.preparedFor ? ` · prepared for ${sections.preparedFor}` : ""}</p>
       </header>
 
-      <h3 className="mm-proposal-headline">{sections.headline}.</h3>
+      <h3 className="mm-proposal-headline">{sections.headline}</h3>
 
       <section className="mm-proposal-card">
         <h4>{sections.read.title}</h4>
@@ -39,10 +39,12 @@ export function MindmakeProposal({ content }: { content: ProposalContent }) {
         <strong>{sections.proof.body}</strong>
       </section>
 
-      <section className="mm-proposal-time">
-        <h4>{sections.returnedTime.title}</h4>
-        <p>{sections.returnedTime.body}</p>
-      </section>
+      {sections.returnedTime && (
+        <section className="mm-proposal-time">
+          <h4>{sections.returnedTime.title}</h4>
+          <p>{sections.returnedTime.body}</p>
+        </section>
+      )}
 
       <p className="mm-proposal-honesty">{sections.honesty.cannotKnow}</p>
       <p className="mm-proposal-next"><strong>{sections.nextStep.title}.</strong> {sections.nextStep.body}</p>

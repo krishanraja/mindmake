@@ -33,7 +33,7 @@ import {
 import { getLastPressed } from "@/lib/lastPressed";
 import { FREE_EMAIL_PROBLEM, domainFromEmail, nameFromEmail, workEmailProblem } from "@/lib/workEmail";
 import { parseTalkArrival, type LeadArrival, type TalkArrival } from "@/lib/arrival";
-import { fetchDeepBrief, fetchDeepRead, isDeepBrief, isDeepRead, type DeepBrief, type DeepRead } from "@/components/mindmake/deepRead/deepRead";
+import { fetchDeepBrief, fetchDeepRead, figureText, isDeepBrief, isDeepRead, type DeepBrief, type DeepRead } from "@/components/mindmake/deepRead/deepRead";
 import { DeepBriefBody, DeepReadFindings, DeepShimmer, FromFounder, IconChoices } from "@/components/mindmake/deepRead/DeepRead";
 
 export type { BriefRoute } from "@/components/mindmake/leadDelivery";
@@ -346,9 +346,10 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const firstName = capitalise(guessedName?.firstName ?? "");
   const lastName = capitalise(guessedName?.lastName ?? "");
   const company = dossier?.identity?.name || capitalise(domain.split(".")[0]?.replace(/[-_]/g, " ") ?? "") || "Your business";
-  const known = readableText(dossier?.synthesis)
+  const read = readableText(dossier?.synthesis)
     || readableText(dossier?.understanding?.descriptor)
-    || readableText(dossier?.understanding?.tagline)
+    || readableText(dossier?.understanding?.tagline);
+  const known = read
     || `We can use ${domain} as the start, then check the offer, the market and the work that still needs a human call.`;
   const evidence = useMemo(() => {
     const products = dossier?.understanding?.products?.filter(Boolean).slice(0, 3) ?? [];
@@ -394,11 +395,16 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     domain,
     pressure: deepBrief.headline,
     capacityValue: DEFAULT_CAPACITY_VALUE,
-    known: deep?.company.quote?.text ?? known,
+    known: deep?.company.quote?.text || read || "",
     evidence: (deep?.company.moves ?? []).map((move) => `${move.what} (${move.when}).`),
     carry: deepBrief.carries,
     human: deepBrief.keep,
     proof: deepBrief.days,
+    deep: {
+      caption: [figureText(deepBrief.figure), deepBrief.caption].filter(Boolean).join(" "),
+      blind: deepBrief.blind,
+      sources: deep?.sources ?? [],
+    },
   } : {
     company: shownCompany,
     domain,
@@ -407,7 +413,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
     known,
     evidence,
     ...detail,
-  }), [deep, deepBrief, detail, domain, evidence, known, pressure, shownCompany]);
+  }), [deep, deepBrief, detail, domain, evidence, known, pressure, read, shownCompany]);
 
   const resetJourney = useCallback(() => {
     journeyVersionRef.current += 1;

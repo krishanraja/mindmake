@@ -21,6 +21,7 @@ import {
   guardSector,
   guardTags,
   isBrokenList,
+  isOldJobAdvert,
   isOutsideNews,
   mendBrief,
   isRoleMailbox,
@@ -179,7 +180,41 @@ describe("one story told twice", () => {
     ];
     expect(recentNews(items, now, "permutive.com").map((item) => item.url)).toEqual(["https://www.adweek.com/a", "https://www.exchangewire.com/c"]);
     expect(sameStory(items[0].text, items[2].text)).toBe(false);
+  });
 
+  it("sees one partnership behind two different headlines, and leaves the place to other news", () => {
+    /* Mill Media's own read on 30 December 2026 showed this partnership twice. */
+    const now = new Date("2026-12-30T12:00:00Z");
+    const items = [
+      { text: "Mill Media nets £100k from Postcode Lottery, giving 16-25s a free local news subscription", url: "https://www.journalism.co.uk/a", date: "2026-09-29" },
+      { text: "Postcode Lottery backs local indie journalism with £100k Mill Media free subscriptions partnership", url: "https://www.prolificnorth.co.uk/b", date: "2026-09-29" },
+      { text: "Mill Media receives £100,000 from Postcode Lottery to fund subscriptions for under-25s", url: "https://pressgazette.co.uk/e", date: "2026-09-29" },
+      { text: "Mill Media opens a newsroom in Leeds", url: "https://pressgazette.co.uk/c", date: "2026-06-01" },
+      { text: "Mill Media opens a studio in Cardiff", url: "https://pressgazette.co.uk/d", date: "2026-05-01" },
+    ];
+    expect(recentNews(items, now, "millmediaco.uk").map((item) => item.url)).toEqual(["https://www.journalism.co.uk/a", "https://pressgazette.co.uk/c", "https://pressgazette.co.uk/d"]);
+    /* Two different announcements in one week both stay. */
+    const week = [
+      { text: "Mill Media names a new chair", url: "https://example.com/1", date: "2026-10-02" },
+      { text: "Mill Media wins news provider of the year", url: "https://example.com/2", date: "2026-10-01" },
+    ];
+    expect(recentNews(week, now, "millmediaco.uk")).toHaveLength(2);
+  });
+});
+
+describe("a job advert is not lasting news", () => {
+  const now = new Date("2026-12-30T12:00:00Z");
+  const advert = "Hiring: Head of Growth & Audience, Mill Media – Mill Media";
+  it("drops one older than three months and keeps a fresh one", () => {
+    expect(isOldJobAdvert(advert, "2026-03-24", now)).toBe(true);
+    expect(isOldJobAdvert(advert, "2026-12-01", now)).toBe(false);
+    expect(isOldJobAdvert("We’re hiring: Staff Writer in Birmingham", "2026-03-05", now)).toBe(true);
+    expect(recentNews([{ text: advert, url: "https://millmediaco.uk/2026/03/24/x", date: "2026-03-24" }], now, "millmediaco.uk")).toEqual([]);
+  });
+  it("leaves appointments and hiring news alone", () => {
+    for (const title of ["Mill Media appoints first Head of Growth", "Broadcaster names new chief executive", "How hiring changed at the network", "Job cuts avoided as publisher grows"]) {
+      expect(isOldJobAdvert(title, "2026-03-24", now), title).toBe(false);
+    }
   });
 });
 

@@ -971,6 +971,15 @@ const cannotKnowLine = (pressureId: PressureId): string =>
 export const ILLUSTRATIVE_LINE =
   "This read is an illustrative example of how the Mindmake brain reads a business from the outside. It is not advice.";
 
+/** What a written brief may say about the company: its own line and the live
+ *  read. The stand-in read is not about this company, so it is left out. */
+const readLines = (brief: StoredBrief): string[] => brief.deep
+  ? [...new Set([brief.deep.quote, brief.company.readSource === "live" ? brief.company.read : undefined].filter((line): line is string => Boolean(line)))]
+  : [brief.company.read];
+const partLabels = (brief: StoredBrief) => brief.deep
+  ? { carries: "What AI could do", keep: "What stays with you", proof: "What to try in the next 30 days" }
+  : { carries: "What AI can carry", keep: "What stays with you", proof: "A useful first proof" };
+
 /** The branded proposal document attached to the visitor email. It mirrors
  *  the on-screen proposal: self-contained, system fonts, no scripts, no
  *  external requests, printable to a clean A4, no prices, no diary links. */
@@ -986,6 +995,12 @@ export function renderProposalDocument(brief: StoredBrief): string {
   const card = (inner: string) =>
     `<div style="margin-top:20px;border:1px solid rgba(13,25,41,.24);background:#fffdf8;padding:24px;box-shadow:10px 10px 0 rgba(13,25,41,.12);">${inner}</div>`;
 
+  const lines = readLines(brief);
+  const names = partLabels(brief);
+  const saw = lines.length || evidence
+    ? card(`${label(`What Mindmake saw at ${singleLine(brief.company.name)}`)}${lines.map((line) => `<p style="margin:0 0 6px;">${esc(line)}</p>`).join("")}${brief.deep ? "" : `<p style="margin:8px 0 0;color:#5d6562;font-size:13px;">${esc(source)}</p>`}${evidence}`)
+    : "";
+
   return `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(singleLine(brief.company.name))} | Mindmake private brief</title></head>
@@ -997,13 +1012,13 @@ export function renderProposalDocument(brief: StoredBrief): string {
 </div>
 <h1 style="${brief.deep ? "max-width:24ch;margin:56px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.14;letter-spacing:-.02em;" : "max-width:14ch;margin:56px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:52px;line-height:.96;letter-spacing:-.04em;"}">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
 ${brief.deep ? `<p style="margin:18px 0 0;font-size:19px;">${figureText(brief.deep.figure) ? `${esc(figureText(brief.deep.figure)!)} ` : ""}${esc(brief.deep.caption)}</p><p style="margin:10px 0 0;color:#5d6562;">You picked: ${esc(brief.choices.pressure)}.</p>` : ""}
-${card(`${label(`What Mindmake saw at ${singleLine(brief.company.name)}`)}<p style="margin:0;">${esc(brief.company.read)}</p><p style="margin:8px 0 0;color:#5d6562;font-size:13px;">${esc(source)}</p>${evidence}`)}
+${saw}
 <div style="margin-top:4px;">
-${card(`${label("What AI can carry")}<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
-${card(`${label("What stays yours")}<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
+${card(`${label(names.carries)}<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
+${card(`${label(brief.deep ? names.keep : "What stays yours")}<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
 </div>
-${card(`${label("A useful first proof")}${proofHtml(brief, 26)}`)}
-<div style="margin-top:34px;border-left:4px solid #b96743;padding-left:18px;">${label("Where the returned time goes", "#b96743")}<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p></div>
+${card(`${label(names.proof)}${proofHtml(brief, 26)}`)}
+${brief.deep ? "" : `<div style="margin-top:34px;border-left:4px solid #b96743;padding-left:18px;">${label("Where the returned time goes", "#b96743")}<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p></div>`}
 <p style="margin:30px 0 0;font-style:italic;color:#3d4a47;">${esc(brief.deep ? brief.deep.blind : cannotKnowLine(brief.choices.pressureId))}</p>
 <div style="margin-top:26px;border:1px solid #0b756c;background:#fffdf8;padding:18px 20px;">${label("The next step")}<p style="margin:0;">If this reads worth a conversation, reply to the email this brief came with. Krish reads every reply.</p></div>
 <div style="margin-top:56px;padding-top:16px;border-top:1px solid rgba(13,25,41,.22);color:#5d6562;font-size:13px;">
@@ -1038,7 +1053,12 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
   const source = brief.company.readSource === "live"
     ? "This came from the live company read."
     : "This is the safe read based on the website.";
-  const opening = "You chose one business pressure and where better use of your time could matter most. Treat this as something to test against the real business, not a finished answer.";
+  const names = partLabels(brief);
+  const lines = readLines(brief);
+  /* A written brief asks for one pick only, so it never mentions a second. */
+  const opening = brief.deep
+    ? `You picked: ${brief.choices.pressure}. Treat this as a first view to test against the real business.`
+    : "You chose one business pressure and where better use of your time could matter most. Treat this as something to test against the real business, not a finished answer.";
   const attachmentLine = "Your full brief is attached as a document you can keep or print.";
   const boundary = "We will send one follow-up fourteen days from now. There is no ongoing email sequence. If you hear from Krish separately, it will be because he has a useful next move, a strong fit or something worth questioning.";
 
@@ -1046,11 +1066,11 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
   <h1 style="${brief.deep ? "max-width:26ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.18;letter-spacing:-.02em;" : "max-width:16ch;margin:40px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1.04;letter-spacing:-.03em;"}">${brief.deep ? esc(brief.deep.headline) : `${esc(brief.choices.pressure)}.`}</h1>
   ${brief.deep ? `<p style="margin:18px 0 0;font-size:17px;">${figureText(brief.deep.figure) ? `${esc(figureText(brief.deep.figure)!)} ` : ""}${esc(brief.deep.caption)}</p>` : ""}
   <p style="margin:18px 0 0;font-size:17px;">${esc(opening)}</p>
-  ${emailBlock(`What Mindmake saw at ${companyName}`, `<p style="margin:0;">${esc(brief.company.read)}</p><p style="margin:10px 0 0;color:#5d6562;font-size:13.5px;">${esc(source)}</p>${evidenceHtml(brief.company.evidence)}`)}
-  ${emailBlock("What AI can carry", `<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
-  ${emailBlock("What stays with you", `<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
-  ${emailBlock("A useful first proof", proofHtml(brief, 24))}
-  ${emailAside("Where the returned time goes", `<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p>`)}
+  ${lines.length || brief.company.evidence.length ? emailBlock(`What Mindmake saw at ${companyName}`, `${lines.map((line) => `<p style="margin:0 0 6px;">${esc(line)}</p>`).join("")}${brief.deep ? "" : `<p style="margin:10px 0 0;color:#5d6562;font-size:13.5px;">${esc(source)}</p>`}${brief.deep && !brief.company.evidence.length ? "" : evidenceHtml(brief.company.evidence)}`) : ""}
+  ${emailBlock(names.carries, `<p style="margin:0;">${esc(brief.recommendation.aiCarries)}</p>`)}
+  ${emailBlock(names.keep, `<p style="margin:0;">${esc(brief.recommendation.humanKeeps)}</p>`)}
+  ${emailBlock(names.proof, proofHtml(brief, 24))}
+  ${brief.deep ? "" : emailAside("Where the returned time goes", `<p style="margin:0;">${esc(brief.choices.returnedTimeValue)}</p>`)}
   ${brief.deep ? `<p style="margin:22px 0 0;font-style:italic;color:#3d4a47;">${esc(brief.deep.blind)}</p>` : ""}
   <p style="margin:26px 0 0;">${esc(attachmentLine)}</p>
   <p style="margin:14px 0 0;">${esc(boundary)}</p>
@@ -1068,23 +1088,23 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
     "",
     opening,
     "",
-    `WHAT MINDMAKE SAW AT ${companyName.toUpperCase()}`,
-    brief.company.read,
-    source,
-    evidenceText(brief.company.evidence),
-    "",
-    "WHAT AI CAN CARRY",
+    ...(lines.length || brief.company.evidence.length ? [
+      `WHAT MINDMAKE SAW AT ${companyName.toUpperCase()}`,
+      ...lines,
+      ...(brief.deep ? [] : [source]),
+      ...(brief.deep && !brief.company.evidence.length ? [] : [evidenceText(brief.company.evidence)]),
+      "",
+    ] : []),
+    names.carries.toUpperCase(),
     brief.recommendation.aiCarries,
     "",
-    "WHAT STAYS WITH YOU",
+    names.keep.toUpperCase(),
     brief.recommendation.humanKeeps,
     "",
-    "A USEFUL FIRST PROOF",
+    names.proof.toUpperCase(),
     brief.recommendation.proofForThirtyDays,
     "",
-    "WHERE THE RETURNED TIME GOES",
-    brief.choices.returnedTimeValue,
-    "",
+    ...(brief.deep ? [] : ["WHERE THE RETURNED TIME GOES", brief.choices.returnedTimeValue, ""]),
     ...(brief.deep ? [brief.deep.blind, ""] : []),
     attachmentLine,
     "",

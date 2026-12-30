@@ -263,12 +263,16 @@ detail and `01_CANON.md` the exact copy.
   the logo, the page's next step as one mint button ("Your AI brain", or
   "Start your brief" on `/ai-brain`; on the homepage it shows once the hero
   door has scrolled away), then "Toolkit", in the same words at every size.
-  The footer carries every page on desktops and phones (`FOOTER_ROUTES` in
+  The footer carries every page on desktops (`FOOTER_ROUTES` in
   `src/lib/publicLinks.ts`): Home, Build your AI brain, Your 2-minute AI
   upgrade toolkit, Questions we get asked, About us, and, off the homepage,
   Start building your AI brain (`START_LABEL`) and Our media channel. The
   homepage carries no subscribe in its masthead or footer, and its generated
   markup, styles and runtime carry no menu layer (stripped 16 December 2026).
+  On a phone the footer is under half its old height (Krish, 30 December 2026: "this takes up about 3X
+  too much space"): about 180px from about 430px. It keeps Home, the questions, about us, the publication,
+  the legal pair and the companies; the statement and the three links the fixed masthead already carries
+  (the AI brain, the toolkit, the way in) are left to wider screens.
 - One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
   Subscription / Lead Capture"): every way forward on the homepage leads to
   `/ai-brain`; `/ai-brain` closes on "Start your brief" alone (Krish, 30 December
@@ -278,7 +282,8 @@ detail and `01_CANON.md` the exact copy.
   shows once a visit, after 8 seconds, when the reader leaves through the
   top of the window or scrolls back up 600px fast from past half the page; on
   the homepage a flick on a phone counts for 1.5 seconds after the finger lifts.
-  The toolkit page is its two cards and nothing else. Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
+  The toolkit page is one ladder: the audit as the full card, the brain modules as a row
+  under it and the publication as one line; the exit sheet draws its two in the same order. Ruling (Krish, 2026-12-30): "Yes to all and merge to main. Everything.", to "Shall I merge pull request #471 and put the ladder and smaller footer live on mindmake.co?" Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
   On the homepage that scroll must come from a wheel, trackpad or finger, so
   the keyboard and in-page links stay quiet (Krish, 11 December 2026).
   A phone reads the same homepage as a desktop. The opening artwork

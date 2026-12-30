@@ -9,3 +9,7 @@
   .mm-toolkit h1 { font-size: 40px; }
   .mm-toolkit-cards .lx-card { min-height: 0; }
 }
+/* The third step, for the reader who only wants to read: one line. */
+.mm-toolkit-read { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 20px; color: #c4c8c2; font: 400 16px/1.4 "Archivo Variable", "Archivo Fallback", sans-serif; text-decoration: underline; text-underline-offset: 4px; }
+.mm-toolkit-read:hover { color: #9df0c8; }
+.mm-toolkit-read:focus-visible { outline: 3px solid #7fe3b4; outline-offset: 3px; }

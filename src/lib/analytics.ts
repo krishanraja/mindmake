@@ -35,7 +35,11 @@ export type MindmakeEvent =
   /* The brief saved on screen: shared from a phone or downloaded. */
   | "brief_save"
   /* The confirm page: the visitor pressed Confirm. */
-  | "brief_confirm";
+  | "brief_confirm"
+  /* The quick ways in (the audit, the brain modules, the publication): which
+     one was pressed and on which surface, and the exit sheet being shown. */
+  | "quick_way_click"
+  | "exit_offer_shown";
 
 type EventProps = Record<string, string | number | boolean>;
 

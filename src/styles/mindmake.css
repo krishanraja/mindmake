@@ -934,6 +934,22 @@ html {
   .mm-footer-statement { margin-top: clamp(16px, 5vw, 24px); font-size: clamp(15px, 4vw, 18px); }
   /* The copyright on the shared left edge (Krish, 2026-09-26). */
   .mm-footer small { margin-top: auto; align-self: flex-start; }
+  /* A third of the height it had (Krish, 2026-12-30: "this takes up about 3X
+     too much space"). The brand and the publication share a row, the routes
+     sit on one line, and the statement, which the page above has just said, is
+     left to wider screens. The same links in the same order. */
+  .mm-footer-grid { gap: 6px; padding-block: 16px max(16px, var(--mm-safe-bottom)); }
+  .mm-footer-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mm-footer-statement { display: none; }
+  .mm-footer .mm-subscribe-cta { margin-top: 0; }
+  /* The fixed masthead already carries the AI brain, the toolkit and the way
+     in on every page, so on a phone the rail keeps the pages it does not. */
+  .mm-footer-routes { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .mm-footer-routes a { min-height: 28px; white-space: nowrap; }
+  .mm-footer-routes a:is([href="/ai-brain"], [href="/2-minute-ai-upgrade-toolkit"], [href="/start"]) { display: none; }
+  .mm-footer-legal { column-gap: 20px; }
+  .mm-footer .mm-footer-legal a { min-height: 28px; }
+  .mm-footer small { margin-top: -4px; line-height: 1.35; }
 }
 .mm-subscribe-cta {
   justify-self: start;

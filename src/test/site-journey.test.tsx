@@ -34,10 +34,12 @@ describe("the nine public journeys", () => {
     expect(end!.querySelectorAll("a[href^='/']")).toHaveLength(1);
   });
 
-  it("keeps the toolkit to its two cards and nothing else (Krish, 2026-12-30)", () => {
+  it("keeps the toolkit to one ladder: the audit, the modules as a row, the publication as a line (Krish, 2026-12-30)", () => {
     const doc = documentFor("/2-minute-ai-upgrade-toolkit");
-    expect(doc.querySelectorAll(".journey-room")).toHaveLength(2);
-    expect(doc.querySelectorAll(".journey-room .lx-card")).toHaveLength(2);
+    expect(doc.querySelectorAll(".journey-room")).toHaveLength(1);
+    expect([...doc.querySelectorAll(".journey-room a")].map((link) => link.getAttribute("href")))
+      .toEqual(["/measure-your-ai-judgement", "/brain-modules", "https://makeyourmindup.ai"]);
+    expect(doc.querySelectorAll(".journey-room .lx-card:not(.lx-quiet)")).toHaveLength(1);
     expect(doc.querySelectorAll("main .journey-end, main details, main h2")).toHaveLength(0);
   });
 

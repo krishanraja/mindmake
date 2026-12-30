@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, X } from "lucide-react";
 import { READ_LINE_LABEL, readLineHref, useReadLine } from "@/lib/publicationGate";
+import { track } from "@/lib/analytics";
 import "@/styles/lead-exit.css";
 
 /* The two ways in (Krish, 2026-11-19): the free judgement audit and the $59 brain modules.
@@ -34,9 +35,16 @@ function Mark({ offer }: { offer: Offer }) {
   </svg>;
 }
 
-export function LeadCard({ offer, onGo }: { offer: Offer; onGo?: () => void }) {
+/** One step of the ladder (Krish, 2026-12-30: "ladder them differently"). The
+    free audit leads as the full card; `quiet` draws the next step as a row
+    under it, so no screen offers two equal choices. `from` names the surface
+    in the count of presses, and nothing about the reader. */
+export function LeadCard({ offer, onGo, quiet = false, from }: { offer: Offer; onGo?: () => void; quiet?: boolean; from?: string }) {
   const card = CARDS[offer];
-  return <a className={`lx-card lx-${offer}`} href={card.href} onClick={onGo}>
+  return <a className={`lx-card lx-${offer}${quiet ? " lx-quiet" : ""}`} href={card.href} onClick={() => {
+    if (from) track("quick_way_click", { offer, from });
+    onGo?.();
+  }}>
     <Mark offer={offer} />
     <span className="lx-tag">{card.tag}</span>
     <strong className="lx-title">{card.title}</strong>
@@ -122,7 +130,7 @@ export function useExitIntent(enabled = true, homepage = false) {
     const readyAt = performance.now() + 8000;
     let offered = false;
     const isReady = () => !offered && performance.now() >= readyAt && !seen();
-    const show = () => { if (!isReady()) return; offered = true; remember(); setOpen(true); };
+    const show = () => { if (!isReady()) return; offered = true; remember(); track("exit_offer_shown", { homepage }); setOpen(true); };
     if (homepage) return watchHomepageDeparture(isReady, show);
 
     const leave = (event: MouseEvent) => { if (!event.relatedTarget && event.clientY <= 0) show(); };
@@ -162,7 +170,7 @@ export function LeadExit({ offers, enabled = true, homepage = false, read = fals
       <span className="lx-handle" aria-hidden="true" />
       <Dialog.Title className="lx-heading">Before you go</Dialog.Title>
       <Dialog.Close className="lx-close" aria-label="Close"><X aria-hidden="true" /></Dialog.Close>
-      <div className={`lx-cards lx-count-${offers.length}`}>{offers.map(offer => <LeadCard key={offer} offer={offer} onGo={() => setOpen(false)} />)}</div>
+      <div className={`lx-cards lx-ladder lx-count-${offers.length}`}>{offers.map((offer, i) => <LeadCard key={offer} offer={offer} quiet={i > 0} from="exit" onGo={() => setOpen(false)} />)}</div>
       {read && <ReadLine onGo={() => setOpen(false)} />}
       <Dialog.Close className="lx-dismiss">No thanks</Dialog.Close>
     </Dialog.Content></Dialog.Portal>

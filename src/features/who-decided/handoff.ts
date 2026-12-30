@@ -7,7 +7,9 @@ import type { LeadArrival } from "@/lib/arrival";
  * decision to us.
  *
  * On since 30 December 2026 (Krish: "Turn on the audit's hand-off into the
- * brief?", "Yes to all"). The audit's words, questions and layout are locked and
+ * brief?", "Yes to all"). He saw the rendered intro, close and brief
+ * that day and said "Yes to all" to "Shall I merge pull request #473 and put
+ * the audit hand-off live with the words shown in the picture?". The audit's words, questions and layout are locked and
  * change only with Krish's yes on the rendered change (growth-mindmake
  * docs/RULINGS.md, "Who decided?" is locked, 18 November 2026), and the plan
  * holds this change until his material-review approval of the copy. While it

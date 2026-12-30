@@ -51,10 +51,10 @@ immutable source and use its deterministic production adapter.
 | Route | Purpose |
 |---|---|
 | / | The R3 opening (film, six-line headline, one door), then "Every new technology asks us to change how we think." (four eras carousel), "What AI without a brain will do to your judgement." (five curtained cards), "Ways an AI brain can level you up." (tilt cards) and "We build yours with you in 30 days." (its line, the client quotes, the 4000+ count and logo rail, "Explore your AI brain"); every way forward leads to /ai-brain; nothing pins |
-| /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the AI brain in 3D beside "Your AI brain knows how you think.", the 30-day Sprint and the stories by wish; it closes on the brief, the publication and the toolkit |
+| /ai-brain | Build your AI brain: "Teach your AI what experience taught you.", "The questions only you can answer.", the AI brain in 3D beside "Your AI brain knows how you think.", the 30-day Sprint and the stories by wish; it closes on the brief alone; the publication and the toolkit are in the footer |
 | /new-age-leadership | The people and AI companion narrative, with its own pinned history, reach and practice chapters and the stories |
-| /brain-modules and /brain-modules/:slug | Eleven paid brain modules, $59 each, with a worked example; receipts at /brain-modules/download |
-| /measure-your-ai-judgement | The free AI judgement audit |
+| /brain-modules and /brain-modules/:slug | Unlisted, noindex: eleven paid brain modules, $59 each, with a worked example; receipts at /brain-modules/download |
+| /measure-your-ai-judgement | Unlisted, noindex: the free AI judgement audit |
 | /visionary and /creative | Vision Brain and Creative Brain: two noindex rooms, reached from the homepage artwork or a direct link |
 | /2-minute-ai-upgrade-toolkit | Your 2-minute AI upgrade toolkit: the free judgement check and the brain modules |
 | /blog | Ideas you can use: every quick tip and longer read, newest first, filtered by kind and subject; indexed, with no link in the masthead or footer |
@@ -63,6 +63,7 @@ immutable source and use its deterministic production adapter.
 | /faq | Questions we get asked |
 | /about | About us: who runs the practice and why |
 | /confirm | Unlisted, noindex: the visitor confirms the brief from the email link |
+| /line | Unlisted, noindex: the private page behind a leader's own line link |
 | /contact | General contact |
 | /privacy and /terms | Website policies |
 | /alumni | Unlisted, noindex surface |
@@ -70,8 +71,8 @@ immutable source and use its deterministic production adapter.
 
 There is no menu (Krish, 2026-12-16). Every masthead carries the page's next
 step and "Toolkit"; the footer carries every page (`FOOTER_ROUTES` in
-src/lib/publicLinks.ts). One journey: homepage to `/ai-brain` to the brief or
-the publication (Krish, 2026-12-02).
+src/lib/publicLinks.ts). One journey: homepage to `/ai-brain` to the brief
+(Krish, 2026-12-02 and 2026-12-30).
 
 `/onboarding` and `/optout/<token>` are rewrites to other projects, and
 `/l/<token>` is the noindex page behind a SendLinks link (06 describes all

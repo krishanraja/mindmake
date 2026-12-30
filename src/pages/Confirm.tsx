@@ -6,6 +6,7 @@ import { BriefReadLine } from "@/components/mindmake/LeadBrief";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
 import { CONFIRM_DONE, CONFIRM_FINISHING, LINE_OFFER_LABEL, LINE_OFFER_NOTE, buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, lineLinkOf, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
 import { track } from "@/lib/analytics";
+import { CONTACT_EMAIL } from "@/lib/publicLinks";
 import "@/styles/mindmake.css";
 import "@/styles/mindmake-instruments.css";
 
@@ -133,7 +134,7 @@ export default function Confirm() {
           ) : state === "expired" ? (
             <p role="alert">{CONFIRM_EXPIRED} <Link to="/?start=1">{CONFIRM_START_AGAIN}</Link>.</p>
           ) : state === "incomplete" ? (
-            <p role="alert">{CONFIRM_INCOMPLETE}</p>
+            <p role="alert">{CONFIRM_INCOMPLETE} If it still does not open, email us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
           ) : (
             <p>One press and your brief is on its way to {link?.email ?? "your inbox"}.</p>
           )}

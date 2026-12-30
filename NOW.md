@@ -54,7 +54,7 @@ rollback, backend versions and evidence limits are in
 Keep the accepted composition, copy, imagery, controls and responsive choices. Since 2 December 2026 (Krish) the
 homepage between the R3 opening and the footer runs the eras, "What AI without a brain will do to your
 judgement.", the ways cards and one closing section; every way forward leads to `/ai-brain`, which closes on the
-brief or the publication: one journey. `/ai-brain` has the homepage's sheets, the hero film and the AI brain in
+brief alone: one journey. `/ai-brain` has the homepage's sheets, the hero film and the AI brain in
 3D. `/case-studies` and `/ai-gtm` retired on 28 November 2026 (redirects to `/#ways` and `/ai-brain`). There is
 no menu: every masthead carries the next step and "Toolkit" (16 December). Stories are grouped by six wishes:
 eighteen use cases and twelve labelled illustrative examples. `/new-age-leadership` keeps its pinned chapters.
@@ -75,8 +75,8 @@ Vision Brain and Creative Brain open from the homepage artwork (18 December,
 `src/lib/offer.ts` is the one home for the offer's words (wave 1, #381), and `/.well-known/offer.json` is built
 from it with `buyer_line` null until Krish rules it public. It also holds the offer as it is spoken
 (`OFFER_SPOKEN`): an embedded AI chief of staff, trust before price. `REPLY_PROMISE`, `TALK_CALL_RETENTION_DAYS`
-(90) and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`,
-`AUDIT_READ_LINE_ON` is off; `AUDIT_HANDOFF_ON` is on since 30 December 2026. The wave 1, note and price-count migrations are applied and
+(90) and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON` and
+`AUDIT_READ_LINE_ON` are off; `AUDIT_HANDOFF_ON` is on since 30 December 2026. The wave 1, note and price-count migrations are applied and
 their functions deployed (read back 17 December 2026, see 06).
 
 `/brain-modules` sells eleven modules at $59

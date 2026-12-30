@@ -1,17 +1,22 @@
 {
-  "headline": "2 claims need attention",
-  "summary": "0 of 4 candidate claims are backed by two or more independent sources and 2 by one source only; read the claim table before sharing the update.",
+  "headline": "15 of 16 figures settled by Claude's reading, checked against your files: 9 tie out, 5 do not match and 1 has no source. 1 reading could not be checked and is not counted.",
+  "summary": "A reading is counted only when every quote is found word for word at its place and every figure it states is in a quote or worked out again exactly from your cells and rows",
   "rows": [
     {
-      "claim": "We hired 5 engineers in October. [update.md, line 4]",
-      "status": "conflicting",
-      "evidence": "We hired 3 engineers in October. [evidence/people.txt, line 1]"
+      "claim": "We hired 5 engineers in October. (paragraph 11)",
+      "status": "does not match",
+      "evidence": "\"Engineering hires, Oct 2026: 4\" at people-tracker.xlsx, Hires!E2."
     },
     {
-      "claim": "Customer satisfaction was higher than September. [update.md, line 6]",
-      "status": "not found",
-      "evidence": "No matching statement in the supplied evidence"
+      "claim": "The Leeds studio opens in January. (paragraph 19)",
+      "status": "does not match",
+      "evidence": "\"The studio opens in March 2027.\" at studio-plan.pdf, page 2."
+    },
+    {
+      "claim": "We will launch the Halden Sport podcast slate in Q1 2027. (paragraph 21)",
+      "status": "no source",
+      "evidence": "None of your files mentions the podcast slate."
     }
   ],
-  "limitation": "Backed means matching text in two or more independent supplied files, not proof that a statement is true. Rows that name the same source, and identical copies of a file, count once. A copy or stale source can still repeat an error."
+  "limitation": "Tied out means found in your files, not that a statement is true. Which file to trust is your call."
 }

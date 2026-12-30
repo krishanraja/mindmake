@@ -62,7 +62,9 @@ export function kitsDeps(stripe: Stripe, db: Db): Omit<WebhookDeps, "verify"> {
           if (env("KITS_EMAIL_ENABLED") !== "true" || !purchase.delivery_payload) return false;
           const { data, error } = await db.from("kit_purchases").select("status").eq("id", purchase.id).eq("delivery_attempt", deliveryAttempt).single();
           if (error || data?.status !== "paid") return false;
-          const result = await sendResendEmail({ from: env("MINDMAKE_BRIEF_FROM"), to: [purchase.email], subject: purchase.delivery_payload.subject, text: purchase.delivery_payload.text, ...(purchase.delivery_payload.html ? { html: purchase.delivery_payload.html } : {}) }, {
+          const operator = env("MINDMAKE_OPERATOR_EMAIL");
+          // The receipt says "Reply to this email", so a reply must reach a person.
+          const result = await sendResendEmail({ from: env("MINDMAKE_BRIEF_FROM"), to: [purchase.email], ...(operator ? { reply_to: operator } : {}), subject: purchase.delivery_payload.subject, text: purchase.delivery_payload.text, ...(purchase.delivery_payload.html ? { html: purchase.delivery_payload.html } : {}) }, {
             idempotencyKey: `kit-receipt-${purchase.session_id}`, label: "kits-receipt",
           });
           return result.ok;
@@ -106,7 +108,7 @@ export function kitsDeps(stripe: Stripe, db: Db): Omit<WebhookDeps, "verify"> {
         };
         const operator = env("MINDMAKE_OPERATOR_EMAIL");
         if (env("KITS_EMAIL_ENABLED") !== "true") return;
-        await sendResendEmail({ from: env("MINDMAKE_BRIEF_FROM"), to: [claim.email], subject: "We are confirming your membership", text: receiptText(parts), html: receiptHtml(parts) }, { idempotencyKey: `kit-hold-${claim.session_id}`, label: "kits-hold" });
+        await sendResendEmail({ from: env("MINDMAKE_BRIEF_FROM"), to: [claim.email], ...(operator ? { reply_to: operator } : {}), subject: "We are confirming your membership", text: receiptText(parts), html: receiptHtml(parts) }, { idempotencyKey: `kit-hold-${claim.session_id}`, label: "kits-hold" });
         if (operator) await sendResendEmail({ from: env("MINDMAKE_BRIEF_FROM"), to: [operator], subject: "A free brain module claim needs a member check",
           text: `${claim.email} used ${claim.coupon === "mymu-founding-member" ? "MAKEMYMINDUP-FOREVER" : "MAKEMYMINDUP"} for ${claim.kit_slug} and is not on the loaded makeyourmindup member list.\n\nIf they are a member, load a fresh Substack export (it releases every waiting claim at once). If not, nothing more to do: they were told how to buy it.` }, { idempotencyKey: `kit-hold-operator-${claim.session_id}`, label: "kits-hold-operator" });
       },

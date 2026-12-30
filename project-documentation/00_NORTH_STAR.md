@@ -69,15 +69,17 @@ The offers are **AI Immersion** and the **30-day Sprint**. CTRL is the toolkit w
 
 **How to start.** **Start building your AI brain** (Krish, 24 October 2026) at
 [mindmake.co/?start=1](https://mindmake.co/?start=1). The leader gives a work
-email, name and role, answers a few questions about their business and keeps
-the brief it produces; then Mindmake gets in touch about a free consultation.
-Apart from a code that confirms the address, it sends the results and one
-follow-up two weeks later, nothing more.
+email, sees a private read of their company, picks the choice closest to their
+week and has a first brief on screen at once. Nothing reaches Mindmake until
+they ask for the brief by email and press Confirm, or leave a note; Krish
+answers a note himself within two working days, and the first conversation is
+free. Apart from the email that confirms the address, a brief sends the results
+and one follow-up two weeks later, nothing more.
 
 **The proof.** Eighteen true use cases, eight with their result on the
 record. The homepage carries them as "Ways an AI brain can level you up.",
-one card per wish that turns over to its story, then the clients' own words
-("In their words."); the whole set opens by wish on `/ai-brain` and
+nine cards (one per wish, then three for the business) that turn over to their
+story, then the clients' own words inside "We build yours with you in 30 days."; the whole set opens by wish on `/ai-brain` and
 `/new-age-leadership`. `/case-studies` retired into the homepage on 28
 November 2026. The permissions for each are in `04_PROOF.md`.
 
@@ -144,7 +146,8 @@ fact.
 
 **Why Krish started it.** For twenty years he handed people the thing that was
 about to become mandatory, before anyone asked: code turned into automations at
-Microsoft, data taught to hundreds of sellers at Nine. AI is different because
+Microsoft, data taught to hundreds of sellers at a national media
+group. AI is different because
 the tool can now learn the person. In his words: "AI is the era. My domain is
 human agency, and AI is where that fight is now." His founding story is told
 publicly under his full name (Ruling, Krish, 2026-11-17: "my name is critical
@@ -331,7 +334,8 @@ scoped authority.
 
 - Bring back the retired Teardown or Handover offer ladder.
 
-- Publish a price, a discount, or a currency switcher.
+- Publish a price, a discount, or a currency switcher. The one exception is the
+  $59 on each brain module (Krish, 2026-11-16).
 - Put a public diary link or a "Book a call" button on the site.
 - Ship a chatbot, or anything that makes a served research read look like a
   conversation with a machine. The one exception is the private line a leader
@@ -341,8 +345,8 @@ scoped authority.
   evidence.
 - Send an email nobody asked for. Each completed conversion starts a bounded
   sequence: results and one follow-up fourteen days later, not ongoing automated
-  email. The company read first sends an address-verification code, disclosed on
-  the privacy page. This is not an enforced lifetime cap across separate requests
+  email. Before a brief is sent, one email with a Confirm button checks the
+  address, as the privacy page says. This is not an enforced lifetime cap across separate requests
   or delivery paths; `05_LEAD_DELIVERY_SPEC.md` owns the exact boundaries.
 - Let a section exist whose only job is to persuade. Every section teaches
   something, shows proof, or helps a decision.
@@ -369,14 +373,14 @@ honest move is to say so rather than guess.
 
 The homepage opens with **AI can copy almost anything except your taste.** followed by “So we build your AI brain out of it, for the people who shape creative work, culture and sport.”
 
-The two sections are “Every new technology asks us to change how we think.” and “We build yours with you in 30 days.” The footer reads “Keep the final say on your best work.” Existing founder mentions stay where they are. Add none. Use real records and clearly labelled illustrative examples.
+Four sections follow: “Every new technology asks us to change how we think.”, “What AI without a brain will do to your judgement.”, “Ways an AI brain can level you up.” and “We build yours with you in 30 days.” The footer reads “Keep the final say on your best work.” Existing founder mentions stay where they are. Add none. Use real records and clearly labelled illustrative examples.
 
 The internal buyer psychology stays private. Its approved public expression is
 *Nobody in your organisation needs to know where you started.* Write for
 ambition as much as pressure, never shame.
 
-No public price. The only public duration is the owner-approved 30-day shape
-on the homepage and both door pages; scope and fee are agreed privately in writing. Recorded durations
+No public price, except the $59 brain modules. The only public duration is the
+owner-approved 30-day shape on the homepage and `/ai-brain`; scope and fee are agreed privately in writing. Recorded durations
 in consented past-work evidence are facts, not new delivery promises. Do not add
 a timing promise that the approved surface does not contain.
 

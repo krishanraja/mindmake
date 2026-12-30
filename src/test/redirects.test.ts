@@ -122,10 +122,14 @@ describe("public route contract", () => {
     expect(readFileSync(resolve(process.cwd(), "scripts/prerender.mjs"), "utf8")).toContain('{ path: "/alumni" }');
   });
 
-  it("lets the host return real 404 responses for unknown direct routes", () => {
+  it("lets the host return real 404 responses for unknown direct routes", async () => {
     const broadSpaRewrite = vercel.rewrites.find((route: { source: string }) => route.source.includes(".*"));
     expect(broadSpaRewrite).toBeUndefined();
     expect(bySource.get("/operator")?.destination).toBe("/ai-brain");
+    // The host serves dist/404.html with that status, so the lost reader still meets the site and its ways on.
+    expect(readFileSync(resolve(process.cwd(), "scripts/prerender.mjs"), "utf8")).toContain('resolve(distDir, "404.html")');
+    const { render } = await import("@/entry-server");
+    expect(render("/404")).toContain("There is nothing here.");
   });
 
   it("forwards the cold email opt-out link to Control Center, token unchanged, never cached or indexed", () => {

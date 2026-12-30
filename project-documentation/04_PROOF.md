@@ -79,7 +79,7 @@ no logo links. Motion stops for reduced-motion users. Preserve the accepted
 homepage rather than inserting an earlier proof-stack design.
 
 Since 6 November 2026 (Krish: "add more logos to the carousel") the rail under
-the count in "In their words." on the homepage (moved from `/case-studies` on 28 November 2026) carries all 16, media first, as one slow loop that
+the count in "We build yours with you in 30 days." on the homepage (moved from `/case-studies` on 28 November 2026) carries all 16, media first, as one slow loop that
 pauses under a pointer and stands still, swipeable, with reduced motion
 (`src/components/mindmake/LogoRail.tsx`). The 13 added marks are each brand's
 own artwork from its Brandfetch kit, drawn as one flat mark; P&G's roundel and

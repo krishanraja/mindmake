@@ -49,4 +49,4 @@ That gives the board something to test rather than a plan to trust, and it gives
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice. [Build your AI business](/ai-gtm) rebuilds a business's pricing, positioning, product and people for AI, then tests the change with real buyers. [Build your AI brain](/ai-brain) builds a leader their own AI that holds their standards and judgement. Either way the work starts with one paid proof, scoped and priced privately, and the use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice. [Build your AI brain](/ai-brain) builds a leader their own AI that holds their standards and judgement, then puts it to work on calls such as what to make, where it should go and what to charge. We build it with them in 30 days, scoped and priced privately. The use cases and the results on the record are on the [homepage](/#ways).

@@ -12,7 +12,7 @@ const sections = [
   },
   {
     title: "2. Paid work",
-    body: <><p>Paid work may include a time-limited proof, product and company advice, research, working sessions, coaching, systems or longer advisory work.</p><p>Each piece of paid work has its own written agreement. That agreement sets the scope, timing, price, payment dates, ownership, confidentiality, cancellation terms and any result Mindmake has agreed to deliver. If it differs from this page, the written agreement takes priority.</p></>,
+    body: <><p>Paid work may include a time-limited proof, product and company advice, research, working sessions, coaching, systems or longer advisory work.</p><p>Brain modules are bought online at the price shown on their page, with a full refund within 14 days, no questions asked. They need no separate written agreement.</p><p>Each other piece of paid work has its own written agreement. That agreement sets the scope, timing, price, payment dates, ownership, confidentiality, cancellation terms and any result Mindmake has agreed to deliver. If it differs from this page, the written agreement takes priority.</p></>,
   },
   {
     title: "3. Your part",
@@ -20,7 +20,7 @@ const sections = [
   },
   {
     title: "4. Payment and cancellation",
-    body: <><p>Prices and payment dates are agreed before paid work starts. Late payment may pause the work. Refunds, cancellation rights and notice periods are set in the written agreement for that work.</p></>,
+    body: <><p>Prices and payment dates are agreed before paid work starts. Late payment may pause the work. Refunds, cancellation rights and notice periods are set in the written agreement for that work. A brain module is refunded in full if you ask within 14 days of buying it.</p></>,
   },
   {
     title: "5. Ownership and permission",

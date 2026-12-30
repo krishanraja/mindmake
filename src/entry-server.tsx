@@ -32,6 +32,7 @@ import KitDownload from "./pages/KitDownload";
 import WhoDecided from "./pages/WhoDecided";
 import Confirm from "./pages/Confirm";
 import Line from "./pages/Line";
+import NotFound from "./pages/NotFound";
 
 /**
  * The pages, rendered to HTML at build time.
@@ -83,6 +84,9 @@ function SiteRoutes() {
       <Route path="/feedback/dtd" element={<DtdFeedback />} />
       <Route path="/confirm" element={<Confirm />} />
       <Route path="/line" element={<Line />} />
+      {/* Written to dist/404.html, which the host serves, with a real 404
+          status, for every address that has no page. */}
+      <Route path="/404" element={<NotFound />} />
     </Routes>
   );
 }

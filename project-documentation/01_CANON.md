@@ -48,6 +48,7 @@ The table records the copy Krish approved in November 2026; the site has one doo
 | Business door | Build your AI business (no door or page since 28 November 2026: the last three ways cards on the homepage) |
 | Business door explanation | Make, share and earn from your work with AI. |
 | Homepage section 1 (the problem) | Every new technology asks us to change how we think. |
+| Homepage, the risk (between sections 1 and 2) | What AI without a brain will do to your judgement. |
 | Homepage section 2 (how it works) | We build yours with you in 30 days. |
 | Homepage section 1 lede | Each time, the real question was who kept the judgement. With AI, it is the same question. |
 | Homepage section 2 lede | Then it is yours to grow. It starts with no sensitive material: your goals, your standards and the calls you have made are enough to begin. |
@@ -83,8 +84,8 @@ These are not two unrelated products. Either can be the hook, and either can lea
 to the other when the work calls for it.
 
 **Private routing observation, never public:** principals tend to enter through
-Brain and buy GTM next; companies enter through GTM and the leader buys Brain
-next. This lives in brief review and follow-ups only.
+Brain and buy the business work next. This lives in brief review and follow-ups
+only. (The second door, `/ai-gtm`, retired on 28 November 2026.)
 
 ### What an AI brain is
 
@@ -615,10 +616,11 @@ material.
 One list, so it does not have to be repeated:
 
 - The Teardown, The Handover, or any other offer ladder.
-- Public prices, discounts or currency switching.
+- Public prices, discounts or currency switching, except the $59 brain modules.
 - A public Calendly or any direct diary path.
 - A chatbot, or anything that makes the served company read look like a
-  conversation with a machine.
+  conversation with a machine. The one exception is the private line a leader
+  chooses to ring or message.
 - Attendee brands described as clients.
 - Offer labels on case studies.
 - The removed private amount, or the removed 22 percent result.
@@ -687,8 +689,8 @@ These are real and unfinished. None of them blocks the website.
    consent before it renders.
 3. Complete current-source research before publishing any new AI GTM market
    claim.
-4. The floor and the multi-month card above are the current working numbers and
-   should be used. They are not yet proven against enough real deals to be
+4. The floor and the multi-month card, kept in the private file named under
+   Pricing, are the current working numbers and should be used. They are not yet proven against enough real deals to be
    settled, which is what the revisit trigger is for.
 5. The About page says "One person runs it", while the practice speaks as "we"
    (`00_NORTH_STAR.md`, The voice). Both are live. Until Krish rules, a post in
@@ -711,8 +713,8 @@ copy is governed by the rest of this file.
 
 1. **Start building your AI brain**, at `https://mindmake.co/?start=1`. The main ask,
    for a leader who can make the decision and has a live problem. Describe it as
-   the site does: answer a few questions, keep the brief, then a free
-   consultation.
+   the site does: give a work email, pick the choice closest to your week and read
+   your brief on screen, then a free consultation.
 2. **Subscribe to Make Your Mind Up**, at `https://makeyourmindup.ai`, with the
    Subscribe free button on its home page. For a reader who is curious but not
    ready to start. It is free.
@@ -753,7 +755,8 @@ Anything else is a new claim, and a new claim waits for Krish.
   or fear as the whole argument.
 - Krish's name in anything written as Mindmake. The practice speaks as "we";
   his name belongs to posts and notes in his own name, the About page, the
-  framing of proof and verbatim quotes (`src/test/brief2-public-contract.test.ts`
+  framing of proof, verbatim quotes and, since 17 December 2026, the brief
+  "From Krish", the note he answers and the email two weeks later (`src/test/brief2-public-contract.test.ts`
   holds the site to this).
 
 **Voice.** The house rules under Voice above and in `00_NORTH_STAR.md`: British
@@ -773,4 +776,6 @@ it.
 This canon authorises specification, copy, component and route work inside the
 approved system. It does not authorise deployment, a live Supabase change, email
 sending, domain changes, account changes, asset deletion, or production
-promotion. Those need Krish Raja, per request.
+promotion. Those need Krish Raja, per request. Merging to `main`, which promotes
+the site, is the standing exception (Krish, 2026-09-24; `CLAUDE.md`, "Release
+and external actions").

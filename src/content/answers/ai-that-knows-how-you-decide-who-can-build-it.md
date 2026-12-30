@@ -17,7 +17,7 @@ faq:
   - q: "Is an AI brain a piece of software I buy?"
     a: "It is built with you. Together we decide which tools to chain together around your work, build your standards and decisions into them, prove it on real work, and leave you able to run and correct it without code. No single model or AI company holds it."
   - q: "How do I start?"
-    a: "Start building your AI brain at mindmake.co/?start=1. It is free: you answer a few questions about your business, keep the brief it produces, and then talk it through in a free consultation."
+    a: "Start building your AI brain at mindmake.co/?start=1. It is free: you give your work email, read a first brief about your business on screen, and can then talk it through in a free consultation."
   - q: "What does it cost?"
     a: "The scope and fee are agreed privately after the brief. Mindmake does not publish a price."
 ---
@@ -50,9 +50,9 @@ Plenty of people will offer to build you a custom AI. Five questions separate a 
 
 ## What Mindmake does
 
-Mindmake is a small AI and commercial strategy practice. It builds a leader their own AI brain, so the AI they already use stops being generic and starts working the way they do. The work starts with one paid proof: one decision or capability, built as a working first version, used on real work, and kept by the leader when the work ends.
+Mindmake is a small AI and commercial strategy practice. It builds a leader their own AI brain, so the AI they already use stops being generic and starts working the way they do. The work takes 30 days: we start from one real call or piece of work, build the brain around it, test it on something new, and the leader keeps it when the work ends.
 
-There are two ways in. [Build your AI brain](/ai-brain) starts with the leader's own judgement. [Build your AI business](/ai-gtm) starts with the business's pricing, positioning, product and people.
+There is one way in: [Build your AI brain](/ai-brain). It starts with the leader's own judgement, and the business follows from it: what to make next, where the work should go and what to charge. [Ways an AI brain can level you up](/#ways) shows how.
 
 [Ways an AI brain can level you up](/#ways) holds the use cases, the results on the record and the clients' own words.
 

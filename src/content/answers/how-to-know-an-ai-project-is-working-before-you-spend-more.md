@@ -46,4 +46,4 @@ The easiest way to pass these checks is to start small. Pick one decision or cap
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice, and this is how its work is built. Each piece of work starts with one paid proof: one decision or capability, built as a working first version, used on real work and kept by the leader when the work ends. It can start from the leader's own judgement, with [Build your AI brain](/ai-brain), or from the business's pricing, positioning, product and people, with [Build your AI business](/ai-gtm). The use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice, and this is how its work is built. The work takes 30 days: one real call or piece of work, a brain built around it, a test on something new, and a result the leader keeps when the work ends. It starts from the leader's own judgement, with [Build your AI brain](/ai-brain). The use cases and the results on the record are on the [homepage](/#ways).

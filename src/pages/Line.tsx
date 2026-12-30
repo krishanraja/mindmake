@@ -70,7 +70,7 @@ export const LINE_COPY = {
   closedTitle: "This link is closed",
   closed: "Either you deleted everything, or the link ran out. To start again, email us at",
   incompleteTitle: "This link is incomplete",
-  incomplete: "Please open it again from the message it came in.",
+  incomplete: "Please open it again from the message it came in. If it still does not open, email us at",
   unreachableTitle: "We could not open this page",
   unreachable: "The line may not be open yet, or your connection dropped.",
   tryAgain: "Try again",
@@ -255,7 +255,7 @@ export default function Line() {
           {stage === "kept" && <p>{kept.length ? LINE_COPY.keptLede(until) : LINE_COPY.keptNone}</p>}
           {stage === "deleted" && <p>{LINE_COPY.deleted} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
           {stage === "closed" && <p>{LINE_COPY.closed} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
-          {stage === "incomplete" && <p>{LINE_COPY.incomplete}</p>}
+          {stage === "incomplete" && <p>{LINE_COPY.incomplete} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
           {stage === "unreachable" && <p>{LINE_COPY.unreachable}</p>}
         </header>
 

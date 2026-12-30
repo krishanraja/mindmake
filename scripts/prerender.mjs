@@ -95,6 +95,7 @@ const staticRouteModules = {
   "/measure-your-ai-judgement": "src/pages/WhoDecided.tsx",
   "/confirm": "src/pages/Confirm.tsx",
   "/line": "src/pages/Line.tsx",
+  "/404": "src/pages/NotFound.tsx",
 };
 const unmappedStaticRoutes = staticPages.map((page) => page.path).filter((path) => !(path in staticRouteModules));
 if (unmappedStaticRoutes.length) {
@@ -383,6 +384,10 @@ for (const page of unlistedPages) {
   if (!existsSync(out)) mkdirSync(out, { recursive: true });
   writeFileSync(resolve(out, "index.html"), build(page, { unlisted: true }));
 }
+
+/* The host answers an address with no page from dist/404.html, status 404.
+   Without that file it showed its own bare error (found 30 December 2026). */
+writeFileSync(resolve(distDir, "404.html"), build({ path: "/404" }, { unlisted: true }));
 
 /* A route the sitemap indexes and the server bundle does not render would ship
    an empty #root: the page would still work, as a single-page app, and would

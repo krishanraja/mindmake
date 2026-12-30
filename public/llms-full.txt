@@ -12,7 +12,7 @@ Mindmake is a small AI and commercial strategy practice. It builds a leader thei
 
 ## Ways in
 
-- [Start building your AI brain](https://mindmake.co/?start=1): Free and private. Answer a few questions, keep the brief, then a free consultation.
+- [Start building your AI brain](https://mindmake.co/?start=1): Free and private. Give your work email, read your brief on screen, then a free consultation.
 - [Make Your Mind Up](https://makeyourmindup.ai): Creativity, AI and Money, simplified.
 
 ## Questions we get asked
@@ -21,7 +21,7 @@ Source: https://mindmake.co/faq
 
 ### How much does it cost?
 
-It depends on the result you want, and we agree it privately after the first conversation. There is no retainer and no published price.
+It depends on the result you want, and we agree the price of the Sprint privately after the first conversation. Small brain modules are the exception: $59 each, bought online.
 
 ### Do I need to be technical?
 
@@ -69,11 +69,11 @@ Something that works, plus the evidence behind it. You can see every source we u
 
 ### How soon do I see something working?
 
-In the first week. We take on one result rather than a whole transformation, so the first working piece goes live early and it improves each week after that.
+Inside the first 30 days. In the first week we agree your North Star and one real call or piece of work. In the second we build your brain around that work, and in the third we test it on something new.
 
 ### How do I start?
 
-Start here, at the top or bottom of any page. You give us four details: your first name, your last name, your work email and the part of the business you work in. We read your company from the email, so there is nothing to look up, and a plan built for your business lands in your inbox.
+Start here, at the top or bottom of any page. Your work email is all it takes. You get a private read of your company and a first brief, there on screen, and nothing reaches us from the brief until you choose to send it.
 
 ### Is this a fit for my business?
 
@@ -81,11 +81,11 @@ It suits a leader who owns the decision and wants one real result, proved on rea
 
 ### Will you email me forever?
 
-Two emails, ever. Your results, and one follow-up two weeks later. Nothing else, and no drip sequence. If you ask us to email your brief we send a six-digit code first, so we know the address is yours.
+No. When you ask for your brief by email, we first send one with a Confirm button, so we know the address is yours. After that you get two: your results, and one follow-up two weeks later. There is no drip sequence and no newsletter.
 
 ### What actually happens in the work?
 
-Week one we learn how you decide, from real work rather than a questionnaire. Week two the first piece goes live and you use it. After that we connect it to the tools your week already runs on and tighten it against what you actually did with it. You see something working from the first week, not a plan at the end.
+Four weeks, built on your real work rather than a questionnaire. In week one we agree your North Star and one real call or piece of work. In week two we build your brain around that work. In week three we test it on something new. In week four you do it again on your own and keep the result.
 
 ### What is included?
 
@@ -97,11 +97,11 @@ You could, and some people should. What usually stops it is not capability, it i
 
 ### How do you charge?
 
-On the result, agreed before we start, and not on hours or a monthly retainer. We say what the work will produce, you agree the number privately, and it does not move afterwards. There is nothing to cancel at the end because there is nothing running.
+On the result, agreed before we start, and not on hours. We say what the work will produce, you agree the number privately, and it does not move afterwards. If you want us to carry on after the Sprint, that is month to month.
 
 ### What if it does not work?
 
-You would know inside the first week rather than at the end, because something real is running by then. If it is clearly not going to be worth it we say so and stop, and you keep whatever has been built up to that point.
+You would know before the end, because by the third week we are testing it on something new. If it is clearly not going to be worth it we say so and stop, and you keep whatever has been built up to that point.
 
 ### We tried AI and it got things wrong. Why would this be different?
 
@@ -212,9 +212,9 @@ Plenty of people will offer to build you a custom AI. Five questions separate a 
 
 ## What Mindmake does
 
-Mindmake is a small AI and commercial strategy practice. It builds a leader their own AI brain, so the AI they already use stops being generic and starts working the way they do. The work starts with one paid proof: one decision or capability, built as a working first version, used on real work, and kept by the leader when the work ends.
+Mindmake is a small AI and commercial strategy practice. It builds a leader their own AI brain, so the AI they already use stops being generic and starts working the way they do. The work takes 30 days: we start from one real call or piece of work, build the brain around it, test it on something new, and the leader keeps it when the work ends.
 
-There are two ways in. [Build your AI brain](/ai-brain) starts with the leader's own judgement. [Build your AI business](/ai-gtm) starts with the business's pricing, positioning, product and people.
+There is one way in: [Build your AI brain](/ai-brain). It starts with the leader's own judgement, and the business follows from it: what to make next, where the work should go and what to charge. [Ways an AI brain can level you up](/#ways) shows how.
 
 [Ways an AI brain can level you up](/#ways) holds the use cases, the results on the record and the clients' own words.
 
@@ -234,7 +234,7 @@ Q: Is an AI brain a piece of software I buy?
 A: It is built with you. Together we decide which tools to chain together around your work, build your standards and decisions into them, prove it on real work, and leave you able to run and correct it without code. No single model or AI company holds it.
 
 Q: How do I start?
-A: Start building your AI brain at mindmake.co/?start=1. It is free: you answer a few questions about your business, keep the brief it produces, and then talk it through in a free consultation.
+A: Start building your AI brain at mindmake.co/?start=1. It is free: you give your work email, read a first brief about your business on screen, and can then talk it through in a free consultation.
 
 Q: What does it cost?
 A: The scope and fee are agreed privately after the brief. Mindmake does not publish a price.
@@ -273,7 +273,7 @@ Pick one product line and ask four questions about it. What do we make that a bu
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice. [Build your AI business](/ai-gtm) rebuilds a business's pricing, positioning, product and people for AI, then tests the change with real buyers. The work starts with one paid proof, scoped and priced privately. The use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice. [Build your AI brain](/ai-brain) puts a leader's taste and judgement to work on their next call, including what to make, where it should go and what to charge. We build it with them in 30 days, scoped and priced privately. The use cases and the results on the record are on the [homepage](/#ways).
 
 Where we stand on this:
 - When anyone's AI can produce the analysis, the value moves to three places: the rights to the data, the place in the decision, and the judgement about what it means.
@@ -325,7 +325,7 @@ The easiest way to pass these checks is to start small. Pick one decision or cap
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice, and this is how its work is built. Each piece of work starts with one paid proof: one decision or capability, built as a working first version, used on real work and kept by the leader when the work ends. It can start from the leader's own judgement, with [Build your AI brain](/ai-brain), or from the business's pricing, positioning, product and people, with [Build your AI business](/ai-gtm). The use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice, and this is how its work is built. The work takes 30 days: one real call or piece of work, a brain built around it, a test on something new, and a result the leader keeps when the work ends. It starts from the leader's own judgement, with [Build your AI brain](/ai-brain). The use cases and the results on the record are on the [homepage](/#ways).
 
 Where we stand on this:
 - A proof counts as working when the client will stand behind it.
@@ -379,7 +379,7 @@ That gives the board something to test rather than a plan to trust, and it gives
 
 ## Where Mindmake fits
 
-Mindmake is a small AI and commercial strategy practice. [Build your AI business](/ai-gtm) rebuilds a business's pricing, positioning, product and people for AI, then tests the change with real buyers. [Build your AI brain](/ai-brain) builds a leader their own AI that holds their standards and judgement. Either way the work starts with one paid proof, scoped and priced privately, and the use cases and the results on the record are on [What you can do](/case-studies).
+Mindmake is a small AI and commercial strategy practice. [Build your AI brain](/ai-brain) builds a leader their own AI that holds their standards and judgement, then puts it to work on calls such as what to make, where it should go and what to charge. We build it with them in 30 days, scoped and priced privately. The use cases and the results on the record are on the [homepage](/#ways).
 
 Where we stand on this:
 - AI creates value at three levels: help with the task, bring what matters, and extend what the leader can do. The third is the one worth paying for.

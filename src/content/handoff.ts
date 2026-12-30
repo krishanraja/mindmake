@@ -59,12 +59,12 @@ export const HANDOFF_COPY: Record<HandoffReason, HandoffCopy> = {
     aside: "We read your company from the part after the @, which works beautifully until somebody sensible uses their own address.",
   },
   "code-not-sent": {
-    sorry: "Sorry, the code did not go out.",
-    aside: "We can read your whole market in ten seconds and today we cannot send you six digits. We are as surprised as you are.",
+    sorry: "Sorry, the confirm email did not go out.",
+    aside: "We can read your whole market in ten seconds and today we cannot send you one email. We are as surprised as you are.",
   },
   "code-not-accepted": {
-    sorry: "Sorry, six digits should not be this hard.",
-    aside: "Codes expire, inboxes hide things, and now and then ours simply sulks. You do not have to keep trying.",
+    sorry: "Sorry, that link did not work.",
+    aside: "Links expire, inboxes hide things, and now and then ours simply sulks. You do not have to keep trying.",
   },
   "delivery-failed": {
     sorry: "Sorry. Your brief is finished and the email did not leave.",

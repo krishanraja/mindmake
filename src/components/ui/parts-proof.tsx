@@ -53,14 +53,14 @@ export function Stories() {
   const track = useRef<HTMLDivElement>(null);
   const move = (direction: number) => { const el = track.current; if (el) el.scrollBy({ left: direction * Math.min(el.clientWidth * 0.85, 480), behavior: "smooth" }); };
   return <section className="kit-section kit-stories" aria-labelledby="kit-stories-title">
-    <div className="kit-stories-head"><div><h2 id="kit-stories-title">What changed when leaders <em>checked the call first.</em></h2><p>These leaders worked through real decisions with Krish. The parts are new, so stories from buyers come next.</p></div>
+    <div className="kit-stories-head"><div><h2 id="kit-stories-title">What changed when leaders <em>checked the call first.</em></h2><p>These leaders worked through real decisions with Krish. The brain modules are new, so stories from buyers come next.</p></div>
       <div className="kit-stories-controls"><button type="button" aria-label="Previous story" onClick={() => move(-1)}><ArrowLeft aria-hidden="true" /></button><button type="button" aria-label="Next story" onClick={() => move(1)}><ArrowRight aria-hidden="true" /></button></div></div>
     <div className="kit-stories-track" ref={track} tabIndex={0} aria-label="Stories, scroll sideways">{stories.map((t, i) => <figure key={t.id} className={i === 0 ? "is-dark" : ""}><span aria-hidden="true" className="kit-stories-mark">“</span><blockquote><Quote t={t} /></blockquote><figcaption>{t.name && <strong>{t.name}<br /></strong>}{t.role}</figcaption></figure>)}</div>
   </section>;
 }
 
 const ANSWERS = [
-  { q: "Will it work with my AI?", a: "It works inside Claude Desktop on a Mac or Windows computer, with a free or paid Claude account. You add it in one click, and it runs on your own files. Nothing is sent to us." },
+  { q: "Will it work with my AI?", a: "It works inside Claude Desktop on a Mac or Windows computer, with a free or paid Claude account. You press Install once, and it runs on your own files. Nothing is sent to us." },
   { q: "Show me what it does first", a: "Every brain module has a sample you can run before you point it at your own files. Or try Measure your AI judgement, six free questions about one real decision.", link: { href: "/measure-your-ai-judgement", label: "Try Measure your AI judgement, free" } },
   { q: "Is it worth it for a decision like mine?", a: "If the decision is worth $50,000 and checking it makes you right even one time in a hundred more often, that is $500 of expected value, against $59 once. And if it is not working for you, we run a free session with you to put it right." },
 ];
@@ -85,21 +85,21 @@ export function ExitOverlay({ buyHref, buyLabel }: { buyHref: string; buyLabel: 
 }
 
 /* Why a brain module is software, not a prompt or a skill (Krish, 18 November 2026). Every line is
-   something the parts do today and the release tests prove. */
+   something the modules do today and the release tests prove. */
 const ENGINE = [
   ["Reads your real files", "Word, PDF, Excel and saved email, on your own computer."],
-  ["Checks every claim", "Each figure, name and quote traced to its file and line, with two independent sources before it says backed."],
+  ["Checks every claim", "Claude reads each figure, name and quote. It counts only when the exact words are found in your own files."],
   ["Remembers", "A sealed history shows what changed since last time, and flags any edit to it."],
-  ["Hands the call back", "Same input, same answer, every time. Then it tells you what only you can judge."],
+  ["Hands the call back", "Sums are worked out exactly, never guessed. Then it tells you what only you can judge."],
 ] as const;
 export function PartsEngine() {
   return <>
     <ol className="kit-engine">{ENGINE.map(([title, text], i) => <li key={title}><span className="kit-label">0{i + 1}</span><strong>{title}</strong><p>{text}</p></li>)}</ol>
-    <p className="kit-engine-proof">No AI model sits inside the checks: the brain module does the checking, and Claude reads the result. Before this release, the brain modules passed all 146 of their automated tests.</p>
+    <p className="kit-engine-proof">Claude does the reading and the brain module checks it: the words against your files, and the sums worked out again. Before this release, the brain modules passed all 1,363 of their automated tests.</p>
   </>;
 }
 
-const CRITERIA = ["Same input, same answer, every time", "Checks every figure, name and quote against your files", "Two independent sources before it says backed", "Remembers last time and shows what changed", "Your files stay on your computer"];
+const CRITERIA = ["Sums worked out exactly, the same way every time", "Checks every figure, name and quote against your files", "Counts nothing unless the words are in your files", "Remembers last time and shows what changed", "Your files stay on your computer"];
 type Grade = "Yes" | "Partly" | "No";
 // Honest grades, categories only: a board where every rival scores No reads as rigged.
 const RIVALS: { name: string; grades: [Grade, Grade, Grade, Grade, Grade]; gap: string }[] = [

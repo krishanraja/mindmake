@@ -815,8 +815,8 @@ export const HANDOFF_REASON_LINES: Record<HandoffReason, string> = {
   "read-rate-limited": "They hit the abuse limiter, which cannot tell them apart from a robot.",
   "send-failed": "The read was written and the results email would not send.",
   "personal-email": "They have no work address, so there was no company to read.",
-  "code-not-sent": "The verification code would not send, so the brief never reached them.",
-  "code-not-accepted": "The verification code kept being rejected.",
+  "code-not-sent": "The confirm email would not send, so the brief never reached them.",
+  "code-not-accepted": "The confirm link was refused.",
   "delivery-failed": "The brief was confirmed and neither hand-off was accepted.",
   "ask-unmatched": "They asked the ask bar something the answer corpus has no answer for.",
 };

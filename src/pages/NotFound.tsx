@@ -36,7 +36,7 @@ const NotFound = () => {
         <div className="mm-container">
           <p className="mm-error-code">404</p>
           <h1 id="not-found-title">There is nothing here.</h1>
-          <p>The page may have moved. Start again, or read one of the useful ideas.</p>
+          <p>The page may have moved. Start again from the home page, or try the free toolkit.</p>
           <div className="mm-not-found-actions">
             <Link className="mm-button" to="/">Go to the home page <ArrowRight aria-hidden="true" /></Link>
             <Link className="mm-text-link" to="/2-minute-ai-upgrade-toolkit">Your 2-minute AI upgrade toolkit</Link>

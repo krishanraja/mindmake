@@ -157,7 +157,7 @@ export default function About() {
                 would explain it plainly and show it working in a real business.
               </p>
               <details className="journey-detail"><summary>Inside the practice</summary><p>
-                So I built my own first. Mindmake runs on fourteen AI agents with named roles and a
+                So I built my own first. Mindmake runs on a team of AI agents with named roles and a
                 shared memory. They do the research, the follow-ups and the admin, and I make the
                 calls. Everything we show you is something I use every day and pay for myself, so
                 you hear what it really costs and where it still breaks.

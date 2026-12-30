@@ -428,26 +428,27 @@ Technical eligibility is not evidence of indexing, ranking or AI citation.
 ## Backend
 
 The production Supabase project is the one in `supabase/config.toml`.
-Versions read back from the Management API on 17 December 2026, and the four that
-22 December changed on that day:
+Versions read back from the Management API on 30 December 2026. Dates are the last deploy:
 
 | Function | Version | JWT | Scope |
 |---|---|---|---|
-| brief-deep-read | 16 | off | The deep read and the brief written for a choice (`05`, "The deep read"); last deployed on 28 December 2026 after the merge that corrected its stand-in lines, and read back that day |
-| submit-mindmake-brief | 47 (30 December 2026, from `323eec5`, source read back) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, and the private line link on a confirmed brief |
-| mindmake-personal-read | 42 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
-| enrich-company | 57 | on | Domain-bound, corroborated literal company evidence |
-| send-follow-ups | 22 | off | Cron sender for the day-14 email |
-| get-ai-news | 83 | off | Retained cache API |
-| aa-price-snapshot | 19 | off | Daily price recorder |
-| brief-pressure-counts | 8 | off | Brief pressure counts |
-| kits-webhook / kits-members | 28 / 9 | off | Brain modules purchase and membership |
+| brief-deep-read | 16 (28 December) | off | The deep read and the brief written for a choice (`05`, "The deep read") |
+| submit-mindmake-brief | 47 (30 December) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, the private line link in the brief email |
+| mindmake-personal-read | 45 (22 December) | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
+| mindmake-line | 6 (28 December) | off | The private line |
+| enrich-company | 61 (24 September) | on | Domain-bound, corroborated literal company evidence |
+| send-follow-ups | 25 (22 December) | off | Cron sender for the day-14 email |
+| get-ai-news | 87 (2 September) | off | Retained cache API |
+| aa-price-snapshot | 23 (14 December) | off | Daily price recorder |
+| brief-pressure-counts | 11 (22 December) | off | Brief pressure counts |
+| kits-checkout / kits-webhook | 28 / 33 (23 December) | off | Brain modules payment, receipt and delivery |
+| kits-download / kits-members | 22 / 13 (11 December) | off | Brain modules download page and members' free codes |
+| parts-ai-stack | 12 (19 November) | off | Older than the source here |
+| submit-dtd-feedback | 21 (2 November) | off | A client feedback form |
 
-These readings predate #442, which changed `submit-mindmake-brief`,
-`kits-checkout` and the shared code `kits-webhook` runs. Whether those three
-have been redeployed is not recorded: read it live in Supabase, as "Commercial
-recovery" below says. No version is recorded here for `kits-checkout`,
-`kits-download`, `parts-ai-stack` or `submit-dtd-feedback`; read those live too.
+The deployed source of `submit-mindmake-brief`, `kits-checkout` and `kits-webhook` was read on
+30 December 2026 and carries #442. `kits-download`, `kits-members`, `send-follow-ups` and
+`parts-ai-stack` were deployed before the newest shared code.
 [07_DEPLOYMENT.md](07_DEPLOYMENT.md) lists every function and its JWT flag.
 
 Applied migrations since 1 December 2026, read back from
@@ -515,11 +516,9 @@ blocked storage or a different tab can leave no matching reference. In that
 case the buyer sees help without a delivery promise. A provider acknowledgement
 cannot establish inbox receipt.
 
-**Deployment boundary.** Main promotes the website only. Verify the deployed
-source of `submit-mindmake-brief`, `kits-checkout` and `kits-webhook` against
-the merged revision before relying on the new server behaviour. Until then a
-retry with changed attribution may conflict and a buyer may need to check
-email or contact support. No new database migration or schedule is required.
+**Deployment boundary.** Main promotes the website only. The three functions this needs
+were read back live on 30 December 2026 and carry it. No new database migration or schedule is
+required.
 
 Local Chromium and PostgreSQL fixtures showed one accepted brief after a lost
 response, one simulated delivery after settlement replay, denied renewal after

@@ -83,8 +83,8 @@ their functions deployed (read back 17 December 2026, see 06).
 with a worked example each, and the two unlisted Brain rooms can be tried (#390).
 
 **Commercial recovery.** A brief can resume in the same tab after an interrupted submission.
-The module receipt distinguishes a recorded order from a sent email when the matching checkout
-function is live. Check [backend status](project-documentation/06_CURRENT_STATE.md#commercial-recovery)
+The module receipt distinguishes a recorded order from a sent email. The functions behind both were
+read back live on 30 December 2026. Check [backend status](project-documentation/06_CURRENT_STATE.md#commercial-recovery)
 before promising either outcome. Use the [recovery procedure](project-documentation/07_DEPLOY_RUNBOOK.md#commercial-recovery)
 before resending anything. The next proof is one accepted brief and one fulfilled purchase through
 the deployed functions. Keep inbox delivery, installation and cash evidence separate.
@@ -116,6 +116,10 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
   stock paragraph that did not fit; a retry now repairs only the broken line.
 
+- 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
+  the brain modules shop, two failure messages, privacy and terms now say what is live (Ruling, Krish: "Yes, all of
+  them"), and an unknown address shows the site's own page. The four one-week tests run again 5 to 11 January.
+
 ## What is next and what is waiting on Krish
 
 - Brain modules: live and on sale at mindmake.co/brain-modules ($59 one-off, eleven modules, Claude Desktop
@@ -132,9 +136,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - The docs steward pushed straight to main on 22 December. It leaves a `steward/*` branch when its own checks
   refuse a run or its push to main fails because main moved; six from 14 to 20 December remain, and are deleted on
   Krish's yes.
-- Quality manual (24 December): read live whether `submit-mindmake-brief`, `kits-checkout` and `kits-webhook`
-  carry #442 and record it in 06. Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
-  (paid services). `/faq` and two failure messages still describe the brief as before 17 December.
+- Quality manual (24 December): Krish's yes is needed to make the 20 pairs of briefs in `quality/brief-judging/`
+  (paid services).
 - Krish deletes the Google Analytics rule that makes a `brief_submit` from every page view, checks that the
   `brief_route` and `brief_step` dimensions exist, and says where a retainer is recorded. Growth-mindmake reads the
   first kit page's live time before the research run of 3 January.
@@ -168,7 +171,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-28): holds.
+- North Star check (2026-12-30): holds.
 
 ## Read next
 

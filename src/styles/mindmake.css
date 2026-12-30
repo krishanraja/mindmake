@@ -800,6 +800,14 @@ html {
   .mm-nav-actions { gap: 14px; }
   .mm-site .mm-nav-next { min-height: 34px; padding: 0 12px; }
 }
+/* On a narrow phone the next step drops its arrow, so the brand, the next step
+   and "Toolkit" all sit inside the screen on every page (Krish, 2026-12-30:
+   "Start your brief" "pushes the toolkit button off the screen"). */
+@media (max-width: 400px) {
+  .mm-nav-actions { gap: 12px; }
+  .mm-site .mm-nav-next { padding: 0 10px; }
+  .mm-site .mm-nav-next > span[aria-hidden="true"] { display: none; }
+}
 
 /* The footer, as the homepage's (R3 .r3-footer .site-footer with the
    corrections in src/components/homepage-release/integration.css). On a

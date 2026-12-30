@@ -271,10 +271,14 @@ detail and `01_CANON.md` the exact copy.
   markup, styles and runtime carry no menu layer (stripped 16 December 2026).
 - One journey (Krish, 2 December 2026: "Homepage > Brain page > Media
   Subscription / Lead Capture"): every way forward on the homepage leads to
-  `/ai-brain`; `/ai-brain` closes on "Start your brief", "Subscribe to Make
-  Your Mind Up, free" and, since 16 December 2026, "Try the 2-minute AI toolkit". The exit offer (the audit, the brain modules and, since 16 December 2026, the toolkit)
+  `/ai-brain`; `/ai-brain` closes on "Start your brief" alone (Krish, 30 December
+  2026); the publication and the toolkit are in the footer beneath it. The exit
+  offer is the same two cards everywhere, the audit and the brain modules (Krish,
+  30 December 2026). It
   shows once a visit, after 8 seconds, when the reader leaves through the
-  top of the window or scrolls back up 600px fast from past half the page.
+  top of the window or scrolls back up 600px fast from past half the page; on
+  the homepage a flick on a phone counts for 1.5 seconds after the finger lifts.
+  The toolkit page is its two cards and nothing else. Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
   On the homepage that scroll must come from a wheel, trackpad or finger, so
   the keyboard and in-page links stay quiet (Krish, 11 December 2026).
   A phone reads the same homepage as a desktop. The opening artwork

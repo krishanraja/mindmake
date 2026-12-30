@@ -443,14 +443,17 @@ Versions read back from the Management API on 30 December 2026. Dates are the la
 | brief-pressure-counts | 11 (22 December) | off | Brief pressure counts |
 | kits-checkout / kits-webhook | 29 / 34 (30 December) | off | Brain modules payment, receipt and delivery |
 | kits-download / kits-members | 22 / 13 (11 December) | off | Brain modules download page and members' free codes |
-| parts-ai-stack | 12 (19 November) | off | Older than the source here |
+| parts-ai-stack | 12 (19 November) | off | Builds one company's research file by hand |
 | submit-dtd-feedback | 21 (2 November) | off | A client feedback form |
 
 The deployed source of `submit-mindmake-brief`, `kits-checkout` and `kits-webhook` was read on
 30 December 2026 and carries #442. That day `kits-checkout`, `kits-webhook` and
 `mindmake-personal-read` were deployed from `57ae183` with Krish's yes, JWT flags unchanged, and
-read back: a module receipt now sets a reply address and says to press Install. `kits-download`, `kits-members`, `send-follow-ups` and
-`parts-ai-stack` were deployed before the newest shared code.
+read back: a module receipt now sets a reply address and says to press Install. The live code of
+`kits-download`, `send-follow-ups` and `parts-ai-stack` was compared with this source the same day: nothing they
+use has changed. `kits-members` is behind: it lacks the #442 receipt handling and the "press Install" line. The
+receipts from `kits-checkout` and `kits-webhook` still carry the older sentence for "Read a company's AI stack".
+All three wait for Krish's yes to deploy.
 [07_DEPLOYMENT.md](07_DEPLOYMENT.md) lists every function and its JWT flag.
 
 Applied migrations since 1 December 2026, read back from

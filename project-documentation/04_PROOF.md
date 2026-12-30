@@ -45,7 +45,7 @@ Ruling (Krish, 2026-09-26): the count returns above the brand grid. The line run
 
 > 4000+ leaders who have adopted mind/make thinking, from businesses including
 
-Krish approved the count on 26 September 2026; the section 6 evidence trail behind it has not yet been compiled, and should be before the figure is used anywhere else. Use this line immediately above the brand grid (`src/components/mindmake/LeaderCount.tsx`).
+Krish approved the count on 26 September 2026; the section 6 evidence trail behind it has not yet been compiled, and should be before the figure is used anywhere else. Use this line immediately above the brand grid (`src/components/homepage-release/homepageSections.ts`).
 
 The organisations below are attendance proof. They are not Mindmake advisory clients and must never be described as clients.
 
@@ -81,7 +81,7 @@ homepage rather than inserting an earlier proof-stack design.
 Since 6 November 2026 (Krish: "add more logos to the carousel") the rail under
 the count in "We build yours with you in 30 days." on the homepage (moved from `/case-studies` on 28 November 2026) carries all 16, media first, as one slow loop that
 pauses under a pointer and stands still, swipeable, with reduced motion
-(`src/components/mindmake/LogoRail.tsx`). The 13 added marks are each brand's
+(`src/components/homepage-release/homepageSections.ts`). The 13 added marks are each brand's
 own artwork from its Brandfetch kit, drawn as one flat mark; P&G's roundel and
 BMW's blue quarters are knocked out so the flat mark still reads.
 

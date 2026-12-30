@@ -181,16 +181,16 @@ export const kits: Kit[] = [
   {
     "name": "Read a company's AI stack",
     "slug": "read-ai-stack",
-    "problem": "The AI tools one company really uses, each with its evidence and how sure we can be.",
+    "problem": "The AI tools one company shows signs of using, each with its evidence, and a register of the AI tools your own business pays for.",
     "strengthens": "Your ability to tell what a company has actually adopted from what it says it is exploring.",
     "does": [
-      "Every AI tool we can find in public signals, with its evidence and source.",
-      "Each rating capped at what its kind of evidence can prove.",
-      "The gaps public signals cannot show, so you know what to ask."
+      "For the company you name: every AI tool we can find in its public signals, with the evidence and source.",
+      "Each rating capped at what its kind of evidence can prove, with the gaps to ask them about.",
+      "For your own business: every AI tool in the files you choose, what each costs a year, its notice date and your decision on it."
     ],
     "firstFiveMinutes": [
       "Name the company and its website when you buy.",
-      "Open this brain module in Claude Desktop and give it the research file from your email.",
+      "Open this brain module in Claude Desktop and give it the research file from your download page.",
       "Read the result and decide what to ask the company directly."
     ],
     "requirements": [

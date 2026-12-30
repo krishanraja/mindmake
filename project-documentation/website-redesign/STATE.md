@@ -240,7 +240,7 @@ lists are icons, flows and tiles from one set (`src/lib/icons.ts`); the
 detail is one tap away ("Why now", "How we test", "See every role", "See the
 live record"), never removed. Phones keep the content with shorter plates,
 swipes and two-up tiles. The other pages are unchanged by Krish's choice.
-Styles: `src/styles/mindmake-calm-s8.css`. Ledger row `S8-CALM-001`.
+Its stylesheet was no longer loaded and was removed on 30 December 2026. Ledger row `S8-CALM-001`.
 
 ## S7: one screen per section, plain words, upright type (4 November 2026)
 

@@ -81,9 +81,9 @@ export function ModuleCatalogue({ catalogue, memberSearch }: { catalogue: readon
     <section className="mc-how" aria-labelledby="mc-how-title">
       <div className="mc-wrap">
         <p className="mc-label">How it works</p>
-        <h2 id="mc-how-title">Three minutes from checkout to your first answer.</h2>
+        <h2 id="mc-how-title">Three steps from checkout to your first answer.</h2>
         <ol className="mc-steps">
-          <li><span>1</span><h3>Buy it once.</h3><p>{modulePrice}, no subscription. The file arrives by email within a minute.</p></li>
+          <li><span>1</span><h3>Buy it once.</h3><p>{modulePrice}, no subscription. The file arrives by email.</p></li>
           <li><span>2</span><h3>Open it.</h3><p>Claude Desktop asks you to press Install. That&rsquo;s the setup done.</p></li>
           <li><span>3</span><h3>Point it at your files.</h3><p>Ask Claude to run it on your files. Read what it found, then decide.</p></li>
         </ol>

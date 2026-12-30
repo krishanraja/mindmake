@@ -39,7 +39,11 @@ export type MindmakeEvent =
   /* The quick ways in (the audit, the brain modules, the publication): which
      one was pressed and on which surface, and the exit sheet being shown. */
   | "quick_way_click"
-  | "exit_offer_shown";
+  | "exit_offer_shown"
+  /* The private line offered after a confirmed brief, pressed. */
+  | "line_offer_click"
+  /* A brain module's checkout opened: the module's slug only. */
+  | "module_checkout_start";
 
 type EventProps = Record<string, string | number | boolean>;
 

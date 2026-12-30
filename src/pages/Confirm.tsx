@@ -4,7 +4,7 @@ import { SEO } from "@/components/SEO";
 import { HumanHandoff } from "@/components/mindmake/HumanHandoff";
 import { BriefReadLine } from "@/components/mindmake/LeadBrief";
 import { MindmakeShell } from "@/components/mindmake/MindmakeShell";
-import { CONFIRM_DONE, CONFIRM_FINISHING, buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
+import { CONFIRM_DONE, CONFIRM_FINISHING, LINE_OFFER_LABEL, LINE_OFFER_NOTE, buildMindmakeBriefConfirmV2, isMindmakeBriefResponseV2, lineLinkOf, type TailoredChoiceRef } from "@/components/mindmake/leadDelivery";
 import { track } from "@/lib/analytics";
 import "@/styles/mindmake.css";
 import "@/styles/mindmake-instruments.css";
@@ -66,6 +66,7 @@ export default function Confirm() {
   const [state, setState] = useState<State>("ready");
   /* Confirmed, but the email service refused the visitor's brief. */
   const [undelivered, setUndelivered] = useState(false);
+  const [lineLink, setLineLink] = useState<string | null>(null);
   const attempts = useRef(0);
   const counted = useRef(false);
   /* Read once: the fragment is cleared as soon as it is read, and a second
@@ -111,6 +112,7 @@ export default function Confirm() {
       }
       /* Confirmed is not sent. A refused email is said plainly, and pressing
          again tries it again (the server allows three). */
+      setLineLink(lineLinkOf(data.lineLink));
       setUndelivered(data.visitorDelivery === "failed");
       setState(data.visitorDelivery === "failed" ? "failed" : "done");
     } catch {
@@ -159,6 +161,17 @@ export default function Confirm() {
               <p role="alert">{CONFIRM_REFUSED}</p>
               <HumanHandoff reason="code-not-accepted" prefill={{ email: link?.email }} />
             </>
+          )}
+          {/* The next step for a leader who would sooner talk (the owner,
+              2026-12-30). The key sits after the #, so it reaches no server
+              log; the page behind it asks before anything is kept. */}
+          {state === "done" && lineLink && (
+            <p className="mm-confirm-line">
+              <a href={lineLink.replace("https://mindmake.co", "")} onClick={() => track("line_offer_click", { from: "confirm" })}>
+                {LINE_OFFER_LABEL} <span aria-hidden="true">→</span>
+              </a>
+              <span>{LINE_OFFER_NOTE}</span>
+            </p>
           )}
           {state === "done" && <BriefReadLine />}
         </div>

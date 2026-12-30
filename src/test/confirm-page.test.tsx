@@ -15,6 +15,8 @@ import Confirm, {
   CONFIRM_RETRY_ATTEMPTS,
 } from "@/pages/Confirm";
 import { HANDOFF_COPY, HANDOFF_TRIGGER } from "@/content/handoff";
+import { LINE_OFFER_LABEL, LINE_OFFER_NOTE } from "@/components/mindmake/leadDelivery";
+import { LINE_OFFER_LABEL as EMAIL_LINE_OFFER_LABEL, LINE_OFFER_NOTE as EMAIL_LINE_OFFER_NOTE } from "../../supabase/functions/submit-mindmake-brief/core";
 
 /**
  * The confirm link (the owner's ruling, 2026-12-17): the email carries
@@ -73,6 +75,30 @@ describe("the page", () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("");
     expect(window.location.href).not.toContain("123456");
+  });
+
+  it("offers the private line after a confirmed brief only when the server hands back our own link (Krish, 2026-12-30)", async () => {
+    const link = "https://mindmake.co/line#abc.1798761600.def";
+    invoke.mockResolvedValue({ data: { ...confirmed, lineLink: link }, error: null });
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(CONFIRM_ACTION) }));
+    const offer = await screen.findByRole("link", { name: new RegExp(LINE_OFFER_LABEL.replace("?", "\\?")) });
+    expect(offer).toHaveAttribute("href", "/line#abc.1798761600.def");
+    expect(screen.getByText(LINE_OFFER_NOTE)).toBeVisible();
+    cleanup();
+    for (const lineLink of [undefined, "https://example.com/line#abc", "https://mindmake.co/line#"]) {
+      invoke.mockResolvedValue({ data: { ...confirmed, ...(lineLink ? { lineLink } : {}) }, error: null });
+      open();
+      fireEvent.click(await screen.findByRole("button", { name: new RegExp(CONFIRM_ACTION) }));
+      expect(await screen.findByText(CONFIRM_DONE)).toBeVisible();
+      expect(screen.queryByText(LINE_OFFER_NOTE)).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("says the same words on the page as in the brief email", () => {
+    expect(LINE_OFFER_LABEL).toBe(EMAIL_LINE_OFFER_LABEL);
+    expect(LINE_OFFER_NOTE).toBe(EMAIL_LINE_OFFER_NOTE);
   });
 
   it("confirms on one press with the exact version 2 body, then says the brief is on its way", async () => {

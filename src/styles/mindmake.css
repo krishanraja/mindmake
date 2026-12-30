@@ -1788,3 +1788,6 @@ html.mm-cookie-visible .mm-gtm-r6 .proof-copy{transform:translateY(calc(var(--mm
 .mm-icon-big { width: 40px; height: 40px; stroke-width: 1.35; }
 /* The confirm page (/confirm): one button under the heading. */
 .mm-confirm-body { display: grid; gap: 18px; justify-items: start; padding-top: 32px; }
+.mm-confirm-line { display: grid; gap: 4px; margin: 0; }
+.mm-confirm-line a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mm-mint); font: 600 17px/1.3 var(--mm-grotesque); text-decoration: underline; text-underline-offset: .24em; }
+.mm-confirm-line span:last-child { color: var(--mm-tx2); font-size: 15px; line-height: 1.45; }

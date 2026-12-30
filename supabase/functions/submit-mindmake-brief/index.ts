@@ -19,6 +19,7 @@ import {
   createStoredBrief,
   deliveryIdempotencyKey,
   hmacIdentifier,
+  isLineLink,
   parseMindmakeBriefRequest,
   payloadHash,
   confirmLinkUrl,
@@ -33,6 +34,7 @@ import {
   type StoredBrief,
   type StoredCompanyResearch,
 } from "./core.ts";
+import { lineToken } from "../mindmake-line/core.ts";
 import { claimStalledBrief, deepBriefFor, sendOperatorNotice, storedBriefFromRow, type BriefRow } from "./stored.ts";
 
 const RPC_NAME = "mindmake_brief_rpc";
@@ -416,12 +418,41 @@ async function deliverVerification(
   return result.ok;
 }
 
+/**
+ * The leader's private link to the line, made as their brief is confirmed
+ * (Krish, 2026-12-30). The same call Control Center's `invite` makes: one open
+ * invite for each address, kept as a keyed hash of the address and nothing
+ * else, so asking twice gives the same link. Only while the line is switched
+ * on. Any failure leaves the link out; it never holds the brief back.
+ */
+async function lineLinkFor(admin: AdminClient, email: string, config: RuntimeConfig): Promise<string | null> {
+  try {
+    const tokenSecret = Deno.env.get("MINDMAKE_LINE_TOKEN_SECRET")?.trim() ?? "";
+    if (Deno.env.get("MINDMAKE_LINE_ENABLED")?.trim() !== "true" || tokenSecret.length < 32) return null;
+    const emailHash = await hmacIdentifier(config.rateLimitSalt, email.trim().toLowerCase());
+    const { data, error } = await admin.rpc("mindmake_line_rpc", {
+      p_operation: "create_invite",
+      p_payload: { email_hash: emailHash, first_name: null },
+    });
+    const found = data as { outcome?: unknown; id?: unknown; expires_at?: unknown } | null;
+    if (error || !found || (found.outcome !== "created" && found.outcome !== "found")) return null;
+    const expiry = Math.floor(Date.parse(String(found.expires_at)) / 1000);
+    if (typeof found.id !== "string" || !Number.isFinite(expiry)) return null;
+    const link = `https://mindmake.co/line#${await lineToken(found.id, expiry, tokenSecret)}`;
+    return isLineLink(link) ? link : null;
+  } catch {
+    console.warn("[mindmake-brief] the line link was left out");
+    return null;
+  }
+}
+
 async function deliverBrief(
   admin: AdminClient,
   row: BriefRow,
   kind: "visitor" | "operator",
   brief: StoredBrief,
   config: RuntimeConfig,
+  lineLink: string | null = null,
 ): Promise<void> {
   const claim = await callRpc(admin, "claim_delivery", {
     row_id: row.id,
@@ -438,7 +469,7 @@ async function deliverBrief(
       /* The Read line (M7), only while Brain Food is sending. A slow or
          failed read leaves it out; it never holds the brief back. */
       const readLine = readLineFor("brief-email", readLineOpen(await readPublication(), Date.now()));
-      const email = renderVisitorEmail(brief, readLine);
+      const email = renderVisitorEmail(brief, readLine, lineLink);
       result = await sendResendEmail({
         from: config.from,
         to: [row.email],
@@ -497,10 +528,11 @@ async function deliverConfirmedBrief(
   row: BriefRow,
   config: RuntimeConfig,
   tailoredLabel?: string,
+  lineLink: string | null = null,
 ): Promise<BriefRow> {
   const brief = storedBriefFromRow(row, tailoredLabel, await deepBriefFor(admin, row, config.rateLimitSalt));
   await Promise.all([
-    deliverBrief(admin, row, "visitor", brief, config),
+    deliverBrief(admin, row, "visitor", brief, config, lineLink),
     deliverBrief(admin, row, "operator", brief, config),
   ]);
   const finished = requireRow(await callRpc(admin, "get", { row_id: row.id }));
@@ -671,8 +703,9 @@ async function handleRequestAction(
   }
 
   if (envelope.outcome === "already_confirmed" || row.verified_at) {
-    row = await deliverConfirmedBrief(admin, row, config);
-    return responseJson(confirmedBriefResponse(row), 200, origin);
+    const lineLink = await lineLinkFor(admin, row.email, config);
+    row = await deliverConfirmedBrief(admin, row, config, undefined, lineLink);
+    return responseJson(confirmedBriefResponse(row, lineLink), 200, origin);
   }
   if (row.assembly_state !== "ready") throw new StorageError();
 
@@ -768,8 +801,9 @@ async function handleConfirmAction(
     if (tailoredValid) tailoredLabel = parsed.tailored.label;
     else console.warn("[mindmake-brief] tailored choice signature failed; using the lens label");
   }
-  const row = await deliverConfirmedBrief(admin, verifiedRow, config, tailoredLabel);
-  return responseJson(confirmedBriefResponse(row), 200, origin);
+  const lineLink = await lineLinkFor(admin, verifiedRow.email, config);
+  const row = await deliverConfirmedBrief(admin, verifiedRow, config, tailoredLabel, lineLink);
+  return responseJson(confirmedBriefResponse(row, lineLink), 200, origin);
 }
 
 export async function handleMindmakeBriefRequest(request: Request): Promise<Response> {

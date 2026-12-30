@@ -99,7 +99,19 @@ export interface MindmakeConfirmedResponseV2 {
   visitorDelivery: "queued" | "failed";
   operatorDelivery: "queued" | "failed";
   publicationInterestRecorded: boolean;
+  /** The leader's private link to the line, when the line is open. */
+  lineLink?: string;
 }
+
+/** The line offered after a confirmed brief (the owner, 2026-12-30). The same
+    words as the brief email carries (submit-mindmake-brief/core.ts);
+    src/test/confirm-page.test.tsx holds the two together. */
+export const LINE_OFFER_LABEL = "Rather say it than type it? Open your private line";
+export const LINE_OFFER_NOTE = "A phone number answered by software. You choose which of your own words we keep.";
+const LINE_LINK_PREFIX = "https://mindmake.co/line#";
+/** Only our own page, with a key after the #. Anything else is not shown. */
+export const lineLinkOf = (value: unknown): string | null =>
+  typeof value === "string" && value.startsWith(LINE_LINK_PREFIX) && value.length > LINE_LINK_PREFIX.length && value.length < 400 ? value : null;
 
 export type MindmakeBriefResponseV2 = MindmakeVerificationResponseV2 | MindmakeConfirmedResponseV2;
 

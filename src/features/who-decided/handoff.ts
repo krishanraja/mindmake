@@ -6,14 +6,14 @@ import type { LeadArrival } from "@/lib/arrival";
  * decision the reader is measuring, and its last screen offers to bring that
  * decision to us.
  *
- * Off by default. The audit's words, questions and layout are locked and
+ * On since 30 December 2026 (Krish: "Turn on the audit's hand-off into the
+ * brief?", "Yes to all"). The audit's words, questions and layout are locked and
  * change only with Krish's yes on the rendered change (growth-mindmake
  * docs/RULINGS.md, "Who decided?" is locked, 18 November 2026), and the plan
  * holds this change until his material-review approval of the copy. While it
- * is off the page is exactly the locked audit. Turning it on is one edit here,
- * in the pull request that records his approval.
+ * is off the page is exactly the locked audit.
  */
-export const AUDIT_HANDOFF_ON = false;
+export const AUDIT_HANDOFF_ON = true;
 
 /**
  * M7: the audit's last screen also carries the Read line, "Make Your Mind Up:

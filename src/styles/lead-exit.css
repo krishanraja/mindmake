@@ -11,6 +11,16 @@
   .lx-cards:hover .lx-card { flex-grow: .85; }
   .lx-cards .lx-card:hover { flex-grow: 1.25; transform: translateY(-3px); }
 }
+/* The ladder: the first step is the full card and each later one a row under it. */
+.lx-cards.lx-ladder { flex-direction: column; gap: 12px; max-width: 720px; }
+.lx-cards.lx-ladder .lx-card { flex: none; }
+.lx-cards .lx-card.lx-quiet { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-height: 0; padding: 16px 22px; border-radius: 18px; }
+.lx-cards .lx-modules.lx-quiet { background: transparent; color: #f2f1ea; box-shadow: inset 0 0 0 1px var(--lx-line); }
+.lx-cards .lx-quiet :is(.lx-mark, .lx-line) { display: none; }
+.lx-cards .lx-quiet .lx-tag { flex-basis: 100%; margin-top: 0; color: var(--lx-amber); }
+.lx-cards .lx-quiet .lx-title { font-size: 22px; }
+.lx-cards .lx-quiet :is(.lx-title, .lx-cta) { color: #f2f1ea; }
+.lx-cards .lx-quiet .lx-cta { margin: 0 0 0 auto; }
 .lx-card:focus-visible { outline: 3px solid var(--lx-mint); outline-offset: 4px; }
 .lx-modules:focus-visible { outline-color: #867033; }
 

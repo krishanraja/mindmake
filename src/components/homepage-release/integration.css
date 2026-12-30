@@ -700,3 +700,16 @@ body.mm-homepage-active { margin: 0; }
     color: inherit;
   }
 }
+
+/* The phone footer at a third of its height (Krish, 2026-12-30), as
+   .mm-footer is on every other page: the statement is left to wider screens
+   and the rows sit close. The same links in the same order. */
+@media (max-width: 700px) {
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer { gap: 6px; row-gap: 6px; padding-block: 16px; }
+  .mm-homepage-release .r3-footer .preview-mobile .footer-statement { display: none; }
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer .footer-routes { display: flex; flex-flow: row wrap; gap: 0 20px; }
+  .mm-homepage-release .r3-footer .preview-mobile .footer-routes a { white-space: nowrap; }
+  .mm-homepage-release .r3-footer .preview-mobile .footer-routes a:is([href="/ai-brain"], [href="/2-minute-ai-upgrade-toolkit"]) { display: none; }
+  .mm-homepage-release .r3-footer .preview-mobile .site-footer :is(.footer-routes, .legal) a { min-height: 28px; }
+  .mm-homepage-release .r3-footer .preview-mobile .legal { column-gap: 20px; }
+}

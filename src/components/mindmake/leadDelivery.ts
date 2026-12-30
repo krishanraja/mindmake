@@ -1,8 +1,23 @@
 import type { BriefPlacement } from "@/lib/visitTag";
 import type { Division } from "@/lib/workEmail";
 import type { LeadArrival } from "@/lib/arrival";
+import { TAILORED_LENSES } from "../../../supabase/functions/_shared/lead/choiceSignature";
 
 export type BriefRoute = "home" | "brain" | "gtm";
+
+/**
+ * The entry route to send with a choice the deep read wrote. The server takes
+ * each lens only on its own routes (PRESSURE_DEFINITIONS in
+ * submit-mindmake-brief, and the table's own check), and the deep read may
+ * anchor a choice to any lens. Every door has sent "brain" since /ai-gtm
+ * retired, so a choice on another route's lens was refused and the reader saw
+ * "That didn't send" (found on the live site, 2026-12-30). The lens's own
+ * route goes with it when the door is not one of them.
+ */
+export const routeForLens = (lensId: string, door: BriefRoute): BriefRoute => {
+  const routes = (TAILORED_LENSES as Record<string, readonly BriefRoute[]>)[lensId];
+  return !routes || routes.includes(door) ? door : routes[0];
+};
 
 export const NEWSLETTER_CONSENT_WORDING_VERSION = "mindmake-publication-consent-v1";
 

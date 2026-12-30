@@ -156,6 +156,9 @@ async function failureScreenshot(page, record) {
 // the remaining destinations. Check the rendered controls and keyboard access.
 const toolkit = '/2-minute-ai-upgrade-toolkit';
 async function navigationCheck(page, record) {
+  // Since 30 December 2026 the phone footer (700px and under) leaves out the AI
+  // brain and the toolkit, because the masthead checked below carries both.
+  const phone = page.viewportSize().width <= 700;
   const isHome = record.route === '/';
   const isBrain = record.route === '/ai-brain';
   const next = isHome ? '.r3-opening .route-doors a[href="/ai-brain"]'
@@ -172,7 +175,7 @@ async function navigationCheck(page, record) {
     assert(record, await control.evaluate(el => el.tabIndex >= 0 && document.activeElement === el), 'Navigation action is not keyboard accessible');
   }
   const footer = page.locator('footer:visible').last();
-  for (const path of ['/', '/ai-brain', toolkit, '/faq', '/about', '/privacy', '/terms']) {
+  for (const path of ['/', ...(phone ? [] : ['/ai-brain', toolkit]), '/faq', '/about', '/privacy', '/terms']) {
     assert(record, await footer.locator(`a[href="${path}"]:visible`).count() > 0, 'Missing footer destination ' + path);
   }
 }

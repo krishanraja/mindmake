@@ -15,6 +15,8 @@ Krish asked for everything about Mindmake to be coherent, clear and consistent. 
 - Ruling (Krish, 2026-12-30): "Both are true", to three pieces a week and one email every Saturday.
 - Ruling (Krish, 2026-12-30): "Say \"a team of AI agents\"", in place of a count on the About page.
 - The backend table in 06 was read again from the live project.
+- rolled from NOW.md: 2026-12-26: three releases, with Krish's yes. Weekly module counts for Control Center (#446, migration 20261226190000) and the step from an approved kit to an answer page (#447) are live, and the first page from a kit (#449) went live with its time recorded (#451). The 36 share pictures are redrawn in Mindmake's own fonts (#450); LinkedIn may show old ones for a while. Chromium failed on main once on the Creative Brain page ("Transition was skipped"): the script that ignores a declined fade stood below the stylesheet, so the fade could fail first; it now stands above it, and the history check holds the stylesheet back five seconds on every run (#452). Krish ruled the internal rates and client engagement records out of this public repository; older versions in git still hold them and `src/test/private-terms.test.ts` stops their return (#455). The outreach rule in the canon now allows named, researched people, one email and at most one follow-up (#454).
+- The three-engine check on main still looked for two footer links that phones no longer show; it now expects them on wider screens only, where they are.
 - `npm run test:parts` had a stale assertion about where the sample report is imported; it now tests the file that imports it, and the sample comes from module version 2.3.2.
 
 ## 2026-12-30: docs steward reconciliation

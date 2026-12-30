@@ -2,7 +2,7 @@
 repo: krishanraja/mindmake
 product: Mindmake
 as_of: 2026-12-30
-head: 15f3ab97
+head: 57ae183d
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -91,15 +91,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-26: three releases, with Krish's yes. Weekly module counts for Control Center (#446, migration
-  20261226190000) and the step from an approved kit to an answer page (#447) are live, and the first page from a kit
-  (#449) went live with its time recorded (#451). The 36 share pictures are redrawn in Mindmake's own fonts (#450);
-  LinkedIn may show old ones for a while. Chromium failed on main once on the Creative Brain page ("Transition was
-  skipped"): the script that ignores a declined fade stood below the stylesheet, so the fade could fail first; it now
-  stands above it, and the history check holds the stylesheet back five seconds on every run (#452). Krish ruled the
-  internal rates and client engagement records out of this public repository; older versions in git still hold them
-  and `src/test/private-terms.test.ts` stops their return (#455). The outreach rule in the canon now allows named,
-  researched people, one email and at most one follow-up (#454).
 - 2026-12-27: Krish said "Yes" on his 35 finished website requests: 18 accepted, 15 closed as replaced, and the last
   two done on his word ("Put both fixes live"): the last section of `/ai-brain` fits one screen and `/brain-modules`
   has no italic text (#459). The hours in a Sprint and the number of clients taken at once left the public files
@@ -115,10 +106,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   read, a stronger model for the brief, and choices built on the same research; code refuses invented numbers and
   painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
   stock paragraph that did not fit; a retry now repairs only the broken line.
-
 - 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
-  the brain modules shop, two failure messages, privacy and terms now say what is live (Ruling, Krish: "Yes, all of
-  them"), and an unknown address shows the site's own page. The four one-week tests run again 5 to 11 January.
+  the modules shop, privacy and terms now say what is live (Ruling, Krish: "Yes, all of them"). The four one-week tests run again 5 to 11 January.
 
 ## What is next and what is waiting on Krish
 

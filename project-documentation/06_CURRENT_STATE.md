@@ -434,20 +434,22 @@ Versions read back from the Management API on 30 December 2026. Dates are the la
 |---|---|---|---|
 | brief-deep-read | 16 (28 December) | off | The deep read and the brief written for a choice (`05`, "The deep read") |
 | submit-mindmake-brief | 47 (30 December) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, the private line link in the brief email |
-| mindmake-personal-read | 45 (22 December) | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
+| mindmake-personal-read | 46 (30 December) | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
 | mindmake-line | 6 (28 December) | off | The private line |
 | enrich-company | 61 (24 September) | on | Domain-bound, corroborated literal company evidence |
 | send-follow-ups | 25 (22 December) | off | Cron sender for the day-14 email |
 | get-ai-news | 87 (2 September) | off | Retained cache API |
 | aa-price-snapshot | 23 (14 December) | off | Daily price recorder |
 | brief-pressure-counts | 11 (22 December) | off | Brief pressure counts |
-| kits-checkout / kits-webhook | 28 / 33 (23 December) | off | Brain modules payment, receipt and delivery |
+| kits-checkout / kits-webhook | 29 / 34 (30 December) | off | Brain modules payment, receipt and delivery |
 | kits-download / kits-members | 22 / 13 (11 December) | off | Brain modules download page and members' free codes |
 | parts-ai-stack | 12 (19 November) | off | Older than the source here |
 | submit-dtd-feedback | 21 (2 November) | off | A client feedback form |
 
 The deployed source of `submit-mindmake-brief`, `kits-checkout` and `kits-webhook` was read on
-30 December 2026 and carries #442. `kits-download`, `kits-members`, `send-follow-ups` and
+30 December 2026 and carries #442. That day `kits-checkout`, `kits-webhook` and
+`mindmake-personal-read` were deployed from `57ae183` with Krish's yes, JWT flags unchanged, and
+read back: a module receipt now sets a reply address and says to press Install. `kits-download`, `kits-members`, `send-follow-ups` and
 `parts-ai-stack` were deployed before the newest shared code.
 [07_DEPLOYMENT.md](07_DEPLOYMENT.md) lists every function and its JWT flag.
 

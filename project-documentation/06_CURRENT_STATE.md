@@ -434,7 +434,7 @@ Versions read back from the Management API on 17 December 2026, and the four tha
 | Function | Version | JWT | Scope |
 |---|---|---|---|
 | brief-deep-read | 16 | off | The deep read and the brief written for a choice (`05`, "The deep read"); last deployed on 28 December 2026 after the merge that corrected its stand-in lines, and read back that day |
-| submit-mindmake-brief | 46 (28 December 2026) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue |
+| submit-mindmake-brief | 47 (30 December 2026, from `323eec5`, source read back) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, and the private line link on a confirmed brief |
 | mindmake-personal-read | 42 | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
 | enrich-company | 57 | on | Domain-bound, corroborated literal company evidence |
 | send-follow-ups | 22 | off | Cron sender for the day-14 email |

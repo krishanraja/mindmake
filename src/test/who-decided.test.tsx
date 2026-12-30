@@ -135,7 +135,7 @@ describe("Measure your AI judgement evidence, never a score", () => {
   });
 
   it("models adjustable growth separately from the audit, caps the catch rate and opens a fresh brief", () => {
-    const audit = openAudit();
+    const audit = openAudit(false);
     fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
     completeQuestions(audit);
     fireEvent.click(audit.getByRole("button", { name: "Turn this into an AI brain rule" }));
@@ -195,8 +195,8 @@ describe("Measure your AI judgement evidence, never a score", () => {
 
 /* M6 (plan approved by Krish, 8 December 2026): the audit asks which decision
    is being measured, and its close brings that decision to us, recorded on
-   the brief as from=mm and src=audit. Behind AUDIT_HANDOFF_ON, off until Krish
-   approves the copy on the rendered change (the 18 November lock). */
+   the brief as from=mm and src=audit. Behind AUDIT_HANDOFF_ON, on since Krish's
+   yes of 30 December 2026. */
 describe("bringing the measured decision to us (M6, behind its switch)", () => {
   function finish(audit: ReturnType<typeof openAudit>) {
     fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
@@ -205,9 +205,9 @@ describe("bringing the measured decision to us (M6, behind its switch)", () => {
     fireEvent.click(audit.getByRole("button", { name: "See how the gains add up" }));
   }
 
-  it("is off by default, so the page stays the locked audit", () => {
-    expect(AUDIT_HANDOFF_ON).toBe(false);
-    const audit = openAudit();
+  it("is on, and with its switch off the page is still the locked audit", () => {
+    expect(AUDIT_HANDOFF_ON).toBe(true);
+    const audit = openAudit(false);
     expect(audit.queryByLabelText(DECISION_QUESTION)).toBeNull();
     finish(audit);
     expect(audit.getByRole("link", { name: "Start your brief" })).toHaveAttribute("href", "/?start=1");
@@ -304,7 +304,8 @@ describe("the audit's Read line", () => {
   const sending = () => resetReadLine({ sending: true, last_brain_food_sent: new Date(Date.now() - 864e5).toISOString() });
   function reachClose(readLine?: boolean) {
     Element.prototype.scrollIntoView = vi.fn();
-    render(<MemoryRouter initialEntries={["/measure-your-ai-judgement"]}>{readLine === undefined ? <WhoDecided /> : <WhoDecided readLine={readLine} />}</MemoryRouter>);
+    /* These hold the locked close, so the hand-off (on since 2026-12-30) is set off here. */
+    render(<MemoryRouter initialEntries={["/measure-your-ai-judgement"]}>{readLine === undefined ? <WhoDecided handoff={false} /> : <WhoDecided handoff={false} readLine={readLine} />}</MemoryRouter>);
     const audit = within(screen.getByRole("article"));
     fireEvent.click(audit.getByRole("button", { name: /Begin/ }));
     completeQuestions(audit);

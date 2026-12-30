@@ -76,7 +76,7 @@ Vision Brain and Creative Brain open from the homepage artwork (18 December,
 from it with `buyer_line` null until Krish rules it public. It also holds the offer as it is spoken
 (`OFFER_SPOKEN`): an embedded AI chief of staff, trust before price. `REPLY_PROMISE`, `TALK_CALL_RETENTION_DAYS`
 (90) and `TALK_PRIMARY_MODE` ("direct") are set; `PAYER_LEAD` is null and `AI_BRAIN_OFFER_ON`,
-`AUDIT_HANDOFF_ON` and `AUDIT_READ_LINE_ON` are off. The wave 1, note and price-count migrations are applied and
+`AUDIT_READ_LINE_ON` is off; `AUDIT_HANDOFF_ON` is on since 30 December 2026. The wave 1, note and price-count migrations are applied and
 their functions deployed (read back 17 December 2026, see 06).
 
 `/brain-modules` sells eleven modules at $59

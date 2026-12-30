@@ -369,7 +369,20 @@ export interface ConfirmedBriefResponseV2 {
   visitorDelivery: "queued" | "failed";
   operatorDelivery: "queued" | "failed";
   publicationInterestRecorded: boolean;
+  /** The leader's private link to the line, when the line is open (Krish,
+      2026-12-30). Absent when it is not. */
+  lineLink?: string;
 }
+
+/** The line offered after a confirmed brief, in one place for both the page
+    and the email (Krish, 2026-12-30: "Offer the phone line to everyone who
+    confirms a brief"). The page behind the link says the rest before a leader
+    agrees to anything. */
+export const LINE_OFFER_LABEL = "Rather say it than type it? Open your private line";
+export const LINE_OFFER_NOTE = "A phone number answered by software. You choose which of your own words we keep.";
+const LINE_LINK_PREFIX = "https://mindmake.co/line#";
+export const isLineLink = (value: unknown): value is string =>
+  typeof value === "string" && value.startsWith(LINE_LINK_PREFIX) && value.length > LINE_LINK_PREFIX.length && value.length < 400;
 
 export type MindmakeBriefResponseV2 = VerificationRequiredResponseV2 | ConfirmedBriefResponseV2;
 
@@ -1011,9 +1024,15 @@ const readLineText = (line: ReadLine): string[] => [line.label, `${READ_LINE_CAD
 /** What the Read line says beneath its label in an email. */
 export const READ_LINE_CADENCE = `One email ${PUBLICATION_CADENCE}:`;
 
+const lineOfferHtml = (href: string): string =>
+  `<p style="margin:22px 0 0;"><a href="${esc(href)}" style="color:#0b756c;font-weight:700;">${esc(LINE_OFFER_LABEL)}</a><br><span style="color:#5d6562;">${esc(LINE_OFFER_NOTE)}</span></p>`;
+const lineOfferText = (href: string): string[] => [LINE_OFFER_LABEL, `${LINE_OFFER_NOTE} ${href}`];
+
 /** The visitor receives the server-owned brief they confirmed. `readLine` is
- *  the Read line, given only while Brain Food is sending. */
-export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null = null): ServerEmail & { attachmentHtml: string } {
+ *  the Read line, given only while Brain Food is sending. `lineLink` is the
+ *  leader's private link to the line, given only while the line is open. */
+export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null = null, lineLink: string | null = null): ServerEmail & { attachmentHtml: string } {
+  const line = isLineLink(lineLink) ? lineLink : null;
   const companyName = singleLine(brief.company.name);
   const subject = `Your Mindmake brief for ${companyName}`;
   const source = brief.company.readSource === "live"
@@ -1035,6 +1054,7 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
   ${brief.deep ? `<p style="margin:22px 0 0;font-style:italic;color:#3d4a47;">${esc(brief.deep.blind)}</p>` : ""}
   <p style="margin:26px 0 0;">${esc(attachmentLine)}</p>
   <p style="margin:14px 0 0;">${esc(boundary)}</p>
+  ${line ? lineOfferHtml(line) : ""}
   ${readLine ? readLineHtml(readLine) : ""}
   <p style="margin:26px 0 0;color:#5d6562;font-size:13px;">${esc(ILLUSTRATIVE_LINE)}</p>
   ${brief.deep ? sourcesHtml(brief.deep.sources) : ""}`;
@@ -1070,6 +1090,7 @@ export function renderVisitorEmail(brief: StoredBrief, readLine: ReadLine | null
     "",
     boundary,
     "",
+    ...(line ? [...lineOfferText(line), ""] : []),
     ...(readLine ? [...readLineText(readLine), ""] : []),
     ILLUSTRATIVE_LINE,
     "",
@@ -1348,8 +1369,9 @@ export function confirmedBriefResponse(row: {
   visitor_delivery: DeliveryState;
   operator_delivery: DeliveryState;
   publication_requested: boolean;
-}): ConfirmedBriefResponseV2 {
+}, lineLink: string | null = null): ConfirmedBriefResponseV2 {
   return {
+    ...(isLineLink(lineLink) ? { lineLink } : {}),
     version: 2,
     success: true,
     status: "confirmed",
@@ -1378,7 +1400,9 @@ export function isMindmakeBriefResponseV2(value: unknown): value is MindmakeBrie
     "operatorDelivery",
     "publicationInterestRecorded",
   ];
-  return Object.keys(value).length === keys.length
+  const withLine = Object.prototype.hasOwnProperty.call(value, "lineLink");
+  if (withLine && !isLineLink(value.lineLink)) return false;
+  return Object.keys(value).length === keys.length + (withLine ? 1 : 0)
     && keys.every((key) => Object.prototype.hasOwnProperty.call(value, key))
     && typeof value.leadId === "string"
     && value.leadId.length > 0

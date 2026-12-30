@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { SEO } from "@/components/SEO";
@@ -47,6 +48,7 @@ function Buy({ kit, code }: { kit: Kit; code?: string }) {
     if (state === "loading") return;
     if (!claude) { setMissing(true); return; }
     setState("loading");
+    track("module_checkout_start", { slug: kit.slug });
     try {
       requestId.current ??= crypto.randomUUID();
       const base = import.meta.env.VITE_SUPABASE_URL;

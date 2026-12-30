@@ -226,7 +226,10 @@ detail and `01_CANON.md` the exact copy.
 - `/line`: the unlisted, noindex page behind a leader's private link to the line,
   a phone number answered by software. They agree there, ring it, and keep, change
   or leave out up to three short lines in their own words. Live since 28 December
-  2026; section 13 of `/privacy` says what is kept. Control Center makes the links.
+  2026; section 13 of `/privacy` says what is kept. Control Center makes the links, and since
+  30 December 2026 (Krish: "Offer the phone line to everyone who confirms a brief") so does a confirmed
+  brief: the confirm page and the brief email carry "Rather say it than type it? Open your private line"
+  while the line is switched on. One open link for each address, the same one Control Center would get.
   WhatsApp is built and not offered: it needs Krish's sign-in with Meta in
   ElevenLabs. Finished calls are read every ten minutes since 12:42 UTC that day,
   when Krish gave the ElevenLabs key permission. No real call has come in yet.

@@ -3,6 +3,9 @@ import {
   CONSENT_WORDING_VERSION,
   confirmedBriefResponse,
   createStoredBrief,
+  isLineLink,
+  LINE_OFFER_LABEL,
+  LINE_OFFER_NOTE,
   deliveryIdempotencyKey,
   isMindmakeBriefResponseV2,
   parseMindmakeBriefRequest,
@@ -238,4 +241,27 @@ Deno.test("V2 response builders make only conservative claims", () => {
   assert(confirmed.publicationInterestRecorded, "Only publication interest is recorded");
   assert(!isMindmakeBriefResponseV2({ ...pending, surprise: true }), "Unknown response fields must fail");
   assert(safeAttachmentName("Example.COM") === "mindmake-example.com-private-brief.html", "Attachment name should be safe");
+});
+
+Deno.test("a confirmed brief carries the private line only as our own link, on the page and in the email", () => {
+  const row = { id: "lead-id", visitor_delivery: "queued" as const, operator_delivery: "queued" as const, publication_requested: false };
+  const link = "https://mindmake.co/line#abc.1798761600.def";
+  const withLine = confirmedBriefResponse(row, link);
+  assert(withLine.lineLink === link, "The link is handed back");
+  assert(isMindmakeBriefResponseV2(withLine), "A response with the link passes the guard");
+  for (const other of [null, "", "https://mindmake.co/line#", "https://example.com/line#abc", "http://mindmake.co/line#abc", "javascript:alert(1)"]) {
+    assert(!isLineLink(other), `Not a line link: ${other}`);
+    assert(!("lineLink" in confirmedBriefResponse(row, other)), "Anything else is left out");
+  }
+  assert(!isMindmakeBriefResponseV2({ ...withLine, lineLink: "https://example.com/line#abc" }), "A foreign link fails the guard");
+
+  const stored = createStoredBrief(parsedRequest(), research());
+  const plain = renderVisitorEmail(stored);
+  assert(!plain.html.includes(LINE_OFFER_LABEL) && !plain.text.includes(LINE_OFFER_LABEL), "No link, no offer");
+  const offered = renderVisitorEmail(stored, null, link);
+  assert(offered.html.includes(`href="${link}"`) && offered.html.includes(LINE_OFFER_LABEL) && offered.html.includes(LINE_OFFER_NOTE), "The email offers the line");
+  assert(offered.text.includes(link) && offered.text.includes(LINE_OFFER_LABEL), "So does its plain text");
+  assert(!offered.attachmentHtml.includes(link), "The link is never in the document they keep");
+  const foreign = renderVisitorEmail(stored, null, "https://example.com/line#abc");
+  assert(!foreign.html.includes("example.com/line"), "A foreign link is never rendered");
 });

@@ -30,7 +30,7 @@ The production project is the one in `supabase/config.toml`. Versions/source evi
 | Function | JWT | Contract |
 |---|---|---|
 | brief-deep-read | off | Origin-checked, rate-limited deep read and brief (screens 2 and 3); deploy it before a site change that depends on it |
-| submit-mindmake-brief | off | Brief request, confirm link, verification and delivery, with the deep brief by `readId` |
+| submit-mindmake-brief | off | Brief request, confirm link, verification and delivery, with the deep brief by `readId`. Since 30 December 2026 a confirmed brief also makes the leader's private link to the line (`mindmake_line_rpc`, `create_invite`), so its closure includes `mindmake-line/core.ts`; it reads `MINDMAKE_LINE_ENABLED` and `MINDMAKE_LINE_TOKEN_SECRET` and leaves the link out when either is missing |
 | enrich-company | on | Server-called domain-bound enrichment |
 | mindmake-personal-read | off | The note (`handoff`, reason `ask-direct`) and the retained personal-read API |
 | get-ai-news | off | Retained cache API, not the approved homepage composition |

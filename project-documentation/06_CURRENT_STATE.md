@@ -283,7 +283,7 @@ detail and `01_CANON.md` the exact copy.
   top of the window or scrolls back up 600px fast from past half the page; on
   the homepage a flick on a phone counts for 1.5 seconds after the finger lifts.
   The toolkit page is one ladder: the audit as the full card, the brain modules as a row
-  under it and the publication as one line; the exit sheet draws its two in the same order. Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
+  under it and the publication as one line; the exit sheet draws its two in the same order. Ruling (Krish, 2026-12-30): "Yes to all and merge to main. Everything.", to "Shall I merge pull request #471 and put the ladder and smaller footer live on mindmake.co?" Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
   On the homepage that scroll must come from a wheel, trackpad or finger, so
   the keyboard and in-page links stay quiet (Krish, 11 December 2026).
   A phone reads the same homepage as a desktop. The opening artwork

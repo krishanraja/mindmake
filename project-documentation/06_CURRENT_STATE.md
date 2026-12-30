@@ -278,7 +278,7 @@ detail and `01_CANON.md` the exact copy.
   shows once a visit, after 8 seconds, when the reader leaves through the
   top of the window or scrolls back up 600px fast from past half the page; on
   the homepage a flick on a phone counts for 1.5 seconds after the finger lifts.
-  The toolkit page is its two cards and nothing else.
+  The toolkit page is its two cards and nothing else. Ruling (Krish, 2026-12-30): "yes to all", to "Shall I merge pull request #470 and put these changes live on mindmake.co?"
   On the homepage that scroll must come from a wheel, trackpad or finger, so
   the keyboard and in-page links stay quiet (Krish, 11 December 2026).
   A phone reads the same homepage as a desktop. The opening artwork

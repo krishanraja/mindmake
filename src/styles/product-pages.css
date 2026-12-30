@@ -317,9 +317,6 @@
   .brain-page .sprint h2 { margin-top: .1em; }
   .sprint-trace .mm-trace-row { padding-bottom: 10px; }
   .brain-page .sprint .mm-trace + .product-actions { margin-top: 12px; row-gap: 6px; }
-  .brain-page .sprint .journey-end { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: center; }
-  .brain-page .sprint .journey-end > .mm-button { grid-row: 1 / span 2; margin: 0; }
-  .brain-page .sprint .journey-end > a { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 1023px) {
   .brain-page .brain-story .sprint { padding-block: 20px 14px; }
@@ -333,10 +330,11 @@
   .sprint-name, .sprint-trace .mm-trace-end { column-gap: 10px; }
   .product-page .sprint .mm-trace-end h3 { font-size: 22px; }
   .sprint .mm-trace-end p { margin-top: 2px; font-size: 16px; line-height: 1.35; }
-  .brain-page .sprint .mm-trace + .product-actions { margin-top: 8px; row-gap: 2px; }
+  /* The close holds the stories, the comparison and the brief, and nothing
+     else (Krish, 2026-12-30), so each has room around it. */
+  .brain-page .sprint .mm-trace + .product-actions { margin-top: 20px; row-gap: 10px; }
   .brain-page .sprint .product-actions { column-gap: 12px; }
-  .brain-page .sprint .journey-end { margin-top: 6px; gap: 0; }
-  .brain-page .sprint .journey-end > .mm-button { margin-bottom: 2px; }
+  .brain-page .sprint .journey-end { margin-top: 20px; gap: 0; }
 }
 
 /* The arrival, run once by CSS when the step's data-reveal turns "shown". */

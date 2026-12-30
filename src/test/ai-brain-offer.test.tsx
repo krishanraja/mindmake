@@ -167,13 +167,13 @@ describe("once Krish's material review turns the offer on", () => {
     expect(order.indexOf("brain-calls")).toBeLessThan(order.indexOf("journey-end"));
   });
 
-  it("keeps the brief as the close's one primary action, with the publication beside it", async () => {
+  it("closes on the brief alone, with nothing beside it (Krish, 2026-12-30)", async () => {
     const Page = await pageWith({ offer: true });
     const { container } = renderPage(Page);
     const close = container.querySelector<HTMLElement>(".journey-end")!;
     expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
     expect(close.querySelector("[data-mm-primary]")?.tagName).toBe("BUTTON");
-    expect(close.querySelector("[data-subscribe-source='brain_close']")).not.toBeNull();
+    expect(close.querySelectorAll("a, button")).toHaveLength(1);
     expect(close.querySelector("[data-talk-link]")).toBeNull();
   });
 });
@@ -184,8 +184,8 @@ describe("the conversion path, as the owner ruled it (2026-12-17)", () => {
     const close = container.querySelector<HTMLElement>(".journey-end")!;
     expect(close.querySelector("[data-talk-link]")).toBeNull();
     expect(close.querySelectorAll("[data-mm-primary]")).toHaveLength(1);
-    /* The brief, the publication and the toolkit (Krish, 2026-12-16). */
-    expect(close.children).toHaveLength(3);
+    /* The brief alone (Krish, 2026-12-30); the footer beneath carries the rest. */
+    expect(close.children).toHaveLength(1);
   });
 });
 

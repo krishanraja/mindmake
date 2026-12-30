@@ -8,15 +8,15 @@ import "@/styles/lead-exit.css";
    One card each, used on the toolkit page and in every "before you go" sheet. */
 export const AUDIT_PATH = "/measure-your-ai-judgement";
 export const MODULES_PATH = "/brain-modules";
-/* The toolkit gathers both on one page; back in the menu and the site-wide sheet
-   since Krish, 2026-12-16 ("add it back to the menu and exit"). */
-export const TOOLKIT_PATH = "/2-minute-ai-upgrade-toolkit";
-export type Offer = "audit" | "modules" | "toolkit";
+/* The same two cards wherever a reader meets them (Krish, 2026-12-30: "Sometimes I
+   just get two cards: the modules and the audit. That needs to be made consistent").
+   The toolkit is the page that holds these two, and it is in the masthead on every
+   page, so it has no card of its own. */
+export type Offer = "audit" | "modules";
 
 const CARDS: Record<Offer, { href: string; tag: string; title: string; line: string; cta: string }> = {
   audit: { href: AUDIT_PATH, tag: "Free · 6 questions", title: "Measure your AI judgement", line: "One decision you made with AI. Where your judgement held.", cta: "Start" },
   modules: { href: MODULES_PATH, tag: "Software · one-off", title: "Brain modules", line: "Software that checks the next decision before you make it.", cta: "Choose one" },
-  toolkit: { href: TOOLKIT_PATH, tag: "Free · 2 minutes", title: "Your 2-minute AI toolkit", line: "Every quick way to upgrade how you work with AI, on one page.", cta: "Open it" },
 };
 
 /** Six points of a judgement profile, or a stack of modules: each card's own mark. */
@@ -29,10 +29,6 @@ function Mark({ offer }: { offer: Offer }) {
       <polygon points={[38, 30, 40, 22, 34, 26].map((r, axis) => point(axis, r)).join(" ")} className="lx-shape" />
     </svg>;
   }
-  if (offer === "toolkit") return <svg className="lx-mark" viewBox="0 0 100 100" aria-hidden="true">
-    {[42, 28].map(r => <circle key={r} cx="50" cy="50" r={r} className="lx-ring" />)}
-    <path d="M50 50 L50 8 A42 42 0 0 1 86.4 29 Z" className="lx-shape" />
-  </svg>;
   return <svg className="lx-mark" viewBox="0 0 100 100" aria-hidden="true">
     {[0, 1, 2].map(i => <rect key={i} x={18 + i * 8} y={58 - i * 18} width="52" height="22" rx="6" className={i === 2 ? "lx-shape" : "lx-ring"} />)}
   </svg>;
@@ -58,6 +54,11 @@ const remember = () => { try { sessionStorage.setItem(SEEN, "1"); } catch { /* p
     Above that line, or with no wheel or touch in the last 400ms, scrolling is navigation
     (the menu, an in-page link, the keyboard, a restored position) and offers nothing. */
 const DEEP = 0.5, BACK_PX = 600, BACK_MS = 500, HAND_MS = 400;
+/* A flick on a phone keeps the page moving after the finger has lifted, and no
+   touch event fires while it does. So a finger counts as the reader's hand for
+   longer than a wheel (Krish, 2026-12-30: the sheet came up on /ai-brain and
+   not on the homepage, the one page that asks whose hand it was). */
+const FLICK_MS = 1500;
 function watchScrollBack(canShow: () => boolean, show: () => void, byHand: () => boolean) {
   let depth = 0, lastY = window.scrollY, lastT = performance.now();
   const scroll = () => {
@@ -73,9 +74,10 @@ function watchScrollBack(canShow: () => boolean, show: () => void, byHand: () =>
 /** The homepage offers on a mouse crossing the top edge and staying outside, or on a
     reader scrolling back up by hand. Menu, keyboard and restored positions stay quiet. */
 function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
-  let pending: number | undefined, handAt = -Infinity;
+  let pending: number | undefined, handAt = -Infinity, handFor = HAND_MS;
   const cancel = () => window.clearTimeout(pending);
-  const hand = () => { handAt = performance.now(); };
+  const hand = () => { handAt = performance.now(); handFor = HAND_MS; };
+  const finger = () => { handAt = performance.now(); handFor = FLICK_MS; };
   const notHand = () => { handAt = -Infinity; cancel(); };
   const canShow = () => isReady() && document.visibilityState === "visible" &&
     !document.querySelector('[role="dialog"][aria-modal="true"]:not([aria-hidden="true"]):not([inert]):not([hidden]), dialog[open]');
@@ -87,7 +89,7 @@ function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
     pending = window.setTimeout(() => { if (canShow()) show(); }, 400);
   };
 
-  const stopScroll = watchScrollBack(canShow, () => { cancel(); show(); }, () => performance.now() - handAt < HAND_MS);
+  const stopScroll = watchScrollBack(canShow, () => { cancel(); show(); }, () => performance.now() - handAt < handFor);
   document.addEventListener("pointerout", leave);
   document.addEventListener("pointerover", cancel);
   document.addEventListener("pointerdown", cancel);
@@ -95,7 +97,7 @@ function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
   document.addEventListener("click", notHand, true);
   document.addEventListener("visibilitychange", cancel);
   window.addEventListener("wheel", hand, { passive: true });
-  window.addEventListener("touchmove", hand, { passive: true });
+  window.addEventListener("touchmove", finger, { passive: true });
   window.addEventListener("blur", cancel);
   return () => {
     cancel();
@@ -107,7 +109,7 @@ function watchHomepageDeparture(isReady: () => boolean, show: () => void) {
     document.removeEventListener("click", notHand, true);
     document.removeEventListener("visibilitychange", cancel);
     window.removeEventListener("wheel", hand);
-    window.removeEventListener("touchmove", hand);
+    window.removeEventListener("touchmove", finger);
     window.removeEventListener("blur", cancel);
   };
 }
@@ -172,5 +174,5 @@ export function LeadExit({ offers, enabled = true, homepage = false, read = fals
    and private line pages carry no offer. */
 const OWN_EXIT = /^\/(?:brain-modules|measure-your-ai-judgement|2-minute-ai-upgrade-toolkit|kits|parts|feedback|alumni|optout|line|l)(?:\/|$)/;
 export function SiteExit({ pathname }: { pathname: string }) {
-  return <LeadExit key={pathname} offers={["audit", "modules", "toolkit"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
+  return <LeadExit key={pathname} offers={["audit", "modules"]} enabled={!OWN_EXIT.test(pathname)} homepage={pathname === "/"} read />;
 }

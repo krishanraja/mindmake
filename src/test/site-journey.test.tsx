@@ -11,11 +11,10 @@ import { ideas } from "@/lib/ideas";
 /* Every page but the two ends of the one journey (Krish, 2026-12-02:
    "Homepage > Brain page > Media Subscription / Lead Capture") closes its
    last section with the brief and one onward link. The homepage closes on
-   the way to /ai-brain alone; /ai-brain closes on the brief and the
-   publication. */
+   the way to /ai-brain alone; /ai-brain closes on the brief alone
+   (Krish, 2026-12-30), and the toolkit is its two cards. */
 const routes: [string, string][] = [
   ["/new-age-leadership", 'section[aria-label="The problem"], section[aria-label="How it works"], section[aria-label="What you keep"]'],
-  ["/2-minute-ai-upgrade-toolkit", ".journey-room"],
   ["/faq", ".journey-room"],
   ["/about", ".mm-founder, .mm-about-why, section[aria-labelledby=about-words-title]"],
   ["/blog", ".journey-room"],
@@ -35,7 +34,14 @@ describe("the nine public journeys", () => {
     expect(end!.querySelectorAll("a[href^='/']")).toHaveLength(1);
   });
 
-  it("closes the homepage on the way to /ai-brain alone, and /ai-brain on the brief, the publication or the toolkit", () => {
+  it("keeps the toolkit to its two cards and nothing else (Krish, 2026-12-30)", () => {
+    const doc = documentFor("/2-minute-ai-upgrade-toolkit");
+    expect(doc.querySelectorAll(".journey-room")).toHaveLength(2);
+    expect(doc.querySelectorAll(".journey-room .lx-card")).toHaveLength(2);
+    expect(doc.querySelectorAll("main .journey-end, main details, main h2")).toHaveLength(0);
+  });
+
+  it("closes the homepage on the way to /ai-brain alone, and /ai-brain on the brief alone", () => {
     const home = documentFor("/");
     const sheets = home.querySelectorAll(".hs-section");
     expect(sheets).toHaveLength(4);
@@ -47,7 +53,10 @@ describe("the nine public journeys", () => {
     const brainEnd = rooms[rooms.length - 1].querySelector(".journey-end")!;
     expect(brain.querySelectorAll(".journey-end")).toHaveLength(1);
     expect(brainEnd.querySelector("button")?.textContent).toBe("Start your brief");
-    expect([...brainEnd.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://makeyourmindup.ai", "/2-minute-ai-upgrade-toolkit"]);
+    /* One button on the close (Krish, 2026-12-30); the footer under it carries the publication and the toolkit. */
+    expect(brainEnd.querySelectorAll("a")).toHaveLength(0);
+    const footer = [...brain.querySelectorAll("footer a")].map((link) => link.getAttribute("href"));
+    expect(footer).toEqual(expect.arrayContaining(["https://makeyourmindup.ai", "/2-minute-ai-upgrade-toolkit"]));
   });
 
   it("keeps every FAQ answer in an individual disclosure and opens one per chapter", () => {

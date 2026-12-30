@@ -87,11 +87,10 @@ describe("homepage exit invitation", () => {
       const line = within(sheet).getByRole("link", { name: /Make Your Mind Up: Brain Food, free/ });
       expect(line).toHaveAttribute("href", "https://makeyourmindup.ai/?subscribe&from=mm&src=exit");
       expect(line).toHaveClass("lx-dismiss");
-      // Three offers (the toolkit since Krish, 2026-12-16), then the line, then No thanks.
+      // The same two offers everywhere (Krish, 2026-12-30), then the line, then No thanks.
       expect(within(sheet).getAllByRole("link").map(link => link.textContent?.trim())).toEqual([
         expect.stringContaining("Measure your AI judgement"),
         expect.stringContaining("Brain modules"),
-        expect.stringContaining("Your 2-minute AI toolkit"),
         "Make Your Mind Up: Brain Food, free ↗",
       ]);
       expect(within(sheet).getByRole("button", { name: "No thanks" })).toBeInTheDocument();
@@ -140,6 +139,29 @@ describe("homepage exit invitation", () => {
     const sheet = screen.getByRole("dialog", { name: "Before you go" });
     expect(within(sheet).getByRole("link", { name: /Measure your AI judgement/ })).toHaveAttribute("href", "/measure-your-ai-judgement");
     expect(within(sheet).getByRole("link", { name: /Brain modules/ })).toHaveAttribute("href", "/brain-modules");
+  });
+
+  it("still offers when a flick carries the page on after the finger lifts, and a wheel does not last as long (Krish, 2026-12-30)", () => {
+    const back = (byHand: () => void, coast: number) => {
+      mount();
+      advance(8100);
+      vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(4000);
+      vi.stubGlobal("innerHeight", 800);
+      vi.stubGlobal("scrollY", 2450);
+      fireEvent.scroll(window);
+      byHand();
+      advance(coast);
+      fireEvent.scroll(window);
+      advance(100);
+      vi.stubGlobal("scrollY", 800);
+      fireEvent.scroll(window);
+    };
+    back(() => fireEvent.touchMove(window), 900);
+    expect(invitation()).toBeInTheDocument();
+    cleanup();
+    window.sessionStorage.clear();
+    back(() => fireEvent.wheel(window, { deltaY: -400 }), 900);
+    expect(invitation()).not.toBeInTheDocument();
   });
 
   it("stays quiet on a hand scroll back before arming, above half the page, or straight after a click", () => {

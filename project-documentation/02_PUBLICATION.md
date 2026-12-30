@@ -34,8 +34,7 @@ cadence, one email every Saturday (`PUBLICATION_CADENCE` in
   `SUBSCRIBE_URL` in `src/lib/publicLinks.ts`; Krish, 26 September 2026). `/signal` and `/builder-economy` redirect there
   too.
 - Subscribing appears where a reader is not ready for the brief: the footer
-  button ("Our media channel") on every page but the homepage, the close of
-  `/ai-brain` ("Subscribe to Make Your Mind Up, free"), and the Read line in the
+  button ("Our media channel") on every page but the homepage, and the Read line in the
   exit sheet, the brief's success step and the brief and day-14 emails, which
   shows only while Brain Food has sent in the last seven days. The homepage
   carries no subscribe of its own (Krish, 2 December 2026) and there is no menu

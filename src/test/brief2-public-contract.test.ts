@@ -1017,6 +1017,26 @@ describe("the lead machinery is untouched", () => {
     expect(html).not.toContain("@import");
     expect(html).not.toContain("<script");
   });
+
+  it("downloads the brief the screen shows, with none of the fixed lines", () => {
+    const html = buildPrivateBriefHtml({
+      company: "Example",
+      domain: "example.com",
+      pressure: "Use AI to introduce your stories to readers you haven't reached.",
+      known: "",
+      evidence: ["A partnership (Sep 2026)."],
+      carry: "AI could draft introductions.",
+      human: "You keep the decisions.",
+      proof: "Pick one city.",
+      capacityValue: "Move preparation out of the day.",
+      deep: { caption: "Why it matters now.", blind: "I can't see which readers go on to pay.", sources: [{ label: "example.com", url: "https://example.com/" }] },
+    });
+    expect(html).toContain("readers you haven't reached.</h1>");
+    for (const line of ["Why it matters now.", "I can't see which readers go on to pay.", "What to try in the next 30 days", 'href="https://example.com/"']) expect(html).toContain(line);
+    for (const line of ["as the start, then", "Move preparation", "one private constraint", "What I cannot know"]) expect(html).not.toContain(line);
+    /* A short fixed headline still gets its full stop. */
+    expect(buildPrivateBriefHtml({ company: "E", domain: "e.com", pressure: "Too many moves", known: "K", evidence: [], carry: "c", human: "h", proof: "p", capacityValue: "v" })).toContain("Too many moves.</h1>");
+  });
 });
 
 describe("the crawler surfaces stay in step", () => {

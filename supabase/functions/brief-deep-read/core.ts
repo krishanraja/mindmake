@@ -439,6 +439,18 @@ export function isOutsideNews(url: string, domain: string): boolean {
   }
 }
 
+/* A job advert says what a company needed that month. The post is usually
+   filled within a season, so an old one read back as "we're hiring" is wrong
+   (Mill Media, 30 December 2026). An appointment is news and stays. */
+const JOB_ADVERT = /^\s*(?:(?:we(?:['\u2019]?re| are)|now|currently)\s+)?(?:hiring|recruiting)\b|^\s*(?:job|vacancy|job vacancy|job opening)\s*[:|\u2013-]|\b(?:is|are) (?:hiring|recruiting)\b|\bjoin our team\b/i;
+const JOB_ADVERT_MONTHS = 3;
+export function isOldJobAdvert(title: string, date: string | undefined, now: Date): boolean {
+  if (!JOB_ADVERT.test(title)) return false;
+  const floor = new Date(now);
+  floor.setMonth(floor.getMonth() - JOB_ADVERT_MONTHS);
+  return !date || new Date(date) < floor;
+}
+
 export function recentNews(items: NewsItem[], now: Date, domain = ""): NewsItem[] {
   const floor = new Date(now);
   floor.setMonth(floor.getMonth() - 18);
@@ -447,21 +459,28 @@ export function recentNews(items: NewsItem[], now: Date, domain = ""): NewsItem[
     .filter((item) => item.url && /^https:\/\//.test(item.url) && item.date && !Number.isNaN(Date.parse(item.date)))
     .filter((item) => new Date(item.date!) >= floor && new Date(item.date!) <= now)
     .filter((item) => !domain || isOutsideNews(item.url!, domain))
+    .filter((item) => !isOldJobAdvert(item.text, item.date, now))
     .sort((a, b) => Date.parse(b.date!) - Date.parse(a.date!))
     .filter((item) => (seen.has(item.url!) ? false : (seen.add(item.url!), true)))
-    .filter((item, index, kept) => !kept.slice(0, index).some((earlier) => sameStory(earlier.text, item.text)))
+    .filter((item, index, kept) => !kept.slice(0, index).some((earlier) => sameStory(earlier.text, item.text, domain)))
     .slice(0, 3);
 }
 
-const storyWords = (text: string): Set<string> =>
-  new Set(text.toLowerCase().match(/[a-z0-9]+/g)?.filter((word) => word.length >= 4) ?? []);
+const STORY_SMALL_WORDS = new Set(["with", "from", "into", "that", "this", "their", "over", "after", "will", "have", "more", "your"]);
+const storyWords = (text: string, own: string): Set<string> =>
+  new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+    .filter((word) => word.length >= 4 && !STORY_SMALL_WORDS.has(word))
+    .map((word) => word.replace(/([^s])s$/, "$1"))
+    .filter((word) => !own.includes(word)));
 
 /** Two outlets on one story ("REACH partners with Permutive to power
  *  first-party audiences" and "...to supercharge first-party audience
- *  targeting") share most of their longer words. */
-export function sameStory(a: string, b: string): boolean {
-  const left = storyWords(a);
-  const right = storyWords(b);
+ *  targeting") share most of their longer words. The company's own name is in
+ *  every headline about it, so with its domain given those words don't count. */
+export function sameStory(a: string, b: string, domain = ""): boolean {
+  const own = domain.toLowerCase().replace(/^www\./, "").split(".")[0];
+  const left = storyWords(a, own);
+  const right = storyWords(b, own);
   if (!left.size || !right.size) return false;
   const shared = [...left].filter((word) => right.has(word)).length;
   return shared / Math.min(left.size, right.size) >= 0.6;
@@ -496,7 +515,8 @@ export function pickEvidence(items: BackgroundItem[], now: Date, domain: string,
     if (!isOutsideNews(item.url, domain) || DIRECTORY_HOSTS.test(new URL(item.url).hostname.toLowerCase())) continue;
     const body = squash(`${title} ${text}`);
     if (!names.some((name) => body.includes(name))) continue;
-    if (kept.some((earlier) => earlier.url === item.url || sameStory(earlier.title, title))) continue;
+    if (kept.some((earlier) => earlier.url === item.url || sameStory(earlier.title, title, domain))) continue;
+    if (isOldJobAdvert(title, item.date, now)) continue;
     kept.push({ title, text, url: item.url, date: item.date });
   }
   return kept;

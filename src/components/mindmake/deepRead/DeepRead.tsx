@@ -30,6 +30,7 @@ import type React from "react";
 import portrait from "@/assets/founder/krish-portrait.webp";
 import type { ChoiceIcon, DeepBrief, DeepCompany, DeepMove, DeepPerson, MoveIcon } from "./deepRead";
 import { monthYear } from "./deepRead";
+import { TILE_CARRIES, TILE_DAYS, TILE_KEEP } from "@/components/mindmake/proposalContent";
 
 const MOVE_ICON: Record<MoveIcon, LucideIcon> = {
   agent: Bot,
@@ -54,9 +55,6 @@ export const CHOICE_ICON: Record<ChoiceIcon, LucideIcon> = {
 
 /* What each part of the brief is, in the words of the briefs Krish chose
    (28 December 2026). */
-export const TILE_CARRIES = "What AI could do";
-export const TILE_KEEP = "What stays with you";
-export const TILE_DAYS = "What to try in the next 30 days";
 export const FROM_FOUNDER = "From Krish";
 
 /**

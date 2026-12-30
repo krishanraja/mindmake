@@ -1,6 +1,11 @@
 import type { PrivateBriefContent } from "@/components/mindmake/privateBriefHtml";
 import { CONTACT_EMAIL } from "@/lib/publicLinks";
 
+/* What a written brief calls its three parts, on screen and in the document. */
+export const TILE_CARRIES = "What AI could do";
+export const TILE_KEEP = "What stays with you";
+export const TILE_DAYS = "What to try in the next 30 days";
+
 export interface ProposalContent extends PrivateBriefContent {
   preparedFor?: string;
   nextStep: "reply" | "keep";
@@ -33,12 +38,15 @@ export interface ProposalSections {
   domain: string;
   preparedFor?: string;
   headline: string;
+  /* Why it matters now. Only a brief written for this company has one. */
+  caption?: string;
   read: { title: string; body: string; evidence: string[] };
   whyNow: string[];
   carries: { title: string; body: string };
   keeps: { title: string; body: string };
   proof: { title: string; body: string };
-  returnedTime: { title: string; body: string };
+  returnedTime?: { title: string; body: string };
+  sources: Array<{ label: string; url: string }>;
   honesty: { cannotKnow: string; illustrative: string };
   disclaimer: string;
   nextStep: { title: string; body: string };
@@ -47,10 +55,25 @@ export interface ProposalSections {
 /* One content contract feeding both renderers: the on-screen proposal in
    the brief dialog and the downloadable single-file document. */
 export const buildProposalSections = (content: ProposalContent): ProposalSections => ({
+  ...sharedSections(content),
+  /* A brief written for this company carries its own words for these, the same
+     ones the screen shows. The fixed lines are only for the fixed brief. */
+  ...(content.deep ? {
+    caption: content.deep.caption,
+    carries: { title: TILE_CARRIES, body: content.carry },
+    keeps: { title: TILE_KEEP, body: content.human },
+    proof: { title: TILE_DAYS, body: content.proof },
+    returnedTime: undefined,
+    sources: content.deep.sources,
+    honesty: { cannotKnow: content.deep.blind, illustrative: ILLUSTRATIVE_LINE },
+  } : {}),
+});
+
+const sharedSections = (content: ProposalContent): ProposalSections => ({
   company: content.company,
   domain: content.domain,
   preparedFor: content.preparedFor,
-  headline: content.pressure,
+  headline: /[.?!]$/.test(content.pressure) ? content.pressure : `${content.pressure}.`,
   read: {
     title: `What Mindmake saw at ${content.company}`,
     body: content.known,
@@ -61,6 +84,7 @@ export const buildProposalSections = (content: ProposalContent): ProposalSection
   keeps: { title: "What stays yours", body: content.human },
   proof: { title: "A useful first proof", body: content.proof },
   returnedTime: { title: "Where the returned time goes", body: content.capacityValue },
+  sources: [],
   honesty: {
     cannotKnow: `What I cannot know from the outside: ${cannotKnowFor(content.pressure)}.`,
     illustrative: ILLUSTRATIVE_LINE,

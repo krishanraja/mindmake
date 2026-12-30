@@ -1,3 +1,4 @@
+import { TILE_CARRIES, TILE_DAYS, TILE_KEEP } from "@/components/mindmake/proposalContent";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -15,9 +16,6 @@ import {
   SaidLine,
   SEEN_LINES,
   SeenLine,
-  TILE_CARRIES,
-  TILE_DAYS,
-  TILE_KEEP,
 } from "@/components/mindmake/deepRead/DeepRead";
 import { isDeepBrief, isDeepRead, monthYear } from "@/components/mindmake/deepRead/deepRead";
 import { BRIEF_CHOICE_LEGEND, BRIEF_EMAIL_ACTION, BRIEF_SEND, DEEP_FINE, LeadBrief } from "@/components/mindmake/LeadBrief";

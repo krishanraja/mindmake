@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { figureText as browserFigureText } from "@/components/mindmake/deepRead/deepRead";
 import {
   BriefValidationError,
   CONSENT_WORDING_VERSION,
@@ -105,6 +106,26 @@ describe("the deep brief in the emails", () => {
 
     for (const text of [visitor.text, visitor.html, document, operator.text, operator.html]) {
       expect(text).not.toMatch(/[\u2014]|\$\d|£\d/);
+    }
+  });
+
+  it("carries no stand-in lines once a brief is written for the company", () => {
+    const stand = { ...research, read: "We can use the site as the start.", readSource: "fallback" as const };
+    const brief = createStoredBrief(parsed({ readId: READ_ID }), stand, undefined, deep);
+    const visitor = renderVisitorEmail(brief);
+    for (const text of [visitor.text, visitor.html, renderProposalDocument(brief)]) {
+      expect(text).not.toContain("We can use the site");
+      expect(text).not.toMatch(/safe read|returned time|No extra company evidence/i);
+      expect(text).toMatch(/What to try in the next 30 days/i);
+      expect(text).toContain("Puts publishers in control of their revenue.");
+    }
+    /* The fixed brief still explains itself. */
+    expect(renderVisitorEmail(createStoredBrief(parsed(), stand)).text).toContain("WHERE THE RETURNED TIME GOES");
+  });
+
+  it("says the figure the same way in the email and the download", () => {
+    for (const figure of [null, { from: ["A", "B"], to: "One" }, { from: ["A", "B", "C"], to: "One story" }]) {
+      expect(browserFigureText(figure)).toBe(figureText(figure));
     }
   });
 

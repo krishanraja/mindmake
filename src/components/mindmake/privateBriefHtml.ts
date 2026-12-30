@@ -12,6 +12,9 @@ export interface PrivateBriefContent {
   proof: string;
   preparedFor?: string;
   nextStep?: "reply" | "keep";
+  /* Set when the brief was written for this company (the deep read): its
+     opening, the one thing it cannot see, and the pages it was written from. */
+  deep?: { caption: string; blind: string; sources: Array<{ label: string; url: string }> };
 }
 
 export const escapeHtml = (value: string) => value.replace(/[&<>"]/g, (char) => ({
@@ -33,6 +36,8 @@ export interface MindmakeDocument {
   coverHtml: string;
   metaHtml: string;
   headline: string;
+  /* A whole-sentence headline is set smaller than a short one. */
+  longHeadline?: boolean;
   bodyHtml: string;
   footHtml: string;
 }
@@ -50,9 +55,12 @@ body{margin:0;background:#f4f0e8;color:#0d1929;font:16px/1.55 "Segoe UI",Arial,s
 .brand b{font-weight:800;letter-spacing:.14em;font-family:"Segoe UI",Arial,sans-serif;font-size:15px;text-transform:uppercase}
 .meta{color:#5d6562;font-size:13px}
 h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.04em;max-width:14ch;margin:56px 0 0;font-size:clamp(42px,8vw,70px);line-height:.94}
+h1.long{max-width:24ch;font-size:clamp(28px,5vw,38px);line-height:1.14;letter-spacing:-.02em}
+.caption{margin:18px 0 0;font-size:19px}
 .card{margin-top:20px;border:1px solid rgba(13,25,41,.24);padding:24px;background:#fffdf8;box-shadow:10px 10px 0 rgba(13,25,41,.12)}
 .label{margin:0 0 8px;color:#0b756c;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
 .card p,.card ul{margin:0}
+.card .label{margin-bottom:8px}
 .card ul{margin-top:10px;padding-left:20px}
 .card li{margin-top:4px}
 .pair{display:grid;gap:16px;margin-top:4px}
@@ -68,7 +76,7 @@ h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.04em;max-width:1
 </style></head>
 <body><main class="wrap">
 <div class="cover"><p class="brand">${doc.coverHtml}</p><p class="meta">${doc.metaHtml}</p></div>
-<h1>${esc(doc.headline)}</h1>
+<h1${doc.longHeadline ? ' class="long"' : ""}>${esc(doc.headline)}</h1>
 ${doc.bodyHtml}
 <div class="foot">${doc.footHtml}</div>
 </main></body></html>`;
@@ -85,15 +93,17 @@ export const buildPrivateBriefHtml = (brief: PrivateBriefContent) => {
     title: `${sections.company} | Mindmake private brief`,
     coverHtml: `<b>Mindmake</b> &#215; ${esc(sections.company)}`,
     metaHtml: `${esc(sections.domain)}${sections.preparedFor ? ` &#183; prepared for ${esc(sections.preparedFor)}` : ""} &#183; Private brief`,
-    headline: `${sections.headline}.`,
+    headline: sections.headline,
+    longHeadline: Boolean(brief.deep),
     bodyHtml: [
-      `<div class="card"><p class="label">${esc(sections.read.title)}</p><p>${esc(sections.read.body)}</p>${sections.read.evidence.length ? `<ul>${sections.read.evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}</div>`,
+      ...(sections.caption ? [`<p class="caption">${esc(sections.caption)}</p>`] : []),
+      ...(!sections.read.body && !sections.read.evidence.length ? [] : [`<div class="card"><p class="label">${esc(sections.read.title)}</p>${sections.read.body ? `<p>${esc(sections.read.body)}</p>` : ""}${sections.read.evidence.length ? `<ul>${sections.read.evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}</div>`]),
       `<div class="pair"><div class="card"><p class="label">${esc(sections.carries.title)}</p><p>${esc(sections.carries.body)}</p></div><div class="card"><p class="label">${esc(sections.keeps.title)}</p><p>${esc(sections.keeps.body)}</p></div></div>`,
       `<div class="card proof"><p class="label">${esc(sections.proof.title)}</p><strong>${esc(sections.proof.body)}</strong></div>`,
-      `<div class="time"><p class="label">${esc(sections.returnedTime.title)}</p><p>${esc(sections.returnedTime.body)}</p></div>`,
+      ...(sections.returnedTime ? [`<div class="time"><p class="label">${esc(sections.returnedTime.title)}</p><p>${esc(sections.returnedTime.body)}</p></div>`] : []),
       `<p class="honesty">${esc(sections.honesty.cannotKnow)}</p>`,
       `<div class="next"><p class="label">${esc(sections.nextStep.title)}</p><p>${esc(sections.nextStep.body)}</p></div>`,
     ].join("\n"),
-    footHtml: `<p>${esc(sections.disclaimer)}</p><p>${esc(sections.honesty.illustrative)}</p>`,
+    footHtml: `<p>${esc(sections.disclaimer)}</p><p>${esc(sections.honesty.illustrative)}</p>${sections.sources.length ? `<p>Sources: ${sections.sources.map((source) => `<a href="${esc(source.url)}" style="color:inherit">${esc(source.label)}</a>`).join(", ")}</p>` : ""}`,
   });
 };

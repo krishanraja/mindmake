@@ -31,7 +31,7 @@ Pick one part, from the top unless you have a reason. Read its entry. Follow [Th
 - **Check.** Blocks the merge: `npm test` runs `src/test/confirm-page.test.tsx`, `src/test/lead-recovery.test.ts`, `src/test/talk-request.test.tsx` (the note, at `/?talk=1`) and `src/test/human-handoff.test.tsx`. They fake the database and the mail service, and none opens an inbox. Run by hand: `npm run qa:lead-keyboard` and `npm run qa:lead-contrast`, when the brief's screens change.
 - **Judge.** An inbox the maker does not control. "Queued" only means the mail service accepted the email.
 - **Last result.** 17 December 2026: the confirm email, the brief, the notice and a note all arrived in Krish's own mailbox ([LOG.md](history/LOG.md)). The repairs of 22 December are live and have not met a real stalled brief. On 24 December all six checks above pass.
-- **Raise it.** The two messages that spoke of a typed code were corrected on 30 December 2026. Rewrite `scripts/qa/release-backend-canary.mjs`, which still walks the old journey.
+- **Raise it.** Run `npm run qa:brief-canary` for real, to an inbox Krish authorises. Its rehearsal, which sends nothing, passed on 30 December 2026.
 - **Stop when.** One real visitor's brief and one real note have each arrived and been answered in time.
 
 ### Brain modules: page, checkout and delivery

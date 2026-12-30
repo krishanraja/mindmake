@@ -18,7 +18,7 @@ Why it holds: it answers "I already use Claude for that" with what a single chat
 
 ## The proposed second line (awaiting Krish)
 
-> It also builds the skills that matter most for a leader after AI, on their own work: judgement, framing the problem, reading the numbers, directing AI, building the workflow, learning fast and owning the result. Employers already rank analytical thinking the top core skill, essential for seven in ten of them (World Economic Forum, Future of Jobs Report 2025).
+> It also builds the skills that matter most for a leader after AI, on their own work: judgement, framing the problem, reading the numbers, directing AI, building the workflow, learning fast and owning the result. In 2025, employers ranked analytical thinking the top core skill, essential for seven in ten of them (World Economic Forum, Future of Jobs Report 2025).
 
 Passed the voice check on 18 November 2026. See `05-ten-skills-framework.md`.
 

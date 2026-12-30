@@ -26,7 +26,6 @@ const React = await import("react");
 const { render, screen, fireEvent, cleanup, waitFor } = await import("@testing-library/react");
 const { PartsFaqDrawer } = await import("../../src/components/ui/parts-faq-drawer.tsx");
 const { BouncyAccordion } = await import("../../src/components/ui/bouncy-accordion.tsx");
-const { OnboardingChecklist } = await import("../../src/components/ui/onboarding-checklist.tsx");
 const element = React.createElement;
 const cases = [
   ["Real report excerpt matches its recorded source and opens from the board example", () => {
@@ -74,16 +73,6 @@ const cases = [
     fireEvent.click(screen.getByRole("button", { name: "What it checks" }));
     assert.equal(human.getAttribute("aria-expanded"), "false");
     assert(screen.getByRole("link", { name: "Check detail" }));
-  }],
-  ["Checklist ticks independently, can be undone and reset after unmount", () => {
-    const view = render(element(OnboardingChecklist));
-    const boxes = screen.getAllByRole("checkbox"); assert.equal(boxes.length, 4);
-    for (const box of boxes) fireEvent.click(box);
-    assert(boxes.every(box => box.checked)); assert.equal(screen.getByRole("status").textContent, "4 of 4 complete");
-    fireEvent.click(boxes[1]); assert.equal(boxes[1].checked, false);
-    assert.equal(screen.getByRole("status").textContent, "3 of 4 complete");
-    view.unmount(); render(element(OnboardingChecklist));
-    assert(screen.getAllByRole("checkbox").every(box => !box.checked));
   }],
 ];
 let failed = 0;

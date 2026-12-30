@@ -107,7 +107,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
   stock paragraph that did not fit; a retry now repairs only the broken line.
 - 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
-  the modules shop, privacy and terms now say what is live (Ruling, Krish: "Yes, all of them"). The four one-week tests run again 5 to 11 January.
+  the modules shop, privacy and terms now say what is live (Ruling, Krish: "Yes, all of them"). The shop no longer promises a first answer in three minutes, and says that the AI
+  stack module also lists the buyer's own tools. The four one-week tests run again 5 to 11 January.
 
 ## What is next and what is waiting on Krish
 

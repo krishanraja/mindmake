@@ -5,6 +5,15 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 30 December 2026: the two shop promises, and what was left over
+
+- Krish: "fix the two shop promises, then clean up the rest". The shop no longer says three minutes to a first answer or delivery within a minute, because nobody has timed either. "Read a company's AI stack" now says what it does: research on the one company the buyer names, and a register of the buyer's own AI tools. Its example now uses the module's own ratings (confirmed, likely, inferred) and the kinds of source it reads; it had claimed daily use from job adverts and a LinkedIn post.
+- 30 source files that no page, script or lock used were removed. Files that a locked list, a test of their behaviour or a QA script still reads stay, and so do unused films and pictures.
+- `release-backend-canary.mjs` walks today's brief, with a rehearsal that sends nothing.
+- The live code of `kits-download`, `send-follow-ups` and `parts-ai-stack` was compared with this source: nothing they use has changed, so they were not deployed again. The earlier note that they were behind was wrong. `kits-members` is behind, and its deploy waits for Krish's yes.
+- The one phone header repair still open (#474) was measured against the live site at seven widths from 360 to 480 pixels on five pages. The header already fits, so it was closed.
+- The evidence rows in `krishs-mission/06-evidence.md` follow the register in growth-mindmake, checked again that day.
+
 ## 2026-12-30: one story, from the documents to the site
 
 Krish asked for everything about Mindmake to be coherent, clear and consistent. The numbered documents, the site and the server functions were read against each other and against the live site, and corrected to match what is live.

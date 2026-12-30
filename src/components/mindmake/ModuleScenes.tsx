@@ -117,8 +117,8 @@ function Audit() {
 }
 
 function Stack() {
-  const tools: [string, string, number, string][] = [["A writing assistant", "Named in three job adverts", 3, "In daily use"], ["An image generator", "One case study on their site", 2, "Used on work"], ["A meeting note-taker", "One staff post on LinkedIn", 1, "Being tried"]];
-  return <Frame title="What they really use" example="Example: an invented agency">
+  const tools: [string, string, number, string][] = [["A writing assistant", "Named on their own site", 3, "Confirmed"], ["An image generator", "Named in three job adverts", 2, "Likely"], ["A meeting note-taker", "In their website records", 1, "Inferred"]];
+  return <Frame title="What the public signals show" example="Example: an invented agency">
     <ul className="mcs-tools">{tools.map(([name, evidence, level, use]) => <li key={name}><span><strong>{name}</strong><small>{evidence}</small></span><span className={"meter m" + level} role="img" aria-label={`Evidence: ${level} of 3`}><i /><i /><i /></span><span className="use">{use}</span></li>)}</ul>
     <p className="mcs-askco"><b>Ask them directly</b>Who owns the image generator&rsquo;s output, and is it in front of clients yet?</p>
   </Frame>;

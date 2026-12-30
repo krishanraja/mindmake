@@ -8,6 +8,7 @@ import {
   isMindmakeBriefResponseV2,
   PRESSURE_IDS,
   type BriefRoute,
+  routeForLens,
 } from "@/components/mindmake/leadDelivery";
 import { BriefNote, NOTE_STANDALONE_TITLE } from "@/components/mindmake/BriefNote";
 import type { Details } from "@/components/mindmake/journeys/DetailsJourney";
@@ -805,7 +806,7 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
       pressure: (tailoredChoice ? LENS_LABELS[tailoredChoice.lensId] : pressure) as keyof typeof PRESSURE_IDS,
       publicationRequested: false,
       requestId: requestIdRef.current,
-      route: door,
+      route: tailoredChoice ? routeForLens(tailoredChoice.lensId, door) : door,
       tailored: tailoredChoice ? { id: tailoredChoice.id, label: tailoredChoice.label } : undefined,
       placement: attribute ? heldPlacement() : undefined,
       leader: null,

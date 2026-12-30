@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-30: docs steward reconciliation
+
+Folded two closeout notes of 28 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Dated the one undated waiting line. Rolled nothing: no bullet is older than 30 days.
+
 ## 2026-12-27: docs steward reconciliation
 
 Folded five closeout notes of 27 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled one bullet out of `NOW.md`.

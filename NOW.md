@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-27
-head: 8c618c52
+as_of: 2026-12-30
+head: 15f3ab97
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-27)
+## Where it is right now (as of 2026-12-30)
 
 <!-- north-star-state {"week_of":"2026-12-28","week_target":"private","current":"private","current_as_of":"2026-12-28","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, 100% to go (figures private). This number needs a new plan. The next step that moves it goes first, every time, and other building carries on.
 
@@ -105,6 +105,16 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   has no italic text (#459). The hours in a Sprint and the number of clients taken at once left the public files
   (#460). On main, the Safari check now ends as cancelled, "Safari check not run", when no Mac takes the job (ten of
   22 runs had none), and lets the 3D brain finish loading before it leaves the page (#457, #461).
+- 2026-12-28: the private line is live (#463, #465). A leader with a private link agrees at `/line`, rings a number
+  answered by software, and keeps, changes or leaves out up to three short lines in their own words. Krish approved it
+  that day and added the one exception to the North Star's line about chatbots. Finished calls are read from
+  ElevenLabs every ten minutes; a daily check fails if that stops, and a stop shorter than 28 days loses nothing. No
+  real call has come in yet, and WhatsApp is not offered: it needs Krish's sign-in with Meta inside ElevenLabs.
+- 2026-12-28: the brief is written in whole sentences and from how the business is doing (#464, #466 to #469). Ruling
+  (Krish, 2026-12-28): briefs are fuller pitches that know the business and its problems. Two more searches per
+  read, a stronger model for the brief, and choices built on the same research; code refuses invented numbers and
+  painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
+  stock paragraph that did not fit; a retry now repairs only the broken line.
 
 ## What is next and what is waiting on Krish
 
@@ -139,7 +149,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   the deep read's labels and C-17 and C-18 lines, the C-15 line now using the case study's approved heading, and
   the brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three calls;
   `RULINGS.firstSessionDeliverable`.
-- Also waiting (2026-12-14): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
+- Also waiting (raised 2026-12-14, not rechecked 2026-12-30): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
   is applied; before the next retrieval, Control Center's trends receiver must be live, any backfill stopped and
   stored snapshots reconciled; verify the granted panel and a same-day replay; then approve the backfill.
 - Unresolved in the record (raised 2026-12-10): which named offer the working session is, and
@@ -149,6 +159,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
   against the week before, is due from 24 December, by any session that can read Plausible.
 - Read the first daily `send-follow-ups` log after 22 December, and the first real bank payment for a module.
+- Waiting on Krish (2026-12-28): ring the private line once from his own private link and say where it misunderstood
+  him or sounded wrong; read his own live brief on mindmake.co and say whether it is the right depth.
 - Next: Krish sends the ten outreach notes already on the actions ledger (three Gmail drafts, seven LinkedIn
   messages), starting with note 1, due 11 and 15 December and still open on 21 December. Done when all ten are
   ticked and the three Gmail sends show. Nothing else here is closer to a first conversation, a paid session and the
@@ -156,7 +168,7 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 No new public prices, durations, claims, sections or routes without scope. Do not ask the owner to reapprove
 settled selections or quietly choose new ones.
-- North Star check (2026-12-27): holds.
+- North Star check (2026-12-28): holds.
 
 ## Read next
 

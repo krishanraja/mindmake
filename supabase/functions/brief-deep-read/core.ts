@@ -462,13 +462,13 @@ export function recentNews(items: NewsItem[], now: Date, domain = ""): NewsItem[
     .filter((item) => !isOldJobAdvert(item.text, item.date, now))
     .sort((a, b) => Date.parse(b.date!) - Date.parse(a.date!))
     .filter((item) => (seen.has(item.url!) ? false : (seen.add(item.url!), true)))
-    .filter((item, index, kept) => !kept.slice(0, index).some((earlier) => sameStory(earlier.text, item.text, domain)))
+    .filter((item, index, kept) => !kept.slice(0, index).some((earlier) => sameStory(earlier.text, item.text, domain, Math.abs(Date.parse(earlier.date!) - Date.parse(item.date!)) <= 7 * 86_400_000)))
     .slice(0, 3);
 }
 
 const STORY_SMALL_WORDS = new Set(["with", "from", "into", "that", "this", "their", "over", "after", "will", "have", "more", "your"]);
 const storyWords = (text: string, own: string): Set<string> =>
-  new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+  new Set((text.toLowerCase().replace(/(\d),000\b/g, "$1k").match(/[a-z0-9]+/g) ?? [])
     .filter((word) => word.length >= 4 && !STORY_SMALL_WORDS.has(word))
     .map((word) => word.replace(/([^s])s$/, "$1"))
     .filter((word) => !own.includes(word)));
@@ -476,14 +476,17 @@ const storyWords = (text: string, own: string): Set<string> =>
 /** Two outlets on one story ("REACH partners with Permutive to power
  *  first-party audiences" and "...to supercharge first-party audience
  *  targeting") share most of their longer words. The company's own name is in
- *  every headline about it, so with its domain given those words don't count. */
-export function sameStory(a: string, b: string, domain = ""): boolean {
+ *  every headline about it, so with its domain given those words don't count.
+ *  Within a week of each other, fewer shared words are enough: outlets word one
+ *  announcement in their own way. */
+export function sameStory(a: string, b: string, domain = "", sameWeek = false): boolean {
   const own = domain.toLowerCase().replace(/^www\./, "").split(".")[0];
   const left = storyWords(a, own);
   const right = storyWords(b, own);
   if (!left.size || !right.size) return false;
   const shared = [...left].filter((word) => right.has(word)).length;
-  return shared / Math.min(left.size, right.size) >= 0.6;
+  const share = shared / Math.min(left.size, right.size);
+  return share >= 0.6 || (sameWeek && shared >= 3 && share >= 0.4);
 }
 
 /* Company directories guess at revenue and headcount, and disagree by a factor

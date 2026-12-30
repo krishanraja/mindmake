@@ -188,10 +188,17 @@ describe("one story told twice", () => {
     const items = [
       { text: "Mill Media nets £100k from Postcode Lottery, giving 16-25s a free local news subscription", url: "https://www.journalism.co.uk/a", date: "2026-09-29" },
       { text: "Postcode Lottery backs local indie journalism with £100k Mill Media free subscriptions partnership", url: "https://www.prolificnorth.co.uk/b", date: "2026-09-29" },
+      { text: "Mill Media receives £100,000 from Postcode Lottery to fund subscriptions for under-25s", url: "https://pressgazette.co.uk/e", date: "2026-09-29" },
       { text: "Mill Media opens a newsroom in Leeds", url: "https://pressgazette.co.uk/c", date: "2026-06-01" },
       { text: "Mill Media opens a studio in Cardiff", url: "https://pressgazette.co.uk/d", date: "2026-05-01" },
     ];
     expect(recentNews(items, now, "millmediaco.uk").map((item) => item.url)).toEqual(["https://www.journalism.co.uk/a", "https://pressgazette.co.uk/c", "https://pressgazette.co.uk/d"]);
+    /* Two different announcements in one week both stay. */
+    const week = [
+      { text: "Mill Media names a new chair", url: "https://example.com/1", date: "2026-10-02" },
+      { text: "Mill Media wins news provider of the year", url: "https://example.com/2", date: "2026-10-01" },
+    ];
+    expect(recentNews(week, now, "millmediaco.uk")).toHaveLength(2);
   });
 });
 

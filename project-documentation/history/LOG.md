@@ -5,6 +5,15 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-30: the brief people keep now matches the one they read
+
+A real brief, run on the live site for an independent local news publisher with nothing sent, showed good advice on screen and a weaker copy to keep. Krish: "Fix the brief".
+
+- The download, the emailed brief and its attachment were still filling an older template beside a brief written for the company. They now carry its headline once, its opening, the same three part names as the screen, what we can't see from outside, and its sources. The fixed lines appear only with the fixed brief.
+- The company read showed one partnership twice. Different headlines on one story are now matched without counting the company's own name, and more readily within one week.
+- A nine-month-old job advert became "We're hiring" in the choices. Adverts older than three months are now left out; appointments stay.
+- `brief-deep-read` and `submit-mindmake-brief` were deployed with Krish's yes and read back.
+
 ## 2026-12-30: the two shop promises, and what was left over
 
 - Krish: "fix the two shop promises, then clean up the rest". The shop no longer says three minutes to a first answer or delivery within a minute, because nobody has timed either. "Read a company's AI stack" now says what it does: research on the one company the buyer names, and a register of the buyer's own AI tools. Its example now uses the module's own ratings (confirmed, likely, inferred) and the kinds of source it reads; it had claimed daily use from job adverts and a LinkedIn post.

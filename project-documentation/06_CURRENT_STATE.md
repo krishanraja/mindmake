@@ -103,8 +103,8 @@ early tap and Back. Physical screen reader behaviour remains unverified.
   back on mindmake.co. Rollback: `6c73320` (#406) for the fixes, `52106f2`
   (#404) for the deep read, `246cef8` (#403) for the whole brief change; the
   functions roll back by redeploying the matching commit. The deep read's own
-  code, `supabase/functions/brief-deep-read`, is unchanged since; #432 and #442
-  changed the functions that store and deliver the brief (Backend, below).
+  code, `supabase/functions/brief-deep-read`, changed on 30 December 2026 (repeated
+  stories and old job adverts); #432 and #442 changed the functions that store and deliver the brief (Backend, below).
 - Earlier application release: the creative repositioning, PRs #337 to #343,
   merged on 26 November 2026 (merge `19c81d25`, PR #343; GitHub's production
   deployment record for that commit reports success at 04:30 UTC). Positioning
@@ -432,8 +432,8 @@ Versions read back from the Management API on 30 December 2026. Dates are the la
 
 | Function | Version | JWT | Scope |
 |---|---|---|---|
-| brief-deep-read | 16 (28 December) | off | The deep read and the brief written for a choice (`05`, "The deep read") |
-| submit-mindmake-brief | 47 (30 December) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, the private line link in the brief email |
+| brief-deep-read | 18 (30 December) | off | The deep read and the brief written for a choice (`05`, "The deep read") |
+| submit-mindmake-brief | 48 (30 December) | off | Verified brief by confirm link, visitor/operator delivery with the deep brief, truthful day-14 disclosure/enqueue, the private line link in the brief email |
 | mindmake-personal-read | 46 (30 December) | off | The note (`handoff`, reason `ask-direct`) and the retained personal read |
 | mindmake-line | 6 (28 December) | off | The private line |
 | enrich-company | 61 (24 September) | on | Domain-bound, corroborated literal company evidence |

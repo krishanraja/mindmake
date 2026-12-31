@@ -1,8 +1,8 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-30
-head: 57ae183d
+as_of: 2026-12-31
+head: 59d09e64
 lifecycle: live
 production_url: https://mindmake.co
 state_doc: project-documentation/06_CURRENT_STATE.md
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-30)
+## Where it is right now (as of 2026-12-31)
 
 <!-- north-star-state {"week_of":"2026-12-28","week_target":"private","current":"private","current_as_of":"2026-12-28","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, 100% to go (figures private). This number needs a new plan. The next step that moves it goes first, every time, and other building carries on.
 
@@ -91,11 +91,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-27: Krish said "Yes" on his 35 finished website requests: 18 accepted, 15 closed as replaced, and the last
-  two done on his word ("Put both fixes live"): the last section of `/ai-brain` fits one screen and `/brain-modules`
-  has no italic text (#459). The hours in a Sprint and the number of clients taken at once left the public files
-  (#460). On main, the Safari check now ends as cancelled, "Safari check not run", when no Mac takes the job (ten of
-  22 runs had none), and lets the 3D brain finish loading before it leaves the page (#457, #461).
 - 2026-12-28: the private line is live (#463, #465). A leader with a private link agrees at `/line`, rings a number
   answered by software, and keeps, changes or leaves out up to three short lines in their own words. Krish approved it
   that day and added the one exception to the North Star's line about chatbots. Finished calls are read from
@@ -109,6 +104,15 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 - 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
   the modules shop, privacy and terms now say what is live (Ruling, Krish: "Yes, all of them"). The shop no longer promises a first answer in three minutes, and says that the AI
   stack module also lists the buyer's own tools. The four one-week tests run again 5 to 11 January.
+- 2026-12-30: on Krish's word ("Yes to all", "I approve everything") six changes went live (#470 to #476). The
+  masthead fits a 360px phone; the "Before you go" sheet and the toolkit page draw one ladder; `/ai-brain` closes on
+  one button; the phone footer is about 180px. A confirmed brief offers the private line on `/confirm` and in the
+  brief email. A live brief was refused ("That didn't send") whenever its choice sat on another route's lens, which included all three stand-in choices; the page
+  now sends the lens's own route (#476). `submit-mindmake-brief` is at version 47. Proven on the live site and
+  Krish's own inbox; the test lead was deleted by its exact ids and read back as zero.
+- 2026-12-30: the brief people keep now matches the one they read (#482). The download and the emailed brief were
+  filling an older template beside a brief written for the company; one partnership showed twice in the company
+  read, and a nine-month-old job advert read back as "We're hiring". Fixed, deployed with Krish's yes and read back.
 
 ## What is next and what is waiting on Krish
 
@@ -152,6 +156,8 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   days; the operator digest email is the proof. The comparison of brief starts and notes, week of 17 December
   against the week before, is due from 24 December, by any session that can read Plausible.
 - Read the first daily `send-follow-ups` log after 22 December, and the first real bank payment for a module.
+- From 2026-12-30: read `quick_way_click`, `exit_offer_shown`, `line_offer_click` and `module_checkout_start` in
+  Plausible; check on a real phone that the homepage exit sheet opens on a flick back up.
 - Waiting on Krish (2026-12-28): ring the private line once from his own private link and say where it misunderstood
   him or sounded wrong; read his own live brief on mindmake.co and say whether it is the right depth.
 - Next: Krish sends the ten outreach notes already on the actions ledger (three Gmail drafts, seven LinkedIn

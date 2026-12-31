@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2026-12-31: steward reconcile
+
+- moved: `now-notes/2026-12-30-one-journey-and-the-brief-fix.md` to `project-documentation/history/now-notes/`, folded into `NOW.md` (head now `59d09e64`).
+
 ## 2026-12-30: the brief people keep now matches the one they read
 
 A real brief, run on the live site for an independent local news publisher with nothing sent, showed good advice on screen and a weaker copy to keep. Krish: "Fix the brief".
@@ -46,6 +50,7 @@ Folded two closeout notes of 28 December into `NOW.md` by hand and moved them, w
 Folded five closeout notes of 27 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Rolled one bullet out of `NOW.md`.
 
 - rolled from NOW.md: 2026-12-24, the site has a quality manual, `project-documentation/08_QUALITY_MANUAL.md`: what good means for each live part, its check, its last result and the next change. A pull request fails if it names a file that is gone or says wrongly when a check runs, and the two browser checks now run on every pull request, in Chromium. The language check read two retired prototypes before; it now reads the built pages. Every current document was read against the source: the brief sends a confirm link, and `/brain-modules` and `/measure-your-ai-judgement` are live. No page, function or setting changed (#444).
+- rolled from NOW.md: 2026-12-27: Krish said "Yes" on his 35 finished website requests: 18 accepted, 15 closed as replaced, and the last two done on his word ("Put both fixes live"): the last section of `/ai-brain` fits one screen and `/brain-modules` has no italic text (#459). The hours in a Sprint and the number of clients taken at once left the public files (#460). On main, the Safari check now ends as cancelled, "Safari check not run", when no Mac takes the job (ten of 22 runs had none), and lets the 3D brain finish loading before it leaves the page (#457, #461).
 
 ## 2026-12-26: docs steward reconciliation
 

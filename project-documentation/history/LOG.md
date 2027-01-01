@@ -5,6 +5,10 @@ Newest first. Entries are written by the docs steward (see the steward link in
 describes current behaviour; `NOW.md` and `06_CURRENT_STATE.md` do. A figure
 in this file is a reading on the date above it, not a baseline.
 
+## 2027-01-01: steward reconcile
+
+- rolled: the two 2026-12-28 "What changed recently" bullets moved to the 2026-12-28 entry; NOW.md cut under the audit limit and the 2026-12-17 waiting line dated. Head stays `59d09e64`.
+
 ## 2026-12-31: steward reconcile
 
 - moved: `now-notes/2026-12-30-one-journey-and-the-brief-fix.md` to `project-documentation/history/now-notes/`, folded into `NOW.md` (head now `59d09e64`).
@@ -44,6 +48,19 @@ Krish asked for everything about Mindmake to be coherent, clear and consistent. 
 ## 2026-12-30: docs steward reconciliation
 
 Folded two closeout notes of 28 December into `NOW.md` by hand and moved them, word for word under the three-line banner, to `history/now-notes/`. Dated the one undated waiting line. Rolled nothing: no bullet is older than 30 days.
+
+## 2026-12-28: rolled from NOW.md
+
+- rolled from NOW.md: the private line is live (#463, #465). A leader with a private link agrees at `/line`, rings a number
+  answered by software, and keeps, changes or leaves out up to three short lines in their own words. Krish approved it
+  that day and added the one exception to the North Star's line about chatbots. Finished calls are read from
+  ElevenLabs every ten minutes; a daily check fails if that stops, and a stop shorter than 28 days loses nothing. No
+  real call has come in yet, and WhatsApp is not offered: it needs Krish's sign-in with Meta inside ElevenLabs.
+- rolled from NOW.md: the brief is written in whole sentences and from how the business is doing (#464, #466 to #469). Ruling
+  (Krish, 2026-12-28): briefs are fuller pitches that know the business and its problems. Two more searches per
+  read, a stronger model for the brief, and choices built on the same research; code refuses invented numbers and
+  painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
+  stock paragraph that did not fit; a retry now repairs only the broken line.
 
 ## 2026-12-27: docs steward reconciliation
 

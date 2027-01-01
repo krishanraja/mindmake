@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/mindmake
 product: Mindmake
-as_of: 2026-12-31
+as_of: 2027-01-01
 head: 59d09e64
 lifecycle: live
 production_url: https://mindmake.co
@@ -42,7 +42,7 @@ Music is outside v1. [00_NORTH_STAR.md](project-documentation/00_NORTH_STAR.md) 
 writing anything public. The site is the front door to the offers and to the proof, so every public word here is
 a claim the business stands behind. Everything in `never_publish` above stays off it.
 
-## Where it is right now (as of 2026-12-31)
+## Where it is right now (as of 2027-01-01)
 
 <!-- north-star-state {"week_of":"2026-12-28","week_target":"private","current":"private","current_as_of":"2026-12-28","current_source":"Control Center revenue_events (Stripe, account mindmaker_llc), read-only","urgency":5,"urgency_reason":"under 40% of the week's target two weeks running (0% now)"} --> **North Star number: U5, needs a new plan.** Cash collected by Mindmake, trailing 4 weeks: at 0% of this week's target, 100% to go (figures private). This number needs a new plan. The next step that moves it goes first, every time, and other building carries on.
 
@@ -91,16 +91,6 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
 
 ## What changed recently
 
-- 2026-12-28: the private line is live (#463, #465). A leader with a private link agrees at `/line`, rings a number
-  answered by software, and keeps, changes or leaves out up to three short lines in their own words. Krish approved it
-  that day and added the one exception to the North Star's line about chatbots. Finished calls are read from
-  ElevenLabs every ten minutes; a daily check fails if that stops, and a stop shorter than 28 days loses nothing. No
-  real call has come in yet, and WhatsApp is not offered: it needs Krish's sign-in with Meta inside ElevenLabs.
-- 2026-12-28: the brief is written in whole sentences and from how the business is doing (#464, #466 to #469). Ruling
-  (Krish, 2026-12-28): briefs are fuller pitches that know the business and its problems. Two more searches per
-  read, a stronger model for the brief, and choices built on the same research; code refuses invented numbers and
-  painful subjects. Live reads of five companies took about 5 s and each brief 7.5 to 9.6 s. One later brief carried a
-  stock paragraph that did not fit; a retry now repairs only the broken line.
 - 2026-12-30: the documents, the site and the server functions tell one story. The questions page, four answer pages,
   the modules shop, privacy and terms now say what is live (Ruling, Krish: "Yes, all of them"). The shop no longer promises a first answer in three minutes, and says that the AI
   stack module also lists the buyer's own tools. The four one-week tests run again 5 to 11 January.
@@ -142,10 +132,9 @@ the deployed functions. Keep inbox delivery, installation and cash evidence sepa
   first-session fee, deliverable and Sprint credit, the day-14 and audit words, the privacy sentence on the
   sales row, the Vision and Creative rooms' presses; one synthetic day-14 proof send; one brief confirmed on Krish's
   phone; Brain Food sending.
-- Also waiting (2026-12-17): the brief's new words as a material change: the fallback and error lines from #404,
-  the deep read's labels and C-17 and C-18 lines, the C-15 line now using the case study's approved heading, and
-  the brief's writing rules; `RULINGS.aiBrainOffer`; a heading over the three calls;
-  `RULINGS.firstSessionDeliverable`.
+- Also waiting (raised 2026-12-17, no ruling in the record on 2026-12-31): the brief's new words as a material
+  change (the fallback and error lines from #404, the deep read's labels and C-17 and C-18 lines, the C-15 line, the
+  brief's writing rules); `RULINGS.aiBrainOffer`; a heading over the three calls; `RULINGS.firstSessionDeliverable`.
 - Also waiting (raised 2026-12-14, not rechecked 2026-12-30): `aa-price-snapshot` and `brief-pressure-counts` are deployed and `20261203120000`
   is applied; before the next retrieval, Control Center's trends receiver must be live, any backfill stopped and
   stored snapshots reconciled; verify the granted panel and a same-day replay; then approve the backfill.

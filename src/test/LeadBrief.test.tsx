@@ -21,6 +21,7 @@ import {
 } from "@/components/mindmake/LeadBrief";
 import { NOTE_STANDALONE_TITLE, NOTE_TITLE } from "@/components/mindmake/BriefNote";
 import { dropVisitTag } from "@/lib/visitTag";
+import { declineAnalytics } from "@/lib/consent";
 import { FREE_EMAIL_PROBLEM } from "@/lib/workEmail";
 import { DEEP_READ_TIMEOUT_MS } from "@/components/mindmake/deepRead/deepRead";
 import { REPLY_PROMISE } from "@/lib/offer";
@@ -514,4 +515,51 @@ it("rechecks permission before replaying an initially attributed brief", async (
   } finally {
     delete window.mmVisitTag;
   }
+});
+
+it("honours a decline when storage still reads an older opt-in but writes fail", async () => {
+  vi.stubEnv("VITE_MINDMAKE_BRIEF_HANDOFF_ENABLED", "true");
+  localStorage.setItem("mindmake_consent", "analytics");
+  mockFlow();
+  render(<LeadBrief open onClose={() => undefined} route="gtm" arrival={{ from: "ask", ref: "test" }} />);
+  await reachBrief();
+  const write = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+    throw new DOMException("Storage full", "QuotaExceededError");
+  });
+  try {
+    act(() => declineAnalytics());
+    expect(localStorage.getItem("mindmake_consent")).toBe("analytics");
+    fireEvent.click(screen.getByRole("button", { name: BRIEF_SEND }));
+    await screen.findByText(BRIEF_SENT);
+    expect(submitCalls()).toHaveLength(1);
+    expect(submitCalls()[0]).not.toHaveProperty("arrival");
+    expect(submitCalls()[0]).not.toHaveProperty("placement");
+  } finally {
+    write.mockRestore();
+    act(() => declineAnalytics());
+  }
+});
+
+it.each(["live", "restored"])("keeps the brief usable with malformed %s company lists", async (source) => {
+  const partial = {
+    ...dossier,
+    understanding: { products: "not a list" },
+    choices: { unavailable: true },
+    currency: [null, { text: 42 }],
+  };
+  mockFlow(source === "live" ? partial : dossier);
+  const view = () => render(<LeadBrief open onClose={() => undefined} route="gtm" journeyKey="partial" />);
+  const first = view();
+  await reachRead();
+  if (source === "restored") {
+    first.unmount();
+    const key = "mindmake-brief-draft:partial";
+    const draft = JSON.parse(sessionStorage.getItem(key)!);
+    sessionStorage.setItem(key, JSON.stringify({ ...draft, dossier: partial }));
+    view();
+    await screen.findByRole("group", { name: BRIEF_CHOICE_LEGEND });
+  }
+  fireEvent.click(screen.getByRole("button", { name: /Customers can now do more without us/ }));
+  expect(await screen.findByRole("heading", { name: "Your brief for Example Company." })).toBeVisible();
+  expect(submitCalls()).toHaveLength(0);
 });

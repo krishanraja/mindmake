@@ -53,10 +53,13 @@ export function consentStored(): boolean {
   }
 }
 
+// A failed opt-out write must override an older readable opt-in on this page.
+let unsavedDecline = false;
+
 /** Legacy consent and unavailable storage never authorise attribution. */
 export function analyticsAllowed(): boolean {
   try {
-    return localStorage.getItem(CONSENT_KEY) === ALLOW;
+    return !unsavedDecline && localStorage.getItem(CONSENT_KEY) === ALLOW;
   } catch {
     return false;
   }
@@ -65,8 +68,9 @@ export function analyticsAllowed(): boolean {
 function remember(choice: string) {
   try {
     localStorage.setItem(CONSENT_KEY, choice);
+    unsavedDecline = false;
   } catch {
-    // Keep the choice for this page view when storage is unavailable.
+    if (choice === DECLINE) unsavedDecline = true;
   }
 }
 

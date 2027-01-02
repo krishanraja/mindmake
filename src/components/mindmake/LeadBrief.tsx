@@ -352,14 +352,19 @@ export function LeadBrief({ open, onClose, route = "home", presentation = "modal
   const known = read
     || `We can use ${domain} as the start, then check the offer, the market and the work that still needs a human call.`;
   const evidence = useMemo(() => {
-    const products = dossier?.understanding?.products?.filter(Boolean).slice(0, 3) ?? [];
-    const signal = dossier?.currency?.find((item) => item.text?.trim())?.text?.trim();
+    const rawProducts = dossier?.understanding?.products;
+    const products = Array.isArray(rawProducts)
+      ? rawProducts.filter((product) => typeof product === "string" && product.trim()).slice(0, 3)
+      : [];
+    const signal = Array.isArray(dossier?.currency)
+      ? dossier.currency.find((item) => typeof item?.text === "string" && item.text.trim())?.text?.trim()
+      : undefined;
     const items = products.length ? [`What it appears to sell: ${products.join(", ")}.`] : [];
     if (signal) items.push(`A recent signal worth checking: ${signal}`);
     return items;
   }, [dossier]);
   const choices = PRESSURES[door] ?? PRESSURES.default;
-  const tailoredChoices = useMemo(() => (dossier?.choices ?? [])
+  const tailoredChoices = useMemo(() => (Array.isArray(dossier?.choices) ? dossier.choices : [])
     .filter((item): item is TailoredPressure =>
       typeof item?.id === "string" && /^[0-9a-f]{64}$/.test(item.id)
       && typeof item?.label === "string" && item.label.length >= 12 && item.label.length <= 120

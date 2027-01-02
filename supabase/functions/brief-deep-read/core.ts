@@ -566,12 +566,16 @@ export const FALLBACK_CHOICES: Array<{ label: string; lensId: TailoredLensId }> 
    nothing about their results that a stranger should not say first. */
 const TACTLESS_CHOICE = /\d|%|\b(balance sheets?|loss(?:es)?|losing|profits?|profitab\w*|margins?|revenues?|debts?|deficits?|fell|falling|declin\w*|shr[iau]nk\w*|redundanc\w*|lay-?offs?|job cuts|lawsuits?|scandals?|bankrupt\w*|insolven\w*|collaps\w*|fail\w*)\b/i;
 
+function isChoiceLens(value: unknown): value is TailoredLensId {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(TAILORED_LENSES, value);
+}
+
 /** Hold one model choice to the contract: <= 10 words (8 are asked for), a real lens, the voice rules. */
 export function acceptChoice(label: unknown, lens: unknown, icon: unknown): { label: string; lensId: TailoredLensId; icon: ChoiceIcon } | null {
-  const text = String(label ?? "").trim().replace(/\s+/g, " ").replace(/[.]$/, "");
-  if (!(String(lens) in TAILORED_LENSES)) return null;
+  if (typeof label !== "string" || !isChoiceLens(lens)) return null;
+  const text = label.trim().replace(/\s+/g, " ").replace(/[.]$/, "");
   if (!text || wordCount(text) > 10 || !isCleanTailoredLabel(text) || !passesVoice(text) || TACTLESS_CHOICE.test(text)) return null;
-  const lensId = lens as TailoredLensId;
+  const lensId = lens;
   return { label: text, lensId, icon: CHOICE_ICONS.includes(icon as ChoiceIcon) ? icon as ChoiceIcon : LENS_ICON[lensId] };
 }
 
@@ -585,7 +589,7 @@ export async function signedChoices(
   for (const item of Array.isArray(modelChoices) ? modelChoices : []) {
     const row = item as Record<string, unknown> | null;
     const accepted = row ? acceptChoice(row.label, row.lens, row.icon) : null;
-    if (!accepted) console.warn("brief-deep-read: choice refused", { words: wordCount(String(row?.label ?? "")), lens: String(row?.lens ?? "") in TAILORED_LENSES });
+    if (!accepted) console.warn("brief-deep-read: choice refused", { words: typeof row?.label === "string" ? wordCount(row.label) : 0, lens: isChoiceLens(row?.lens) });
     if (accepted && !picked.some((p) => p.label.toLowerCase() === accepted.label.toLowerCase())) picked.push(accepted);
     if (picked.length === 3) break;
   }

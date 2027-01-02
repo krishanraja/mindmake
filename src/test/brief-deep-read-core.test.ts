@@ -294,6 +294,27 @@ describe("the voice lint", () => {
 });
 
 describe("choices", () => {
+  it("rejects non-text model fields instead of turning them into buttons", () => {
+    const lens = "product-moving-faster-than-message";
+    expect(acceptChoice("Buyers still see a data tool", [lens], "data")).toBeNull();
+    expect(acceptChoice(["Buyers still see a data tool"], lens, "data")).toBeNull();
+  });
+
+  it("replaces malformed categories with usable fallbacks and keeps a valid choice", async () => {
+    const label = "Buyers still see a data tool";
+    const lens = "product-moving-faster-than-message";
+    const choices = await signedChoices([
+      { label: "We need one clear story", lens: [lens] },
+      { label, lens, icon: "data" },
+    ], SECRET, "example.invalid");
+    expect(choices).toHaveLength(3);
+    expect(choices[0].label).toBe(label);
+    for (const choice of choices) {
+      expect(typeof choice.lensId).toBe("string");
+      expect(await verifyTailoredChoice(SECRET, "example.invalid", choice.lensId, choice.label, choice.id)).toBe(true);
+    }
+  });
+
   it("accepts a choice of at most eight words on a real lens and fills icons from the lens", () => {
     expect(acceptChoice("Three stories, and the board wants one", "team-has-too-many-possible-moves", "layers"))
       .toEqual({ label: "Three stories, and the board wants one", lensId: "team-has-too-many-possible-moves", icon: "layers" });
